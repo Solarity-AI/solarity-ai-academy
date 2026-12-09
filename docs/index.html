@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solarity AI Academy · The most practical AI resources, curated</title>
+  <meta name="description" content="A free, curated library of the most practical AI resources for software engineers, marketers and AI video creators. Guides, courses, tools and benchmarks, checked and summarized.">
+  <meta property="og:title" content="Solarity AI Academy">
+  <meta property="og:description" content="The most practical AI resources for engineers, marketers and AI video creators, curated and summarized.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='9' fill='%23F5A524'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="brand"><span class="sun" aria-hidden="true"></span>Solarity AI Academy</p>
+      <h1>The most practical AI resources,<br>curated for people who ship.</h1>
+      <p class="lead">Guides, courses, tools and benchmarks for <strong>software engineers</strong>, <strong>marketers</strong> and <strong>AI video creators</strong>. Every entry is checked, summarized and tagged with why it matters.</p>
+      <p class="meta" id="meta">Loading library…</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <nav class="tabs" aria-label="Audience" id="tabs">
+      <button type="button" data-aud="all">All</button>
+      <button type="button" data-aud="engineers">Software engineers</button>
+      <button type="button" data-aud="marketers">Marketers</button>
+      <button type="button" data-aud="video">AI video creators</button>
+    </nav>
+
+    <section class="controls" aria-label="Search and filters">
+      <label class="search">
+        <span class="sr">Search resources</span>
+        <input type="search" id="q" placeholder="Search titles, tags, publishers…" autocomplete="off">
+      </label>
+      <label><span class="sr">Type</span>
+        <select id="type">
+          <option value="">All types</option>
+          <option value="guide">Guides</option>
+          <option value="course">Courses</option>
+          <option value="docs">Docs</option>
+          <option value="tool">Tools</option>
+          <option value="benchmark">Benchmarks</option>
+          <option value="newsletter">Newsletters</option>
+          <option value="podcast">Podcasts</option>
+        </select>
+      </label>
+      <label><span class="sr">Level</span>
+        <select id="level">
+          <option value="">All levels</option>
+          <option value="beginner">Beginner</option>
+          <option value="intermediate">Intermediate</option>
+          <option value="advanced">Advanced</option>
+        </select>
+      </label>
+      <label><span class="sr">Price</span>
+        <select id="pricing">
+          <option value="">Any price</option>
+          <option value="free">Free</option>
+          <option value="freemium">Freemium</option>
+          <option value="paid">Paid</option>
+        </select>
+      </label>
+      <label><span class="sr">Sort</span>
+        <select id="sort">
+          <option value="new">Newest first</option>
+          <option value="az">A to Z</option>
+          <option value="level">Easiest first</option>
+        </select>
+      </label>
+    </section>
+
+    <div class="bar">
+      <p id="count" aria-live="polite"></p>
+      <button type="button" id="reset" class="link">Clear filters</button>
+    </div>
+
+    <ul class="cards" id="list"></ul>
+    <p class="empty" id="empty" hidden>No resources match. Try fewer filters or <button type="button" class="link" id="reset2">clear them</button>.</p>
+    <div class="more"><button type="button" id="more" hidden>Show more</button></div>
+  </main>
+
+  <footer class="wrap foot">
+    <p>Know a resource that belongs here? <a href="https://github.com/Solarity-AI/solarity-ai-academy/issues/new?template=suggest-resource.yml">Suggest it</a>.</p>
+    <p>Open source on <a href="https://github.com/Solarity-AI/solarity-ai-academy">GitHub</a> · Data: <a href="data/resources.json">resources.json</a> · Built by <a href="https://solarityai.com">Solarity AI</a></p>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+name: Suggest a resource
+description: Propose a practical AI resource for the Academy library.
+title: "[Resource] "
+labels: ["resource-suggestion"]
+body:
+  - type: input
+    id: url
+    attributes:
+      label: Link
+      description: The https link to the resource.
+      placeholder: https://...
+    validations:
+      required: true
+  - type: dropdown
+    id: audience
+    attributes:
+      label: Who is it for?
+      multiple: true
+      options:
+        - Software engineers
+        - Marketers
+        - AI video creators
+        - Everyone
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it is useful
+      description: 1–2 sentences on what someone can do better after using it.
+    validations:
+      required: true

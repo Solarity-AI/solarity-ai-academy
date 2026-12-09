@@ -1,0 +1,49 @@
+#!/usr/bin/env node
+// Validates docs/data/resources.json: required fields, allowed values, unique ids and URLs.
+// Usage: node scripts/validate.mjs   (exit 1 on any problem)
+import { readFileSync } from "node:fs";
+
+const file = new URL("../docs/data/resources.json", import.meta.url);
+const ALLOWED = {
+  audience: ["engineers", "marketers", "video", "everyone"],
+  type: ["guide", "course", "docs", "tool", "benchmark", "newsletter", "podcast"],
+  level: ["beginner", "intermediate", "advanced"],
+  pricing: ["free", "freemium", "paid"],
+};
+const REQUIRED = ["id", "title", "url", "publisher", "audience", "type", "level", "pricing", "summary", "why", "tags", "added"];
+
+const errors = [];
+let data;
+try {
+  data = JSON.parse(readFileSync(file, "utf8"));
+} catch (e) {
+  console.error(`\x1b[31m❌ Cannot parse resources.json: ${e.message}\x1b[0m`);
+  process.exit(1);
+}
+if (!/^\d{4}-\d{2}-\d{2}$/.test(data.updated ?? "")) errors.push(`"updated" must be YYYY-MM-DD`);
+const ids = new Set();
+const urls = new Set();
+for (const [i, r] of (data.resources ?? []).entries()) {
+  const at = `#${i} ${r.id ?? "(no id)"}`;
+  for (const k of REQUIRED) if (r[k] === undefined || r[k] === "" || (Array.isArray(r[k]) && !r[k].length)) errors.push(`${at}: missing ${k}`);
+  if (r.id && !/^[a-z0-9-]+$/.test(r.id)) errors.push(`${at}: id must be kebab-case`);
+  if (ids.has(r.id)) errors.push(`${at}: duplicate id`);
+  ids.add(r.id);
+  const u = String(r.url ?? "").replace(/\/$/, "").toLowerCase();
+  if (!/^https:\/\//.test(r.url ?? "")) errors.push(`${at}: url must start with https://`);
+  if (urls.has(u)) errors.push(`${at}: duplicate url`);
+  urls.add(u);
+  for (const a of r.audience ?? []) if (!ALLOWED.audience.includes(a)) errors.push(`${at}: bad audience "${a}"`);
+  for (const k of ["type", "level", "pricing"]) if (r[k] && !ALLOWED[k].includes(r[k])) errors.push(`${at}: bad ${k} "${r[k]}"`);
+  if (r.added && !/^\d{4}-\d{2}-\d{2}$/.test(r.added)) errors.push(`${at}: added must be YYYY-MM-DD`);
+  if ((r.summary ?? "").length > 240) errors.push(`${at}: summary over 240 characters`);
+  if ((r.why ?? "").length > 160) errors.push(`${at}: why over 160 characters`);
+}
+
+if (errors.length) {
+  console.error(`\n\x1b[31m❌ ${errors.length} problem(s) in resources.json\x1b[0m\n`);
+  for (const e of errors) console.error(`   ⚠ ${e}`);
+  console.error("");
+  process.exit(1);
+}
+console.log(`\n\x1b[32m✅ resources.json valid · ${ids.size} resources\x1b[0m\n`);
