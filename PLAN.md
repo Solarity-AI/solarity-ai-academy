@@ -106,7 +106,7 @@ Each `research/collectors/<name>.mjs` exports `async function collect({ since })
 
 ### Step 3 — Workflows (~5 min)
 
-- `daily-research.yml`: `on: schedule: cron "0 11 * * *"` (06:00 Dallas winter) + `workflow_dispatch`; `ubuntu-latest`; `node research/run.mjs && node scripts/validate.mjs && node research/publish.mjs`; open a PR with `peter-evans/create-pull-request` (branch `bot/daily-YYYY-MM-DD`, label `daily-research`), then `gh pr merge --squash --auto`.
+- `daily-research.yml`: `on: schedule: cron "0 12 * * *"` (06:00 Dallas in winter, 07:00 in summer) + `workflow_dispatch`; `ubuntu-latest`; `node research/run.mjs && node scripts/validate.mjs && node research/publish.mjs`; open a PR with `peter-evans/create-pull-request` (branch `bot/daily-YYYY-MM-DD`, label `daily-research`), then `gh pr merge --squash --auto`.
 - `check.yml`: `on: pull_request: paths: ["docs/data/**"]`; runs `node scripts/validate.mjs` and `node scripts/check-links.mjs` (new script: HEAD/GET each new URL, fail on 404/5xx, allow 403 bot walls).
 - Settings: allow auto-merge on the repo; Actions permission "Read and write" + "Allow GitHub Actions to create PRs".
 
