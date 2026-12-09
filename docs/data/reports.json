@@ -1,0 +1,11 @@
+{
+  "reports": [
+    {
+      "date": "2026-12-09",
+      "file": "reports/2026-12-09.md",
+      "added": 10,
+      "costUsd": 0.69,
+      "deep": true
+    }
+  ]
+}

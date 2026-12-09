@@ -770,6 +770,218 @@
       ],
       "added": "2026-12-09",
       "score": 8
+    },
+    {
+      "id": "secure-your-public-repository-with-gh-secure",
+      "title": "Secure Your Public Repository with gh secure",
+      "url": "https://blog.github.com/security/secure-your-repository-in-two-minutes-gh-secure/",
+      "publisher": "GitHub",
+      "audience": [
+        "engineers"
+      ],
+      "type": "tool",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "A free GitHub CLI extension that enables core security settings for a public repository in one pass.",
+      "why": "Apply baseline settings to a public AI project without finding and toggling each setting individually.",
+      "tags": [
+        "github-cli",
+        "repository-security"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "scoped-access-for-supabase-mcp",
+      "title": "Scoped Access for Supabase MCP",
+      "url": "https://supabase.com/blog/scoped-access-for-supabase-mcp",
+      "publisher": "Supabase",
+      "audience": [
+        "engineers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Guide to limiting which Supabase database projects an agent can access through MCP.",
+      "why": "Give a development agent access to its test project without granting access to production projects.",
+      "tags": [
+        "supabase",
+        "mcp",
+        "least-privilege"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "generative-ai-data-and-platform-properties-in-search-console",
+      "title": "Generative AI Data and Platform Properties in Search Console",
+      "url": "https://developers.google.com/search/blog/2026/12/search-console-api-ai-platforms",
+      "publisher": "Google Search Central",
+      "audience": [
+        "marketers",
+        "engineers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Search Console guide with a sample API request for reporting on AI-search visibility.",
+      "why": "Adapt the sample request into a recurring visibility report instead of collecting figures by hand.",
+      "tags": [
+        "search-console",
+        "ai-search",
+        "reporting"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "elephant-goldfish-model",
+      "title": "Elephant Goldfish Model",
+      "url": "https://github.com/google/elephant-goldfish-model",
+      "publisher": "Google",
+      "audience": [
+        "engineers"
+      ],
+      "type": "tool",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Google’s open-source plugin for using agents in software design and review.",
+      "why": "Try agent-assisted review on a proposed design before committing engineering time to implementation.",
+      "tags": [
+        "software-design",
+        "agent-workflows",
+        "design-review"
+      ],
+      "added": "2026-12-09",
+      "score": 8
+    },
+    {
+      "id": "solidcraft",
+      "title": "SolidCraft",
+      "url": "https://github.com/tangency-labs/solidcraft",
+      "publisher": "Tangency Labs",
+      "audience": [
+        "engineers"
+      ],
+      "type": "tool",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Open-source parametric CAD software written in Rust, with desktop and web interfaces and MCP automation.",
+      "why": "Try automating a parametric modeling task through MCP, then inspect the result in the CAD interface.",
+      "tags": [
+        "parametric-cad",
+        "mcp",
+        "design-automation"
+      ],
+      "added": "2026-12-09",
+      "score": 8
+    },
+    {
+      "id": "codex-cli-0-175-0-release-notes",
+      "title": "Codex CLI 0.175.0 Release Notes",
+      "url": "https://github.com/openai/codex/releases/tag/rust-v0.175.0",
+      "publisher": "OpenAI",
+      "audience": [
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Official release notes covering cloud scripting and CLI commands removed in version 0.175.0.",
+      "why": "Check existing scripts for removed commands before upgrading, and identify where cloud scripting fits.",
+      "tags": [
+        "codex-cli",
+        "cloud-scripting",
+        "migration"
+      ],
+      "added": "2026-12-09",
+      "score": 8
+    },
+    {
+      "id": "search-analytics-query-api-reference",
+      "title": "Search Analytics Query API Reference",
+      "url": "https://developers.google.com/webmaster-tools/v1/searchanalytics/query",
+      "publisher": "Google",
+      "audience": [
+        "engineers",
+        "marketers"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Field-level reference for querying Search Console performance data by date, dimension, and filter.",
+      "why": "Use the request schema to turn a one-off Search Console analysis into a scheduled reporting job.",
+      "tags": [
+        "search-console",
+        "search-analytics",
+        "api-reference"
+      ],
+      "added": "2026-12-09",
+      "score": 8
+    },
+    {
+      "id": "recast-pro",
+      "title": "Recast Pro",
+      "url": "https://fal.ai/models/fal-ai/recast-pro",
+      "publisher": "fal",
+      "audience": [
+        "video"
+      ],
+      "type": "tool",
+      "level": "intermediate",
+      "pricing": "paid",
+      "summary": "Hosted video recasting tool with clip limits and reference-input requirements for existing edits.",
+      "why": "Check whether a shot fits the clip limit and prepare its references before submitting a recast.",
+      "tags": [
+        "video-recasting",
+        "reference-inputs",
+        "video-editing"
+      ],
+      "added": "2026-12-09",
+      "score": 8
+    },
+    {
+      "id": "qwen-audio-3-1-tts-plus",
+      "title": "Qwen Audio 3.1 TTS Plus",
+      "url": "https://fal.ai/models/alibaba/qwen-audio-3.1-tts/plus",
+      "publisher": "fal",
+      "audience": [
+        "video",
+        "marketers"
+      ],
+      "type": "tool",
+      "level": "beginner",
+      "pricing": "paid",
+      "summary": "Hosted text-to-speech model with voice and language controls for localized narration.",
+      "why": "Audition the same line in different voices and languages before recording or rendering the full edit.",
+      "tags": [
+        "text-to-speech",
+        "localization",
+        "voiceover"
+      ],
+      "added": "2026-12-09",
+      "score": 8
+    },
+    {
+      "id": "nano-banana-3-upsample",
+      "title": "Nano Banana 3 Upsample",
+      "url": "https://fal.ai/models/google/nano-banana-3/upsample",
+      "publisher": "fal",
+      "audience": [
+        "video"
+      ],
+      "type": "tool",
+      "level": "beginner",
+      "pricing": "paid",
+      "summary": "Image upsampling playground for preparing higher-resolution stills for video edits.",
+      "why": "Upsample a still and inspect the intended crop or push-in before placing it on the timeline.",
+      "tags": [
+        "image-upsampling",
+        "video-editing",
+        "still-images"
+      ],
+      "added": "2026-12-09",
+      "score": 8
     }
   ]
 }

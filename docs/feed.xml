@@ -63,6 +63,14 @@
       <description>The reference you keep open while setting up an AI coding agent for a real repo. — Official docs for Claude Code: install, settings, hooks, MCP servers, subagents, skills and CI use.</description>
     </item>
     <item>
+      <title>Codex CLI 0.175.0 Release Notes</title>
+      <link>https://github.com/openai/codex/releases/tag/rust-v0.175.0</link>
+      <guid isPermaLink="false">codex-cli-0-175-0-release-notes</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Check existing scripts for removed commands before upgrading, and identify where cloud scripting fits. — Official release notes covering cloud scripting and CLI commands removed in version 0.175.0.</description>
+    </item>
+    <item>
       <title>ComfyUI documentation</title>
       <link>https://docs.comfy.org/</link>
       <guid isPermaLink="false">comfyui-docs</guid>
@@ -95,6 +103,14 @@
       <description>Most agent failures are context failures; this is the playbook for fixing them. — How to decide what goes into a model&apos;s context window: system prompts, tools, examples, memory and long-running task strategies.</description>
     </item>
     <item>
+      <title>Elephant Goldfish Model</title>
+      <link>https://github.com/google/elephant-goldfish-model</link>
+      <guid isPermaLink="false">elephant-goldfish-model</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Try agent-assisted review on a proposed design before committing engineering time to implementation. — Google’s open-source plugin for using agents in software design and review.</description>
+    </item>
+    <item>
       <title>ElevenLabs documentation</title>
       <link>https://elevenlabs.io/docs/overview/intro</link>
       <guid isPermaLink="false">elevenlabs-docs</guid>
@@ -109,6 +125,14 @@
       <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
       <category>engineers, marketers</category>
       <description>Useful cross-check: what works across model vendors, not only one. — Google&apos;s guide to writing prompts for Gemini: instructions, examples, context and output formats.</description>
+    </item>
+    <item>
+      <title>Generative AI Data and Platform Properties in Search Console</title>
+      <link>https://developers.google.com/search/blog/2026/12/search-console-api-ai-platforms</link>
+      <guid isPermaLink="false">generative-ai-data-and-platform-properties-in-search-console</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers, engineers</category>
+      <description>Adapt the sample request into a recurring visibility report instead of collecting figures by hand. — Search Console guide with a sample API request for reporting on AI-search visibility.</description>
     </item>
     <item>
       <title>Google AI Essentials</title>
@@ -199,6 +223,14 @@
       <description>Build a tool once and use it from Claude, IDEs and other AI clients. — The open standard for connecting AI apps to tools and data: spec, SDKs, example servers and guides.</description>
     </item>
     <item>
+      <title>Nano Banana 3 Upsample</title>
+      <link>https://fal.ai/models/google/nano-banana-3/upsample</link>
+      <guid isPermaLink="false">nano-banana-3-upsample</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>video</category>
+      <description>Upsample a still and inspect the intended crop or push-in before placing it on the timeline. — Image upsampling playground for preparing higher-resolution stills for video edits.</description>
+    </item>
+    <item>
       <title>Nanolize</title>
       <link>https://github.com/NVlabs/nanolize</link>
       <guid isPermaLink="false">nanolize</guid>
@@ -247,6 +279,22 @@
       <description>The fastest way to get noticeably better answers from any model with zero new tools. — Step-by-step techniques for better prompts: be clear and direct, give examples, let the model think, use XML tags and prefill.</description>
     </item>
     <item>
+      <title>Qwen Audio 3.1 TTS Plus</title>
+      <link>https://fal.ai/models/alibaba/qwen-audio-3.1-tts/plus</link>
+      <guid isPermaLink="false">qwen-audio-3-1-tts-plus</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>video, marketers</category>
+      <description>Audition the same line in different voices and languages before recording or rendering the full edit. — Hosted text-to-speech model with voice and language controls for localized narration.</description>
+    </item>
+    <item>
+      <title>Recast Pro</title>
+      <link>https://fal.ai/models/fal-ai/recast-pro</link>
+      <guid isPermaLink="false">recast-pro</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>video</category>
+      <description>Check whether a shot fits the clip limit and prepare its references before submitting a recast. — Hosted video recasting tool with clip limits and reference-input requirements for existing edits.</description>
+    </item>
+    <item>
       <title>Runway</title>
       <link>https://runway.com/</link>
       <guid isPermaLink="false">runway</guid>
@@ -263,12 +311,44 @@
       <description>Learn shot-by-shot workflows from the tool&apos;s own team. — Free tutorials on Runway&apos;s tools and on AI filmmaking techniques.</description>
     </item>
     <item>
+      <title>Scoped Access for Supabase MCP</title>
+      <link>https://supabase.com/blog/scoped-access-for-supabase-mcp</link>
+      <guid isPermaLink="false">scoped-access-for-supabase-mcp</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Give a development agent access to its test project without granting access to production projects. — Guide to limiting which Supabase database projects an agent can access through MCP.</description>
+    </item>
+    <item>
+      <title>Search Analytics Query API Reference</title>
+      <link>https://developers.google.com/webmaster-tools/v1/searchanalytics/query</link>
+      <guid isPermaLink="false">search-analytics-query-api-reference</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers, marketers</category>
+      <description>Use the request schema to turn a one-off Search Console analysis into a scheduled reporting job. — Field-level reference for querying Search Console performance data by date, dimension, and filter.</description>
+    </item>
+    <item>
+      <title>Secure Your Public Repository with gh secure</title>
+      <link>https://blog.github.com/security/secure-your-repository-in-two-minutes-gh-secure/</link>
+      <guid isPermaLink="false">secure-your-public-repository-with-gh-secure</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Apply baseline settings to a public AI project without finding and toggling each setting individually. — A free GitHub CLI extension that enables core security settings for a public repository in one pass.</description>
+    </item>
+    <item>
       <title>Simon Willison&apos;s Weblog</title>
       <link>https://simonwillison.net/</link>
       <guid isPermaLink="false">simon-willison-blog</guid>
       <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
       <category>engineers, everyone</category>
       <description>The most reliable signal for what actually changed in AI this week, tested by hand. — Near-daily hands-on notes on new models, tools, prompt injection and practical LLM use.</description>
+    </item>
+    <item>
+      <title>SolidCraft</title>
+      <link>https://github.com/tangency-labs/solidcraft</link>
+      <guid isPermaLink="false">solidcraft</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Try automating a parametric modeling task through MCP, then inspect the result in the CAD interface. — Open-source parametric CAD software written in Rust, with desktop and web interfaces and MCP automation.</description>
     </item>
     <item>
       <title>Suno</title>

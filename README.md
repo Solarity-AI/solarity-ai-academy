@@ -23,7 +23,7 @@ Each resource has: title, link, publisher, audience, type, level, price, a 1-lin
 <!-- LIBRARY:START -->
 ## Newest resources
 
-38 resources in the library · updated 2026-12-09 · [browse all](https://solarity-ai.github.io/solarity-ai-academy/) · [RSS](https://solarity-ai.github.io/solarity-ai-academy/feed.xml)
+48 resources in the library · updated 2026-12-09 · [browse all](https://solarity-ai.github.io/solarity-ai-academy/) · [RSS](https://solarity-ai.github.io/solarity-ai-academy/feed.xml)
 
 ### Software engineers
 
@@ -35,10 +35,10 @@ Each resource has: title, link, publisher, audience, type, level, price, a 1-lin
 | [Building effective agents](https://www.anthropic.com/research/building-effective-agents) | Start simple and add agent autonomy only where it pays off; the patterns map directly to production code. | 2026-12-09 |
 | [Claude Code best practices](https://code.claude.com/docs/en/best-practices) | Concrete habits that turn an AI coding agent from a toy into a daily driver. | 2026-12-09 |
 | [Claude Code documentation](https://code.claude.com/docs/en/overview) | The reference you keep open while setting up an AI coding agent for a real repo. | 2026-12-09 |
+| [Codex CLI 0.175.0 Release Notes](https://github.com/openai/codex/releases/tag/rust-v0.175.0) | Check existing scripts for removed commands before upgrading, and identify where cloud scripting fits. | 2026-12-09 |
 | [ComfyUI documentation](https://docs.comfy.org/) | Full control and repeatable pipelines with open models, no per-clip fees. | 2026-12-09 |
 | [DeepLearning.AI courses](https://www.deeplearning.ai/courses) | Short, focused lessons you can finish in a lunch break. | 2026-12-09 |
 | [Earshot: On-device speech to text](https://simonwillison.net/2026/Dec/8/earshot/) | Transcribe interview or voice-over audio without uploading the recording to a cloud service. | 2026-12-09 |
-| [Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) | Most agent failures are context failures; this is the playbook for fixing them. | 2026-12-09 |
 
 ### Marketers
 
@@ -50,10 +50,10 @@ Each resource has: title, link, publisher, audience, type, level, price, a 1-lin
 | [Earshot: On-device speech to text](https://simonwillison.net/2026/Dec/8/earshot/) | Transcribe interview or voice-over audio without uploading the recording to a cloud service. | 2026-12-09 |
 | [ElevenLabs documentation](https://elevenlabs.io/docs/overview/intro) | The voice layer for videos, ads and voice agents, usable from UI or API. | 2026-12-09 |
 | [Gemini API prompt design strategies](https://ai.google.dev/gemini-api/docs/prompting-strategies) | Useful cross-check: what works across model vendors, not only one. | 2026-12-09 |
+| [Generative AI Data and Platform Properties in Search Console](https://developers.google.com/search/blog/2026/12/search-console-api-ai-platforms) | Adapt the sample request into a recurring visibility report instead of collecting figures by hand. | 2026-12-09 |
 | [Google AI Essentials](https://grow.google/ai-essentials/) | A recognized certificate for teams that need a common AI baseline. | 2026-12-09 |
 | [Google Search guide to AI features](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) | Primary-source rules for SEO in the age of AI answers, without the guesswork. | 2026-12-09 |
 | [HeyGen](https://www.heygen.com/) | Make spokesperson and localized videos without a camera crew. | 2026-12-09 |
-| [LMArena (Arena)](https://arena.ai/) | Quick check of which model is strongest for your task today. | 2026-12-09 |
 
 ### AI video creators
 
