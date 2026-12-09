@@ -1,0 +1,106 @@
+#!/usr/bin/env node
+// One-time backfill: 1 deep-research pass per role finds the best evergreen + current AI resources for that role,
+// then scoring (keep 8+), link check, and a saved shortlist. A separate --apply step adds the shortlist to the
+// latest library, so it can run after other merges.
+//   node research/backfill.mjs [--budget 30] [--roles engineers,marketers,video]   → research/backfill-<date>.json
+//   node research/backfill.mjs --apply research/backfill-<date>.json             → docs/data/resources.json
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { ROOT, CFG, say, color as c, today, normUrl, runBackground, outputText, record, budgetLeft, spent, worstCase, writeLedgerCsv, ledgerRows } from "./lib.mjs";
+import { scoreBatch, alive, toEntry } from "./score.mjs";
+import { publish } from "./publish.mjs";
+
+const argv = process.argv.slice(2);
+const opt = (k, d) => (argv.includes(k) ? argv[argv.indexOf(k) + 1] : d);
+const DATE = today();
+const LIB = join(ROOT, "docs", "data", "resources.json");
+
+if (argv.includes("--apply")) {
+  const file = opt("--apply");
+  const { kept } = JSON.parse(readFileSync(file, "utf8"));
+  const lib = JSON.parse(readFileSync(LIB, "utf8"));
+  const known = new Set(lib.resources.map((r) => normUrl(r.url)));
+  const ids = new Set(lib.resources.map((r) => r.id));
+  const add = kept.filter((r) => !known.has(normUrl(r.url)) && (known.add(normUrl(r.url)), true)).map((r) => toEntry(r, ids, DATE));
+  lib.resources.push(...add);
+  lib.updated = DATE;
+  writeFileSync(LIB, JSON.stringify(lib, null, 2) + "\n");
+  publish();
+  say("✅", `applied ${add.length} of ${kept.length} (others already in the library) · library now ${lib.resources.length}`);
+  process.exit(0);
+}
+
+CFG.dailyBudgetUsd = Number(opt("--budget", 30));
+const ROLES = {
+  engineers: "software engineers who want to use AI to build better software faster (coding agents, LLM APIs, agents, MCP, evals, RAG, prompting, model choice, AI security)",
+  marketers: "marketers and marketing engineers (AI for content, SEO and AI search, ads and creative testing, analytics, automation with APIs and agents, brand-safe workflows)",
+  video: "AI video creators (text/image-to-video models, prompting for video, consistent characters, editing, voice, music, lip sync, open-source pipelines like ComfyUI)",
+};
+const roles = opt("--roles", "engineers,marketers,video").split(",");
+const DEEP = { effort: "high", maxToolCalls: 60, maxOutputTokens: 60000, worstInputTokens: 300000, window: "soonest" };
+
+const lib = JSON.parse(readFileSync(LIB, "utf8"));
+const known = new Set(lib.resources.map((r) => normUrl(r.url)));
+
+async function pass(role) {
+  const reserve = worstCase({ inputTokens: DEEP.worstInputTokens, maxOutputTokens: DEEP.maxOutputTokens, maxSearches: DEEP.maxToolCalls, window: DEEP.window });
+  if (reserve > budgetLeft()) { say("⏸", c.y(`${role}: skipped, worst case $${reserve.toFixed(2)} > $${budgetLeft().toFixed(2)} left`)); return []; }
+  budgetHold += reserve;
+  const input = `Today is ${DATE}. Build the definitive reading and tool list for ${ROLES[role]}.
+
+Research the web and find the 40 most useful, practical resources for this role, spread across beginner (12), intermediate (14) and advanced (14) levels. Include official docs and guides, the best free and paid courses, essential tools, high-signal newsletters, podcasts and YouTube channels, benchmarks/leaderboards, and standout open-source projects from established publishers. Prefer primary sources and resources that are current in late 2026; skip anything discontinued, paywalled-only articles, listicles, and SEO spam. Open every link to confirm it exists and is the canonical address.
+
+These are already in the library, skip them: ${lib.resources.map((r) => r.url).join(" ")}
+
+Output ONLY one fenced code block tagged json with an array of objects: {"url": "...", "title": "...", "level": "beginner|intermediate|advanced", "why": "1 sentence: what someone can do better after using it"}.`;
+  say("🔎", `${role}: deep research submitted (effort ${DEEP.effort}, worst case $${reserve.toFixed(2)})`);
+  const { resp, window } = await runBackground(
+    { model: CFG.model, input, reasoning: { effort: DEEP.effort }, tools: [{ type: "web_search" }], max_tool_calls: DEEP.maxToolCalls, max_output_tokens: DEEP.maxOutputTokens, metadata: { project: "solarity-ai-academy", step: `backfill-${role}` } },
+    { window: DEEP.window, maxWaitMin: 120, pollSec: 30 },
+  );
+  budgetHold -= reserve;
+  const k = record(`backfill-${role}`, resp, window);
+  say(resp.status === "completed" ? "✅" : "⚠", `${role}: ${resp.status} · ${k.searches} searches · $${k.usd.toFixed(2)}`);
+  const m = outputText(resp).match(/```json\s*([\s\S]*?)```/) || outputText(resp).match(/(\[[\s\S]*\])/);
+  try {
+    return JSON.parse(m[1]).map((x) => ({ url: x.url, title: x.title, source: `backfill/${role}`, signal: 1000, text: `${x.why} (level: ${x.level}; role: ${role})` }));
+  } catch {
+    say("⚠", c.y(`${role}: could not parse the JSON list`));
+    return [];
+  }
+}
+
+// Deep passes run in parallel; each reserves its worst case up front so together they stay under the budget.
+let budgetHold = 0;
+const realLeft = budgetLeft;
+const holdAware = () => realLeft() - budgetHold;
+say("🚀", c.b(`Backfill · ${roles.join(", ")} · budget $${CFG.dailyBudgetUsd} · ${CFG.model}`));
+const lists = [];
+for (const role of roles) {
+  const reserve = worstCase({ inputTokens: DEEP.worstInputTokens, maxOutputTokens: DEEP.maxOutputTokens, maxSearches: DEEP.maxToolCalls, window: DEEP.window });
+  if (reserve > holdAware()) { say("⏸", c.y(`${role}: not started, budget held by running passes`)); continue; }
+  lists.push(pass(role).catch((e) => (say("❌", c.r(`${role}: ${e.message}`)), [])));
+}
+const cands = (await Promise.all(lists)).flat();
+const seen = new Set();
+const fresh = cands.filter((x) => x.url && /^https:\/\//.test(x.url) && !known.has(normUrl(x.url)) && !seen.has(normUrl(x.url)) && seen.add(normUrl(x.url)));
+say("📥", `${cands.length} found · ${fresh.length} new after dedupe`);
+
+let scored = [];
+for (let i = 0; i < fresh.length; i += 40) {
+  const batch = fresh.slice(i, i + 40);
+  const reserve = worstCase({ inputTokens: 2500 + batch.length * 200, maxOutputTokens: 14000 });
+  if (reserve > budgetLeft()) { say("⏸", c.y(`budget stop before scoring batch ${i / 40 + 1}`)); break; }
+  try { scored.push(...(await scoreBatch(batch, { date: DATE, effort: "low", maxOutputTokens: 14000, step: "backfill-score" }))); }
+  catch (e) { say("❌", c.r(`scoring failed: ${e.message}`)); }
+}
+const freshUrls = new Set(fresh.map((x) => normUrl(x.url)));
+const good = scored.filter((r) => r.keep && r.score >= 8 && freshUrls.has(normUrl(r.url))).sort((a, b) => b.score - a.score);
+const kept = [];
+for (const r of good) if (await alive(r.url)) kept.push(r); else say("⚠", c.y(`dead link dropped: ${r.url}`));
+
+const out = join(ROOT, "research", `backfill-${DATE}.json`);
+writeFileSync(out, JSON.stringify({ date: DATE, model: CFG.model, costUsd: Number(spent().toFixed(2)), found: cands.length, fresh: fresh.length, kept }, null, 2) + "\n");
+if (ledgerRows().length) writeLedgerCsv(DATE);
+say("✅", `${kept.length} kept (8+/10, link alive) → ${out}`);
+say("💰", `spent $${spent().toFixed(2)} of $${CFG.dailyBudgetUsd}`);

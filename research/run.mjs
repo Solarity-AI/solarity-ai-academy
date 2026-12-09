@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { ROOT, CFG, say, color as c, today, normUrl, apiKey, openai, runBackground, outputText, record, budgetLeft, spent, worstCase, writeLedgerCsv, ledgerRows } from "./lib.mjs";
 import { ALL } from "./collectors.mjs";
 import { publish } from "./publish.mjs";
+import { scoreBatch, alive, toEntry } from "./score.mjs";
 
 const args = new Set(process.argv.slice(2));
 const DRY = args.has("--dry");
@@ -102,65 +103,6 @@ function shortlist(cands) {
   return Object.entries(bySource).flatMap(([s, xs]) => xs.sort((a, b) => b.signal - a.signal).slice(0, caps[s] ?? 10));
 }
 
-// ---------- 3. scoring ----------
-const ITEM_SCHEMA = {
-  type: "object",
-  additionalProperties: false,
-  required: ["url", "keep", "score", "title", "publisher", "audience", "type", "level", "pricing", "summary", "why", "tags"],
-  properties: {
-    url: { type: "string" },
-    keep: { type: "boolean" },
-    score: { type: "integer" },
-    title: { type: "string" },
-    publisher: { type: "string" },
-    audience: { type: "array", items: { type: "string", enum: ["engineers", "marketers", "video", "everyone"] } },
-    type: { type: "string", enum: ["guide", "course", "docs", "tool", "benchmark", "newsletter", "podcast"] },
-    level: { type: "string", enum: ["beginner", "intermediate", "advanced"] },
-    pricing: { type: "string", enum: ["free", "freemium", "paid"] },
-    summary: { type: "string" },
-    why: { type: "string" },
-    tags: { type: "array", items: { type: "string" } },
-  },
-};
-
-async function score(batch) {
-  const input = `You curate Solarity AI Academy, a library of the most PRACTICAL AI resources for ${audienceText}.
-Score each candidate 1–10 for: would a busy practitioner in one of those roles learn or do something better after using it this week?
-Give 8+ only to: official docs, strong tutorials/guides/courses, genuinely useful tools or open-source repos, solid benchmarks, high-signal newsletters/podcasts.
-Set keep=false for: GitHub repos from unknown individual accounts unless clearly established (months old, widely used) — new repos with sudden stars may be star-farmed or unsafe; news recaps, funding/business news, opinion or drama threads, research papers without a usable artifact, paywalled pages, duplicates, anything you cannot judge.
-For kept items write: a clean title (no site suffix), publisher, audience, type, level, pricing (your best judgment), summary (≤ 200 chars, what it is), why (≤ 140 chars, the practical takeaway), 2–4 lowercase kebab-case tags. Keep url exactly as given.
-
-Candidates (JSON):
-${JSON.stringify(batch.map((x) => ({ url: x.url, title: x.title, source: x.source, signal: x.signal, text: (x.text || "").slice(0, 300) })))}`;
-  const body = (format) => ({
-    model: CFG.model,
-    input,
-    reasoning: { effort: SCORE.effort },
-    max_output_tokens: SCORE.maxOutputTokens,
-    metadata: { project: "solarity-ai-academy", step: "score", date: DATE },
-    ...(format ? { text: { format: { type: "json_schema", name: "scores", strict: true, schema: { type: "object", additionalProperties: false, required: ["items"], properties: { items: { type: "array", items: ITEM_SCHEMA } } } } } } : {}),
-  });
-  let resp;
-  try { resp = await openai("POST", "/responses", body(true)); }
-  catch (e) { if (e.status !== 400) throw e; resp = await openai("POST", "/responses", body(false)); }
-  const k = record("score", resp, "soonest");
-  const text = outputText(resp);
-  const json = JSON.parse(text.match(/\{[\s\S]*\}/)?.[0] || "{}");
-  say("🧮", `scored ${batch.length} · $${k.usd.toFixed(3)}`);
-  return json.items || [];
-}
-
-// ---------- 4. link check ----------
-async function alive(url) {
-  try {
-    const res = await fetch(url, { redirect: "follow", headers: { "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36" }, signal: AbortSignal.timeout(15000) });
-    return res.status < 400 || res.status === 403 || res.status === 429;
-  } catch { return false; }
-}
-
-const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "resource";
-const clip = (s, n) => (s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : s);
-
 // ---------- main ----------
 say("🚀", c.b(`Solarity AI Academy daily research · ${DATE} · budget $${CFG.dailyBudgetUsd} · ${NO_AI ? "no AI (no key or --no-ai)" : CFG.model}`));
 const deep = NO_AI || args.has("--skip-deep") ? null : await deepReport().catch((e) => (say("❌", c.r(`deep report failed: ${e.message}`)), null));
@@ -175,7 +117,7 @@ if (!NO_AI) {
     const batch = short.slice(i, i + SCORE.batch);
     const reserve = worstCase({ inputTokens: 2500 + batch.length * 200, maxOutputTokens: SCORE.maxOutputTokens });
     if (reserve > budgetLeft()) { say("⏸", c.y(`budget stop: next batch worst case $${reserve.toFixed(2)} > $${budgetLeft().toFixed(2)} left`)); break; }
-    try { kept.push(...(await score(batch))); } catch (e) { say("❌", c.r(`scoring failed: ${e.message}`)); }
+    try { kept.push(...(await scoreBatch(batch, { date: DATE, effort: SCORE.effort, maxOutputTokens: SCORE.maxOutputTokens }))); } catch (e) { say("❌", c.r(`scoring failed: ${e.message}`)); }
   }
 }
 const shortByUrl = new Map(short.map((x) => [normUrl(x.url), x]));
@@ -186,15 +128,8 @@ const ids = new Set(lib.resources.map((r) => r.id));
 for (const r of kept) {
   if (added.length >= MAX_NEW) break;
   if (!(await alive(r.url))) { say("⚠", c.y(`dead link dropped: ${r.url}`)); continue; }
-  let id = slug(r.title);
-  for (let n = 2; ids.has(id); n++) id = `${slug(r.title)}-${n}`;
-  ids.add(id);
   known.add(normUrl(r.url));
-  added.push({
-    id, title: clip(r.title, 120), url: r.url, publisher: clip(r.publisher || new URL(r.url).hostname, 60),
-    audience: r.audience.length ? [...new Set(r.audience)] : ["everyone"], type: r.type, level: r.level, pricing: r.pricing,
-    summary: clip(r.summary, 240), why: clip(r.why, 160), tags: r.tags.slice(0, 4).map(slug), added: DATE, score: r.score,
-  });
+  added.push(toEntry(r, ids, DATE));
 }
 say(added.length ? "✅" : "ℹ", `${added.length} new resources (of ${kept.length} scored ${MIN_SCORE}+)`);
 

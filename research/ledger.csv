@@ -4,3 +4,9 @@ date,step,response_id,model,window,input_tokens,cached_tokens,output_tokens,web_
 2026-12-09,deep-report,resp_0d344948895fb977006b19dc2d5c7487d0978bdb2ee8a632fc,gpt-6.2-astra,2h,38169,0,2773,6,0.3514
 2026-12-09,score,resp_0ca35ad291129a07006b19ddcb9d2087d09d11d1b64ec61799,gpt-6.2-astra,soonest,4389,0,4504,0,0.2153
 2026-12-09,score,resp_057678cbca7c8105006b19de07a51087d28aef715d292a0a72,gpt-6.2-astra,soonest,1752,0,2633,0,0.1193
+2026-12-09,backfill-engineers,resp_0607878178c5dfcc006b19dd0f35f087d1abb8b0806213cb24,gpt-6.2-astra,soonest,140514,4435,7714,18,1.5790
+2026-12-09,backfill-marketers,resp_0f8c5076cf57bd25006b19dd0f1ed487d193cf5df7cf3eee26,gpt-6.2-astra,soonest,114776,0,7752,16,1.3883
+2026-12-09,backfill-video,resp_0bd00aed06a9eb45006b19dd0f2b5887d1b6c36a79b4374d6f,gpt-6.2-astra,soonest,157536,4435,7614,21,1.7411
+2026-12-09,backfill-score,resp_0a975238afd2f3a0006b19de5dd9a487d1b0657b232d3ecee9,gpt-6.2-astra,soonest,3602,0,4536,0,0.2103
+2026-12-09,backfill-score,resp_0d61d1686c1c1ecc006b19dea656dc87d184270841ad9fa890,gpt-6.2-astra,soonest,3687,0,4456,0,0.2077
+2026-12-09,backfill-score,resp_0582744a463b3c49006b19deecd1f087d1908abef37eaca1cf,gpt-6.2-astra,soonest,3537,0,4343,0,0.2020
