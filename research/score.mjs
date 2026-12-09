@@ -50,12 +50,17 @@ ${JSON.stringify(batch.map((x) => ({ url: x.url, title: x.title, source: x.sourc
   return json.items || [];
 }
 
-/** True when the link answers (403/429 bot walls count as alive). */
-export async function alive(url) {
-  try {
-    const res = await fetch(url, { redirect: "follow", headers: { "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36" }, signal: AbortSignal.timeout(15000) });
-    return res.status < 400 || res.status === 403 || res.status === 429;
-  } catch { return false; }
+/** True when the link answers (403/429 bot walls count as alive). A network error or timeout is tried again before the link counts as dead. */
+export async function alive(url, { tries = 2, waitMs = 1500 } = {}) {
+  for (let i = 1; ; i++) {
+    try {
+      const res = await fetch(url, { redirect: "follow", headers: { "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36" }, signal: AbortSignal.timeout(15000) });
+      return res.status < 400 || res.status === 403 || res.status === 429;
+    } catch {
+      if (i >= tries) return false;
+      await new Promise((r) => setTimeout(r, waitMs));
+    }
+  }
 }
 
 export const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "resource";
