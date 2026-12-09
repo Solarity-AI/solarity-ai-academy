@@ -78,7 +78,8 @@ Then, after the report, a fenced code block tagged json holding an array of the 
   const text = outputText(resp);
   const m = text.match(/```json\s*([\s\S]*?)```/);
   let links = [];
-  try { links = m ? JSON.parse(m[1]) : []; } catch { links = []; }
+  if (!m) say("⚠", c.y("deep report: no json link block, so no links added from it"));
+  try { links = m ? JSON.parse(m[1]) : []; } catch (e) { say("⚠", c.y(`deep report: the link list is not valid JSON (${e.message}), so no links added from it`)); links = []; }
   const markdown = text.replace(/```json[\s\S]*?```/, "").trim();
   return { markdown, links, cost: k.usd };
 }

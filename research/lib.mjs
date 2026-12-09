@@ -109,12 +109,23 @@ export async function runBackground(body, { window = "soonest", maxWaitMin = 180
     resp = await openai("POST", "/responses", make("soonest"));
   }
   const end = Date.now() + maxWaitMin * 60000;
+  let misses = 0;
   while (["queued", "in_progress"].includes(resp.status) && Date.now() < end) {
     await sleep(pollSec * 1000);
-    resp = await openai("GET", `/responses/${resp.id}`);
+    try {
+      resp = await openai("GET", `/responses/${resp.id}`);
+      misses = 0;
+    } catch (e) {
+      // The paid job keeps running at OpenAI: a passing network or server error must not lose it.
+      if (!transient(e) || ++misses > 5) throw e;
+      say("⚠", c.y(`poll failed (${e.status || e.name}), trying again (${misses} of 5)`));
+    }
   }
   return { resp, window: used };
 }
+
+/** True for errors worth retrying: rate limits, server errors, timeouts and network drops. */
+export const transient = (e) => e?.status === 429 || e?.status >= 500 || ["TimeoutError", "AbortError", "TypeError"].includes(e?.name);
 
 /** Plain text of a Responses API result. */
 export function outputText(resp) {
