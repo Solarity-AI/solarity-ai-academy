@@ -1,0 +1,37 @@
+// Unit tests for the research engine's pure helpers: URL dedupe and the budget math behind the daily cap.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { normUrl, worstCase, costOf } from "./lib.mjs";
+
+test("normUrl drops scheme, www, tracking params, hash and trailing slash", () => {
+  assert.equal(normUrl("https://www.Example.com/a/?utm_source=x&id=1#frag"), "example.com/a?id=1");
+  assert.equal(normUrl("http://example.com/a"), normUrl("https://example.com/a/"));
+  assert.equal(normUrl("https://x.com/p?ref=hn&fbclid=1&gclid=2"), "x.com/p");
+});
+
+test("normUrl keeps meaningful query params and falls back for non-URLs", () => {
+  assert.equal(normUrl("https://youtube.com/watch?v=abc"), "youtube.com/watch?v=abc");
+  assert.equal(normUrl("  Not A URL "), "not a url");
+});
+
+test("worstCase prices tokens, the discount window and web searches", () => {
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} ≈ ${b}`);
+  near(worstCase({ inputTokens: 1e6, maxOutputTokens: 1e6 }), 48);
+  near(worstCase({ inputTokens: 1e6, maxOutputTokens: 1e6, maxSearches: 10, window: "2h" }), 33.7);
+  near(worstCase({ inputTokens: 1e6, maxOutputTokens: 0, window: "unknown-window" }), 8);
+});
+
+test("costOf counts cached input at the cached price and each web search", () => {
+  const resp = { usage: { input_tokens: 1000, input_tokens_details: { cached_tokens: 400 }, output_tokens: 500 }, output: [{ type: "web_search_call" }, { type: "message" }] };
+  const k = costOf(resp);
+  assert.deepEqual({ input: k.input, cached: k.cached, output: k.output, searches: k.searches }, { input: 1000, cached: 400, output: 500, searches: 1 });
+  assert.ok(Math.abs(k.usd - 0.03496) < 1e-9, String(k.usd));
+});
+
+test("a call never costs more than its worst-case reservation (the daily cap's invariant)", () => {
+  const resp = { usage: { input_tokens: 1000, input_tokens_details: { cached_tokens: 0 }, output_tokens: 500 }, output: [{ type: "web_search_call" }] };
+  for (const window of ["soonest", "2h", "8h"]) {
+    assert.ok(costOf(resp, window).usd <= worstCase({ inputTokens: 1000, maxOutputTokens: 500, maxSearches: 1, window }) + 1e-12, window);
+  }
+  assert.equal(costOf({}).usd, 0);
+});

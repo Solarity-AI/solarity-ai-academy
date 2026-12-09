@@ -1,0 +1,59 @@
+# Solarity AI Academy: guide for AI coding agents
+
+A free library of practical AI resources for software engineers, marketers and AI video creators.
+2 parts: a static site in `docs/` (GitHub Pages from `main` `/docs`, no build step) and a daily research engine in `research/` (Node 22+, no dependencies) that adds resources, writes the daily brief, the RSS feed and the README library list.
+
+## Commands
+
+Run from the repo root. Every command here was run as written.
+
+| Command | What it does | Cost |
+| --- | --- | --- |
+| `npm run check` | Validates the data, syntax-checks every script, runs the unit tests. Run it before every PR. | Free, ~1 s |
+| `node --test research/lib.test.mjs` | 1 test file (`npm test` runs them all) | Free |
+| `npm run validate` | Checks `docs/data/resources.json` and the roadmaps' resource links | Free |
+| `npm run serve` | Preview `docs/` at http://localhost:8770/ (another port: `PORT=8771 npm run serve`). Keeps running. | Free |
+| `npm run research:dry` | Collectors only, writes nothing (calls public APIs) | Free |
+| `node research/run.mjs --help` | All flags of the daily run (also `backfill.mjs --help`) | Free |
+| `node research/run.mjs` | The full daily run | Spends OpenAI credit, up to `DAILY_BUDGET_USD` ($5). Only when asked. |
+| `node research/backfill.mjs` | One-time deep-research backfill | Spends up to `--budget` ($30). Only when asked. |
+
+## Where things live
+
+| Path | What |
+| --- | --- |
+| `docs/index.html`, `docs/app.js` | Library page: role tabs, search, filters, cards |
+| `docs/roadmaps.html`, `docs/roadmaps.js` | 9 roadmaps (3 roles × 3 levels), progress saved in localStorage |
+| `docs/reports.html`, `docs/reports.js` | Daily briefs, rendered from Markdown |
+| `docs/styles.css` | The only stylesheet; tokens at the top. Follow `DESIGN.md`. |
+| `docs/data/resources.json` | The library. Hand edits are fine; the schema is in `scripts/validate.mjs`. |
+| `docs/data/roadmaps.json` | Roadmap steps; each step's `resources` must be library ids |
+| `research/run.mjs` | Daily pipeline: collectors → dedupe → scoring → link check → publish |
+| `research/lib.mjs` | OpenAI calls, the hard budget, URL dedupe (`normUrl`) |
+| `research/score.mjs`, `research/collectors.mjs`, `research/publish.mjs` | Scoring and entry building, sources, feed and README writer |
+| `research/*.test.mjs` | Unit tests (`node:test`, no dependencies) |
+| `.github/workflows/check.yml` | CI on PRs that touch `docs/data/`, `research/` or `scripts/` |
+| `.github/workflows/daily-research.yml` | Daily run (cron `0 10 * * *`); its bot opens and merges a `content:` PR |
+
+`docs/data/resources.json` is about 3,000 lines. Don't read it whole: find an entry with `grep -n '"id": "<id>"' docs/data/resources.json` and read only that range.
+
+## Don't edit by hand
+
+These are written by scripts; a hand edit is overwritten or corrupts the record.
+
+- `docs/feed.xml` and the README block between `<!-- LIBRARY:START -->` and `<!-- LIBRARY:END -->`: run `node research/publish.mjs` after changing the library.
+- `research/ledger.csv`: the append-only OpenAI cost ledger.
+- `docs/reports/*.md` and `docs/data/reports.json`: the daily briefs.
+- `research/backfill-*.json`: backfill output; apply it with `node research/backfill.mjs --apply <file>`.
+
+## Rules
+
+- Library entries need: `id`, `title`, `url`, `publisher`, `audience`, `type`, `level`, `pricing`, `summary`, `why`, `tags`, `added`. Ids and URLs are unique.
+- Copy says "curated", never "verified" or "checked", and makes no claim the data can't back.
+- The OpenAI key comes from `OPENAI_API_KEY` or a key file outside the repo. Never read, print or commit it.
+- Brand: write the name as **Solarity AI**; follow `DESIGN.md` for colors, type and the sun mark.
+
+## Ship
+
+- Branch `<type>/<issue>-<slug>` (`feat`, `fix`, `docs`, `content`); commit `<type>: <subject> (#<issue>)`; 1 PR per change with `Fixes #<issue>`.
+- `npm run check` passes locally; CI `check.yml` must pass before merge.

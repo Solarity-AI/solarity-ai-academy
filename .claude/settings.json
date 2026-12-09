@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(npm run check)",
+      "Bash(npm test)",
+      "Bash(npm run test)",
+      "Bash(npm run validate)",
+      "Bash(node --test)",
+      "Bash(node --test *)",
+      "Bash(node --check *)",
+      "Bash(node scripts/validate.mjs)",
+      "Bash(node scripts/check-syntax.mjs)",
+      "Bash(git status)",
+      "Bash(git status *)",
+      "Bash(git diff)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(git branch --show-current)",
+      "Bash(gh pr view *)",
+      "Bash(gh pr checks *)",
+      "Bash(gh pr list *)",
+      "Bash(gh issue view *)",
+      "Bash(gh issue list *)",
+      "Bash(gh run view *)",
+      "Bash(gh run list *)"
+    ],
+    "ask": [
+      "Bash(node research/run.mjs)",
+      "Bash(node research/run.mjs *)",
+      "Bash(node research/backfill.mjs)",
+      "Bash(node research/backfill.mjs *)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(~/.config/deep-research/**)",
+      "Read(./research/backfill-*.json)",
+      "Edit(./docs/feed.xml)",
+      "Edit(./research/ledger.csv)",
+      "Edit(./research/backfill-*.json)",
+      "Edit(./docs/reports/**)",
+      "Edit(./docs/data/reports.json)"
+    ]
+  }
+}

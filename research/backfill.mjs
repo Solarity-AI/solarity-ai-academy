@@ -11,6 +11,17 @@ import { scoreBatch, alive, toEntry } from "./score.mjs";
 import { publish } from "./publish.mjs";
 
 const argv = process.argv.slice(2);
+if (argv.includes("--help") || argv.includes("-h")) {
+  console.log(`One-time backfill: 1 deep-research pass per role, scoring and a link check → a saved shortlist.
+
+Usage:
+  node research/backfill.mjs [--budget 30] [--roles engineers,marketers,video]
+      spends OpenAI credit up to --budget USD (default 30); writes research/backfill-<date>.json
+  node research/backfill.mjs --apply research/backfill-<date>.json
+      free: adds the shortlist to docs/data/resources.json and republishes the feed and README
+  node research/backfill.mjs --help`);
+  process.exit(0);
+}
 const opt = (k, d) => (argv.includes(k) ? argv[argv.indexOf(k) + 1] : d);
 const DATE = today();
 const LIB = join(ROOT, "docs", "data", "resources.json");
