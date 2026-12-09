@@ -211,7 +211,7 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
 .done-box input { width: 22px; height: 22px; accent-color: var(--accent); cursor: pointer; }
 .done-box input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .step-head { border-radius: 10px; padding: 2px 8px 2px 0; }
-.step-head:hover { background: var(--surface); }
+.step-head:hover { background: var(--surface-2); }
 .step-head:hover .caret { color: var(--accent); }
 .step-head:active { background: var(--surface-2); }
 .step-head:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -362,7 +362,6 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
   .lead { font-size: 15px; line-height: 1.5; }
   .step-head { gap: 6px; }
   .step-head::before { min-width: 1.2em; }
-  .done-box { min-width: 40px; }
   .step-head .caret { padding: 6px 8px; font-size: 12px; }
   .steps h3 { font-size: 17px; line-height: 1.3; }
   .narrow .card > summary h2, .level summary h2 { font-size: 21px; }
@@ -374,3 +373,12 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
 .step-head h3 { margin: 0; }
 .progress { max-width: none; margin-bottom: var(--space-2); }
 .detail th { width: 140px; }
+
+/* Roadmaps: a clear level opener, a visible progress track, 44 px tick targets, a "Saved" note after each tick */
+.level > summary .toggle .closed, .level > summary .toggle .opened { display: inline-block; padding: 8px 14px; border: 1px solid var(--line-hover); border-radius: 10px; font-size: 15px; font-weight: 700; color: var(--link); }
+.level > summary:hover .toggle .closed, .level > summary:hover .toggle .opened { background: var(--surface-2); text-decoration: none; }
+.level[open] > summary .toggle .opened, .level:not([open]) > summary .toggle .closed { display: inline-block; }
+.progress { background: rgba(156, 116, 70, 0.35); }
+.done-box { min-width: 44px; min-height: 44px; }
+.toast { position: fixed; left: 50%; bottom: var(--space-3); transform: translateX(-50%); z-index: 10; padding: 10px 18px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 15px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }
+.toast[hidden] { display: none; }

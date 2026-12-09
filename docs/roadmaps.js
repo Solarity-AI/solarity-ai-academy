@@ -118,6 +118,11 @@
     card.querySelector(".count").textContent = `${pr.n} of ${pr.total} steps done`;
     card.querySelector(".progress span").style.width = `${pr.pct}%`;
     card.querySelector(".next-level")?.classList.toggle("ready", pr.n === pr.total);
+    const t = $("toast");
+    t.textContent = box.checked ? `✓ Saved · ${pr.n} of ${pr.total} steps done` : `Unticked · ${pr.n} of ${pr.total} steps done`;
+    t.hidden = false;
+    clearTimeout(t._h);
+    t._h = setTimeout(() => { t.hidden = true; }, 2400);
   });
 
   const getJson = (u) => fetch(u, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); });
