@@ -112,7 +112,7 @@
     .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
     .then((d) => {
       all = d.resources;
-      $("meta").textContent = `${all.length} hand-checked resources · updated ${d.updated}`;
+      $("meta").textContent = `${all.length} curated resources · updated ${d.updated}`;
       render();
     })
     .catch((e) => {

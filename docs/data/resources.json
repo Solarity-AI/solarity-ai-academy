@@ -4,71 +4,102 @@
     {
       "id": "anthropic-building-effective-agents",
       "title": "Building effective agents",
-      "url": "https://www.anthropic.com/engineering/building-effective-agents",
+      "url": "https://www.anthropic.com/research/building-effective-agents",
       "publisher": "Anthropic",
-      "audience": ["engineers"],
+      "audience": [
+        "engineers"
+      ],
       "type": "guide",
       "level": "intermediate",
       "pricing": "free",
       "summary": "When to use simple workflows versus autonomous agents, with the core patterns: prompt chaining, routing, parallelization, orchestrator-workers and evaluator loops.",
       "why": "Start simple and add agent autonomy only where it pays off; the patterns map directly to production code.",
-      "tags": ["agents", "architecture", "patterns"],
+      "tags": [
+        "agents",
+        "architecture",
+        "patterns"
+      ],
       "added": "2026-12-09"
     },
     {
       "id": "anthropic-context-engineering",
       "title": "Effective context engineering for AI agents",
-      "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
       "publisher": "Anthropic",
-      "audience": ["engineers"],
+      "audience": [
+        "engineers"
+      ],
       "type": "guide",
       "level": "advanced",
       "pricing": "free",
       "summary": "How to decide what goes into a model's context window: system prompts, tools, examples, memory and long-running task strategies.",
       "why": "Most agent failures are context failures; this is the playbook for fixing them.",
-      "tags": ["agents", "context", "prompting"],
+      "tags": [
+        "agents",
+        "context",
+        "prompting"
+      ],
       "added": "2026-12-09"
     },
     {
       "id": "claude-code-best-practices",
-      "title": "Claude Code: best practices for agentic coding",
-      "url": "https://www.anthropic.com/engineering/claude-code-best-practices",
+      "title": "Claude Code best practices",
+      "url": "https://code.claude.com/docs/en/best-practices",
       "publisher": "Anthropic",
-      "audience": ["engineers"],
+      "audience": [
+        "engineers"
+      ],
       "type": "guide",
       "level": "intermediate",
       "pricing": "free",
       "summary": "Practical workflows for coding with Claude Code: CLAUDE.md files, explore-plan-code-commit, test-driven loops and running parallel sessions.",
       "why": "Concrete habits that turn an AI coding agent from a toy into a daily driver.",
-      "tags": ["coding-agents", "claude-code", "workflow"],
+      "tags": [
+        "coding-agents",
+        "claude-code",
+        "workflow"
+      ],
       "added": "2026-12-09"
     },
     {
       "id": "claude-code-docs",
       "title": "Claude Code documentation",
-      "url": "https://docs.anthropic.com/en/docs/claude-code/overview",
+      "url": "https://code.claude.com/docs/en/overview",
       "publisher": "Anthropic",
-      "audience": ["engineers"],
+      "audience": [
+        "engineers"
+      ],
       "type": "docs",
       "level": "beginner",
       "pricing": "freemium",
       "summary": "Official docs for Claude Code: install, settings, hooks, MCP servers, subagents, skills and CI use.",
       "why": "The reference you keep open while setting up an AI coding agent for a real repo.",
-      "tags": ["coding-agents", "claude-code", "docs"],
+      "tags": [
+        "coding-agents",
+        "claude-code",
+        "docs"
+      ],
       "added": "2026-12-09"
     },
     {
       "id": "anthropic-prompt-engineering",
       "title": "Prompt engineering overview",
-      "url": "https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview",
       "publisher": "Anthropic",
-      "audience": ["engineers", "marketers", "everyone"],
+      "audience": [
+        "engineers",
+        "marketers",
+        "everyone"
+      ],
       "type": "docs",
       "level": "beginner",
       "pricing": "free",
       "summary": "Step-by-step techniques for better prompts: be clear and direct, give examples, let the model think, use XML tags and prefill.",
       "why": "The fastest way to get noticeably better answers from any model with zero new tools.",
-      "tags": ["prompting", "fundamentals"],
+      "tags": [
+        "prompting",
+        "fundamentals"
+      ],
       "added": "2026-12-09"
     },
     {
@@ -76,13 +107,20 @@
       "title": "Anthropic courses (GitHub)",
       "url": "https://github.com/anthropics/courses",
       "publisher": "Anthropic",
-      "audience": ["engineers", "everyone"],
+      "audience": [
+        "engineers",
+        "everyone"
+      ],
       "type": "course",
       "level": "beginner",
       "pricing": "free",
       "summary": "Free notebook courses on the API, prompt engineering, real-world prompting, prompt evaluations and tool use.",
       "why": "Hands-on exercises you can run in an afternoon, from first API call to tool use.",
-      "tags": ["prompting", "api", "tool-use"],
+      "tags": [
+        "prompting",
+        "api",
+        "tool-use"
+      ],
       "added": "2026-12-09"
     },
     {
@@ -90,13 +128,19 @@
       "title": "Model Context Protocol (MCP)",
       "url": "https://modelcontextprotocol.io/",
       "publisher": "MCP project",
-      "audience": ["engineers"],
+      "audience": [
+        "engineers"
+      ],
       "type": "docs",
       "level": "intermediate",
       "pricing": "free",
       "summary": "The open standard for connecting AI apps to tools and data: spec, SDKs, example servers and guides.",
       "why": "Build a tool once and use it from Claude, IDEs and other AI clients.",
-      "tags": ["mcp", "tools", "integrations"],
+      "tags": [
+        "mcp",
+        "tools",
+        "integrations"
+      ],
       "added": "2026-12-09"
     },
     {
@@ -104,27 +148,39 @@
       "title": "AGENTS.md",
       "url": "https://agents.md/",
       "publisher": "AGENTS.md community",
-      "audience": ["engineers"],
+      "audience": [
+        "engineers"
+      ],
       "type": "docs",
       "level": "beginner",
       "pricing": "free",
       "summary": "A simple open format for giving coding agents a project's build, test and style instructions in one file.",
       "why": "One file that makes every coding agent productive in your repo faster.",
-      "tags": ["coding-agents", "conventions"],
+      "tags": [
+        "coding-agents",
+        "conventions"
+      ],
       "added": "2026-12-09"
     },
     {
       "id": "openai-cookbook",
       "title": "OpenAI Cookbook",
-      "url": "https://cookbook.openai.com/",
+      "url": "https://developers.openai.com/cookbook",
       "publisher": "OpenAI",
-      "audience": ["engineers"],
+      "audience": [
+        "engineers"
+      ],
       "type": "guide",
       "level": "intermediate",
       "pricing": "free",
       "summary": "Runnable examples and guides for common tasks with the OpenAI API: RAG, evals, agents, structured outputs and more.",
       "why": "Copy-paste starting points for most LLM features you will build.",
-      "tags": ["api", "rag", "evals", "examples"],
+      "tags": [
+        "api",
+        "rag",
+        "evals",
+        "examples"
+      ],
       "added": "2026-12-09"
     },
     {
@@ -132,13 +188,20 @@
       "title": "Simon Willison's Weblog",
       "url": "https://simonwillison.net/",
       "publisher": "Simon Willison",
-      "audience": ["engineers", "everyone"],
+      "audience": [
+        "engineers",
+        "everyone"
+      ],
       "type": "newsletter",
       "level": "intermediate",
       "pricing": "free",
       "summary": "Near-daily hands-on notes on new models, tools, prompt injection and practical LLM use.",
       "why": "The most reliable signal for what actually changed in AI this week, tested by hand.",
-      "tags": ["news", "llm", "security"],
+      "tags": [
+        "news",
+        "llm",
+        "security"
+      ],
       "added": "2026-12-09"
     },
     {
@@ -146,13 +209,19 @@
       "title": "Neural Networks: Zero to Hero",
       "url": "https://karpathy.ai/zero-to-hero.html",
       "publisher": "Andrej Karpathy",
-      "audience": ["engineers"],
+      "audience": [
+        "engineers"
+      ],
       "type": "course",
       "level": "advanced",
       "pricing": "free",
       "summary": "A video course that builds neural networks and a GPT from scratch in code.",
       "why": "Understand how LLMs really work, which makes you better at using and debugging them.",
-      "tags": ["fundamentals", "deep-learning", "video"],
+      "tags": [
+        "fundamentals",
+        "deep-learning",
+        "video"
+      ],
       "added": "2026-12-09"
     },
     {
@@ -160,27 +229,40 @@
       "title": "Hugging Face Learn",
       "url": "https://huggingface.co/learn",
       "publisher": "Hugging Face",
-      "audience": ["engineers"],
+      "audience": [
+        "engineers"
+      ],
       "type": "course",
       "level": "intermediate",
       "pricing": "free",
       "summary": "Free courses on LLMs, agents, diffusion models, computer vision and more, using open models.",
       "why": "The best free path into open-source models and running AI yourself.",
-      "tags": ["open-source", "agents", "llm"],
+      "tags": [
+        "open-source",
+        "agents",
+        "llm"
+      ],
       "added": "2026-12-09"
     },
     {
       "id": "deeplearning-ai-short-courses",
-      "title": "DeepLearning.AI short courses",
-      "url": "https://www.deeplearning.ai/short-courses/",
+      "title": "DeepLearning.AI courses",
+      "url": "https://www.deeplearning.ai/courses",
       "publisher": "DeepLearning.AI",
-      "audience": ["engineers", "everyone"],
+      "audience": [
+        "engineers",
+        "everyone"
+      ],
       "type": "course",
       "level": "beginner",
       "pricing": "free",
       "summary": "One-hour courses, often made with the AI labs, on agents, RAG, evals, MCP and prompting.",
       "why": "Short, focused lessons you can finish in a lunch break.",
-      "tags": ["agents", "rag", "courses"],
+      "tags": [
+        "agents",
+        "rag",
+        "courses"
+      ],
       "added": "2026-12-09"
     },
     {
@@ -188,13 +270,19 @@
       "title": "Gemini API prompt design strategies",
       "url": "https://ai.google.dev/gemini-api/docs/prompting-strategies",
       "publisher": "Google",
-      "audience": ["engineers", "marketers"],
+      "audience": [
+        "engineers",
+        "marketers"
+      ],
       "type": "docs",
       "level": "beginner",
       "pricing": "free",
       "summary": "Google's guide to writing prompts for Gemini: instructions, examples, context and output formats.",
       "why": "Useful cross-check: what works across model vendors, not only one.",
-      "tags": ["prompting", "gemini"],
+      "tags": [
+        "prompting",
+        "gemini"
+      ],
       "added": "2026-12-09"
     },
     {
@@ -202,13 +290,18 @@
       "title": "SWE-bench",
       "url": "https://www.swebench.com/",
       "publisher": "SWE-bench team",
-      "audience": ["engineers"],
+      "audience": [
+        "engineers"
+      ],
       "type": "benchmark",
       "level": "intermediate",
       "pricing": "free",
       "summary": "A benchmark of real GitHub issues that measures how well models and agents fix real code.",
       "why": "A grounded way to compare coding models instead of trusting marketing claims.",
-      "tags": ["benchmarks", "coding-agents"],
+      "tags": [
+        "benchmarks",
+        "coding-agents"
+      ],
       "added": "2026-12-09"
     },
     {
@@ -216,27 +309,40 @@
       "title": "LMArena (Arena)",
       "url": "https://arena.ai/",
       "publisher": "LMArena",
-      "audience": ["engineers", "marketers", "video", "everyone"],
+      "audience": [
+        "engineers",
+        "marketers",
+        "video",
+        "everyone"
+      ],
       "type": "benchmark",
       "level": "beginner",
       "pricing": "free",
       "summary": "Crowd-voted leaderboards that rank models for text, coding, vision, image and video by blind comparison.",
       "why": "Quick check of which model is strongest for your task today.",
-      "tags": ["benchmarks", "model-choice"],
+      "tags": [
+        "benchmarks",
+        "model-choice"
+      ],
       "added": "2026-12-09"
     },
     {
       "id": "google-search-ai-features",
-      "title": "AI features and your website",
-      "url": "https://developers.google.com/search/docs/appearance/ai-features",
+      "title": "Google Search guide to AI features",
+      "url": "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide",
       "publisher": "Google Search Central",
-      "audience": ["marketers"],
+      "audience": [
+        "marketers"
+      ],
       "type": "docs",
       "level": "beginner",
       "pricing": "free",
       "summary": "Google's official guidance on how AI Overviews and AI Mode use web content and how sites can appear in them.",
       "why": "Primary-source rules for SEO in the age of AI answers, without the guesswork.",
-      "tags": ["seo", "ai-search"],
+      "tags": [
+        "seo",
+        "ai-search"
+      ],
       "added": "2026-12-09"
     },
     {
@@ -244,13 +350,19 @@
       "title": "Marketing AI Institute",
       "url": "https://www.marketingaiinstitute.com/",
       "publisher": "Marketing AI Institute",
-      "audience": ["marketers"],
+      "audience": [
+        "marketers"
+      ],
       "type": "newsletter",
       "level": "beginner",
       "pricing": "freemium",
       "summary": "Articles, a weekly podcast and courses on applying AI to marketing teams and workflows.",
       "why": "Marketing-specific use cases and team adoption advice in one place.",
-      "tags": ["marketing", "strategy", "podcast"],
+      "tags": [
+        "marketing",
+        "strategy",
+        "podcast"
+      ],
       "added": "2026-12-09"
     },
     {
@@ -258,13 +370,19 @@
       "title": "One Useful Thing",
       "url": "https://www.oneusefulthing.org/",
       "publisher": "Ethan Mollick",
-      "audience": ["marketers", "everyone"],
+      "audience": [
+        "marketers",
+        "everyone"
+      ],
       "type": "newsletter",
       "level": "beginner",
       "pricing": "free",
       "summary": "Research-backed essays on how to actually use AI for work, teaching and creative tasks.",
       "why": "Clear, practical thinking on where AI helps most in knowledge work.",
-      "tags": ["productivity", "strategy"],
+      "tags": [
+        "productivity",
+        "strategy"
+      ],
       "added": "2026-12-09"
     },
     {
@@ -272,13 +390,19 @@
       "title": "OpenAI Academy",
       "url": "https://academy.openai.com/",
       "publisher": "OpenAI",
-      "audience": ["marketers", "everyone"],
+      "audience": [
+        "marketers",
+        "everyone"
+      ],
       "type": "course",
       "level": "beginner",
       "pricing": "free",
       "summary": "Free workshops and videos on using ChatGPT and AI tools for everyday work.",
       "why": "A structured, free starting point for non-engineers.",
-      "tags": ["chatgpt", "fundamentals"],
+      "tags": [
+        "chatgpt",
+        "fundamentals"
+      ],
       "added": "2026-12-09"
     },
     {
@@ -286,13 +410,19 @@
       "title": "Google AI Essentials",
       "url": "https://grow.google/ai-essentials/",
       "publisher": "Google",
-      "audience": ["marketers", "everyone"],
+      "audience": [
+        "marketers",
+        "everyone"
+      ],
       "type": "course",
       "level": "beginner",
       "pricing": "paid",
       "summary": "A short self-paced course with a certificate on using generative AI tools at work.",
       "why": "A recognized certificate for teams that need a common AI baseline.",
-      "tags": ["fundamentals", "certificate"],
+      "tags": [
+        "fundamentals",
+        "certificate"
+      ],
       "added": "2026-12-09"
     },
     {
@@ -300,13 +430,20 @@
       "title": "Canva Magic Studio",
       "url": "https://www.canva.com/magic/",
       "publisher": "Canva",
-      "audience": ["marketers", "video"],
+      "audience": [
+        "marketers",
+        "video"
+      ],
       "type": "tool",
       "level": "beginner",
       "pricing": "freemium",
       "summary": "AI features inside Canva for generating, resizing, editing and translating designs and short videos.",
       "why": "Turns one campaign asset into many sizes and languages in minutes.",
-      "tags": ["design", "content", "social"],
+      "tags": [
+        "design",
+        "content",
+        "social"
+      ],
       "added": "2026-12-09"
     },
     {
@@ -314,55 +451,58 @@
       "title": "Veo",
       "url": "https://deepmind.google/models/veo/",
       "publisher": "Google DeepMind",
-      "audience": ["video", "marketers"],
+      "audience": [
+        "video",
+        "marketers"
+      ],
       "type": "tool",
       "level": "beginner",
       "pricing": "paid",
       "summary": "Google's video generation model with native audio, available in the Gemini app, Flow and the API.",
       "why": "One of the strongest text-to-video models for ads and social clips.",
-      "tags": ["text-to-video", "audio"],
+      "tags": [
+        "text-to-video",
+        "audio"
+      ],
       "added": "2026-12-09"
     },
     {
       "id": "veo-prompt-guide",
       "title": "Veo prompt guide",
-      "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/video/video-gen-prompt-guide",
+      "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/video/video-gen-prompt-guide",
       "publisher": "Google Cloud",
-      "audience": ["video"],
+      "audience": [
+        "video"
+      ],
       "type": "guide",
       "level": "intermediate",
       "pricing": "free",
       "summary": "How to write video prompts: subject, action, style, camera motion, composition, ambiance and audio.",
       "why": "A reusable prompt structure that also works well for other video models.",
-      "tags": ["text-to-video", "prompting"],
-      "added": "2026-12-09"
-    },
-    {
-      "id": "openai-sora",
-      "title": "Sora",
-      "url": "https://openai.com/sora/",
-      "publisher": "OpenAI",
-      "audience": ["video"],
-      "type": "tool",
-      "level": "beginner",
-      "pricing": "paid",
-      "summary": "OpenAI's text-to-video and image-to-video generator.",
-      "why": "A top option to compare against Veo and Kling for each shot.",
-      "tags": ["text-to-video"],
+      "tags": [
+        "text-to-video",
+        "prompting"
+      ],
       "added": "2026-12-09"
     },
     {
       "id": "runway",
       "title": "Runway",
-      "url": "https://runwayml.com/",
+      "url": "https://runway.com/",
       "publisher": "Runway",
-      "audience": ["video", "marketers"],
+      "audience": [
+        "video",
+        "marketers"
+      ],
       "type": "tool",
       "level": "intermediate",
       "pricing": "freemium",
       "summary": "AI video generation and editing suite with image-to-video, video-to-video and camera controls.",
       "why": "Strong control tools for editing and extending generated footage.",
-      "tags": ["text-to-video", "editing"],
+      "tags": [
+        "text-to-video",
+        "editing"
+      ],
       "added": "2026-12-09"
     },
     {
@@ -370,55 +510,78 @@
       "title": "Runway Academy",
       "url": "https://academy.runwayml.com/",
       "publisher": "Runway",
-      "audience": ["video"],
+      "audience": [
+        "video"
+      ],
       "type": "course",
       "level": "beginner",
       "pricing": "free",
       "summary": "Free tutorials on Runway's tools and on AI filmmaking techniques.",
       "why": "Learn shot-by-shot workflows from the tool's own team.",
-      "tags": ["tutorials", "filmmaking"],
+      "tags": [
+        "tutorials",
+        "filmmaking"
+      ],
       "added": "2026-12-09"
     },
     {
       "id": "kling-ai",
       "title": "Kling AI",
-      "url": "https://klingai.com/",
+      "url": "https://kling.ai/",
       "publisher": "Kuaishou",
-      "audience": ["video"],
+      "audience": [
+        "video"
+      ],
       "type": "tool",
       "level": "beginner",
       "pricing": "freemium",
       "summary": "Text-to-video and image-to-video generator known for realistic motion.",
-      "why": "Often the best value per generated second for social clips.",
-      "tags": ["text-to-video", "image-to-video"],
+      "why": "Strong motion quality for social clips at a low price per second.",
+      "tags": [
+        "text-to-video",
+        "image-to-video"
+      ],
       "added": "2026-12-09"
     },
     {
       "id": "luma-dream-machine",
       "title": "Luma Dream Machine",
-      "url": "https://lumalabs.ai/dream-machine",
+      "url": "https://lumalabs.ai/",
       "publisher": "Luma AI",
-      "audience": ["video"],
+      "audience": [
+        "video"
+      ],
       "type": "tool",
       "level": "beginner",
       "pricing": "freemium",
       "summary": "Video and image generation with keyframes, camera moves and scene extension.",
       "why": "Fast iteration on ideas and storyboards.",
-      "tags": ["text-to-video", "storyboard"],
+      "tags": [
+        "text-to-video",
+        "storyboard"
+      ],
       "added": "2026-12-09"
     },
     {
       "id": "elevenlabs-docs",
       "title": "ElevenLabs documentation",
-      "url": "https://elevenlabs.io/docs",
+      "url": "https://elevenlabs.io/docs/overview/intro",
       "publisher": "ElevenLabs",
-      "audience": ["video", "engineers", "marketers"],
+      "audience": [
+        "video",
+        "engineers",
+        "marketers"
+      ],
       "type": "docs",
       "level": "beginner",
       "pricing": "freemium",
       "summary": "Docs for AI voiceover, voice cloning, dubbing, sound effects and conversational voice agents.",
       "why": "The voice layer for videos, ads and voice agents, usable from UI or API.",
-      "tags": ["voice", "audio", "dubbing"],
+      "tags": [
+        "voice",
+        "audio",
+        "dubbing"
+      ],
       "added": "2026-12-09"
     },
     {
@@ -426,13 +589,19 @@
       "title": "HeyGen",
       "url": "https://www.heygen.com/",
       "publisher": "HeyGen",
-      "audience": ["video", "marketers"],
+      "audience": [
+        "video",
+        "marketers"
+      ],
       "type": "tool",
       "level": "beginner",
       "pricing": "freemium",
       "summary": "AI avatar videos and video translation with lip sync.",
       "why": "Make spokesperson and localized videos without a camera crew.",
-      "tags": ["avatars", "translation"],
+      "tags": [
+        "avatars",
+        "translation"
+      ],
       "added": "2026-12-09"
     },
     {
@@ -440,13 +609,20 @@
       "title": "Midjourney documentation",
       "url": "https://docs.midjourney.com/hc/en-us",
       "publisher": "Midjourney",
-      "audience": ["video", "marketers"],
+      "audience": [
+        "video",
+        "marketers"
+      ],
       "type": "docs",
       "level": "beginner",
       "pricing": "paid",
       "summary": "Official guides for Midjourney prompts, parameters, style references and video.",
       "why": "Consistent key frames and style references before you animate them.",
-      "tags": ["image", "style", "prompting"],
+      "tags": [
+        "image",
+        "style",
+        "prompting"
+      ],
       "added": "2026-12-09"
     },
     {
@@ -454,13 +630,20 @@
       "title": "ComfyUI documentation",
       "url": "https://docs.comfy.org/",
       "publisher": "Comfy Org",
-      "audience": ["video", "engineers"],
+      "audience": [
+        "video",
+        "engineers"
+      ],
       "type": "docs",
       "level": "advanced",
       "pricing": "free",
       "summary": "Docs for ComfyUI, the node-based app for running open image and video models locally or in the cloud.",
       "why": "Full control and repeatable pipelines with open models, no per-clip fees.",
-      "tags": ["open-source", "workflows", "image-to-video"],
+      "tags": [
+        "open-source",
+        "workflows",
+        "image-to-video"
+      ],
       "added": "2026-12-09"
     },
     {
@@ -468,27 +651,39 @@
       "title": "Suno",
       "url": "https://suno.com/",
       "publisher": "Suno",
-      "audience": ["video", "marketers"],
+      "audience": [
+        "video",
+        "marketers"
+      ],
       "type": "tool",
       "level": "beginner",
       "pricing": "freemium",
       "summary": "AI music generation for songs and background tracks from a text prompt.",
       "why": "Custom soundtracks for videos and ads; check the license terms of your plan.",
-      "tags": ["music", "audio"],
+      "tags": [
+        "music",
+        "audio"
+      ],
       "added": "2026-12-09"
     },
     {
       "id": "latent-space",
       "title": "Latent Space",
-      "url": "https://www.latent.space/",
+      "url": "https://latent.space/",
       "publisher": "swyx and Alessio",
-      "audience": ["engineers"],
+      "audience": [
+        "engineers"
+      ],
       "type": "podcast",
       "level": "advanced",
       "pricing": "free",
       "summary": "Podcast and newsletter for AI engineers, with deep interviews with lab and tool builders.",
       "why": "Where AI engineering trends are named before they go mainstream.",
-      "tags": ["ai-engineering", "podcast", "news"],
+      "tags": [
+        "ai-engineering",
+        "podcast",
+        "news"
+      ],
       "added": "2026-12-09"
     },
     {
@@ -496,13 +691,19 @@
       "title": "Aider LLM leaderboards",
       "url": "https://aider.chat/docs/leaderboards/",
       "publisher": "Aider",
-      "audience": ["engineers"],
+      "audience": [
+        "engineers"
+      ],
       "type": "benchmark",
       "level": "intermediate",
       "pricing": "free",
       "summary": "Coding benchmark scores and costs for many models on real code-editing tasks.",
       "why": "Pick a coding model by both quality and cost per task.",
-      "tags": ["benchmarks", "coding-agents", "cost"],
+      "tags": [
+        "benchmarks",
+        "coding-agents",
+        "cost"
+      ],
       "added": "2026-12-09"
     }
   ]

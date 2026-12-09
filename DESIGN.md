@@ -26,5 +26,5 @@
 ## Patterns
 
 - Resource = collapsible card: closed shows title, publisher, type, why it matters and chips; open shows a details table and the "Open resource ↗" button.
-- Library page: audience tabs, search, type/level/price filters, sort, a count ("12 of 36 shown"), "Show more" paging, filter state in the address.
+- Library page: audience tabs, search, type/level/price filters, sort, a count ("12 of 35 shown"), "Show more" paging, filter state in the address.
 - Check widths: 360 px, 1536 px, 2560 px.
