@@ -1,0 +1,14 @@
+{
+  "name": "solarity-ai-academy",
+  "private": true,
+  "description": "Static site (docs/) plus a daily research engine (research/) for the Solarity AI Academy library. No dependencies.",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "check": "node scripts/validate.mjs && node scripts/check-syntax.mjs && node --test",
+    "test": "node --test",
+    "validate": "node scripts/validate.mjs",
+    "serve": "node scripts/serve.mjs",
+    "research:dry": "node research/run.mjs --no-ai --dry"
+  }
+}

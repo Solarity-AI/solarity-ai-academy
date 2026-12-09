@@ -11,6 +11,20 @@ import { publish } from "./publish.mjs";
 import { scoreBatch, alive, toEntry } from "./score.mjs";
 
 const args = new Set(process.argv.slice(2));
+if (args.has("--help") || args.has("-h")) {
+  console.log(`Daily research run: collectors + OpenAI deep research and scoring → new library entries, brief, feed.
+
+Usage: node research/run.mjs [flags]
+
+  (no flags)   full run; spends OpenAI credit up to DAILY_BUDGET_USD (default $5)
+  --skip-deep  no deep-research brief; still spends credit on scoring
+  --no-ai      free: collectors only, no OpenAI calls (also when no API key is set)
+  --dry        write nothing (combine with --no-ai for a free, read-only check)
+  --help, -h   show this help
+
+Env: OPENAI_API_KEY (or the local key file), DAILY_BUDGET_USD, OPENAI_MODEL, DEEP_WINDOW, GITHUB_TOKEN, YOUTUBE_API_KEY.`);
+  process.exit(0);
+}
 const DRY = args.has("--dry");
 const NO_AI = args.has("--no-ai") || !apiKey();
 const DATE = today();

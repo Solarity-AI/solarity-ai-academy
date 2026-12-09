@@ -76,7 +76,7 @@ Each resource has: title, link, publisher, audience, type, level, price, a 1-lin
 Open a [resource suggestion](https://github.com/Solarity-AI/solarity-ai-academy/issues/new?template=suggest-resource.yml) or send a pull request that adds 1 entry to `docs/data/resources.json`, then run:
 
 ```bash
-node scripts/validate.mjs
+npm run check
 ```
 
 ## How it works
@@ -113,9 +113,14 @@ node research/run.mjs --no-ai --dry  # collectors only, writes nothing
 
 ## Run locally
 
+No install needed (Node 22+).
+
 ```bash
-npx serve docs
+npm run serve    # preview at http://localhost:8770/
+npm run check    # data, syntax and unit tests: what CI runs
 ```
+
+AI coding agents: start with [AGENTS.md](AGENTS.md).
 
 ## License
 
