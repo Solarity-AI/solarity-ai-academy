@@ -1,0 +1,25 @@
+name: Check data
+
+on:
+  pull_request:
+    paths:
+      - "docs/data/**"
+      - "research/**"
+      - "scripts/**"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate library and roadmaps
+        run: node scripts/validate.mjs
+      - name: Syntax-check scripts
+        run: for f in research/*.mjs scripts/*.mjs docs/*.js; do node --check "$f"; done

@@ -1,0 +1,59 @@
+name: Daily research
+
+# 10:00 UTC = 04:00 Dallas in winter (05:00 in summer). The deep-research report uses the discounted
+# 2-hour window, so the new brief and resources are live by about 06:00 Dallas.
+on:
+  schedule:
+    - cron: "0 10 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  pages: write
+
+concurrency:
+  group: daily-research
+  cancel-in-progress: false
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Research, score and publish (hard cap from DAILY_BUDGET_USD)
+        id: run
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+          DAILY_BUDGET_USD: ${{ vars.DAILY_BUDGET_USD || '5' }}
+        run: node research/run.mjs
+
+      - name: Validate library
+        run: node scripts/validate.mjs
+
+      - name: Open and merge the daily pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then echo "No changes today."; exit 0; fi
+          day=$(TZ=America/Chicago date +%F)
+          branch="bot/daily-$day-${{ github.run_id }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add -A
+          git commit -m "content: daily research $day (+${{ steps.run.outputs.added }} resources, \$${{ steps.run.outputs.cost }})"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" \
+            --title "Daily research $day: +${{ steps.run.outputs.added }} resources" \
+            --body "Automated daily research run. Validator passed. Cost \$${{ steps.run.outputs.cost }} of the \$${DAILY_BUDGET_USD:-5} daily budget. Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          gh pr merge "$branch" --squash --delete-branch
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" >/dev/null || echo "Pages rebuild request skipped."

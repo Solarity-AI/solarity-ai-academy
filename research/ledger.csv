@@ -1,0 +1,3 @@
+date,step,response_id,model,window,input_tokens,cached_tokens,output_tokens,web_searches,cost_usd
+2026-12-09,score,resp_06564b440831d390006b19da4d2be887d1a2cce098d622a8d0,gpt-6.2-astra,soonest,3656,0,4521,0,0.2101
+2026-12-09,score,resp_0f1fb4248ff0f496006b19da99fd2487d1bde73a72bc5d514d,gpt-6.2-astra,soonest,968,0,1139,0,0.0533

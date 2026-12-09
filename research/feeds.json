@@ -1,0 +1,57 @@
+[
+  {
+    "name": "openai",
+    "url": "https://openai.com/news/rss.xml",
+    "weight": 90
+  },
+  {
+    "name": "google-ai",
+    "url": "https://blog.google/technology/ai/rss/",
+    "weight": 80
+  },
+  {
+    "name": "deepmind",
+    "url": "https://deepmind.google/blog/rss.xml",
+    "weight": 80
+  },
+  {
+    "name": "huggingface",
+    "url": "https://huggingface.co/blog/feed.xml",
+    "weight": 70
+  },
+  {
+    "name": "github-ai",
+    "url": "https://github.blog/ai-and-ml/feed/",
+    "weight": 70
+  },
+  {
+    "name": "simonwillison",
+    "url": "https://simonwillison.net/atom/everything/",
+    "weight": 80
+  },
+  {
+    "name": "latent-space",
+    "url": "https://www.latent.space/feed",
+    "weight": 70
+  },
+  {
+    "name": "one-useful-thing",
+    "url": "https://www.oneusefulthing.org/feed",
+    "weight": 70
+  },
+  {
+    "name": "marketing-ai-institute",
+    "url": "https://www.marketingaiinstitute.com/blog/rss.xml",
+    "weight": 60
+  },
+  {
+    "name": "elevenlabs",
+    "url": "https://elevenlabs.io/blog/rss.xml",
+    "weight": 60
+  },
+  {
+    "name": "hubspot-marketing",
+    "url": "https://blog.hubspot.com/marketing/rss.xml",
+    "weight": 40
+  }
+]

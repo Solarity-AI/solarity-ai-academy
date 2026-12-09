@@ -1,0 +1,54 @@
+// Regenerates docs/feed.xml (RSS 2.0, newest 50) and the README library section from docs/data/resources.json.
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { ROOT } from "./lib.mjs";
+
+const SITE = "https://solarity-ai.github.io/solarity-ai-academy/";
+const AUD = { engineers: "Software engineers", marketers: "Marketers", video: "AI video creators" };
+const x = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[ch]);
+const md = (s) => String(s).replace(/\|/g, "\\|");
+
+export function publish() {
+  const lib = JSON.parse(readFileSync(join(ROOT, "docs", "data", "resources.json"), "utf8"));
+  const newest = [...lib.resources].sort((a, b) => b.added.localeCompare(a.added) || a.title.localeCompare(b.title));
+
+  const items = newest.slice(0, 50).map((r) => `    <item>
+      <title>${x(r.title)}</title>
+      <link>${x(r.url)}</link>
+      <guid isPermaLink="false">${x(r.id)}</guid>
+      <pubDate>${new Date(`${r.added}T12:00:00Z`).toUTCString()}</pubDate>
+      <category>${x(r.audience.join(", "))}</category>
+      <description>${x(`${r.why} — ${r.summary}`)}</description>
+    </item>`).join("\n");
+  writeFileSync(join(ROOT, "docs", "feed.xml"), `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Solarity AI Academy</title>
+    <link>${SITE}</link>
+    <description>The most practical AI resources for software engineers, marketers and AI video creators.</description>
+    <language>en</language>
+    <lastBuildDate>${new Date(`${lib.updated}T12:00:00Z`).toUTCString()}</lastBuildDate>
+${items}
+  </channel>
+</rss>
+`);
+
+  const sections = Object.entries(AUD).map(([k, label]) => {
+    const rows = newest.filter((r) => r.audience.includes(k) || r.audience.includes("everyone")).slice(0, 10)
+      .map((r) => `| [${md(r.title)}](${r.url}) | ${md(r.why)} | ${r.added} |`).join("\n");
+    return `### ${label}\n\n| Resource | Why it matters | Added |\n| --- | --- | --- |\n${rows}`;
+  }).join("\n\n");
+  const block = `<!-- LIBRARY:START -->\n## Newest resources\n\n${lib.resources.length} resources in the library · updated ${lib.updated} · [browse all](${SITE}) · [RSS](${SITE}feed.xml)\n\n${sections}\n<!-- LIBRARY:END -->`;
+  const readmeFile = join(ROOT, "README.md");
+  const readme = readFileSync(readmeFile, "utf8");
+  const next = /<!-- LIBRARY:START -->[\s\S]*<!-- LIBRARY:END -->/.test(readme)
+    ? readme.replace(/<!-- LIBRARY:START -->[\s\S]*<!-- LIBRARY:END -->/, block)
+    : readme.replace("## Suggest a resource", `${block}\n\n## Suggest a resource`);
+  writeFileSync(readmeFile, next);
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  publish();
+  console.log("✅ feed.xml and README library section updated");
+}
