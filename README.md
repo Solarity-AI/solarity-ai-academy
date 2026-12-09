@@ -23,52 +23,52 @@ Each resource has: title, link, publisher, audience, type, level, price, a 1-lin
 <!-- LIBRARY:START -->
 ## Newest resources
 
-48 resources in the library · updated 2026-12-09 · [browse all](https://solarity-ai.github.io/solarity-ai-academy/) · [RSS](https://solarity-ai.github.io/solarity-ai-academy/feed.xml)
+144 resources in the library · updated 2026-12-09 · [browse all](https://solarity-ai.github.io/solarity-ai-academy/) · [RSS](https://solarity-ai.github.io/solarity-ai-academy/feed.xml)
 
 ### Software engineers
 
 | Resource | Why it matters | Added |
 | --- | --- | --- |
+| [ACE-Step 1.5](https://github.com/ACE-Music/ACE-Step-1.5) | Replace a passage that misses a scene change without discarding the parts of the cue that already fit. | 2026-12-09 |
+| [Advanced Queries for the GA4 BigQuery Export](https://developers.google.com/analytics/bigquery/advanced-queries) | Adapt the product-pair query to identify cross-sell candidates from observed purchases rather than generated suggestions. | 2026-12-09 |
 | [AGENTS.md](https://agents.md/) | One file that makes every coding agent productive in your repo faster. | 2026-12-09 |
+| [AI Actions in the Content Management API](https://www.contentful.com/developers/docs/references/content-management-api/ai-actions/) | Invoke a consistent localization instruction on CMS entries instead of having editors paste each description into chat. | 2026-12-09 |
+| [AI Agent Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html) | Audit one agent’s tools for unnecessary privileges and add an approval gate where a mistaken action would be costly. | 2026-12-09 |
+| [AI Engineer Talks and Workshops](https://www.youtube.com/@aiDotEngineer) | Choose a workshop matching your stack and compare its context or feedback strategy with your own implementation. | 2026-12-09 |
+| [AI Hero Newsletter](https://www.aihero.dev/newsletter) | Try a planning or review technique on your next agent-assisted change without replacing your whole development workflow. | 2026-12-09 |
+| [AI SDK Quickstart for the Next.js App Router](https://ai-sdk.dev/docs/getting-started/nextjs-app-router) | Build a working chat UI and render tool results without inventing a client-server message format. | 2026-12-09 |
+| [AI That Works](https://boundaryml.com/podcast) | Follow a testing session to turn an observed model mistake into a check you can rerun. | 2026-12-09 |
 | [Aider LLM leaderboards](https://aider.chat/docs/leaderboards/) | Pick a coding model by both quality and cost per task. | 2026-12-09 |
-| [Anthropic courses (GitHub)](https://github.com/anthropics/courses) | Hands-on exercises you can run in an afternoon, from first API call to tool use. | 2026-12-09 |
-| [Building effective agents](https://www.anthropic.com/research/building-effective-agents) | Start simple and add agent autonomy only where it pays off; the patterns map directly to production code. | 2026-12-09 |
-| [Claude Code best practices](https://code.claude.com/docs/en/best-practices) | Concrete habits that turn an AI coding agent from a toy into a daily driver. | 2026-12-09 |
-| [Claude Code documentation](https://code.claude.com/docs/en/overview) | The reference you keep open while setting up an AI coding agent for a real repo. | 2026-12-09 |
-| [Codex CLI 0.175.0 Release Notes](https://github.com/openai/codex/releases/tag/rust-v0.175.0) | Check existing scripts for removed commands before upgrading, and identify where cloud scripting fits. | 2026-12-09 |
-| [ComfyUI documentation](https://docs.comfy.org/) | Full control and repeatable pipelines with open models, no per-clip fees. | 2026-12-09 |
-| [DeepLearning.AI courses](https://www.deeplearning.ai/courses) | Short, focused lessons you can finish in a lunch break. | 2026-12-09 |
-| [Earshot: On-device speech to text](https://simonwillison.net/2026/Dec/8/earshot/) | Transcribe interview or voice-over audio without uploading the recording to a cloud service. | 2026-12-09 |
 
 ### Marketers
 
 | Resource | Why it matters | Added |
 | --- | --- | --- |
+| [Advanced Queries for the GA4 BigQuery Export](https://developers.google.com/analytics/bigquery/advanced-queries) | Adapt the product-pair query to identify cross-sell candidates from observed purchases rather than generated suggestions. | 2026-12-09 |
+| [AI Actions in the Content Management API](https://www.contentful.com/developers/docs/references/content-management-api/ai-actions/) | Invoke a consistent localization instruction on CMS entries instead of having editors paste each description into chat. | 2026-12-09 |
+| [AI for Marketing](https://academy.hubspot.com/courses/AI-for-Marketers) | Turn a brief into a prompt, then check the draft against the intended audience and campaign goal. | 2026-12-09 |
+| [AI Performance Report](https://www.bing.com/webmasters/help/ai-performance-9f8e7d6c) | Find cited pages and related queries while keeping citation counts distinct from visits or conversions. | 2026-12-09 |
+| [An Alt Decision Tree](https://www.w3.org/WAI/tutorials/images/decision-tree/) | Catch a common AI alt-text mistake: describing a linked image’s appearance when the reader needs its destination. | 2026-12-09 |
+| [Answer Engine Optimization](https://ahrefs.com/academy/aeo-course) | Compare mentions for buyer questions and identify a specific information gap before commissioning new content. | 2026-12-09 |
 | [Anthropic courses (GitHub)](https://github.com/anthropics/courses) | Hands-on exercises you can run in an afternoon, from first API call to tool use. | 2026-12-09 |
+| [Brand Validation in GenStudio](https://experienceleague.adobe.com/en/docs/genstudio-for-performance-marketing/user-guide/guidelines/brand-validation) | Use the failed guideline to request a specific correction instead of telling the creator a variant feels off-brand. | 2026-12-09 |
 | [Canva Magic Studio](https://www.canva.com/magic/) | Turns one campaign asset into many sizes and languages in minutes. | 2026-12-09 |
-| [DeepLearning.AI courses](https://www.deeplearning.ai/courses) | Short, focused lessons you can finish in a lunch break. | 2026-12-09 |
-| [Earshot: On-device speech to text](https://simonwillison.net/2026/Dec/8/earshot/) | Transcribe interview or voice-over audio without uploading the recording to a cloud service. | 2026-12-09 |
-| [ElevenLabs documentation](https://elevenlabs.io/docs/overview/intro) | The voice layer for videos, ads and voice agents, usable from UI or API. | 2026-12-09 |
-| [Gemini API prompt design strategies](https://ai.google.dev/gemini-api/docs/prompting-strategies) | Useful cross-check: what works across model vendors, not only one. | 2026-12-09 |
-| [Generative AI Data and Platform Properties in Search Console](https://developers.google.com/search/blog/2026/12/search-console-api-ai-platforms) | Adapt the sample request into a recurring visibility report instead of collecting figures by hand. | 2026-12-09 |
-| [Google AI Essentials](https://grow.google/ai-essentials/) | A recognized certificate for teams that need a common AI baseline. | 2026-12-09 |
-| [Google Search guide to AI features](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) | Primary-source rules for SEO in the age of AI answers, without the guesswork. | 2026-12-09 |
-| [HeyGen](https://www.heygen.com/) | Make spokesperson and localized videos without a camera crew. | 2026-12-09 |
+| [Content Taxonomy](https://iabtechlab.com/standards/content-taxonomy/) | Map a content classifier’s output to shared category IDs so buyers and publishers can interpret placement rules consistently. | 2026-12-09 |
 
 ### AI video creators
 
 | Resource | Why it matters | Added |
 | --- | --- | --- |
+| [ACE-Step 1.5](https://github.com/ACE-Music/ACE-Step-1.5) | Replace a passage that misses a scene change without discarding the parts of the cue that already fit. | 2026-12-09 |
+| [AI Filmmaking with Theoretically Media](https://www.youtube.com/channel/UC9Ryt3XOGYBoAJVsBHNGDzA) | Compare motion and editing controls in a worked example before paying to test a model yourself. | 2026-12-09 |
 | [Anthropic courses (GitHub)](https://github.com/anthropics/courses) | Hands-on exercises you can run in an afternoon, from first API call to tool use. | 2026-12-09 |
+| [C2PA Command-Line Tool](https://github.com/contentauth/c2patool) | Read the manifest from the delivered file to check whether the signed provenance record survived handoff. | 2026-12-09 |
+| [C2PA Rust SDK](https://github.com/contentauth/c2pa-rs) | Verify signed provenance at delivery while distinguishing integrity of the record from truth of the depicted claim. | 2026-12-09 |
 | [Canva Magic Studio](https://www.canva.com/magic/) | Turns one campaign asset into many sizes and languages in minutes. | 2026-12-09 |
 | [ComfyUI documentation](https://docs.comfy.org/) | Full control and repeatable pipelines with open models, no per-clip fees. | 2026-12-09 |
-| [DeepLearning.AI courses](https://www.deeplearning.ai/courses) | Short, focused lessons you can finish in a lunch break. | 2026-12-09 |
-| [Earshot: On-device speech to text](https://simonwillison.net/2026/Dec/8/earshot/) | Transcribe interview or voice-over audio without uploading the recording to a cloud service. | 2026-12-09 |
-| [ElevenLabs documentation](https://elevenlabs.io/docs/overview/intro) | The voice layer for videos, ads and voice agents, usable from UI or API. | 2026-12-09 |
-| [Google AI Essentials](https://grow.google/ai-essentials/) | A recognized certificate for teams that need a common AI baseline. | 2026-12-09 |
-| [HeyGen](https://www.heygen.com/) | Make spokesperson and localized videos without a camera crew. | 2026-12-09 |
-| [Kling AI](https://kling.ai/) | Strong motion quality for social clips at a low price per second. | 2026-12-09 |
-| [LMArena (Arena)](https://arena.ai/) | Quick check of which model is strongest for your task today. | 2026-12-09 |
+| [ComfyUI Workflow Hub](https://comfy.org/hub/workflows/) | Start from a working graph and identify its model dependencies before changing nodes for your footage. | 2026-12-09 |
+| [ComfyUI-LTXVideo Nodes and Example Workflows](https://github.com/Lightricks/ComfyUI-LTXVideo) | Supply pose, depth, edges or tracks to specify blocking that is hard to describe in words. | 2026-12-09 |
+| [Create a Video Experiment](https://support.google.com/google-ads/answer/10436762) | Test an AI-generated cut against the control without also changing the audience or bidding settings. | 2026-12-09 |
 <!-- LIBRARY:END -->
 
 ## Suggest a resource

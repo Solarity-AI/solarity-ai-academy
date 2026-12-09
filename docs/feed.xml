@@ -7,12 +7,100 @@
     <language>en</language>
     <lastBuildDate>Wed, 09 Dec 2026 12:00:00 GMT</lastBuildDate>
     <item>
+      <title>ACE-Step 1.5</title>
+      <link>https://github.com/ACE-Music/ACE-Step-1.5</link>
+      <guid isPermaLink="false">ace-step-1-5</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>video, engineers</category>
+      <description>Replace a passage that misses a scene change without discarding the parts of the cue that already fit. — Local music generation and selective regeneration for revising sections of a cue.</description>
+    </item>
+    <item>
+      <title>Advanced Queries for the GA4 BigQuery Export</title>
+      <link>https://developers.google.com/analytics/bigquery/advanced-queries</link>
+      <guid isPermaLink="false">advanced-queries-for-the-ga4-bigquery-export</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers, marketers</category>
+      <description>Adapt the product-pair query to identify cross-sell candidates from observed purchases rather than generated suggestions. — Worked SQL examples for analyzing event and ecommerce data in GA4 BigQuery exports.</description>
+    </item>
+    <item>
       <title>AGENTS.md</title>
       <link>https://agents.md/</link>
       <guid isPermaLink="false">agents-md</guid>
       <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
       <category>engineers</category>
       <description>One file that makes every coding agent productive in your repo faster. — A simple open format for giving coding agents a project&apos;s build, test and style instructions in one file.</description>
+    </item>
+    <item>
+      <title>AI Actions in the Content Management API</title>
+      <link>https://www.contentful.com/developers/docs/references/content-management-api/ai-actions/</link>
+      <guid isPermaLink="false">ai-actions-in-the-content-management-api</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers, marketers</category>
+      <description>Invoke a consistent localization instruction on CMS entries instead of having editors paste each description into chat. — API reference for reusable AI operations on Contentful content.</description>
+    </item>
+    <item>
+      <title>AI Agent Security Cheat Sheet</title>
+      <link>https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html</link>
+      <guid isPermaLink="false">ai-agent-security-cheat-sheet</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Audit one agent’s tools for unnecessary privileges and add an approval gate where a mistaken action would be costly. — A defensive checklist for agent permissions, untrusted inputs, and human approval of consequential actions.</description>
+    </item>
+    <item>
+      <title>AI Engineer Talks and Workshops</title>
+      <link>https://www.youtube.com/@aiDotEngineer</link>
+      <guid isPermaLink="false">ai-engineer-talks-and-workshops</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Choose a workshop matching your stack and compare its context or feedback strategy with your own implementation. — A video library of conference talks and workshops from practitioners building AI systems.</description>
+    </item>
+    <item>
+      <title>AI Filmmaking with Theoretically Media</title>
+      <link>https://www.youtube.com/channel/UC9Ryt3XOGYBoAJVsBHNGDzA</link>
+      <guid isPermaLink="false">ai-filmmaking-with-theoretically-media</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>video</category>
+      <description>Compare motion and editing controls in a worked example before paying to test a model yourself. — A YouTube channel demonstrating generative video models on individual shots.</description>
+    </item>
+    <item>
+      <title>AI for Marketing</title>
+      <link>https://academy.hubspot.com/courses/AI-for-Marketers</link>
+      <guid isPermaLink="false">ai-for-marketing</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <description>Turn a brief into a prompt, then check the draft against the intended audience and campaign goal. — An introductory course on using AI to draft and evaluate marketing content.</description>
+    </item>
+    <item>
+      <title>AI Hero Newsletter</title>
+      <link>https://www.aihero.dev/newsletter</link>
+      <guid isPermaLink="false">ai-hero-newsletter</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Try a planning or review technique on your next agent-assisted change without replacing your whole development workflow. — A developer newsletter on practical AI engineering and working with coding agents.</description>
+    </item>
+    <item>
+      <title>AI Performance Report</title>
+      <link>https://www.bing.com/webmasters/help/ai-performance-9f8e7d6c</link>
+      <guid isPermaLink="false">ai-performance-report</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <description>Find cited pages and related queries while keeping citation counts distinct from visits or conversions. — Reporting guidance for citations of site content in Microsoft AI experiences.</description>
+    </item>
+    <item>
+      <title>AI SDK Quickstart for the Next.js App Router</title>
+      <link>https://ai-sdk.dev/docs/getting-started/nextjs-app-router</link>
+      <guid isPermaLink="false">ai-sdk-quickstart-for-the-next-js-app-router</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Build a working chat UI and render tool results without inventing a client-server message format. — A Next.js walkthrough connecting a model-backed route to a streaming React chat interface.</description>
+    </item>
+    <item>
+      <title>AI That Works</title>
+      <link>https://boundaryml.com/podcast</link>
+      <guid isPermaLink="false">ai-that-works</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Follow a testing session to turn an observed model mistake into a check you can rerun. — A live engineering series that works through problems in AI application design, context, and testing.</description>
     </item>
     <item>
       <title>Aider LLM leaderboards</title>
@@ -23,6 +111,22 @@
       <description>Pick a coding model by both quality and cost per task. — Coding benchmark scores and costs for many models on real code-editing tasks.</description>
     </item>
     <item>
+      <title>An Alt Decision Tree</title>
+      <link>https://www.w3.org/WAI/tutorials/images/decision-tree/</link>
+      <guid isPermaLink="false">an-alt-decision-tree</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers, engineers</category>
+      <description>Catch a common AI alt-text mistake: describing a linked image’s appearance when the reader needs its destination. — A decision tree for choosing text alternatives based on an image’s purpose in context.</description>
+    </item>
+    <item>
+      <title>Answer Engine Optimization</title>
+      <link>https://ahrefs.com/academy/aeo-course</link>
+      <guid isPermaLink="false">answer-engine-optimization</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <description>Compare mentions for buyer questions and identify a specific information gap before commissioning new content. — A course on researching brand visibility in AI-generated answers.</description>
+    </item>
+    <item>
       <title>Anthropic courses (GitHub)</title>
       <link>https://github.com/anthropics/courses</link>
       <guid isPermaLink="false">anthropic-courses</guid>
@@ -31,12 +135,60 @@
       <description>Hands-on exercises you can run in an afternoon, from first API call to tool use. — Free notebook courses on the API, prompt engineering, real-world prompting, prompt evaluations and tool use.</description>
     </item>
     <item>
+      <title>Artificial Analysis Model Leaderboard</title>
+      <link>https://artificialanalysis.ai/leaderboards/models</link>
+      <guid isPermaLink="false">artificial-analysis-model-leaderboard</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Rule out models that miss your latency or budget constraints before spending time on workload-specific tests. — A comparative leaderboard covering model capability, price, and response speed.</description>
+    </item>
+    <item>
+      <title>Best Practices for Creating Agent Skills</title>
+      <link>https://agentskills.io/skill-creation/best-practices</link>
+      <guid isPermaLink="false">best-practices-for-creating-agent-skills</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Turn one trusted team procedure into a skill without loading its entire reference manual into every session. — Guidance on packaging reusable agent instructions and separating core steps from supporting material.</description>
+    </item>
+    <item>
+      <title>Best Practices for GitHub Copilot</title>
+      <link>https://docs.github.com/en/copilot/get-started/best-practices</link>
+      <guid isPermaLink="false">best-practices-for-github-copilot</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Try both modes on a real change and check the suggestion against the surrounding code before accepting it. — GitHub’s guide to choosing between inline suggestions and chat, supplying relevant context, and reviewing generated code.</description>
+    </item>
+    <item>
+      <title>Brand Validation in GenStudio</title>
+      <link>https://experienceleague.adobe.com/en/docs/genstudio-for-performance-marketing/user-guide/guidelines/brand-validation</link>
+      <guid isPermaLink="false">brand-validation-in-genstudio</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <description>Use the failed guideline to request a specific correction instead of telling the creator a variant feels off-brand. — Documentation for checking generated marketing assets against brand guidelines in GenStudio.</description>
+    </item>
+    <item>
       <title>Building effective agents</title>
       <link>https://www.anthropic.com/research/building-effective-agents</link>
       <guid isPermaLink="false">anthropic-building-effective-agents</guid>
       <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
       <category>engineers</category>
       <description>Start simple and add agent autonomy only where it pays off; the patterns map directly to production code. — When to use simple workflows versus autonomous agents, with the core patterns: prompt chaining, routing, parallelization, orchestrator-workers and evaluator loops.</description>
+    </item>
+    <item>
+      <title>C2PA Command-Line Tool</title>
+      <link>https://github.com/contentauth/c2patool</link>
+      <guid isPermaLink="false">c2pa-command-line-tool</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers, video</category>
+      <description>Read the manifest from the delivered file to check whether the signed provenance record survived handoff. — A command-line utility for adding signed provenance manifests to supported media and inspecting Content Credentials.</description>
+    </item>
+    <item>
+      <title>C2PA Rust SDK</title>
+      <link>https://github.com/contentauth/c2pa-rs</link>
+      <guid isPermaLink="false">c2pa-rust-sdk</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers, video</category>
+      <description>Verify signed provenance at delivery while distinguishing integrity of the record from truth of the depicted claim. — A Rust SDK for creating, reading and validating C2PA provenance manifests in media assets.</description>
     </item>
     <item>
       <title>Canva Magic Studio</title>
@@ -79,6 +231,70 @@
       <description>Full control and repeatable pipelines with open models, no per-clip fees. — Docs for ComfyUI, the node-based app for running open image and video models locally or in the cloud.</description>
     </item>
     <item>
+      <title>ComfyUI Workflow Hub</title>
+      <link>https://comfy.org/hub/workflows/</link>
+      <guid isPermaLink="false">comfyui-workflow-hub</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>video, engineers</category>
+      <description>Start from a working graph and identify its model dependencies before changing nodes for your footage. — A collection of inspectable workflow graphs for tasks including animation, motion transfer and outpainting.</description>
+    </item>
+    <item>
+      <title>ComfyUI-LTXVideo Nodes and Example Workflows</title>
+      <link>https://github.com/Lightricks/ComfyUI-LTXVideo</link>
+      <guid isPermaLink="false">comfyui-ltxvideo-nodes-and-example-workflows</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>video, engineers</category>
+      <description>Supply pose, depth, edges or tracks to specify blocking that is hard to describe in words. — ComfyUI integration for LTX video generation with example workflows and visual control inputs.</description>
+    </item>
+    <item>
+      <title>Content Taxonomy</title>
+      <link>https://iabtechlab.com/standards/content-taxonomy/</link>
+      <guid isPermaLink="false">content-taxonomy</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers, engineers</category>
+      <description>Map a content classifier’s output to shared category IDs so buyers and publishers can interpret placement rules consistently. — A standardized category vocabulary for describing content in the advertising ecosystem.</description>
+    </item>
+    <item>
+      <title>Create a Video Experiment</title>
+      <link>https://support.google.com/google-ads/answer/10436762</link>
+      <guid isPermaLink="false">create-a-video-experiment</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers, video</category>
+      <description>Test an AI-generated cut against the control without also changing the audience or bidding settings. — Setup guidance for comparing video campaign variants in Google Ads.</description>
+    </item>
+    <item>
+      <title>Create Videos from Text, Ingredients and Frames</title>
+      <link>https://support.google.com/flow/answer/16353334?hl=en</link>
+      <guid isPermaLink="false">create-videos-from-text-ingredients-and-frames</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>video, marketers</category>
+      <description>Use a reference when appearance matters and frame inputs when the shot needs a particular starting or ending composition. — Flow instructions for generating clips using text, reference assets or frames.</description>
+    </item>
+    <item>
+      <title>Creating Multi-Character Dialogues with Act-Two</title>
+      <link>https://help.runwayml.com/hc/en-us/articles/41748090660499-Creating-Multi-Character-Dialogues-with-Act-Two</link>
+      <guid isPermaLink="false">creating-multi-character-dialogues-with-act-two</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>video</category>
+      <description>Direct each speaker separately, then composite both performances into the same shot. — A worked method for building one dialogue scene from separate Act-Two performances and a shared moving background.</description>
+    </item>
+    <item>
+      <title>CS146S: The Modern Software Developer</title>
+      <link>https://themodernsoftware.dev/</link>
+      <guid isPermaLink="false">cs146s-the-modern-software-developer</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Use a published assignment to practice an agent-assisted workflow; the recommendation does not depend on a Fall 2026 edition. — A software engineering course on AI-assisted development across planning, implementation, testing, and review.</description>
+    </item>
+    <item>
+      <title>DaVinci Resolve Training</title>
+      <link>https://www.blackmagicdesign.com/products/davinciresolve/training</link>
+      <guid isPermaLink="false">davinci-resolve-training</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>video</category>
+      <description>Practice matching adjacent shots and mixing dialogue over music before applying those skills to generated footage. — Official editing, color and audio lessons with downloadable footage and project files.</description>
+    </item>
+    <item>
       <title>DeepLearning.AI courses</title>
       <link>https://www.deeplearning.ai/courses</link>
       <guid isPermaLink="false">deeplearning-ai-short-courses</guid>
@@ -87,12 +303,60 @@
       <description>Short, focused lessons you can finish in a lunch break. — One-hour courses, often made with the AI labs, on agents, RAG, evals, MCP and prompting.</description>
     </item>
     <item>
+      <title>Demystifying Evals for AI Agents</title>
+      <link>https://www.anthropic.com/research/demystifying-evals-for-ai-agents</link>
+      <guid isPermaLink="false">demystifying-evals-for-ai-agents</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Choose a metric that distinguishes succeeding once in several attempts from succeeding reliably on every attempt. — A guide to agent evaluation design, including graders, repeated trials, and the interpretation of success rates.</description>
+    </item>
+    <item>
+      <title>Directing Shots in Cinema Studio 4.0</title>
+      <link>https://higgsfield.ai/blog/cinema-studio-4.0-full-tutorial</link>
+      <guid isPermaLink="false">directing-shots-in-cinema-studio-4-0</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>video</category>
+      <description>Hold the scene constant while testing whether a lens or camera change delivers the look you want. — A Cinema Studio walkthrough comparing aperture, lighting and camera movement on the same scene.</description>
+    </item>
+    <item>
+      <title>Disclosing Altered or Synthetic Content on YouTube</title>
+      <link>https://support.google.com/youtube/answer/14328491?hl=en</link>
+      <guid isPermaLink="false">disclosing-altered-or-synthetic-content-on-youtube</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>video, marketers</category>
+      <description>Check the platform&apos;s examples before deciding whether a particular upload needs disclosure. — YouTube&apos;s upload guidance and examples for disclosing altered or synthetic content.</description>
+    </item>
+    <item>
+      <title>Document-Level Access Control in Azure AI Search</title>
+      <link>https://learn.microsoft.com/en-us/azure/search/search-document-level-access-overview</link>
+      <guid isPermaLink="false">document-level-access-control-in-azure-ai-search</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Choose a retrieval-time access check so restricted documents are excluded before passages enter a model prompt. — An overview of document-level authorization options for search applications built on Azure AI Search.</description>
+    </item>
+    <item>
+      <title>DSPy</title>
+      <link>https://github.com/stanfordnlp/dspy</link>
+      <guid isPermaLink="false">dspy</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Use labeled examples and a metric to test whether optimized instructions outperform your hand-tuned baseline. — An open-source Python framework for composing model calls and optimizing LLM programs against a task metric.</description>
+    </item>
+    <item>
       <title>Earshot: On-device speech to text</title>
       <link>https://simonwillison.net/2026/Dec/8/earshot/</link>
       <guid isPermaLink="false">earshot-on-device-speech-to-text</guid>
       <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
       <category>video, marketers, engineers</category>
       <description>Transcribe interview or voice-over audio without uploading the recording to a cloud service. — An introduction linking to Earshot, a speech-to-text tool that keeps transcription on the device.</description>
+    </item>
+    <item>
+      <title>Edit Like a Doc</title>
+      <link>https://help.descript.com/getting-started/edit-like-a-doc</link>
+      <guid isPermaLink="false">edit-like-a-doc</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <category>video, marketers</category>
+      <description>Restructure a spoken answer sentence by sentence without locating each cut on a waveform. — Introduces transcript-based editing, where deleting or moving words also edits the corresponding media.</description>
     </item>
     <item>
       <title>Effective context engineering for AI agents</title>
@@ -119,276 +383,28 @@
       <description>The voice layer for videos, ads and voice agents, usable from UI or API. — Docs for AI voiceover, voice cloning, dubbing, sound effects and conversational voice agents.</description>
     </item>
     <item>
-      <title>Gemini API prompt design strategies</title>
-      <link>https://ai.google.dev/gemini-api/docs/prompting-strategies</link>
-      <guid isPermaLink="false">gemini-prompting-strategies</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers, marketers</category>
-      <description>Useful cross-check: what works across model vendors, not only one. — Google&apos;s guide to writing prompts for Gemini: instructions, examples, context and output formats.</description>
-    </item>
-    <item>
-      <title>Generative AI Data and Platform Properties in Search Console</title>
-      <link>https://developers.google.com/search/blog/2026/12/search-console-api-ai-platforms</link>
-      <guid isPermaLink="false">generative-ai-data-and-platform-properties-in-search-console</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers, engineers</category>
-      <description>Adapt the sample request into a recurring visibility report instead of collecting figures by hand. — Search Console guide with a sample API request for reporting on AI-search visibility.</description>
-    </item>
-    <item>
-      <title>Google AI Essentials</title>
-      <link>https://grow.google/ai-essentials/</link>
-      <guid isPermaLink="false">google-ai-essentials</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers, everyone</category>
-      <description>A recognized certificate for teams that need a common AI baseline. — A short self-paced course with a certificate on using generative AI tools at work.</description>
-    </item>
-    <item>
-      <title>Google Search guide to AI features</title>
-      <link>https://developers.google.com/search/docs/fundamentals/ai-optimization-guide</link>
-      <guid isPermaLink="false">google-search-ai-features</guid>
+      <title>Email Marketing Benchmarks by Industry</title>
+      <link>https://www.klaviyo.com/products/email-marketing/benchmarks</link>
+      <guid isPermaLink="false">email-marketing-benchmarks-by-industry</guid>
       <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
       <category>marketers</category>
-      <description>Primary-source rules for SEO in the age of AI answers, without the guesswork. — Google&apos;s official guidance on how AI Overviews and AI Mode use web content and how sites can appear in them.</description>
+      <description>Compare like with like: a welcome flow is a poor baseline for judging the click rate of a one-off promotion. — Industry benchmarks for email campaigns and automated flows on Klaviyo.</description>
     </item>
     <item>
-      <title>HeyGen</title>
-      <link>https://www.heygen.com/</link>
-      <guid isPermaLink="false">heygen</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>video, marketers</category>
-      <description>Make spokesperson and localized videos without a camera crew. — AI avatar videos and video translation with lip sync.</description>
-    </item>
-    <item>
-      <title>Hugging Face Learn</title>
-      <link>https://huggingface.co/learn</link>
-      <guid isPermaLink="false">hugging-face-learn</guid>
+      <title>Evaluate a RAG System with Ragas</title>
+      <link>https://docs.ragas.io/en/stable/tutorials/rag/</link>
+      <guid isPermaLink="false">evaluate-a-rag-system-with-ragas</guid>
       <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
       <category>engineers</category>
-      <description>The best free path into open-source models and running AI yourself. — Free courses on LLMs, agents, diffusion models, computer vision and more, using open models.</description>
+      <description>Run the same cases before and after a retrieval change to find regressions that a few spot checks would miss. — A walkthrough for evaluating a retrieval-augmented system with sample questions and repeatable measurements.</description>
     </item>
     <item>
-      <title>Kling AI</title>
-      <link>https://kling.ai/</link>
-      <guid isPermaLink="false">kling-ai</guid>
+      <title>FFmpeg Audio and Video Filters Reference</title>
+      <link>https://ffmpeg.org/ffmpeg-filters.html</link>
+      <guid isPermaLink="false">ffmpeg-audio-and-video-filters-reference</guid>
       <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>video</category>
-      <description>Strong motion quality for social clips at a low price per second. — Text-to-video and image-to-video generator known for realistic motion.</description>
-    </item>
-    <item>
-      <title>Latent Space</title>
-      <link>https://latent.space/</link>
-      <guid isPermaLink="false">latent-space</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Where AI engineering trends are named before they go mainstream. — Podcast and newsletter for AI engineers, with deep interviews with lab and tool builders.</description>
-    </item>
-    <item>
-      <title>LMArena (Arena)</title>
-      <link>https://arena.ai/</link>
-      <guid isPermaLink="false">lmarena</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers, marketers, video, everyone</category>
-      <description>Quick check of which model is strongest for your task today. — Crowd-voted leaderboards that rank models for text, coding, vision, image and video by blind comparison.</description>
-    </item>
-    <item>
-      <title>Luma Dream Machine</title>
-      <link>https://lumalabs.ai/</link>
-      <guid isPermaLink="false">luma-dream-machine</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>video</category>
-      <description>Fast iteration on ideas and storyboards. — Video and image generation with keyframes, camera moves and scene extension.</description>
-    </item>
-    <item>
-      <title>Marketing AI Institute</title>
-      <link>https://www.marketingaiinstitute.com/</link>
-      <guid isPermaLink="false">marketing-ai-institute</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <description>Marketing-specific use cases and team adoption advice in one place. — Articles, a weekly podcast and courses on applying AI to marketing teams and workflows.</description>
-    </item>
-    <item>
-      <title>Midjourney documentation</title>
-      <link>https://docs.midjourney.com/hc/en-us</link>
-      <guid isPermaLink="false">midjourney-docs</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>video, marketers</category>
-      <description>Consistent key frames and style references before you animate them. — Official guides for Midjourney prompts, parameters, style references and video.</description>
-    </item>
-    <item>
-      <title>Model Context Protocol (MCP)</title>
-      <link>https://modelcontextprotocol.io/</link>
-      <guid isPermaLink="false">model-context-protocol</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Build a tool once and use it from Claude, IDEs and other AI clients. — The open standard for connecting AI apps to tools and data: spec, SDKs, example servers and guides.</description>
-    </item>
-    <item>
-      <title>Nano Banana 3 Upsample</title>
-      <link>https://fal.ai/models/google/nano-banana-3/upsample</link>
-      <guid isPermaLink="false">nano-banana-3-upsample</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>video</category>
-      <description>Upsample a still and inspect the intended crop or push-in before placing it on the timeline. — Image upsampling playground for preparing higher-resolution stills for video edits.</description>
-    </item>
-    <item>
-      <title>Nanolize</title>
-      <link>https://github.com/NVlabs/nanolize</link>
-      <guid isPermaLink="false">nanolize</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Build a minimal version of a complex repo, then run the original tests for the behaviors you need to retain. — A Python tool for reducing a repository to a smaller implementation around a selected set of behaviors.</description>
-    </item>
-    <item>
-      <title>Neural Networks: Zero to Hero</title>
-      <link>https://karpathy.ai/zero-to-hero.html</link>
-      <guid isPermaLink="false">karpathy-zero-to-hero</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Understand how LLMs really work, which makes you better at using and debugging them. — A video course that builds neural networks and a GPT from scratch in code.</description>
-    </item>
-    <item>
-      <title>One Useful Thing</title>
-      <link>https://www.oneusefulthing.org/</link>
-      <guid isPermaLink="false">one-useful-thing</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers, everyone</category>
-      <description>Clear, practical thinking on where AI helps most in knowledge work. — Research-backed essays on how to actually use AI for work, teaching and creative tasks.</description>
-    </item>
-    <item>
-      <title>OpenAI Academy</title>
-      <link>https://academy.openai.com/</link>
-      <guid isPermaLink="false">openai-academy</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers, everyone</category>
-      <description>A structured, free starting point for non-engineers. — Free workshops and videos on using ChatGPT and AI tools for everyday work.</description>
-    </item>
-    <item>
-      <title>OpenAI Cookbook</title>
-      <link>https://developers.openai.com/cookbook</link>
-      <guid isPermaLink="false">openai-cookbook</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Copy-paste starting points for most LLM features you will build. — Runnable examples and guides for common tasks with the OpenAI API: RAG, evals, agents, structured outputs and more.</description>
-    </item>
-    <item>
-      <title>Prompt engineering overview</title>
-      <link>https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview</link>
-      <guid isPermaLink="false">anthropic-prompt-engineering</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers, marketers, everyone</category>
-      <description>The fastest way to get noticeably better answers from any model with zero new tools. — Step-by-step techniques for better prompts: be clear and direct, give examples, let the model think, use XML tags and prefill.</description>
-    </item>
-    <item>
-      <title>Qwen Audio 3.1 TTS Plus</title>
-      <link>https://fal.ai/models/alibaba/qwen-audio-3.1-tts/plus</link>
-      <guid isPermaLink="false">qwen-audio-3-1-tts-plus</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>video, marketers</category>
-      <description>Audition the same line in different voices and languages before recording or rendering the full edit. — Hosted text-to-speech model with voice and language controls for localized narration.</description>
-    </item>
-    <item>
-      <title>Recast Pro</title>
-      <link>https://fal.ai/models/fal-ai/recast-pro</link>
-      <guid isPermaLink="false">recast-pro</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>video</category>
-      <description>Check whether a shot fits the clip limit and prepare its references before submitting a recast. — Hosted video recasting tool with clip limits and reference-input requirements for existing edits.</description>
-    </item>
-    <item>
-      <title>Runway</title>
-      <link>https://runway.com/</link>
-      <guid isPermaLink="false">runway</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>video, marketers</category>
-      <description>Strong control tools for editing and extending generated footage. — AI video generation and editing suite with image-to-video, video-to-video and camera controls.</description>
-    </item>
-    <item>
-      <title>Runway Academy</title>
-      <link>https://academy.runwayml.com/</link>
-      <guid isPermaLink="false">runway-academy</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>video</category>
-      <description>Learn shot-by-shot workflows from the tool&apos;s own team. — Free tutorials on Runway&apos;s tools and on AI filmmaking techniques.</description>
-    </item>
-    <item>
-      <title>Scoped Access for Supabase MCP</title>
-      <link>https://supabase.com/blog/scoped-access-for-supabase-mcp</link>
-      <guid isPermaLink="false">scoped-access-for-supabase-mcp</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Give a development agent access to its test project without granting access to production projects. — Guide to limiting which Supabase database projects an agent can access through MCP.</description>
-    </item>
-    <item>
-      <title>Search Analytics Query API Reference</title>
-      <link>https://developers.google.com/webmaster-tools/v1/searchanalytics/query</link>
-      <guid isPermaLink="false">search-analytics-query-api-reference</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers, marketers</category>
-      <description>Use the request schema to turn a one-off Search Console analysis into a scheduled reporting job. — Field-level reference for querying Search Console performance data by date, dimension, and filter.</description>
-    </item>
-    <item>
-      <title>Secure Your Public Repository with gh secure</title>
-      <link>https://blog.github.com/security/secure-your-repository-in-two-minutes-gh-secure/</link>
-      <guid isPermaLink="false">secure-your-public-repository-with-gh-secure</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Apply baseline settings to a public AI project without finding and toggling each setting individually. — A free GitHub CLI extension that enables core security settings for a public repository in one pass.</description>
-    </item>
-    <item>
-      <title>Simon Willison&apos;s Weblog</title>
-      <link>https://simonwillison.net/</link>
-      <guid isPermaLink="false">simon-willison-blog</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers, everyone</category>
-      <description>The most reliable signal for what actually changed in AI this week, tested by hand. — Near-daily hands-on notes on new models, tools, prompt injection and practical LLM use.</description>
-    </item>
-    <item>
-      <title>SolidCraft</title>
-      <link>https://github.com/tangency-labs/solidcraft</link>
-      <guid isPermaLink="false">solidcraft</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Try automating a parametric modeling task through MCP, then inspect the result in the CAD interface. — Open-source parametric CAD software written in Rust, with desktop and web interfaces and MCP automation.</description>
-    </item>
-    <item>
-      <title>Suno</title>
-      <link>https://suno.com/</link>
-      <guid isPermaLink="false">suno</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>video, marketers</category>
-      <description>Custom soundtracks for videos and ads; check the license terms of your plan. — AI music generation for songs and background tracks from a text prompt.</description>
-    </item>
-    <item>
-      <title>SWE-bench</title>
-      <link>https://www.swebench.com/</link>
-      <guid isPermaLink="false">swe-bench</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>A grounded way to compare coding models instead of trusting marketing claims. — A benchmark of real GitHub issues that measures how well models and agents fix real code.</description>
-    </item>
-    <item>
-      <title>The Datasette JSON API</title>
-      <link>https://simonwillison.net/2026/Dec/8/the-datasette-json-api/</link>
-      <guid isPermaLink="false">the-datasette-json-api</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Learn to fetch SQLite-backed data as JSON for a script or AI application instead of copying rows by hand. — Video introduction to the Datasette 1.0 alpha JSON API, with a link to its reference documentation.</description>
-    </item>
-    <item>
-      <title>Veo</title>
-      <link>https://deepmind.google/models/veo/</link>
-      <guid isPermaLink="false">google-veo</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>video, marketers</category>
-      <description>One of the strongest text-to-video models for ads and social clips. — Google&apos;s video generation model with native audio, available in the Gemini app, Flow and the API.</description>
-    </item>
-    <item>
-      <title>Veo prompt guide</title>
-      <link>https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/video/video-gen-prompt-guide</link>
-      <guid isPermaLink="false">veo-prompt-guide</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>video</category>
-      <description>A reusable prompt structure that also works well for other video models. — How to write video prompts: subject, action, style, camera motion, composition, ambiance and audio.</description>
+      <category>engineers, video</category>
+      <description>Turn repetitive finishing adjustments into a reusable filter graph for batches of generated clips. — The official filter reference for scripted audio and video processing, including loudness, frame rate and concatenation.</description>
     </item>
   </channel>
 </rss>

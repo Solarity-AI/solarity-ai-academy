@@ -982,6 +982,2026 @@
       ],
       "added": "2026-12-09",
       "score": 8
+    },
+    {
+      "id": "structured-outputs-in-the-openai-api",
+      "title": "Structured Outputs in the OpenAI API",
+      "url": "https://developers.openai.com/api/docs/guides/structured-outputs",
+      "publisher": "OpenAI",
+      "audience": [
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "API guide to requesting schema-constrained output and handling responses that do not yield a complete record.",
+      "why": "Replace brittle JSON parsing with a typed schema and explicit branches for refusals and incomplete responses.",
+      "tags": [
+        "structured-outputs",
+        "json-schema",
+        "openai-api"
+      ],
+      "added": "2026-12-09",
+      "score": 10
+    },
+    {
+      "id": "creating-multi-character-dialogues-with-act-two",
+      "title": "Creating Multi-Character Dialogues with Act-Two",
+      "url": "https://help.runwayml.com/hc/en-us/articles/41748090660499-Creating-Multi-Character-Dialogues-with-Act-Two",
+      "publisher": "Runway",
+      "audience": [
+        "video"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "A worked method for building one dialogue scene from separate Act-Two performances and a shared moving background.",
+      "why": "Direct each speaker separately, then composite both performances into the same shot.",
+      "tags": [
+        "performance-transfer",
+        "compositing",
+        "dialogue"
+      ],
+      "added": "2026-12-09",
+      "score": 10
+    },
+    {
+      "id": "genai-best-practices-tool-kit-for-documentaries",
+      "title": "GenAI Best Practices Tool Kit for Documentaries",
+      "url": "https://www.archivalproducersalliance.com/tool-kit-for-documentaries",
+      "publisher": "Archival Producers Alliance",
+      "audience": [
+        "video"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Practical documentary guidance with a downloadable cue sheet for recording generated material shot by shot.",
+      "why": "Log generated material during the edit so final credits and disclosures reflect what actually made the cut.",
+      "tags": [
+        "documentary",
+        "cue-sheets",
+        "content-disclosure"
+      ],
+      "added": "2026-12-09",
+      "score": 10
+    },
+    {
+      "id": "whisperx-word-alignment-and-speaker-diarization",
+      "title": "WhisperX Word Alignment and Speaker Diarization",
+      "url": "https://github.com/m-bain/whisperX",
+      "publisher": "WhisperX project",
+      "audience": [
+        "engineers",
+        "video"
+      ],
+      "type": "tool",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "An established transcription toolkit combining word-level timing and speaker labeling.",
+      "why": "Build a timed caption draft from the delivered mix, then review speaker changes and word boundaries against playback.",
+      "tags": [
+        "transcription",
+        "forced-alignment",
+        "speaker-diarization"
+      ],
+      "added": "2026-12-09",
+      "score": 10
+    },
+    {
+      "id": "generative-ai-for-beginners",
+      "title": "Generative AI for Beginners",
+      "url": "https://github.com/microsoft/generative-ai-for-beginners",
+      "publisher": "Microsoft",
+      "audience": [
+        "engineers"
+      ],
+      "type": "course",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "A project-based introduction to generative AI with runnable lessons on text generation, search, and application development.",
+      "why": "Start with the lesson closest to your feature and adapt its working example rather than completing the whole course first.",
+      "tags": [
+        "generative-ai",
+        "hands-on-course",
+        "app-development"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "ai-sdk-quickstart-for-the-next-js-app-router",
+      "title": "AI SDK Quickstart for the Next.js App Router",
+      "url": "https://ai-sdk.dev/docs/getting-started/nextjs-app-router",
+      "publisher": "Vercel",
+      "audience": [
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "A Next.js walkthrough connecting a model-backed route to a streaming React chat interface.",
+      "why": "Build a working chat UI and render tool results without inventing a client-server message format.",
+      "tags": [
+        "nextjs",
+        "vercel-ai-sdk",
+        "streaming"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "llm-command-line-usage-guide",
+      "title": "LLM Command-Line Usage Guide",
+      "url": "https://llm.datasette.io/en/stable/usage.html",
+      "publisher": "Simon Willison",
+      "audience": [
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "Usage examples for the LLM command-line tool, including shell input and reusable prompts.",
+      "why": "Pipe a diff into a model, then save the instruction as a template for the next review.",
+      "tags": [
+        "command-line",
+        "prompt-templates",
+        "shell"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "ollama-quickstart",
+      "title": "Ollama Quickstart",
+      "url": "https://docs.ollama.com/quickstart",
+      "publisher": "Ollama",
+      "audience": [
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "A short path from installing Ollama to running a local model and querying its API.",
+      "why": "Test an AI feature on your machine without first provisioning a hosted model or managing a cloud API key.",
+      "tags": [
+        "ollama",
+        "local-inference"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "artificial-analysis-model-leaderboard",
+      "title": "Artificial Analysis Model Leaderboard",
+      "url": "https://artificialanalysis.ai/leaderboards/models",
+      "publisher": "Artificial Analysis",
+      "audience": [
+        "engineers"
+      ],
+      "type": "benchmark",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "A comparative leaderboard covering model capability, price, and response speed.",
+      "why": "Rule out models that miss your latency or budget constraints before spending time on workload-specific tests.",
+      "tags": [
+        "model-selection",
+        "benchmarks",
+        "inference-cost"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "spec-kit",
+      "title": "Spec Kit",
+      "url": "https://github.com/github/spec-kit",
+      "publisher": "GitHub",
+      "audience": [
+        "engineers"
+      ],
+      "type": "tool",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "An open-source toolkit for turning a feature specification into an implementation plan and tasks for a coding agent.",
+      "why": "Review assumptions and task boundaries before the agent turns a misunderstood requirement into code.",
+      "tags": [
+        "spec-driven-development",
+        "coding-agents"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "model-context-protocol-python-sdk",
+      "title": "Model Context Protocol Python SDK",
+      "url": "https://github.com/modelcontextprotocol/python-sdk",
+      "publisher": "Model Context Protocol",
+      "audience": [
+        "engineers"
+      ],
+      "type": "tool",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "The official Python SDK for building MCP clients and servers with tools, resources, and prompts.",
+      "why": "Expose an existing Python function and a read-only resource through one interface that compatible clients can reuse.",
+      "tags": [
+        "mcp",
+        "python",
+        "tool-calling"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "mcp-inspector",
+      "title": "MCP Inspector",
+      "url": "https://github.com/modelcontextprotocol/inspector",
+      "publisher": "Model Context Protocol",
+      "audience": [
+        "engineers"
+      ],
+      "type": "tool",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "An interactive inspector and command-line tool for testing MCP servers directly.",
+      "why": "Call a tool with known inputs to distinguish a server bug from a model choosing the wrong arguments.",
+      "tags": [
+        "mcp",
+        "debugging",
+        "integration-testing"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "function-tools-in-pydantic-ai",
+      "title": "Function Tools in Pydantic AI",
+      "url": "https://pydantic.dev/docs/ai/tools-toolsets/tools/",
+      "publisher": "Pydantic",
+      "audience": [
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Documentation on exposing Python functions to an agent using type annotations, docstrings, and argument validation.",
+      "why": "Delegate calculations and lookups to tested application code instead of asking a model to approximate the result.",
+      "tags": [
+        "pydantic-ai",
+        "python",
+        "tool-calling"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "llm-zoomcamp",
+      "title": "LLM Zoomcamp",
+      "url": "https://github.com/DataTalksClub/llm-zoomcamp",
+      "publisher": "DataTalks.Club",
+      "audience": [
+        "engineers"
+      ],
+      "type": "course",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "A hands-on course on building and evaluating retrieval-augmented applications over a document collection.",
+      "why": "Measure whether a bad answer came from missing evidence or poor generation before changing the pipeline.",
+      "tags": [
+        "rag",
+        "retrieval-evaluation",
+        "hands-on-course"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "evaluate-a-rag-system-with-ragas",
+      "title": "Evaluate a RAG System with Ragas",
+      "url": "https://docs.ragas.io/en/stable/tutorials/rag/",
+      "publisher": "Ragas",
+      "audience": [
+        "engineers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "A walkthrough for evaluating a retrieval-augmented system with sample questions and repeatable measurements.",
+      "why": "Run the same cases before and after a retrieval change to find regressions that a few spot checks would miss.",
+      "tags": [
+        "rag",
+        "llm-evaluation",
+        "regression-testing"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "run-promptfoo-evaluations-in-ci-cd",
+      "title": "Run Promptfoo Evaluations in CI/CD",
+      "url": "https://www.promptfoo.dev/docs/integrations/ci-cd/",
+      "publisher": "Promptfoo",
+      "audience": [
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Integration guidance for running prompt evaluations automatically in a build or pull-request pipeline.",
+      "why": "Set a pass threshold so a pull request that degrades model behavior fails a check before merge.",
+      "tags": [
+        "promptfoo",
+        "ci-cd",
+        "llm-evaluation"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "llm-application-tracing-with-langfuse",
+      "title": "LLM Application Tracing with Langfuse",
+      "url": "https://langfuse.com/docs/observability/overview",
+      "publisher": "Langfuse",
+      "audience": [
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "An overview of tracing model requests, retrieval, and tool calls within a single application request.",
+      "why": "Use the trace of a slow or incorrect answer to identify which step needs investigation.",
+      "tags": [
+        "langfuse",
+        "observability",
+        "tracing"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "ai-agent-security-cheat-sheet",
+      "title": "AI Agent Security Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html",
+      "publisher": "OWASP",
+      "audience": [
+        "engineers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "A defensive checklist for agent permissions, untrusted inputs, and human approval of consequential actions.",
+      "why": "Audit one agent’s tools for unnecessary privileges and add an approval gate where a mistaken action would be costly.",
+      "tags": [
+        "agent-security",
+        "least-privilege",
+        "human-approval"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "writing-effective-tools-for-agents",
+      "title": "Writing Effective Tools for Agents",
+      "url": "https://www.anthropic.com/research/writing-tools-for-agents",
+      "publisher": "Anthropic",
+      "audience": [
+        "engineers"
+      ],
+      "type": "guide",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "A practical guide to designing tool interfaces and evaluating how well agents use them on representative tasks.",
+      "why": "Compare two tool names, argument schemas, or return formats by task success rather than by which looks cleaner.",
+      "tags": [
+        "tool-design",
+        "agent-evaluation",
+        "tool-calling"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "persistence-in-langgraph",
+      "title": "Persistence in LangGraph",
+      "url": "https://docs.langchain.com/oss/python/langgraph/persistence",
+      "publisher": "LangChain",
+      "audience": [
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "Documentation for checkpointing graph state and storing information across threads in LangGraph.",
+      "why": "Resume interrupted work from a checkpoint without confusing run-specific state with long-lived user memory.",
+      "tags": [
+        "langgraph",
+        "checkpointing",
+        "agent-memory"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "demystifying-evals-for-ai-agents",
+      "title": "Demystifying Evals for AI Agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
+      "publisher": "Anthropic",
+      "audience": [
+        "engineers"
+      ],
+      "type": "guide",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "A guide to agent evaluation design, including graders, repeated trials, and the interpretation of success rates.",
+      "why": "Choose a metric that distinguishes succeeding once in several attempts from succeeding reliably on every attempt.",
+      "tags": [
+        "agent-evaluation",
+        "reliability",
+        "evaluation-design"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "dspy",
+      "title": "DSPy",
+      "url": "https://github.com/stanfordnlp/dspy",
+      "publisher": "Stanford NLP",
+      "audience": [
+        "engineers"
+      ],
+      "type": "tool",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "An open-source Python framework for composing model calls and optimizing LLM programs against a task metric.",
+      "why": "Use labeled examples and a metric to test whether optimized instructions outperform your hand-tuned baseline.",
+      "tags": [
+        "dspy",
+        "prompt-optimization",
+        "python"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "hybrid-and-multi-stage-queries-in-qdrant",
+      "title": "Hybrid and Multi-Stage Queries in Qdrant",
+      "url": "https://qdrant.tech/documentation/search/hybrid-queries/",
+      "publisher": "Qdrant",
+      "audience": [
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "Query documentation for combining retrieval strategies, fusing candidate lists, and reranking results.",
+      "why": "Retrieve by both sparse and dense representations so exact error identifiers compete alongside semantic matches.",
+      "tags": [
+        "hybrid-search",
+        "reranking",
+        "qdrant"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "document-level-access-control-in-azure-ai-search",
+      "title": "Document-Level Access Control in Azure AI Search",
+      "url": "https://learn.microsoft.com/en-us/azure/search/search-document-level-access-overview",
+      "publisher": "Microsoft",
+      "audience": [
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "An overview of document-level authorization options for search applications built on Azure AI Search.",
+      "why": "Choose a retrieval-time access check so restricted documents are excluded before passages enter a model prompt.",
+      "tags": [
+        "azure-ai-search",
+        "access-control",
+        "rag"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "vllm-optimization-and-tuning",
+      "title": "vLLM Optimization and Tuning",
+      "url": "https://docs.vllm.ai/en/stable/configuration/optimization/",
+      "publisher": "vLLM",
+      "audience": [
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "Serving guidance on vLLM configuration choices that affect throughput, first-token latency, and inter-token latency.",
+      "why": "Benchmark batching and chunked prefill against your traffic mix instead of tuning only for aggregate tokens per second.",
+      "tags": [
+        "vllm",
+        "inference-serving",
+        "performance-tuning"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "use-style-reference-images-in-firefly",
+      "title": "Use Style Reference Images in Firefly",
+      "url": "https://helpx.adobe.com/firefly/web/work-with-images/generate-images/reference-images-for-styling.html",
+      "publisher": "Adobe",
+      "audience": [
+        "marketers",
+        "video"
+      ],
+      "type": "docs",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "Firefly instructions for guiding generated images with a visual style reference.",
+      "why": "Reuse an approved reference across campaign variants rather than reconstructing the look in each prompt.",
+      "tags": [
+        "adobe-firefly",
+        "style-reference",
+        "image-generation"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "an-alt-decision-tree",
+      "title": "An Alt Decision Tree",
+      "url": "https://www.w3.org/WAI/tutorials/images/decision-tree/",
+      "publisher": "W3C Web Accessibility Initiative",
+      "audience": [
+        "marketers",
+        "engineers"
+      ],
+      "type": "guide",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "A decision tree for choosing text alternatives based on an image’s purpose in context.",
+      "why": "Catch a common AI alt-text mistake: describing a linked image’s appearance when the reader needs its destination.",
+      "tags": [
+        "accessibility",
+        "alt-text"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "top-ads-dashboard",
+      "title": "Top Ads Dashboard",
+      "url": "https://ads.tiktok.com/business/creativecenter/inspiration/topads/pc/en",
+      "publisher": "TikTok Creative Center",
+      "audience": [
+        "marketers",
+        "video"
+      ],
+      "type": "tool",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "A searchable collection of TikTok ads with filters for market, industry and campaign objective.",
+      "why": "Compare opening shots from ads with similar goals and choose a hook to test, not a presumed winner to copy.",
+      "tags": [
+        "tiktok",
+        "video-ads",
+        "creative-research"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "google-analytics-demo-account",
+      "title": "Google Analytics Demo Account",
+      "url": "https://support.google.com/analytics/answer/6367342",
+      "publisher": "Google",
+      "audience": [
+        "marketers"
+      ],
+      "type": "tool",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "Access instructions for a GA4 practice environment populated with real business data.",
+      "why": "Try a channel comparison on populated reports without needing production access or waiting for events to accumulate.",
+      "tags": [
+        "ga4",
+        "marketing-analytics"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "how-to-crawl-with-ai-prompts",
+      "title": "How to Crawl with AI Prompts",
+      "url": "https://www.screamingfrog.co.uk/seo-spider/tutorials/how-to-crawl-with-ai-prompts/",
+      "publisher": "Screaming Frog",
+      "audience": [
+        "marketers",
+        "engineers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "An SEO Spider tutorial on applying AI prompts to content collected during a crawl.",
+      "why": "Validate a page-intent prompt against one URL before spending model credits classifying the whole site.",
+      "tags": [
+        "technical-seo",
+        "site-crawling",
+        "prompt-testing"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "image-editing-leaderboard",
+      "title": "Image Editing Leaderboard",
+      "url": "https://artificialanalysis.ai/image/leaderboard/editing",
+      "publisher": "Artificial Analysis",
+      "audience": [
+        "marketers",
+        "video",
+        "engineers"
+      ],
+      "type": "benchmark",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "A model comparison for image editing based on human preferences, with uncertainty and pricing information.",
+      "why": "Use score ranges and cost to shortlist models, then trial them on edits that must preserve your product’s appearance.",
+      "tags": [
+        "image-editing",
+        "model-evaluation"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "create-a-video-experiment",
+      "title": "Create a Video Experiment",
+      "url": "https://support.google.com/google-ads/answer/10436762",
+      "publisher": "Google Ads",
+      "audience": [
+        "marketers",
+        "video"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Setup guidance for comparing video campaign variants in Google Ads.",
+      "why": "Test an AI-generated cut against the control without also changing the audience or bidding settings.",
+      "tags": [
+        "video-ads",
+        "creative-testing"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "human-in-the-loop-review-for-ai-tool-calls",
+      "title": "Human-in-the-Loop Review for AI Tool Calls",
+      "url": "https://docs.n8n.io/build/integrate-ai/ai-examples/human-in-the-loop-for-tools",
+      "publisher": "n8n",
+      "audience": [
+        "engineers",
+        "marketers"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Instructions for requiring human approval before an n8n agent executes selected tools.",
+      "why": "Gate the send action, not just the draft, so an outreach agent cannot email a customer without approval.",
+      "tags": [
+        "n8n",
+        "human-approval",
+        "ai-agents"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "google-ads-api-reporting-overview",
+      "title": "Google Ads API Reporting Overview",
+      "url": "https://developers.google.com/google-ads/api/docs/reporting/overview",
+      "publisher": "Google",
+      "audience": [
+        "engineers",
+        "marketers"
+      ],
+      "type": "docs",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "Developer documentation for querying Google Ads resources, dimensions and metrics.",
+      "why": "Replace a recurring spreadsheet export with a repeatable query for the campaign metrics used in budget reviews.",
+      "tags": [
+        "google-ads-api",
+        "automated-reporting"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "advanced-queries-for-the-ga4-bigquery-export",
+      "title": "Advanced Queries for the GA4 BigQuery Export",
+      "url": "https://developers.google.com/analytics/bigquery/advanced-queries",
+      "publisher": "Google",
+      "audience": [
+        "engineers",
+        "marketers"
+      ],
+      "type": "guide",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "Worked SQL examples for analyzing event and ecommerce data in GA4 BigQuery exports.",
+      "why": "Adapt the product-pair query to identify cross-sell candidates from observed purchases rather than generated suggestions.",
+      "tags": [
+        "ga4",
+        "bigquery",
+        "sql"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "set-up-consent-mode-on-websites",
+      "title": "Set Up Consent Mode on Websites",
+      "url": "https://developers.google.com/tag-platform/security/guides/consent",
+      "publisher": "Google",
+      "audience": [
+        "engineers",
+        "marketers"
+      ],
+      "type": "docs",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "Developer guidance for setting initial consent states and updating them as site visitors make choices.",
+      "why": "Check tag execution order so measurement code sees the intended default before the consent banner receives a choice.",
+      "tags": [
+        "consent-mode",
+        "tag-management"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "growthbook",
+      "title": "GrowthBook",
+      "url": "https://github.com/growthbook/growthbook",
+      "publisher": "GrowthBook",
+      "audience": [
+        "engineers",
+        "marketers"
+      ],
+      "type": "tool",
+      "level": "advanced",
+      "pricing": "freemium",
+      "summary": "Open-source feature flagging and experimentation platform with warehouse-native analysis.",
+      "why": "Release a variant behind a flag and evaluate it using the same warehouse metric the business already trusts.",
+      "tags": [
+        "feature-flags",
+        "ab-testing",
+        "open-source"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "meridian",
+      "title": "Meridian",
+      "url": "https://github.com/google/meridian",
+      "publisher": "Google",
+      "audience": [
+        "engineers",
+        "marketers"
+      ],
+      "type": "tool",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "An open-source Bayesian marketing mix modeling library for aggregate media and outcome data.",
+      "why": "Calibrate channel estimates with experiment evidence before comparing modeled budget scenarios.",
+      "tags": [
+        "marketing-mix-modeling",
+        "bayesian-modeling",
+        "open-source"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "langfuse",
+      "title": "Langfuse",
+      "url": "https://github.com/langfuse/langfuse",
+      "publisher": "Langfuse",
+      "audience": [
+        "engineers",
+        "marketers"
+      ],
+      "type": "tool",
+      "level": "advanced",
+      "pricing": "freemium",
+      "summary": "Open-source LLM observability platform for traces, prompt management, datasets and evaluations.",
+      "why": "Trace an unsuitable draft back to its prompt and turn that brief into a regression case before deploying a revision.",
+      "tags": [
+        "llm-observability",
+        "prompt-evaluation",
+        "open-source"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "c2pa-rust-sdk",
+      "title": "C2PA Rust SDK",
+      "url": "https://github.com/contentauth/c2pa-rs",
+      "publisher": "Content Authenticity Initiative",
+      "audience": [
+        "engineers",
+        "video"
+      ],
+      "type": "tool",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "A Rust SDK for creating, reading and validating C2PA provenance manifests in media assets.",
+      "why": "Verify signed provenance at delivery while distinguishing integrity of the record from truth of the depicted claim.",
+      "tags": [
+        "c2pa",
+        "content-provenance",
+        "rust"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "create-videos-from-text-ingredients-and-frames",
+      "title": "Create Videos from Text, Ingredients and Frames",
+      "url": "https://support.google.com/flow/answer/16353334?hl=en",
+      "publisher": "Google Flow",
+      "audience": [
+        "video",
+        "marketers"
+      ],
+      "type": "docs",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "Flow instructions for generating clips using text, reference assets or frames.",
+      "why": "Use a reference when appearance matters and frame inputs when the shot needs a particular starting or ending composition.",
+      "tags": [
+        "google-flow",
+        "video-generation",
+        "reference-images"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "introduction-to-ltx-studio-elements",
+      "title": "Introduction to LTX Studio Elements",
+      "url": "https://help.ltx.io/hc/en-us/articles/33578393195922-Introduction-to-Elements",
+      "publisher": "LTX Studio",
+      "audience": [
+        "video"
+      ],
+      "type": "docs",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "Explains how to save character references as reusable Elements and apply them across shots.",
+      "why": "Check a character's identity from several angles in stills before spending credits animating them.",
+      "tags": [
+        "character-consistency",
+        "reference-images"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "generate-video-in-the-firefly-timeline",
+      "title": "Generate Video in the Firefly Timeline",
+      "url": "https://helpx.adobe.com/firefly/web/firefly-video-editor/generate-videos/generate-video-using-firefly-models.html",
+      "publisher": "Adobe",
+      "audience": [
+        "video"
+      ],
+      "type": "docs",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "Instructions for generating clips inside the Firefly video editor using a timeline frame as the starting image.",
+      "why": "Start the next clip from the exact frame where your existing cut leaves off.",
+      "tags": [
+        "firefly",
+        "video-editing",
+        "image-to-video"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "voice-design",
+      "title": "Voice Design",
+      "url": "https://elevenlabs.io/docs/eleven-creative/voices/voice-design",
+      "publisher": "ElevenLabs",
+      "audience": [
+        "video",
+        "marketers"
+      ],
+      "type": "docs",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "A guide to describing an original voice and previewing how it delivers a sample line.",
+      "why": "Audition narrators on the actual script: a good match for vocal tone may still miss the pace of the scene.",
+      "tags": [
+        "voice-design",
+        "narration"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "edit-like-a-doc",
+      "title": "Edit Like a Doc",
+      "url": "https://help.descript.com/getting-started/edit-like-a-doc",
+      "publisher": "Descript",
+      "audience": [
+        "video",
+        "marketers"
+      ],
+      "type": "docs",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "Introduces transcript-based editing, where deleting or moving words also edits the corresponding media.",
+      "why": "Restructure a spoken answer sentence by sentence without locating each cut on a waveform.",
+      "tags": [
+        "transcript-editing",
+        "descript"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "davinci-resolve-training",
+      "title": "DaVinci Resolve Training",
+      "url": "https://www.blackmagicdesign.com/products/davinciresolve/training",
+      "publisher": "Blackmagic Design",
+      "audience": [
+        "video"
+      ],
+      "type": "course",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "Official editing, color and audio lessons with downloadable footage and project files.",
+      "why": "Practice matching adjacent shots and mixing dialogue over music before applying those skills to generated footage.",
+      "tags": [
+        "davinci-resolve",
+        "color-grading",
+        "audio-mixing"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "disclosing-altered-or-synthetic-content-on-youtube",
+      "title": "Disclosing Altered or Synthetic Content on YouTube",
+      "url": "https://support.google.com/youtube/answer/14328491?hl=en",
+      "publisher": "YouTube",
+      "audience": [
+        "video",
+        "marketers"
+      ],
+      "type": "docs",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "YouTube's upload guidance and examples for disclosing altered or synthetic content.",
+      "why": "Check the platform's examples before deciding whether a particular upload needs disclosure.",
+      "tags": [
+        "youtube",
+        "content-disclosure"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "text-to-video-arena-leaderboard",
+      "title": "Text-to-Video Arena Leaderboard",
+      "url": "https://artificialanalysis.ai/video/leaderboard/text-to-video",
+      "publisher": "Artificial Analysis",
+      "audience": [
+        "video",
+        "engineers"
+      ],
+      "type": "benchmark",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Compares text-to-video models using blind viewer preferences, uncertainty ranges and generation costs.",
+      "why": "Shortlist models within budget without treating a small difference in preference score as a decisive win.",
+      "tags": [
+        "text-to-video",
+        "model-evaluation",
+        "api-costs"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "seedance-2-5-prompt-guide",
+      "title": "Seedance 2.5 Prompt Guide",
+      "url": "https://docs.byteplus.com/en/docs/ModelArk/seedance-2-5-prompt-guide",
+      "publisher": "BytePlus",
+      "audience": [
+        "video"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "A prompting guide for coordinating character references, movement, shot timing and dialogue in Seedance.",
+      "why": "Specify which reference controls appearance and which controls motion, then cue the dialogue at the intended beat.",
+      "tags": [
+        "seedance",
+        "video-prompting",
+        "shot-planning"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "studio-workflows-for-lip-sync-and-dubbing",
+      "title": "Studio Workflows for Lip Sync and Dubbing",
+      "url": "https://sync.so/docs/web-app-guides/studio-workflows",
+      "publisher": "Sync Labs",
+      "audience": [
+        "video"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Studio guidance for targeting a speaker and selecting the passages that need lip-sync changes.",
+      "why": "Limit a dub to the person speaking and leave listeners' reactions intact.",
+      "tags": [
+        "lip-sync",
+        "dubbing"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "comfyui-workflow-hub",
+      "title": "ComfyUI Workflow Hub",
+      "url": "https://comfy.org/hub/workflows/",
+      "publisher": "Comfy",
+      "audience": [
+        "video",
+        "engineers"
+      ],
+      "type": "tool",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "A collection of inspectable workflow graphs for tasks including animation, motion transfer and outpainting.",
+      "why": "Start from a working graph and identify its model dependencies before changing nodes for your footage.",
+      "tags": [
+        "comfyui",
+        "workflow-templates",
+        "motion-transfer"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "local-ai-filmmaking-and-vfx",
+      "title": "Local AI Filmmaking and VFX",
+      "url": "https://www.youtube.com/channel/UCKBURc62w9crMI1BhzHRnvw",
+      "publisher": "Mickmumpitz",
+      "audience": [
+        "video"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Project walkthroughs that combine Blender staging and ComfyUI generation for controlled VFX shots.",
+      "why": "Block characters and camera moves in 3D when a text prompt leaves their positions ambiguous.",
+      "tags": [
+        "blender",
+        "comfyui",
+        "shot-blocking"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "generative-extend-in-premiere",
+      "title": "Generative Extend in Premiere",
+      "url": "https://helpx.adobe.com/premiere/desktop/edit-projects/edit-with-generative-ai/generative-extend-overview.html",
+      "publisher": "Adobe",
+      "audience": [
+        "video"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "An overview of extending picture or ambient audio when a clip ends before the intended edit point.",
+      "why": "Add the few frames a transition needs or sustain room tone across an edit without fabricating speech.",
+      "tags": [
+        "premiere",
+        "generative-extend",
+        "room-tone"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "topaz-video-enhancement-models-and-settings",
+      "title": "Topaz Video Enhancement Models and Settings",
+      "url": "https://docs.topazlabs.com/topaz-video/filters/enhancement",
+      "publisher": "Topaz Labs",
+      "audience": [
+        "video"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "A reference for matching enhancement models and settings to source defects such as aliasing and compression damage.",
+      "why": "Choose a model for the visible defect rather than applying the same sharpening pass to every shot.",
+      "tags": [
+        "video-restoration",
+        "upscaling"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "generate-and-edit-videos-with-gemini-omni-flash",
+      "title": "Generate and Edit Videos with Gemini Omni Flash",
+      "url": "https://aistudio.google.com/docs/omni",
+      "publisher": "Google",
+      "audience": [
+        "engineers",
+        "video"
+      ],
+      "type": "docs",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "Documentation for multi-turn video editing with a shot and its references carried between requests.",
+      "why": "Request a targeted revision or extension without reconstructing the shot context for each turn.",
+      "tags": [
+        "gemini",
+        "video-editing",
+        "multimodal-api"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "wan2-2-video-generation-and-character-animation",
+      "title": "Wan2.2 Video Generation and Character Animation",
+      "url": "https://github.com/Wan-Video/Wan2.2",
+      "publisher": "Wan-Video",
+      "audience": [
+        "engineers",
+        "video"
+      ],
+      "type": "tool",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "Model checkpoints and inference code for local video generation and performance-driven character animation.",
+      "why": "Match the checkpoint to the input you actually have: a prompt, a still or a recorded performance.",
+      "tags": [
+        "wan",
+        "local-inference",
+        "character-animation"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "ltx-2-audio-video-pipelines-and-lora-trainer",
+      "title": "LTX-2 Audio-Video Pipelines and LoRA Trainer",
+      "url": "https://github.com/Lightricks/LTX-2",
+      "publisher": "Lightricks",
+      "audience": [
+        "engineers",
+        "video"
+      ],
+      "type": "tool",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "Python pipelines for synchronized audio-video rendering and training LoRA adapters on custom footage.",
+      "why": "Train an adapter and test it in the same rendering pipeline, reducing guesswork about deployment compatibility.",
+      "tags": [
+        "ltx-video",
+        "lora-training",
+        "audio-video-generation"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "comfyui-ltxvideo-nodes-and-example-workflows",
+      "title": "ComfyUI-LTXVideo Nodes and Example Workflows",
+      "url": "https://github.com/Lightricks/ComfyUI-LTXVideo",
+      "publisher": "Lightricks",
+      "audience": [
+        "video",
+        "engineers"
+      ],
+      "type": "tool",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "ComfyUI integration for LTX video generation with example workflows and visual control inputs.",
+      "why": "Supply pose, depth, edges or tracks to specify blocking that is hard to describe in words.",
+      "tags": [
+        "comfyui",
+        "video-conditioning",
+        "ltx-video"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "segment-anything-model-3-for-video",
+      "title": "Segment Anything Model 3 for Video",
+      "url": "https://github.com/facebookresearch/sam3",
+      "publisher": "Meta",
+      "audience": [
+        "engineers",
+        "video"
+      ],
+      "type": "tool",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "Promptable segmentation and tracking for isolating subjects across video frames.",
+      "why": "Generate a tracked subject mask as the starting point for compositing rather than tracing every frame.",
+      "tags": [
+        "video-segmentation",
+        "object-tracking",
+        "compositing"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "latentsync",
+      "title": "LatentSync",
+      "url": "https://github.com/bytedance/LatentSync",
+      "publisher": "ByteDance",
+      "audience": [
+        "engineers",
+        "video"
+      ],
+      "type": "tool",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "Local lip-sync inference code for aligning mouth motion in footage to an audio track.",
+      "why": "Test mouth alignment and temporal jitter on a short authorized clip before processing a full dub.",
+      "tags": [
+        "lip-sync",
+        "local-inference",
+        "dubbing"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "mmaudio-video-to-audio-synthesis",
+      "title": "MMAudio Video-to-Audio Synthesis",
+      "url": "https://github.com/hkchengrex/MMAudio",
+      "publisher": "MMAudio project",
+      "audience": [
+        "video",
+        "engineers"
+      ],
+      "type": "tool",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "An established research implementation for generating synchronized audio from video with optional text guidance.",
+      "why": "Draft effects against a silent clip, then steer the result with a description of the intended sound.",
+      "tags": [
+        "video-to-audio",
+        "sound-design",
+        "foley"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "ace-step-1-5",
+      "title": "ACE-Step 1.5",
+      "url": "https://github.com/ACE-Music/ACE-Step-1.5",
+      "publisher": "ACE Music",
+      "audience": [
+        "video",
+        "engineers"
+      ],
+      "type": "tool",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "Local music generation and selective regeneration for revising sections of a cue.",
+      "why": "Replace a passage that misses a scene change without discarding the parts of the cue that already fit.",
+      "tags": [
+        "music-generation",
+        "local-inference",
+        "video-scoring"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "vbench-video-generation-evaluation-suite",
+      "title": "VBench Video Generation Evaluation Suite",
+      "url": "https://github.com/Vchitect/VBench",
+      "publisher": "VBench project",
+      "audience": [
+        "engineers",
+        "video"
+      ],
+      "type": "benchmark",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "A runnable evaluation suite measuring distinct qualities of generated video, including consistency, flicker and motion smoothness.",
+      "why": "Compare pipeline revisions dimension by dimension so smoother motion does not conceal worse subject consistency.",
+      "tags": [
+        "video-evaluation",
+        "regression-testing",
+        "temporal-consistency"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "ffmpeg-audio-and-video-filters-reference",
+      "title": "FFmpeg Audio and Video Filters Reference",
+      "url": "https://ffmpeg.org/ffmpeg-filters.html",
+      "publisher": "FFmpeg",
+      "audience": [
+        "engineers",
+        "video"
+      ],
+      "type": "docs",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "The official filter reference for scripted audio and video processing, including loudness, frame rate and concatenation.",
+      "why": "Turn repetitive finishing adjustments into a reusable filter graph for batches of generated clips.",
+      "tags": [
+        "ffmpeg",
+        "filter-graphs",
+        "post-production"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "c2pa-command-line-tool",
+      "title": "C2PA Command-Line Tool",
+      "url": "https://github.com/contentauth/c2patool",
+      "publisher": "Content Authenticity Initiative",
+      "audience": [
+        "engineers",
+        "video"
+      ],
+      "type": "tool",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "A command-line utility for adding signed provenance manifests to supported media and inspecting Content Credentials.",
+      "why": "Read the manifest from the delivered file to check whether the signed provenance record survived handoff.",
+      "tags": [
+        "c2pa",
+        "content-credentials",
+        "provenance"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "best-practices-for-github-copilot",
+      "title": "Best Practices for GitHub Copilot",
+      "url": "https://docs.github.com/en/copilot/get-started/best-practices",
+      "publisher": "GitHub",
+      "audience": [
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "GitHub’s guide to choosing between inline suggestions and chat, supplying relevant context, and reviewing generated code.",
+      "why": "Try both modes on a real change and check the suggestion against the surrounding code before accepting it.",
+      "tags": [
+        "github-copilot",
+        "code-review"
+      ],
+      "added": "2026-12-09",
+      "score": 8
+    },
+    {
+      "id": "ai-hero-newsletter",
+      "title": "AI Hero Newsletter",
+      "url": "https://www.aihero.dev/newsletter",
+      "publisher": "Matt Pocock",
+      "audience": [
+        "engineers"
+      ],
+      "type": "newsletter",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "A developer newsletter on practical AI engineering and working with coding agents.",
+      "why": "Try a planning or review technique on your next agent-assisted change without replacing your whole development workflow.",
+      "tags": [
+        "coding-agents",
+        "software-engineering"
+      ],
+      "added": "2026-12-09",
+      "score": 8
+    },
+    {
+      "id": "cs146s-the-modern-software-developer",
+      "title": "CS146S: The Modern Software Developer",
+      "url": "https://themodernsoftware.dev/",
+      "publisher": "Stanford University",
+      "audience": [
+        "engineers"
+      ],
+      "type": "course",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "A software engineering course on AI-assisted development across planning, implementation, testing, and review.",
+      "why": "Use a published assignment to practice an agent-assisted workflow; the recommendation does not depend on a Fall 2026 edition.",
+      "tags": [
+        "software-engineering",
+        "coding-agents",
+        "hands-on-course"
+      ],
+      "added": "2026-12-09",
+      "score": 8
+    },
+    {
+      "id": "best-practices-for-creating-agent-skills",
+      "title": "Best Practices for Creating Agent Skills",
+      "url": "https://agentskills.io/skill-creation/best-practices",
+      "publisher": "Agent Skills",
+      "audience": [
+        "engineers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Guidance on packaging reusable agent instructions and separating core steps from supporting material.",
+      "why": "Turn one trusted team procedure into a skill without loading its entire reference manual into every session.",
+      "tags": [
+        "agent-skills",
+        "context-engineering"
+      ],
+      "added": "2026-12-09",
+      "score": 8
+    },
+    {
+      "id": "ai-engineer-talks-and-workshops",
+      "title": "AI Engineer Talks and Workshops",
+      "url": "https://www.youtube.com/@aiDotEngineer",
+      "publisher": "AI Engineer",
+      "audience": [
+        "engineers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "A video library of conference talks and workshops from practitioners building AI systems.",
+      "why": "Choose a workshop matching your stack and compare its context or feedback strategy with your own implementation.",
+      "tags": [
+        "engineering-workshops",
+        "conference-talks",
+        "ai-engineering"
+      ],
+      "added": "2026-12-09",
+      "score": 8
+    },
+    {
+      "id": "ai-that-works",
+      "title": "AI That Works",
+      "url": "https://boundaryml.com/podcast",
+      "publisher": "BoundaryML",
+      "audience": [
+        "engineers"
+      ],
+      "type": "podcast",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "A live engineering series that works through problems in AI application design, context, and testing.",
+      "why": "Follow a testing session to turn an observed model mistake into a check you can rerun.",
+      "tags": [
+        "ai-engineering",
+        "testing",
+        "live-coding"
+      ],
+      "added": "2026-12-09",
+      "score": 8
+    },
+    {
+      "id": "harness-engineering-leveraging-codex-in-an-agent-first-world",
+      "title": "Harness Engineering: Leveraging Codex in an Agent-First World",
+      "url": "https://openai.com/index/harness-engineering/",
+      "publisher": "OpenAI",
+      "audience": [
+        "engineers"
+      ],
+      "type": "guide",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "An engineering case study on repository structure, runtime feedback, and architectural checks for coding agents.",
+      "why": "Turn a recurring review comment into an enforceable check, or expose the logs an agent needs to verify its own change.",
+      "tags": [
+        "coding-agents",
+        "developer-tooling",
+        "architecture"
+      ],
+      "added": "2026-12-09",
+      "score": 8
+    },
+    {
+      "id": "minions-one-shot-end-to-end-coding-agents-part-2",
+      "title": "Minions: One-Shot, End-to-End Coding Agents, Part 2",
+      "url": "https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents-part-2",
+      "publisher": "Stripe",
+      "audience": [
+        "engineers"
+      ],
+      "type": "guide",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "Stripe’s engineering case study on combining agent implementation steps with deterministic checks and bounded retries.",
+      "why": "Run predictable steps such as linting in ordinary code and define when a failed CI run should go back to a person.",
+      "tags": [
+        "coding-agents",
+        "ci-cd",
+        "workflow-design"
+      ],
+      "added": "2026-12-09",
+      "score": 8
+    },
+    {
+      "id": "how-we-contain-claude-across-products",
+      "title": "How We Contain Claude Across Products",
+      "url": "https://www.anthropic.com/research/how-we-contain-claude",
+      "publisher": "Anthropic",
+      "audience": [
+        "engineers"
+      ],
+      "type": "guide",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "An engineering case study on matching agent containment to the product environment and the resources an agent can access.",
+      "why": "Review filesystem and network access together when choosing an isolation boundary for an agent that runs commands.",
+      "tags": [
+        "sandboxing",
+        "agent-security",
+        "isolation"
+      ],
+      "added": "2026-12-09",
+      "score": 8
+    },
+    {
+      "id": "terminal-bench",
+      "title": "Terminal-Bench",
+      "url": "https://www.tbench.ai/",
+      "publisher": "Terminal-Bench",
+      "audience": [
+        "engineers"
+      ],
+      "type": "benchmark",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "A benchmark and leaderboard for evaluating agent-and-model combinations on terminal-based tasks.",
+      "why": "Shortlist complete agent setups by task success, then check whether the benchmark tasks resemble your own terminal work.",
+      "tags": [
+        "agent-benchmark",
+        "terminal-agents",
+        "model-selection"
+      ],
+      "added": "2026-12-09",
+      "score": 8
+    },
+    {
+      "id": "ai-for-marketing",
+      "title": "AI for Marketing",
+      "url": "https://academy.hubspot.com/courses/AI-for-Marketers",
+      "publisher": "HubSpot Academy",
+      "audience": [
+        "marketers"
+      ],
+      "type": "course",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "An introductory course on using AI to draft and evaluate marketing content.",
+      "why": "Turn a brief into a prompt, then check the draft against the intended audience and campaign goal.",
+      "tags": [
+        "prompt-writing",
+        "content-marketing"
+      ],
+      "added": "2026-12-09",
+      "score": 8
+    },
+    {
+      "id": "the-ftc-s-endorsement-guides-what-people-are-asking",
+      "title": "The FTC’s Endorsement Guides: What People Are Asking",
+      "url": "https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking",
+      "publisher": "Federal Trade Commission",
+      "audience": [
+        "marketers",
+        "video"
+      ],
+      "type": "guide",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "US regulator guidance on endorsements, testimonials and disclosure of material connections.",
+      "why": "Review a sponsored video for whether viewers will notice the disclosure when they encounter the endorsement.",
+      "tags": [
+        "endorsements",
+        "advertising-disclosures"
+      ],
+      "added": "2026-12-09",
+      "score": 8
+    },
+    {
+      "id": "answer-engine-optimization",
+      "title": "Answer Engine Optimization",
+      "url": "https://ahrefs.com/academy/aeo-course",
+      "publisher": "Ahrefs Academy",
+      "audience": [
+        "marketers"
+      ],
+      "type": "course",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "A course on researching brand visibility in AI-generated answers.",
+      "why": "Compare mentions for buyer questions and identify a specific information gap before commissioning new content.",
+      "tags": [
+        "answer-engine-optimization",
+        "content-research"
+      ],
+      "added": "2026-12-09",
+      "score": 8
+    },
+    {
+      "id": "measureschool",
+      "title": "MeasureSchool",
+      "url": "https://www.youtube.com/@MeasureSchool",
+      "publisher": "MeasureSchool",
+      "audience": [
+        "marketers",
+        "engineers"
+      ],
+      "type": "guide",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "A video tutorial channel covering analytics implementation and tag management.",
+      "why": "Follow a click from its Tag Manager trigger through to Analytics before trusting the conversion report.",
+      "tags": [
+        "tag-management",
+        "google-analytics"
+      ],
+      "added": "2026-12-09",
+      "score": 8
+    },
+    {
+      "id": "email-marketing-benchmarks-by-industry",
+      "title": "Email Marketing Benchmarks by Industry",
+      "url": "https://www.klaviyo.com/products/email-marketing/benchmarks",
+      "publisher": "Klaviyo",
+      "audience": [
+        "marketers"
+      ],
+      "type": "benchmark",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "Industry benchmarks for email campaigns and automated flows on Klaviyo.",
+      "why": "Compare like with like: a welcome flow is a poor baseline for judging the click rate of a one-off promotion.",
+      "tags": [
+        "email-marketing",
+        "industry-benchmarks"
+      ],
+      "added": "2026-12-09",
+      "score": 8
+    },
+    {
+      "id": "how-airops-playbooks-work-creating-an-action-agent",
+      "title": "How AirOps Playbooks Work: Creating an Action Agent",
+      "url": "https://university.airops.com/courses/airops-foundations/how-airops-playbooks-work-creating-action-agent",
+      "publisher": "AirOps University",
+      "audience": [
+        "marketers"
+      ],
+      "type": "course",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "An AirOps Foundations lesson on creating an action agent for a reusable playbook.",
+      "why": "Structure content refreshes as proposed edits an editor can inspect rather than unattended page rewrites.",
+      "tags": [
+        "airops",
+        "editorial-workflows"
+      ],
+      "added": "2026-12-09",
+      "score": 8
+    },
+    {
+      "id": "ai-performance-report",
+      "title": "AI Performance Report",
+      "url": "https://www.bing.com/webmasters/help/ai-performance-9f8e7d6c",
+      "publisher": "Bing Webmaster Tools",
+      "audience": [
+        "marketers"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Reporting guidance for citations of site content in Microsoft AI experiences.",
+      "why": "Find cited pages and related queries while keeping citation counts distinct from visits or conversions.",
+      "tags": [
+        "ai-search",
+        "citation-reporting"
+      ],
+      "added": "2026-12-09",
+      "score": 8
+    },
+    {
+      "id": "brand-validation-in-genstudio",
+      "title": "Brand Validation in GenStudio",
+      "url": "https://experienceleague.adobe.com/en/docs/genstudio-for-performance-marketing/user-guide/guidelines/brand-validation",
+      "publisher": "Adobe Experience League",
+      "audience": [
+        "marketers"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Documentation for checking generated marketing assets against brand guidelines in GenStudio.",
+      "why": "Use the failed guideline to request a specific correction instead of telling the creator a variant feels off-brand.",
+      "tags": [
+        "brand-validation",
+        "adobe-genstudio"
+      ],
+      "added": "2026-12-09",
+      "score": 8
+    },
+    {
+      "id": "paid-media-pros",
+      "title": "Paid Media Pros",
+      "url": "https://www.youtube.com/channel/UCSb7alOERnKRhU93UcEiVgw",
+      "publisher": "Paid Media Pros",
+      "audience": [
+        "marketers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "A video channel with platform-specific walkthroughs for paid campaigns and measurement.",
+      "why": "Use the walkthrough for your platform to check conversion tracking before acting on apparent differences in campaign performance.",
+      "tags": [
+        "paid-media",
+        "conversion-tracking"
+      ],
+      "added": "2026-12-09",
+      "score": 8
+    },
+    {
+      "id": "how-to-a-b-test-a-flow-email",
+      "title": "How to A/B Test a Flow Email",
+      "url": "https://help.klaviyo.com/hc/en-us/articles/6960371049115",
+      "publisher": "Klaviyo",
+      "audience": [
+        "marketers"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Instructions for testing email variants within an automated Klaviyo flow.",
+      "why": "Compare a rewritten welcome email with the original while leaving the rest of the customer sequence unchanged.",
+      "tags": [
+        "email-automation",
+        "ab-testing"
+      ],
+      "added": "2026-12-09",
+      "score": 8
+    },
+    {
+      "id": "planning-a-full-segment-installation",
+      "title": "Planning a Full Segment Installation",
+      "url": "https://www.twilio.com/docs/segment/getting-started/03-planning-full-install",
+      "publisher": "Twilio Segment",
+      "audience": [
+        "marketers",
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Implementation planning guidance for teams defining analytics events and properties.",
+      "why": "Agree on what counts as a funnel event before developers instrument it and marketers build reports around it.",
+      "tags": [
+        "tracking-plans",
+        "event-analytics"
+      ],
+      "added": "2026-12-09",
+      "score": 8
+    },
+    {
+      "id": "ai-actions-in-the-content-management-api",
+      "title": "AI Actions in the Content Management API",
+      "url": "https://www.contentful.com/developers/docs/references/content-management-api/ai-actions/",
+      "publisher": "Contentful",
+      "audience": [
+        "engineers",
+        "marketers"
+      ],
+      "type": "docs",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "API reference for reusable AI operations on Contentful content.",
+      "why": "Invoke a consistent localization instruction on CMS entries instead of having editors paste each description into chat.",
+      "tags": [
+        "contentful",
+        "content-localization",
+        "cms-automation"
+      ],
+      "added": "2026-12-09",
+      "score": 8
+    },
+    {
+      "id": "content-taxonomy",
+      "title": "Content Taxonomy",
+      "url": "https://iabtechlab.com/standards/content-taxonomy/",
+      "publisher": "IAB Tech Lab",
+      "audience": [
+        "marketers",
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "A standardized category vocabulary for describing content in the advertising ecosystem.",
+      "why": "Map a content classifier’s output to shared category IDs so buyers and publishers can interpret placement rules consistently.",
+      "tags": [
+        "content-taxonomy",
+        "contextual-advertising"
+      ],
+      "added": "2026-12-09",
+      "score": 8
+    },
+    {
+      "id": "introduction-to-ai-filmmaking",
+      "title": "Introduction to AI Filmmaking",
+      "url": "https://curiousrefuge.com/start-here",
+      "publisher": "Curious Refuge",
+      "audience": [
+        "video"
+      ],
+      "type": "course",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "An introduction to the stages and tools of an AI-assisted filmmaking workflow.",
+      "why": "Break a first short into story, shot generation and edit tasks before committing to a tool for the entire film.",
+      "tags": [
+        "ai-filmmaking",
+        "video-workflows"
+      ],
+      "added": "2026-12-09",
+      "score": 8
+    },
+    {
+      "id": "directing-shots-in-cinema-studio-4-0",
+      "title": "Directing Shots in Cinema Studio 4.0",
+      "url": "https://higgsfield.ai/blog/cinema-studio-4.0-full-tutorial",
+      "publisher": "Higgsfield",
+      "audience": [
+        "video"
+      ],
+      "type": "guide",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "A Cinema Studio walkthrough comparing aperture, lighting and camera movement on the same scene.",
+      "why": "Hold the scene constant while testing whether a lens or camera change delivers the look you want.",
+      "tags": [
+        "cinematography",
+        "ai-video"
+      ],
+      "added": "2026-12-09",
+      "score": 8
+    },
+    {
+      "id": "generate-music-for-video-in-firefly",
+      "title": "Generate Music for Video in Firefly",
+      "url": "https://helpx.adobe.com/firefly/web/work-with-audio-and-video/work-with-audio/generate-music-for-videos.html",
+      "publisher": "Adobe",
+      "audience": [
+        "video"
+      ],
+      "type": "docs",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "Shows how to generate music for a cut and adjust its duration, tempo, instrumentation and mood.",
+      "why": "Audition a cue against the picture rather than choosing a track in isolation and trimming it to fit.",
+      "tags": [
+        "music-generation",
+        "video-scoring"
+      ],
+      "added": "2026-12-09",
+      "score": 8
+    },
+    {
+      "id": "ai-filmmaking-with-theoretically-media",
+      "title": "AI Filmmaking with Theoretically Media",
+      "url": "https://www.youtube.com/channel/UC9Ryt3XOGYBoAJVsBHNGDzA",
+      "publisher": "Theoretically Media",
+      "audience": [
+        "video"
+      ],
+      "type": "guide",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "A YouTube channel demonstrating generative video models on individual shots.",
+      "why": "Compare motion and editing controls in a worked example before paying to test a model yourself.",
+      "tags": [
+        "model-comparison",
+        "ai-filmmaking"
+      ],
+      "added": "2026-12-09",
+      "score": 8
+    },
+    {
+      "id": "ray-video-modification-and-reframing",
+      "title": "Ray Video Modification and Reframing",
+      "url": "https://lumalabs.ai/ray",
+      "publisher": "Luma AI",
+      "audience": [
+        "video"
+      ],
+      "type": "tool",
+      "level": "intermediate",
+      "pricing": "freemium",
+      "summary": "Video generation and modification tools for restyling filmed performances and adapting framing.",
+      "why": "Keep the timing of a usable take while testing a different visual style or aspect ratio.",
+      "tags": [
+        "video-to-video",
+        "reframing",
+        "keyframes"
+      ],
+      "added": "2026-12-09",
+      "score": 8
+    },
+    {
+      "id": "martini-podcast",
+      "title": "Martini Podcast",
+      "url": "https://www.martini.film/podcast",
+      "publisher": "Martini",
+      "audience": [
+        "video"
+      ],
+      "type": "podcast",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Filmmaker interviews that examine shot choices in AI-assisted productions.",
+      "why": "Use a director's shot breakdown to judge when a close-up serves the scene better than another wide shot.",
+      "tags": [
+        "shot-design",
+        "ai-filmmaking"
+      ],
+      "added": "2026-12-09",
+      "score": 8
+    },
+    {
+      "id": "rough-cut",
+      "title": "Rough Cut",
+      "url": "https://www.heyeddie.ai/roughcut",
+      "publisher": "Eddie AI",
+      "audience": [
+        "video"
+      ],
+      "type": "podcast",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "A documentary podcast and newsletter featuring editors' and producers' perspectives on AI-assisted editing.",
+      "why": "Use real editorial decisions to distinguish a time-saving cut from a change that misrepresents events.",
+      "tags": [
+        "documentary",
+        "editing-ethics"
+      ],
+      "added": "2026-12-09",
+      "score": 8
+    },
+    {
+      "id": "minimax-h3-audio-video-reference-implementation",
+      "title": "MiniMax H3 Audio-Video Reference Implementation",
+      "url": "https://github.com/MiniMax-AI/MiniMax-H3",
+      "publisher": "MiniMax",
+      "audience": [
+        "engineers",
+        "video"
+      ],
+      "type": "tool",
+      "level": "advanced",
+      "pricing": "freemium",
+      "summary": "A mixed-reference video and stereo audio implementation with local 768p and API-assisted 2K workflows.",
+      "why": "Test the local render path before committing to the API-dependent higher-resolution workflow.",
+      "tags": [
+        "audio-video-generation",
+        "local-inference",
+        "reference-conditioning"
+      ],
+      "added": "2026-12-09",
+      "score": 8
     }
   ]
 }
