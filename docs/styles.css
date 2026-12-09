@@ -131,7 +131,7 @@ h1 { margin: 0 0 var(--space-2); font-size: clamp(30px, 5vw, 52px); line-height:
   .cards { grid-template-columns: 1fr; }
   .card summary { padding: var(--space-2); }
   .detail { padding: 0 var(--space-2) var(--space-2); }
-  .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--space-2)); padding-inline: var(--space-2); }
+  .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); margin-inline: calc(-1 * var(--space-2)); padding-inline: var(--space-2); }
   .tabs button { flex: 0 0 auto; padding: 8px 14px; font-size: 14px; }
   .controls { gap: 12px; }
 }
@@ -143,6 +143,9 @@ h1 { margin: 0 0 var(--space-2); font-size: clamp(30px, 5vw, 52px); line-height:
 .steps > li { padding: var(--space-2) 0; }
 .steps > li + li { border-top: 1px solid var(--line); }
 .steps h3 { margin: 0 0 4px; font-size: 16px; }
+.steps table { max-width: 960px; }
+.steps table th { width: 8.5rem; }
+.level summary .one { max-width: 75ch; }
 .steps a { color: var(--accent); }
 .prose { line-height: 1.7; padding-top: var(--space-2); max-width: 860px; }
 .prose h2, .prose h3, .prose h4 { margin: var(--space-3) 0 var(--space-1); }
