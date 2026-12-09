@@ -1,6 +1,11 @@
 // Solarity AI Academy — client-side library: search, filters, sort, paging, state in the URL.
 (() => {
   const PAGE = 24;
+  const ROLE_KEY = "academy.role";
+  const weekAgo = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+  // "New" means added in the last 7 days and after launch day, so the launch batch isn't all marked New.
+  let launchDay = "";
+  const isNew = (r) => r.added >= weekAgo && r.added > launchDay;
   const AUD = { engineers: "Software engineers", marketers: "Marketers", video: "AI video creators", everyone: "Everyone" };
   const LEVEL_ORDER = { beginner: 0, intermediate: 1, advanced: 2 };
   const $ = (id) => document.getElementById(id);
@@ -11,8 +16,11 @@
 
   function readState() {
     const p = new URLSearchParams(location.search);
+    // A returning visitor with no filters in the address lands on the role they picked last time.
+    const remembered = location.search ? null : localStorage.getItem(ROLE_KEY);
     return {
-      aud: p.get("aud") || "all",
+      fresh: p.get("new") === "1",
+      aud: p.get("aud") || remembered || "all",
       q: p.get("q") || "",
       type: p.get("type") || "",
       level: p.get("level") || "",
@@ -24,6 +32,7 @@
   function writeState() {
     const p = new URLSearchParams();
     if (state.aud !== "all") p.set("aud", state.aud);
+    if (state.fresh) p.set("new", "1");
     for (const k of ["q", "type", "level", "pricing"]) if (state[k]) p.set(k, state[k]);
     if (state.sort !== "new") p.set("sort", state.sort);
     const qs = p.toString();
@@ -34,6 +43,7 @@
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
   function matches(r) {
+    if (state.fresh && !isNew(r)) return false;
     if (state.aud !== "all" && !r.audience.includes(state.aud) && !r.audience.includes("everyone")) return false;
     if (state.type && r.type !== state.type) return false;
     if (state.level && r.level !== state.level) return false;
@@ -58,10 +68,10 @@
     return `<li><details class="card">
       <summary>
         <h2>${esc(r.title)}</h2>
-        <p class="pub">${esc(r.publisher)} · ${esc(cap(r.type))}</p>
+        <p class="pub">${esc(r.publisher)} · ${esc(cap(r.type))} · ${esc(cap(r.level))} · <span class="${r.pricing === "free" ? "free" : ""}">${esc(cap(r.pricing))}</span></p>
         <p class="one">${esc(r.why)}</p>
-        <div class="chips">${aud}<span class="chip">${esc(cap(r.level))}</span><span class="chip ${r.pricing === "free" ? "free" : ""}">${esc(cap(r.pricing))}</span></div>
-        <p class="toggle"><span class="closed">Show details ▾</span><span class="opened">Hide details ▴</span></p>
+        <div class="chips">${isNew(r) ? '<span class="chip new">New</span>' : ""}${aud}</div>
+        <p class="toggle"><a class="quick-open" href="${esc(r.url)}" target="_blank" rel="noopener" aria-label="Open ${esc(r.title)} in a new tab">Open ↗</a><span class="closed">Details ▾</span><span class="opened">Hide details ▴</span></p>
       </summary>
       <div class="detail">
         <table>
@@ -82,20 +92,39 @@
     $("count").textContent = `${Math.min(shown, hits.length)} of ${hits.length} shown · ${all.length} in the library`;
     $("empty").hidden = hits.length > 0;
     $("more").hidden = hits.length <= shown;
-    const active = state.aud !== "all" || state.q || state.type || state.level || state.pricing || state.sort !== "new";
+    const active = state.aud !== "all" || state.fresh || state.q || state.type || state.level || state.pricing || state.sort !== "new";
+    const fresh = all.filter(isNew).length;
+    $("fresh").hidden = !fresh && !state.fresh;
+    $("fresh").textContent = `New this week (${fresh})`;
+    $("fresh").setAttribute("aria-pressed", String(state.fresh));
+    renderGuide();
+    const n = ["type", "level", "pricing"].filter((k) => state[k]).length + (state.sort !== "new" ? 1 : 0);
+    $("filters-toggle").textContent = n ? `Filters (${n})` : "Filters";
     $("reset").hidden = !active;
     for (const b of document.querySelectorAll("#tabs button")) b.setAttribute("aria-pressed", String(b.dataset.aud === state.aud));
     for (const k of Object.keys(els)) if (els[k].value !== state[k]) els[k].value = state[k];
   }
 
+  const ROLES = { engineers: "software engineer", marketers: "marketer", video: "AI video creator" };
+  function renderGuide() {
+    const g = $("guide");
+    const road = (id, text) => `<a href="roadmaps.html?role=${id}&level=beginner">${text}</a>`;
+    g.innerHTML = state.aud in ROLES
+      ? `🧭 New to AI as a ${ROLES[state.aud]}? ${road(state.aud, "Follow the step-by-step roadmap →")}`
+      : `🧭 Not sure where to start? <span class="extra">Pick a roadmap: ${road("engineers", "Software engineers")} · ${road("marketers", "Marketers")} · ${road("video", "AI video creators")}</span><a class="phone-only" href="roadmaps.html">Pick a roadmap →</a>`;
+    const nav = document.querySelector('.site-nav a[href^="roadmaps.html"]');
+    if (nav) nav.href = state.aud in ROLES ? `roadmaps.html?role=${state.aud}` : "roadmaps.html";
+  }
+
   function update(patch) {
+    if (patch.aud) patch.aud === "all" ? localStorage.removeItem(ROLE_KEY) : localStorage.setItem(ROLE_KEY, patch.aud);
     state = { ...state, ...patch };
     shown = PAGE;
     writeState();
     render();
   }
 
-  function reset() { update({ aud: "all", q: "", type: "", level: "", pricing: "", sort: "new" }); }
+  function reset() { update({ aud: "all", fresh: false, q: "", type: "", level: "", pricing: "", sort: "new" }); }
 
   $("tabs").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-aud]");
@@ -107,15 +136,37 @@
   $("reset").addEventListener("click", reset);
   $("reset2").addEventListener("click", reset);
   $("more").addEventListener("click", () => { shown += PAGE; render(); });
+  $("fresh").addEventListener("click", () => update({ fresh: !state.fresh }));
+  // An open card takes a full row; keep it in view after the grid reflows.
+  $("list").addEventListener("toggle", (e) => {
+    if (e.target.matches?.(".card[open]")) requestAnimationFrame(() => e.target.scrollIntoView({ block: "nearest", behavior: "smooth" }));
+  }, true);
+  $("filters-toggle").addEventListener("click", () => {
+    const open = $("filter-set").classList.toggle("open");
+    $("filters-toggle").setAttribute("aria-expanded", String(open));
+  });
 
-  fetch("data/resources.json", { cache: "no-cache" })
-    .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
-    .then((d) => {
-      all = d.resources;
-      $("meta").textContent = `${all.length} curated resources · updated ${d.updated} · new ones added daily`;
-      render();
-    })
-    .catch((e) => {
-      $("meta").textContent = `Could not load the library (${e.message}). Reload the page to try again.`;
-    });
+  const skeleton = Array.from({ length: 6 }, () => '<li class="skel" aria-hidden="true"><div class="card"><span></span><span></span><span></span><span></span></div></li>').join("");
+  function load() {
+    $("meta").textContent = "Loading library…";
+    $("count").textContent = "Loading resources…";
+    $("load-error").hidden = true;
+    $("list").innerHTML = skeleton;
+    fetch("data/resources.json", { cache: "no-cache" })
+      .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+      .then((d) => {
+        all = d.resources;
+        launchDay = all.reduce((m, r) => (r.added < m ? r.added : m), "9999");
+        $("meta").innerHTML = `${all.length} curated resources · updated ${esc(d.updated)}<span class="extra"> · new ones added daily</span>`;
+        render();
+      })
+      .catch(() => {
+        $("meta").textContent = "The library didn't load.";
+        $("count").textContent = "";
+        $("list").innerHTML = "";
+        $("load-error").hidden = false;
+      });
+  }
+  $("retry").addEventListener("click", load);
+  load();
 })();

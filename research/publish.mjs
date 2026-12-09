@@ -26,7 +26,12 @@ export function publish() {
   <channel>
     <title>Solarity AI Academy</title>
     <link>${SITE}</link>
-    <description>The most practical AI resources for software engineers, marketers and AI video creators.</description>
+    <description>Practical AI resources for software engineers, marketers and AI video creators.</description>
+    <image>
+      <url>${SITE}assets/brand/solarity-sun-mark-on-navy-192.png</url>
+      <title>Solarity AI Academy</title>
+      <link>${SITE}</link>
+    </image>
     <language>en</language>
     <lastBuildDate>${new Date(`${lib.updated}T12:00:00Z`).toUTCString()}</lastBuildDate>
 ${items}
