@@ -705,6 +705,71 @@
         "cost"
       ],
       "added": "2026-12-09"
+    },
+    {
+      "id": "nanolize",
+      "title": "Nanolize",
+      "url": "https://github.com/NVlabs/nanolize",
+      "publisher": "NVIDIA Research",
+      "audience": [
+        "engineers"
+      ],
+      "type": "tool",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "A Python tool for reducing a repository to a smaller implementation around a selected set of behaviors.",
+      "why": "Build a minimal version of a complex repo, then run the original tests for the behaviors you need to retain.",
+      "tags": [
+        "code-reduction",
+        "refactoring",
+        "python"
+      ],
+      "added": "2026-12-09",
+      "score": 9
+    },
+    {
+      "id": "the-datasette-json-api",
+      "title": "The Datasette JSON API",
+      "url": "https://simonwillison.net/2026/Dec/8/the-datasette-json-api/",
+      "publisher": "Simon Willison",
+      "audience": [
+        "engineers"
+      ],
+      "type": "guide",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "Video introduction to the Datasette 1.0 alpha JSON API, with a link to its reference documentation.",
+      "why": "Learn to fetch SQLite-backed data as JSON for a script or AI application instead of copying rows by hand.",
+      "tags": [
+        "datasette",
+        "json-api",
+        "sqlite"
+      ],
+      "added": "2026-12-09",
+      "score": 8
+    },
+    {
+      "id": "earshot-on-device-speech-to-text",
+      "title": "Earshot: On-device speech to text",
+      "url": "https://simonwillison.net/2026/Dec/8/earshot/",
+      "publisher": "Simon Willison",
+      "audience": [
+        "video",
+        "marketers",
+        "engineers"
+      ],
+      "type": "tool",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "An introduction linking to Earshot, a speech-to-text tool that keeps transcription on the device.",
+      "why": "Transcribe interview or voice-over audio without uploading the recording to a cloud service.",
+      "tags": [
+        "speech-to-text",
+        "local-ai",
+        "transcription"
+      ],
+      "added": "2026-12-09",
+      "score": 8
     }
   ]
 }

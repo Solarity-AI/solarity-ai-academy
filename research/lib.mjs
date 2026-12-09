@@ -1,0 +1,146 @@
+// Shared helpers for the daily research engine: OpenAI calls, cost tracking with a hard daily budget, URLs, dates.
+import { readFileSync, existsSync, appendFileSync, mkdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { homedir } from "node:os";
+import { fileURLToPath } from "node:url";
+
+export const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+export const CFG = {
+  model: process.env.OPENAI_MODEL || "gpt-6.2-astra",
+  // Hard daily cap in USD across every OpenAI call of one run (owner rule: $5 per day).
+  dailyBudgetUsd: Number(process.env.DAILY_BUDGET_USD || 5),
+  // Prices per 1M tokens for the model above (same table as the owner's deep-research runner, checked 2026-11-25).
+  price: { in: 8, cached: 0.4, out: 40, searchPerCall: 0.01 },
+  discount: { soonest: 1, "2h": 0.7, "8h": 0.6 },
+};
+
+const c = { g: (s) => `\x1b[32m${s}\x1b[0m`, r: (s) => `\x1b[31m${s}\x1b[0m`, y: (s) => `\x1b[33m${s}\x1b[0m`, b: (s) => `\x1b[1m${s}\x1b[0m` };
+export const say = (icon, msg) => console.log(`\n${icon} ${msg}`);
+export const color = c;
+export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Today's date in Dallas, YYYY-MM-DD. */
+export const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago" }).format(new Date());
+
+/** Normalized URL for dedupe: https, no www, no tracking params, no hash, no trailing slash, lower-case host. */
+export function normUrl(u) {
+  try {
+    const x = new URL(u.trim());
+    x.hash = "";
+    for (const k of [...x.searchParams.keys()]) if (/^(utm_|ref$|ref_src$|source$|fbclid$|gclid$)/i.test(k)) x.searchParams.delete(k);
+    const host = x.hostname.toLowerCase().replace(/^www\./, "");
+    return `${host}${x.pathname.replace(/\/+$/, "")}${x.search}`.toLowerCase();
+  } catch {
+    return String(u).trim().toLowerCase();
+  }
+}
+
+export function apiKey() {
+  if (process.env.OPENAI_API_KEY) return process.env.OPENAI_API_KEY.trim();
+  const file = join(process.env.USERPROFILE || homedir(), ".config", "deep-research", "openai.key");
+  if (existsSync(file)) return readFileSync(file, "utf8").replace(/^﻿/, "").trim();
+  return "";
+}
+
+// ---------- budget ----------
+let spentUsd = 0;
+const ledger = [];
+export const spent = () => spentUsd;
+export const budgetLeft = () => CFG.dailyBudgetUsd - spentUsd;
+
+/** Worst-case cost of a call before sending it, so the run never passes the daily cap. */
+export function worstCase({ inputTokens, maxOutputTokens, maxSearches = 0, window = "soonest" }) {
+  const p = CFG.price;
+  return ((inputTokens * p.in + maxOutputTokens * p.out) / 1e6) * (CFG.discount[window] ?? 1) + maxSearches * p.searchPerCall;
+}
+
+export function costOf(resp, window = "soonest") {
+  const u = resp.usage || {};
+  const input = u.input_tokens || 0;
+  const cached = u.input_tokens_details?.cached_tokens || 0;
+  const output = u.output_tokens || 0;
+  const searches = (resp.output || []).filter((i) => i.type === "web_search_call").length;
+  const p = CFG.price;
+  const usd = (((input - cached) * p.in + cached * p.cached + output * p.out) / 1e6) * (CFG.discount[window] ?? 1) + searches * p.searchPerCall;
+  return { input, cached, output, searches, usd };
+}
+
+export function record(step, resp, window) {
+  const k = costOf(resp, window);
+  spentUsd += k.usd;
+  ledger.push({ step, id: resp.id, model: resp.model, window, ...k });
+  return k;
+}
+export const ledgerRows = () => ledger;
+
+export function writeLedgerCsv(date) {
+  const file = join(ROOT, "research", "ledger.csv");
+  mkdirSync(dirname(file), { recursive: true });
+  if (!existsSync(file)) appendFileSync(file, "date,step,response_id,model,window,input_tokens,cached_tokens,output_tokens,web_searches,cost_usd\n");
+  for (const r of ledger) appendFileSync(file, [date, r.step, r.id, r.model, r.window, r.input, r.cached, r.output, r.searches, r.usd.toFixed(4)].join(",") + "\n");
+}
+
+// ---------- OpenAI Responses API ----------
+export async function openai(method, path, body) {
+  const key = apiKey();
+  if (!key) throw Object.assign(new Error("OPENAI_API_KEY is not set"), { code: "NOKEY" });
+  const res = await fetch(`https://api.openai.com/v1${path}`, {
+    method,
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(120000),
+  });
+  const text = await res.text();
+  if (!res.ok) throw Object.assign(new Error(`OpenAI ${res.status}: ${text.slice(0, 300)}`), { status: res.status });
+  return JSON.parse(text);
+}
+
+/** Submit a background response and wait for it. Falls back to the soonest window when a discount window is refused. */
+export async function runBackground(body, { window = "soonest", maxWaitMin = 180, pollSec = 30 } = {}) {
+  const make = (w) => ({ ...body, background: true, store: true, ...(w !== "soonest" ? { background_options: { completion_window: w } } : {}) });
+  let used = window;
+  let resp;
+  try {
+    resp = await openai("POST", "/responses", make(window));
+  } catch (e) {
+    if (window === "soonest" || e.status !== 400) throw e;
+    say("⚠", c.y(`window ${window} refused, using soonest`));
+    used = "soonest";
+    resp = await openai("POST", "/responses", make("soonest"));
+  }
+  const end = Date.now() + maxWaitMin * 60000;
+  while (["queued", "in_progress"].includes(resp.status) && Date.now() < end) {
+    await sleep(pollSec * 1000);
+    resp = await openai("GET", `/responses/${resp.id}`);
+  }
+  return { resp, window: used };
+}
+
+/** Plain text of a Responses API result. */
+export function outputText(resp) {
+  if (resp.output_text) return resp.output_text;
+  return (resp.output || [])
+    .filter((o) => o.type === "message")
+    .flatMap((o) => o.content || [])
+    .filter((p) => p.type === "output_text")
+    .map((p) => p.text)
+    .join("\n");
+}
+
+const UA = "SolarityAIAcademyBot/1.0 (+https://github.com/Solarity-AI/solarity-ai-academy)";
+/** GET with 1 retry after 3 s on network errors and 5xx (sources like Hugging Face drop connections now and then). */
+async function get(url, headers = {}) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const res = await fetch(url, { headers: { "user-agent": UA, ...headers }, signal: AbortSignal.timeout(20000) });
+      if (res.status >= 500 && attempt < 2) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status} ${url}`), { final: true });
+      return res;
+    } catch (e) {
+      if (e.final || attempt >= 2) throw e;
+      await sleep(3000);
+    }
+  }
+}
+export const getJson = async (url, headers) => (await get(url, headers)).json();
+export const getText = async (url, headers) => (await get(url, headers)).text();

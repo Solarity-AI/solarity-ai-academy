@@ -1,0 +1,134 @@
+{
+  "updated": "2026-12-09",
+  "roles": [
+    {
+      "id": "engineers",
+      "label": "Software engineers",
+      "levels": [
+        {
+          "level": "beginner",
+          "goal": "Use AI chat and a coding agent safely for everyday coding tasks.",
+          "time": "1–2 weeks",
+          "outcome": "You ship a small feature with an AI coding agent and review every change it made.",
+          "steps": [
+            { "title": "Learn prompt basics", "do": "Practice clear instructions, examples and asking the model to think first on 5 real tasks from your backlog.", "check": "You can rewrite a vague prompt into a specific one that gets a better answer on the first try.", "resources": ["anthropic-prompt-engineering", "anthropic-courses"] },
+            { "title": "Install a coding agent", "do": "Set up Claude Code (or a similar agent) on a personal repo and let it explain the codebase to you.", "check": "The agent answers 3 questions about your repo correctly and you verified each answer.", "resources": ["claude-code-docs"] },
+            { "title": "Give the agent project rules", "do": "Write a short AGENTS.md or CLAUDE.md with build, test and style commands.", "check": "A new agent session runs your tests without you telling it how.", "resources": ["agents-md", "claude-code-best-practices"] },
+            { "title": "Ship 1 small change end to end", "do": "Ask the agent to plan, implement and test a small bug fix; review the diff line by line before merging.", "check": "Tests pass and you can explain every changed line.", "resources": ["claude-code-best-practices"] },
+            { "title": "Keep up with 1 trusted source", "do": "Follow 1 hands-on blog for new tools and techniques, 15 minutes a week.", "check": "You tried 1 new technique from it this month.", "resources": ["simon-willison-blog"] }
+          ]
+        },
+        {
+          "level": "intermediate",
+          "goal": "Build LLM features into products and run agents on real work.",
+          "time": "3–6 weeks",
+          "outcome": "A production feature that calls an LLM with tools, evals and cost limits.",
+          "steps": [
+            { "title": "Call the API with tools", "do": "Build a small app that uses tool calling and structured JSON output.", "check": "It handles a bad model reply without crashing.", "resources": ["openai-cookbook", "anthropic-courses"] },
+            { "title": "Connect tools with MCP", "do": "Write 1 MCP server that exposes an internal API or database read-only.", "check": "Your coding agent uses it to answer a real question.", "resources": ["model-context-protocol"] },
+            { "title": "Pick workflow patterns", "do": "Map 1 product task to chaining, routing or orchestrator-workers before writing an agent loop.", "check": "You can say why a simple workflow was or wasn't enough.", "resources": ["anthropic-building-effective-agents"] },
+            { "title": "Add evals", "do": "Create 20+ test cases with expected outputs and run them on every prompt change.", "check": "A prompt change that breaks a case fails your check.", "resources": ["openai-cookbook", "deeplearning-ai-short-courses"] },
+            { "title": "Choose models by evidence", "do": "Compare 2–3 models on your own eval set for quality, speed and cost.", "check": "You have a written reason for the model you use.", "resources": ["aider-leaderboards", "lmarena"] }
+          ]
+        },
+        {
+          "level": "advanced",
+          "goal": "Design reliable agent systems and multi-agent workflows at scale.",
+          "time": "2–3 months",
+          "outcome": "An agent system with measured reliability, cost and safety in production.",
+          "steps": [
+            { "title": "Engineer context, not just prompts", "do": "Design what enters the context window: tools, memory, retrieval and compaction for long tasks.", "check": "Long tasks finish without losing key facts.", "resources": ["anthropic-context-engineering"] },
+            { "title": "Run agents in parallel", "do": "Split work across isolated agents (worktrees, subagents) with 1 shared brief and merge checks.", "check": "3 agents finish independent tasks with no conflicts.", "resources": ["claude-code-best-practices", "claude-code-docs"] },
+            { "title": "Benchmark on real tasks", "do": "Build an internal benchmark from your own closed issues, like SWE-bench does.", "check": "You can show a pass rate per model and per prompt version.", "resources": ["swe-bench"] },
+            { "title": "Understand the internals", "do": "Build a small GPT from scratch to understand tokens, attention and sampling.", "check": "You can explain why the model fails in a given case.", "resources": ["karpathy-zero-to-hero", "hugging-face-learn"] },
+            { "title": "Track the frontier", "do": "Follow 1 deep AI engineering source and test 1 new idea per month.", "check": "1 measured improvement shipped per quarter.", "resources": ["latent-space", "simon-willison-blog"] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "marketers",
+      "label": "Marketers",
+      "levels": [
+        {
+          "level": "beginner",
+          "goal": "Use AI assistants to draft, research and repurpose content faster.",
+          "time": "1–2 weeks",
+          "outcome": "A weekly content workflow that saves you 3+ hours.",
+          "steps": [
+            { "title": "Learn the basics", "do": "Take a free intro course on using AI assistants at work.", "check": "You can name 3 tasks AI does well and 3 it does badly.", "resources": ["openai-academy", "google-ai-essentials"] },
+            { "title": "Write better prompts", "do": "Use role, audience, examples and output format in every prompt; save your best 5 as templates.", "check": "Your templates give usable first drafts.", "resources": ["anthropic-prompt-engineering", "gemini-prompting-strategies"] },
+            { "title": "Repurpose 1 asset", "do": "Turn 1 blog post into 5 social posts and 3 sizes of visuals.", "check": "Done in under 30 minutes, brand-checked by you.", "resources": ["canva-magic-studio"] },
+            { "title": "Fact-check everything", "do": "Verify every claim, number and quote the AI writes against a source.", "check": "0 unverified claims in published content.", "resources": ["one-useful-thing"] }
+          ]
+        },
+        {
+          "level": "intermediate",
+          "goal": "Build repeatable AI workflows for campaigns, SEO and creative testing.",
+          "time": "3–6 weeks",
+          "outcome": "A campaign where AI produced most variants and you measured the lift.",
+          "steps": [
+            { "title": "Win in AI search", "do": "Learn how AI Overviews and AI answers pick sources; update 5 key pages to match.", "check": "Pages follow the official guidance point by point.", "resources": ["google-search-ai-features"] },
+            { "title": "Test creative at volume", "do": "Generate 10 ad variants (copy and visuals), run them, keep the top 2.", "check": "You have a measured winner versus your old baseline.", "resources": ["canva-magic-studio", "midjourney-docs"] },
+            { "title": "Add voice and video", "do": "Produce 1 short promo with AI voiceover and an AI avatar or generated clip.", "check": "Published with a clear disclosure where required.", "resources": ["elevenlabs-docs", "heygen"] },
+            { "title": "Build a team playbook", "do": "Write down which tasks use AI, which tools and who reviews.", "check": "A teammate can follow it without asking you.", "resources": ["marketing-ai-institute"] }
+          ]
+        },
+        {
+          "level": "advanced",
+          "goal": "Become a marketing engineer: automate pipelines with APIs and agents.",
+          "time": "2–3 months",
+          "outcome": "An automated pipeline (research → draft → visuals → review queue) running weekly.",
+          "steps": [
+            { "title": "Use the APIs directly", "do": "Call an LLM API from a script to generate and score content in bulk.", "check": "1 script produces 50 drafts with a quality score each.", "resources": ["openai-cookbook", "anthropic-courses"] },
+            { "title": "Connect your tools", "do": "Expose your CMS, analytics or CRM to an AI agent through MCP, read-only first.", "check": "The agent answers a performance question from live data.", "resources": ["model-context-protocol"] },
+            { "title": "Design the workflow", "do": "Chain research, drafting, review and publishing steps with a human approval gate.", "check": "Nothing publishes without approval; everything else runs alone.", "resources": ["anthropic-building-effective-agents"] },
+            { "title": "Measure and iterate", "do": "Track cost per asset, time saved and conversion lift for every AI workflow.", "check": "A monthly report shows ROI per workflow.", "resources": ["marketing-ai-institute", "one-useful-thing"] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "video",
+      "label": "AI video creators",
+      "levels": [
+        {
+          "level": "beginner",
+          "goal": "Make your first good-looking AI video clips with sound.",
+          "time": "1–2 weeks",
+          "outcome": "A 15–30 second clip with generated video, voice and music.",
+          "steps": [
+            { "title": "Learn the prompt structure", "do": "Describe subject, action, style, camera, light and sound in every video prompt.", "check": "Your clips match what you described most of the time.", "resources": ["veo-prompt-guide"] },
+            { "title": "Try 2–3 video models", "do": "Run the same prompt in 2–3 tools and compare motion, faces and text.", "check": "You know which tool fits which kind of shot.", "resources": ["google-veo", "kling-ai", "runway"] },
+            { "title": "Add voice and music", "do": "Generate a voiceover and a background track; mix them under the clip.", "check": "Audio levels are clean and the license allows your use.", "resources": ["elevenlabs-docs", "suno"] },
+            { "title": "Follow tool tutorials", "do": "Watch the official tutorials of the tool you use most.", "check": "You use 2 advanced controls (camera, keyframes, references).", "resources": ["runway-academy"] }
+          ]
+        },
+        {
+          "level": "intermediate",
+          "goal": "Keep characters and style consistent across a multi-shot story.",
+          "time": "3–6 weeks",
+          "outcome": "A 60–90 second piece with consistent characters and a clear edit.",
+          "steps": [
+            { "title": "Design key frames first", "do": "Create character and style reference images, then animate them image-to-video.", "check": "The same character looks the same in 5+ shots.", "resources": ["midjourney-docs", "luma-dream-machine"] },
+            { "title": "Storyboard the shots", "do": "Write a shot list with camera moves and durations before generating.", "check": "Under 3 generations per kept shot on average.", "resources": ["veo-prompt-guide", "runway-academy"] },
+            { "title": "Edit and extend", "do": "Use video-to-video, extend and camera controls to fix and join shots.", "check": "Cuts feel intentional, no visible glitches.", "resources": ["runway"] },
+            { "title": "Localize", "do": "Dub or translate 1 video into 2 languages with lip sync.", "check": "A native speaker approves each version.", "resources": ["heygen", "elevenlabs-docs"] }
+          ]
+        },
+        {
+          "level": "advanced",
+          "goal": "Run repeatable, controllable video pipelines with open models and APIs.",
+          "time": "2–3 months",
+          "outcome": "A pipeline that turns a script into a finished draft video with few manual steps.",
+          "steps": [
+            { "title": "Build node workflows", "do": "Set up ComfyUI with an open video model and save reusable workflows.", "check": "1 saved workflow re-renders a shot the same way twice.", "resources": ["comfyui-docs"] },
+            { "title": "Automate with APIs", "do": "Script generation through model APIs: script → shots → video → voice.", "check": "1 command produces a first cut from a script.", "resources": ["google-veo", "elevenlabs-docs", "openai-cookbook"] },
+            { "title": "Pick models by results", "do": "Benchmark models on your own shot types, cost and speed; check public leaderboards.", "check": "A written model choice per shot type.", "resources": ["lmarena"] },
+            { "title": "Stay current", "do": "Track new model releases weekly and re-test your pipeline monthly.", "check": "Your pipeline uses the best model for each step this quarter.", "resources": ["simon-willison-blog"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

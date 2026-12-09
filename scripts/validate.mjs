@@ -40,8 +40,19 @@ for (const [i, r] of (data.resources ?? []).entries()) {
   if ((r.why ?? "").length > 160) errors.push(`${at}: why over 160 characters`);
 }
 
+// Roadmaps: every linked resource id must exist in the library.
+try {
+  const rm = JSON.parse(readFileSync(new URL("../docs/data/roadmaps.json", import.meta.url), "utf8"));
+  for (const role of rm.roles) for (const l of role.levels) for (const s of l.steps) {
+    for (const k of ["title", "do", "check"]) if (!s[k]) errors.push(`roadmap ${role.id}/${l.level}: step missing ${k}`);
+    for (const id of s.resources) if (!ids.has(id)) errors.push(`roadmap ${role.id}/${l.level} "${s.title}": unknown resource id ${id}`);
+  }
+} catch (e) {
+  errors.push(`roadmaps.json: ${e.message}`);
+}
+
 if (errors.length) {
-  console.error(`\n\x1b[31m❌ ${errors.length} problem(s) in resources.json\x1b[0m\n`);
+  console.error(`\n\x1b[31m❌ ${errors.length} problem(s) in the library data\x1b[0m\n`);
   for (const e of errors) console.error(`   ⚠ ${e}`);
   console.error("");
   process.exit(1);

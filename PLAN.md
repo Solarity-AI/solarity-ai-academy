@@ -1,6 +1,6 @@
 # Plan: Solarity AI Academy daily research engine
 
-Status: **draft for owner review** · written 2026-12-09 · build time after approval: ~30 min of agent work + ~5 min of owner setup (API keys).
+Status: **built 2026-12-09** with owner changes: X is off for now; OpenAI (`gpt-6.2-astra`) does both the daily deep-research brief and the scoring, with a hard $5/day budget. Added: 9 roadmaps (3 roles × 3 levels) and a Daily briefs page.
 
 ---
 
