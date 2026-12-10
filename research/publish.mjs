@@ -1,4 +1,5 @@
 // Regenerates docs/feed.xml (RSS 2.0, newest 50) and the README library section from docs/data/resources.json.
+// `--check` writes nothing and exits 1 when either file is out of date (part of `npm run check`).
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,7 +10,7 @@ const AUD = { engineers: "Software engineers", marketers: "Marketers", video: "A
 const x = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[ch]);
 const md = (s) => String(s).replace(/\|/g, "\\|");
 
-export function publish() {
+export function publish({ write = true } = {}) {
   const lib = JSON.parse(readFileSync(join(ROOT, "docs", "data", "resources.json"), "utf8"));
   const newest = [...lib.resources].sort((a, b) => b.added.localeCompare(a.added) || a.title.localeCompare(b.title));
 
@@ -21,7 +22,8 @@ export function publish() {
       <category>${x(r.audience.join(", "))}</category>
       <description>${x(`${r.why} — ${r.summary}`)}</description>
     </item>`).join("\n");
-  writeFileSync(join(ROOT, "docs", "feed.xml"), `<?xml version="1.0" encoding="UTF-8"?>
+  const feedFile = join(ROOT, "docs", "feed.xml");
+  const feed = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
   <channel>
     <title>Solarity AI Academy</title>
@@ -37,7 +39,7 @@ export function publish() {
 ${items}
   </channel>
 </rss>
-`);
+`;
 
   const sections = Object.entries(AUD).map(([k, label]) => {
     const rows = newest.filter((r) => r.audience.includes(k) || r.audience.includes("everyone")).slice(0, 10)
@@ -46,14 +48,33 @@ ${items}
   }).join("\n\n");
   const block = `<!-- LIBRARY:START -->\n## Newest resources\n\n${lib.resources.length} resources in the library · updated ${lib.updated} · [browse all](${SITE}) · [RSS](${SITE}feed.xml)\n\n${sections}\n<!-- LIBRARY:END -->`;
   const readmeFile = join(ROOT, "README.md");
-  const readme = readFileSync(readmeFile, "utf8");
+  const readme = readFileSync(readmeFile, "utf8").replace(/\r\n/g, "\n");
   const next = /<!-- LIBRARY:START -->[\s\S]*<!-- LIBRARY:END -->/.test(readme)
     ? readme.replace(/<!-- LIBRARY:START -->[\s\S]*<!-- LIBRARY:END -->/, block)
     : readme.replace("## Suggest a resource", `${block}\n\n## Suggest a resource`);
-  writeFileSync(readmeFile, next);
+  // Compared without carriage returns, so a Windows checkout with CRLF line endings is not reported as stale.
+  const same = (file, text) => readFileSync(file, "utf8").replace(/\r\n/g, "\n") === text;
+  const stale = [[feedFile, feed], [readmeFile, next]].filter(([file, text]) => !same(file, text)).map(([file]) => file);
+  if (write) { writeFileSync(feedFile, feed); writeFileSync(readmeFile, next); }
+  return stale;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  publish();
-  console.log("✅ feed.xml and README library section updated");
+  const args = process.argv.slice(2);
+  if (args.includes("--help") || args.includes("-h")) {
+    console.log([
+      "Usage: node research/publish.mjs [--check]",
+      "  (no flag)  rewrite docs/feed.xml and the README library section from docs/data/resources.json",
+      "  --check    write nothing; exit 1 if either file is out of date",
+    ].join("\n"));
+  } else if (args.includes("--check")) {
+    const stale = publish({ write: false }).map((file) => file.slice(ROOT.length + 1).replace(/\\/g, "/"));
+    if (stale.length) {
+      console.error(`❌ out of date: ${stale.join(", ")}. Run: node research/publish.mjs`);
+      process.exitCode = 1;
+    } else console.log("✅ feed.xml and README library section are up to date");
+  } else {
+    publish();
+    console.log("✅ feed.xml and README library section updated");
+  }
 }

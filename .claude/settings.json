@@ -24,7 +24,14 @@
       "Bash(gh issue view *)",
       "Bash(gh issue list *)",
       "Bash(gh run view *)",
-      "Bash(gh run list *)"
+      "Bash(gh run list *)",
+      "Bash(node research/publish.mjs)",
+      "Bash(node research/publish.mjs --check)",
+      "Bash(node research/publish.mjs --help)",
+      "Bash(node research/run.mjs --help)",
+      "Bash(node research/backfill.mjs --help)",
+      "Bash(npm run shots)",
+      "Bash(npm run shots *)"
     ],
     "ask": [
       "Bash(node research/run.mjs)",

@@ -9,10 +9,11 @@ Run from the repo root. Every command here was run as written.
 
 | Command | What it does | Cost |
 | --- | --- | --- |
-| `npm run check` | Validates the data, syntax-checks every script, runs the unit tests. Run it before every PR. | Free, ~1 s |
+| `npm run check` | Validates the data, syntax-checks every script, checks `feed.xml` and the README library block are current, runs the unit tests. Run it before every PR. | Free, ~3 s |
 | `node --test research/lib.test.mjs` | 1 test file (`npm test` runs them all) | Free |
 | `npm run validate` | Checks `docs/data/resources.json` and the roadmaps' resource links | Free |
 | `npm run serve` | Preview `docs/` at http://localhost:8770/ (another port: `PORT=8771 npm run serve`). Keeps running. | Free |
+| `npm run shots` | Screenshots of the running preview at 360, 1536 and 2560 px into `.shots/` (gitignored), with the installed Edge or Chrome. `npm run shots -- roadmaps.html` for 1 page. Needs `npm run serve`. | Free, ~2 s a page |
 | `npm run links` | Checks every library link answers (exit 1 lists dead ones) | Free, ~10 s, calls each resource's site |
 | `npm run research:dry` | Collectors only, writes nothing (calls public APIs) | Free |
 | `node research/run.mjs --help` | All flags of the daily run (also `backfill.mjs --help`) | Free |
@@ -43,7 +44,7 @@ Run from the repo root. Every command here was run as written.
 
 These are written by scripts; a hand edit is overwritten or corrupts the record.
 
-- `docs/feed.xml` and the README block between `<!-- LIBRARY:START -->` and `<!-- LIBRARY:END -->`: run `node research/publish.mjs` after changing the library.
+- `docs/feed.xml` and the README block between `<!-- LIBRARY:START -->` and `<!-- LIBRARY:END -->`: run `node research/publish.mjs` after changing the library (`npm run check` fails until you do; `--check` alone writes nothing).
 - `research/ledger.csv`: the append-only OpenAI cost ledger.
 - `docs/reports/*.md` and `docs/data/reports.json`: the daily briefs.
 - `research/backfill-*.json`: backfill output; apply it with `node research/backfill.mjs --apply <file>`.
@@ -58,4 +59,4 @@ These are written by scripts; a hand edit is overwritten or corrupts the record.
 ## Ship
 
 - Branch `<type>/<issue>-<slug>` (`feat`, `fix`, `docs`, `content`); commit `<type>: <subject> (#<issue>)`; 1 PR per change with `Fixes #<issue>`.
-- `npm run check` passes locally; CI `check.yml` must pass before merge.
+- `npm run check` passes locally; CI `check.yml` must pass before merge. CI skips PRs that touch only the site's pages, scripts and styles, so for those `npm run check` and `npm run shots` (look at all 3 widths) are the only checks.
