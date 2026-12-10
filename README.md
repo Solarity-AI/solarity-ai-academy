@@ -10,7 +10,7 @@ A library of guides, courses, tools and benchmarks for using AI well, focused on
 
 🧭 **Roadmaps** for each role and level: https://solarity-ai.github.io/solarity-ai-academy/roadmaps.html
 
-📰 **AI Daily Brief:** https://solarity-ai.github.io/solarity-ai-academy/reports.html
+📰 **AI Daily Brief:** https://solarity-ai.github.io/solarity-ai-academy/reports.html (RSS: https://solarity-ai.github.io/solarity-ai-academy/briefs.xml)
 
 ## What's inside
 

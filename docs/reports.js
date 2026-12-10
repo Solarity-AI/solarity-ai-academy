@@ -29,8 +29,9 @@
 
   // The list grows by 1 brief a day: show the newest 10, then 10 older ones per tap, with a count.
   const PAGE = 10;
+  const WANTED = new URLSearchParams(location.search).get("date");
   const briefCard = (r, open) => `
-          <details class="card level" data-file="${esc(r.file)}" ${open ? "open" : ""}>
+          <details class="card level" id="brief-${esc(r.date)}" data-file="${esc(r.file)}" data-date="${esc(r.date)}" ${open ? "open" : ""}>
             <summary>
               <h2>${esc(fmt(r.date))}</h2>
               <div class="chips"><span class="chip">${esc(r.added)} added to the library</span>${r.deep ? '<span class="chip free">Deep research</span>' : ""}</div>
@@ -40,7 +41,7 @@
           </details>`;
   const countText = (n, shown) => n
     ? `${n} brief${n > 1 ? "s" : ""} · newest first${shown < n ? ` · ${shown} shown` : ""}`
-    : "The first brief arrives after the next daily run (06:00 Dallas time).";
+    : "The first brief arrives after the next daily run, early in the morning Dallas time.";
 
   function load() {
     $("count").textContent = "Loading briefs…";
@@ -49,9 +50,17 @@
     fetch("data/reports.json", S.fetchOpts())
       .then((r) => { if (r.status === 404) return { reports: [] }; if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
       .then(({ reports }) => {
-        let shown = Math.min(PAGE, reports.length);
+        // A brief's own link (?date=YYYY-MM-DD, from "Link to this brief" or the briefs feed) opens that brief, older ones
+        // too; with no date, or a date with no brief, the newest opens.
+        const at = Math.max(0, reports.findIndex((r) => r.date === WANTED));
+        let shown = Math.min(Math.ceil((at + 1) / PAGE) * PAGE, reports.length);
         $("count").textContent = countText(reports.length, shown);
-        $("list").innerHTML = reports.slice(0, shown).map((r, i) => briefCard(r, i === 0)).join("");
+        $("list").innerHTML = reports.slice(0, shown).map((r, i) => briefCard(r, i === at)).join("");
+        if (at > 0) {
+          const d = $("list").querySelectorAll("details")[at];
+          requestAnimationFrame(() => d.scrollIntoView({ block: "start", behavior: S.scrollBehavior() }));
+          d.querySelector("summary")?.focus({ preventScroll: true });
+        }
         const more = $("more");
         const showMore = () => {
           const left = reports.length - shown;
@@ -79,7 +88,7 @@
           S.getText(d.dataset.file).finally(() => d.querySelector(".prose").removeAttribute("aria-busy")).then((t) => {
             const prose = d.querySelector(".prose");
             prose.innerHTML = S.md(t.replace(/^\uFEFF?# .*\r?\n/, ""));
-            prose.insertAdjacentHTML("beforeend", '<p class="to-top"><a href="#">\u2191 Back to top</a></p>');
+            prose.insertAdjacentHTML("beforeend", `<p class="to-top"><a href="#">\u2191 Back to top</a><a class="permalink" href="${esc(S.briefLink(d.dataset.date))}">Link to this brief</a></p>`);
             lib.then((res) => S.linkLibrary(prose, res)).catch(() => {});
             addContents(d, prose);
           })

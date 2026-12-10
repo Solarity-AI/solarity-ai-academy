@@ -281,8 +281,10 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
 .detail th { text-align: left; width: 140px; color: var(--muted); font-weight: 600; vertical-align: top; padding: 8px 8px 8px 0; }
 .detail td { padding: 8px 0; vertical-align: top; }
 .detail tr + tr th, .detail tr + tr td { border-top: 1px solid var(--line); }
+/* Open resource, then the card's own link beside it (below it when the row is too narrow) */
+.detail-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin: var(--space-1) 0 0; }
 .open-btn {
-  display: inline-block; margin-top: var(--space-1);
+  display: inline-block;
   padding: 10px 16px; border-radius: 10px;
   background: var(--accent); color: var(--accent-ink); font-weight: 700; text-decoration: none;
 }
@@ -487,7 +489,11 @@ main:has(.skel, [aria-busy="true"]) { min-height: 100vh; }
   text-decoration: underline dotted; text-underline-offset: 3px; }
 .in-lib::after { content: " →"; }
 .in-lib:hover { text-decoration-style: solid; }
-.to-top { margin-top: var(--space-3); }
+/* "Link to this resource" and "Link to this brief": the address to copy and share, quieter than the actions beside it */
+.permalink { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 700; color: var(--link);
+  text-decoration: underline dotted; text-underline-offset: 3px; }
+.permalink:hover { text-decoration-style: solid; }
+.to-top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin-top: var(--space-3); }
 @media (max-width: 420px) { .to-top a { min-height: 44px; display: inline-flex; align-items: center; } }
 
 /* "In this brief": a contents column beside the brief from 1200 px, a row of section chips above it below that */

@@ -96,7 +96,7 @@
           <tr><th scope="row">Tags</th><td>${r.tags.map(esc).join(", ")}</td></tr>
           <tr><th scope="row">Added</th><td>${esc(r.added)}</td></tr>
         </table>
-        <a class="open-btn" href="${esc(S.href(r.url))}" target="_blank" rel="noopener">Open resource<span class="ext" aria-hidden="true"></span></a>
+        <p class="detail-actions"><a class="open-btn" href="${esc(S.href(r.url))}" target="_blank" rel="noopener">Open resource<span class="ext" aria-hidden="true"></span></a><a class="permalink" href="${esc(S.cardLink(r.id))}">Link to this resource</a></p>
       </div>
     </details></li>`;
   }
@@ -173,10 +173,13 @@
     if (nav) nav.href = state.aud in ROLES ? `roadmaps.html?role=${state.aud}` : "roadmaps.html";
   }
 
-  // A link from a daily brief (?open=<id>) opens that resource's card and brings it into view.
+  // A resource's own link (?open=<id>: a card's "Link to this resource", a daily brief, a roadmap step) opens its card
+  // and brings it into view, also when the card is past the first page of results.
   const OPEN_ID = new URLSearchParams(location.search).get("open"); // read before writeState() rewrites the address
   function openFromAddress() {
     const id = OPEN_ID;
+    const at = id ? sorted(all.filter((r) => matches(r))).findIndex((r) => r.id === id) : -1;
+    if (at >= shown) { shown = Math.ceil((at + 1) / PAGE) * PAGE; render(); }
     const d = id && [...document.querySelectorAll("#list details.card")].find((x) => x.dataset.id === id);
     if (!d) return;
     d.open = true;
