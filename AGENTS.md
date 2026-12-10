@@ -26,13 +26,14 @@ Run from the repo root. Every command here was run as written.
 | `docs/index.html`, `docs/app.js` | Library page: role tabs, search, filters, cards |
 | `docs/roadmaps.html`, `docs/roadmaps.js` | 9 roadmaps (3 roles × 3 levels), progress saved in localStorage |
 | `docs/reports.html`, `docs/reports.js` | Daily briefs, rendered from Markdown |
+| `docs/shared.js` | Helpers the 3 pages share: safe storage, address checks, text fetch. Loaded before each page's script. |
 | `docs/styles.css` | The only stylesheet; tokens at the top. Follow `DESIGN.md`. |
 | `docs/data/resources.json` | The library. Hand edits are fine; the schema is in `scripts/validate.mjs`. |
 | `docs/data/roadmaps.json` | Roadmap steps; each step's `resources` must be library ids |
 | `research/run.mjs` | Daily pipeline: collectors → dedupe → scoring → link check → publish |
 | `research/lib.mjs` | OpenAI calls, the hard budget, URL dedupe (`normUrl`) |
 | `research/score.mjs`, `research/collectors.mjs`, `research/publish.mjs` | Scoring and entry building, sources, feed and README writer |
-| `research/*.test.mjs` | Unit tests (`node:test`, no dependencies) |
+| `research/*.test.mjs`, `scripts/site.test.mjs` | Unit tests (`node:test`, no dependencies); `TC-<n>` names the GitHub Test Case a test covers |
 | `.github/workflows/check.yml` | CI on PRs that touch `docs/data/`, `research/` or `scripts/` |
 | `.github/workflows/daily-research.yml` | Daily run (cron `0 10 * * *`); its bot opens and merges a `content:` PR |
 

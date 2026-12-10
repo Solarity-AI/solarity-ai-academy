@@ -35,6 +35,16 @@ export function normUrl(u) {
   }
 }
 
+/** Flags a script doesn't know (`valued` ones take the next word), so a typo stops it before it spends credit or writes files. */
+export function unknownFlags(argv, flags, valued = []) {
+  const bad = [];
+  for (let i = 0; i < argv.length; i++) {
+    if (valued.includes(argv[i])) i++;
+    else if (!flags.includes(argv[i])) bad.push(argv[i]);
+  }
+  return bad;
+}
+
 export function apiKey() {
   if (process.env.OPENAI_API_KEY) return process.env.OPENAI_API_KEY.trim();
   const file = join(process.env.USERPROFILE || homedir(), ".config", "deep-research", "openai.key");

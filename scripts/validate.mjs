@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Validates docs/data/resources.json: required fields, allowed values, unique ids and URLs.
-// Usage: node scripts/validate.mjs   (exit 1 on any problem)
+// Usage: node scripts/validate.mjs [resources.json] [roadmaps.json]   (exit 1 on any problem; defaults to docs/data/)
 import { readFileSync } from "node:fs";
 
-const file = new URL("../docs/data/resources.json", import.meta.url);
+const [file = new URL("../docs/data/resources.json", import.meta.url), roadmapsFile = new URL("../docs/data/roadmaps.json", import.meta.url)] = process.argv.slice(2);
 const ALLOWED = {
   audience: ["engineers", "marketers", "video", "everyone"],
   type: ["guide", "course", "docs", "tool", "benchmark", "newsletter", "podcast"],
@@ -33,7 +33,9 @@ for (const [i, r] of (data.resources ?? []).entries()) {
   if (!/^https:\/\//.test(r.url ?? "")) errors.push(`${at}: url must start with https://`);
   if (urls.has(u)) errors.push(`${at}: duplicate url`);
   urls.add(u);
-  for (const a of r.audience ?? []) if (!ALLOWED.audience.includes(a)) errors.push(`${at}: bad audience "${a}"`);
+  // The pages call .map and .join on these, so text instead of a list would break the whole library page.
+  for (const k of ["audience", "tags"]) if (r[k] !== undefined && (!Array.isArray(r[k]) || r[k].some((x) => typeof x !== "string"))) errors.push(`${at}: ${k} must be a list of text values`);
+  for (const a of Array.isArray(r.audience) ? r.audience : []) if (!ALLOWED.audience.includes(a)) errors.push(`${at}: bad audience "${a}"`);
   for (const k of ["type", "level", "pricing"]) if (r[k] && !ALLOWED[k].includes(r[k])) errors.push(`${at}: bad ${k} "${r[k]}"`);
   if (r.added && !/^\d{4}-\d{2}-\d{2}$/.test(r.added)) errors.push(`${at}: added must be YYYY-MM-DD`);
   if ((r.summary ?? "").length > 240) errors.push(`${at}: summary over 240 characters`);
@@ -42,7 +44,7 @@ for (const [i, r] of (data.resources ?? []).entries()) {
 
 // Roadmaps: every linked resource id must exist in the library.
 try {
-  const rm = JSON.parse(readFileSync(new URL("../docs/data/roadmaps.json", import.meta.url), "utf8"));
+  const rm = JSON.parse(readFileSync(roadmapsFile, "utf8"));
   for (const role of rm.roles) for (const l of role.levels) for (const s of l.steps) {
     for (const k of ["title", "do", "check"]) if (!s[k]) errors.push(`roadmap ${role.id}/${l.level}: step missing ${k}`);
     for (const id of s.resources) if (!ids.has(id)) errors.push(`roadmap ${role.id}/${l.level} "${s.title}": unknown resource id ${id}`);

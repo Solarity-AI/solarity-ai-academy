@@ -5,7 +5,7 @@
 // Flags: --no-ai (collect and report counts only), --skip-deep (no deep-research report), --dry (write nothing).
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { ROOT, CFG, say, color as c, today, normUrl, apiKey, openai, runBackground, outputText, record, budgetLeft, spent, worstCase, writeLedgerCsv, ledgerRows } from "./lib.mjs";
+import { ROOT, CFG, say, color as c, today, normUrl, apiKey, unknownFlags, openai, runBackground, outputText, record, budgetLeft, spent, worstCase, writeLedgerCsv, ledgerRows } from "./lib.mjs";
 import { ALL } from "./collectors.mjs";
 import { publish } from "./publish.mjs";
 import { scoreBatch, alive, toEntry } from "./score.mjs";
@@ -24,6 +24,11 @@ Usage: node research/run.mjs [flags]
 
 Env: OPENAI_API_KEY (or the local key file), DAILY_BUDGET_USD, OPENAI_MODEL, DEEP_WINDOW, GITHUB_TOKEN, YOUTUBE_API_KEY.`);
   process.exit(0);
+}
+const unknown = unknownFlags([...args], ["--help", "-h", "--skip-deep", "--no-ai", "--dry"]);
+if (unknown.length) {
+  console.error(`[31m❌ unknown flag ${unknown.join(", ")}: nothing was run. See node research/run.mjs --help[0m`);
+  process.exit(1);
 }
 const DRY = args.has("--dry");
 const NO_AI = args.has("--no-ai") || !apiKey();

@@ -209,7 +209,7 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
 .done-box { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
 .done-box { min-width: 44px; min-height: 44px; justify-content: center; border-radius: 10px; cursor: pointer; }
 .done-box:hover { background: var(--surface-2); }
-.done-box input { width: 22px; height: 22px; accent-color: var(--accent); cursor: pointer; }
+.done-box input { width: 24px; height: 24px; accent-color: var(--accent); cursor: pointer; }
 .done-box input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .step-head { border-radius: 10px; padding: 2px 8px 2px 0; }
 .step-head:hover { background: var(--surface-2); }
