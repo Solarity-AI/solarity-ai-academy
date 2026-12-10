@@ -5,7 +5,19 @@ import { readFileSync } from "node:fs";
 // The allowed values live once, beside the scoring that must produce them.
 import { ALLOWED } from "../research/score.mjs";
 
-const [file = new URL("../docs/data/resources.json", import.meta.url), roadmapsFile = new URL("../docs/data/roadmaps.json", import.meta.url), reportsFile = new URL("../docs/data/reports.json", import.meta.url)] = process.argv.slice(2);
+const argv = process.argv.slice(2);
+if (argv.includes("--help") || argv.includes("-h")) {
+  console.log(`Usage: node scripts/validate.mjs [resources.json] [roadmaps.json] [reports.json]   (npm run validate)
+  Checks the library, the roadmaps' resource links and the briefs index; exit 1 lists every problem.
+  With no files it checks docs/data/.`);
+  process.exit(0);
+}
+const flags = argv.filter((a) => a.startsWith("-"));
+if (flags.length) {
+  console.error(`[31m❌ unknown flag ${flags.join(", ")}: nothing was checked. See node scripts/validate.mjs --help[0m`);
+  process.exit(1);
+}
+const [file = new URL("../docs/data/resources.json", import.meta.url), roadmapsFile = new URL("../docs/data/roadmaps.json", import.meta.url), reportsFile = new URL("../docs/data/reports.json", import.meta.url)] = argv;
 const REQUIRED = ["id", "title", "url", "publisher", "audience", "type", "level", "pricing", "summary", "why", "tags", "added"];
 
 const errors = [];

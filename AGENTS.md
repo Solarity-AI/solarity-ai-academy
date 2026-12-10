@@ -9,11 +9,11 @@ Run from the repo root. Every command here was run as written.
 
 | Command | What it does | Cost |
 | --- | --- | --- |
-| `npm run check` | Validates the data, syntax-checks every script, checks `feed.xml` and the README library block are current, runs the tests (the page test opens the 3 pages in the installed Edge or Chrome, skipped when there is none). Run it before every PR. | Free, ~7 s |
+| `npm run check` | Validates the data, syntax-checks every script, checks `feed.xml` and the README library block are current, runs the tests (the page and shots tests open the installed Edge or Chrome, skipped when there is none). Run it before every PR. | Free, ~8 s |
 | `node --test research/lib.test.mjs` | 1 test file (`npm test` runs them all) | Free |
 | `npm run validate` | Checks `docs/data/resources.json` and the roadmaps' resource links | Free |
 | `npm run serve` | Preview `docs/` at http://localhost:8770/ (another port: `PORT=8771 npm run serve`). Keeps running. | Free |
-| `npm run shots` | Screenshots of the running preview at 360, 1536 and 2560 px into `.shots/` (gitignored), with the installed Edge or Chrome. `npm run shots -- roadmaps.html` for 1 page. Needs `npm run serve`. | Free, ~2 s a page |
+| `npm run shots` | Screenshots at exactly 360, 1536 and 2560 px into `.shots/` (gitignored), with the installed Edge or Chrome. Uses the preview at 8770, or starts its own on a free port. Fails, saving no shot, when a page lays out at another width. `npm run shots -- roadmaps.html` for 1 page, `-- --view phone` for 1 width. | Free, ~11 s for the 4 pages, ~2 s for 1 shot |
 | `npm run links` | Checks every library link answers (exit 1 lists dead ones) | Free, ~10 s, calls each resource's site |
 | `npm run research:dry` | Collectors only, writes nothing (calls public APIs) | Free |
 | `node research/run.mjs --help` | All flags of the daily run (also `backfill.mjs --help`) | Free |

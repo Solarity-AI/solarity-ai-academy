@@ -15,7 +15,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const data = (f) => JSON.parse(readFileSync(join(ROOT, "docs", "data", f), "utf8"));
 const browser = findBrowser();
 
-/** The page's DOM after its scripts ran, at the laptop width DESIGN.md checks (1536 px). */
+/** The page's DOM after its scripts ran, in a laptop-size window. Headless browsers lay a --window-size=1536 page out
+ *  at about 1512 px (#220); nothing here depends on the exact width. Exact-width checks: npm run shots. */
 function dumpDom(url) {
   const profile = mkdtempSync(join(tmpdir(), "academy-browser-"));
   return new Promise((ok, fail) => {

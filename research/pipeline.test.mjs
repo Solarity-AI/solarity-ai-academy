@@ -1,6 +1,6 @@
 // The daily run's steps between the paid OpenAI calls: the deep report's link list, the shortlist, the budgeted
 // scoring loop and scoreBatch's failure paths. OpenAI is a fetch stub here: nothing calls a paid or real API.
-import { test, afterEach } from "node:test";
+import { test, afterEach, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { CFG, spent, record } from "./lib.mjs";
 import { parseDeepReport, shortlist, scoreWithinBudget, scoreBatch, SOURCE_CAPS } from "./score.mjs";
@@ -9,6 +9,8 @@ import { stubFetch, json } from "./fetch-stub.mjs";
 process.env.OPENAI_API_KEY = "test-key-not-real"; // never the real key: every request below hits the stub
 let net;
 afterEach(() => net?.restore());
+// The failure paths below log ❌ and ⚠ lines on purpose; keep them out of a passing `npm run check` (asserts are unchanged).
+beforeEach((t) => { t.mock.method(console, "log", () => {}); });
 
 const report = (block) => `# AI Daily Brief: 2026-12-10\n\n## Top 3 today\n- one\n\n\`\`\`json\n${block}\n\`\`\`\n`;
 

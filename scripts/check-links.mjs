@@ -3,6 +3,12 @@
 import { readFileSync } from "node:fs";
 import { alive } from "../research/score.mjs";
 
+if (process.argv.length > 2) {
+  const help = process.argv.includes("--help") || process.argv.includes("-h");
+  (help ? console.log : console.error)(`Usage: npm run links   (node scripts/check-links.mjs)
+  Requests every library link in docs/data/resources.json (about 10 s); exit 1 lists the ones that did not answer.`);
+  process.exit(help ? 0 : 1);
+}
 const { resources } = JSON.parse(readFileSync(new URL("../docs/data/resources.json", import.meta.url), "utf8"));
 const dead = [];
 let next = 0;

@@ -10,6 +10,12 @@ import { fileURLToPath } from "node:url";
 
 const DOCS = join(dirname(fileURLToPath(import.meta.url)), "..", "docs");
 const argv = process.argv.slice(2);
+if (argv.includes("--help") || argv.includes("-h")) {
+  console.log(`Usage: npm run serve   (node scripts/serve.mjs [--port <n>])
+  Serves docs/ at http://localhost:8770/ (also under /solarity-ai-academy/, as GitHub Pages does) until stopped.
+  Another port: --port <n> or PORT=<n>; --port 0 picks a free one and the start line names it.`);
+  process.exit(0);
+}
 const PORT = Number(argv.includes("--port") ? argv[argv.indexOf("--port") + 1] : process.env.PORT || 8770);
 // GitHub Pages serves the site under this path and answers unknown paths with 404.html; the preview does the same.
 const BASE = "/solarity-ai-academy";

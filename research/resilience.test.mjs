@@ -1,11 +1,13 @@
 // Unit tests: passing network errors must not lose a paid research job or drop a good link.
-import { test, afterEach } from "node:test";
+import { test, afterEach, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { runBackground, transient } from "./lib.mjs";
 import { alive } from "./score.mjs";
 
 const realFetch = globalThis.fetch;
 afterEach(() => { globalThis.fetch = realFetch; });
+// The failure paths below log ❌ and ⚠ lines on purpose; keep them out of a passing `npm run check` (asserts are unchanged).
+beforeEach((t) => { t.mock.method(console, "log", () => {}); });
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status });
 const netDrop = () => Object.assign(new TypeError("fetch failed"), { name: "TypeError" });
 
