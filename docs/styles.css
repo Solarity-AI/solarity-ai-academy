@@ -521,3 +521,6 @@ h1 { line-height: 1.2; }
   .narrow .topbar { margin-bottom: var(--space-3); }
   .tabs button { padding: 8px; white-space: nowrap; }
 }
+
+/* Monitor roadmaps: an expanded step takes the whole row, so its details leave no hole beside them */
+@media (min-width: 1900px) { .narrow:not(.reading) .steps > li:has(> details[open]) { grid-column: 1 / -1; } }
