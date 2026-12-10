@@ -234,8 +234,21 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
 @media (min-width: 1900px) {
   .cards { grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); align-items: start; }
   .cards > li:has(> .card[open]) { grid-column: span 2; }
+  /* While a card is open, app.js (pack) places each card on 1 px rows under the shortest column, so the cards under an
+     open card's shorter neighbours fill the hole beside it; each card's row span already holds the 16 px gap (#235) */
+  .cards.packed { grid-auto-rows: 1px; row-gap: 0; }
 }
 @media (max-width: 420px) { .cards { grid-template-columns: 1fr; } }
+/* A shared link's landing (?open=<id>): "Shared resource" and the outlined "Back to all resources" button (the same
+   button as "Link to this brief", under Daily briefs) over the opened card; the line lands 16 px under the top of the
+   screen with the card's title right below it (#235) */
+.cards > li.shared { flex-direction: column; gap: var(--space-1); scroll-margin-top: var(--space-2); }
+.shared-context { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin: 0; font-size: 14px; font-weight: 700; color: var(--label); }
+/* Phone: the label and the button stay on 1 line at 360 px */
+@media (max-width: 420px) {
+  .shared-context { column-gap: 12px; }
+  .cards .shared-context a { padding: 0 14px; font-size: 15px; } /* over the shared button rule further down */
+}
 .card { flex: 1; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
 .card:hover { border-color: var(--line-hover); }
 .card > summary { flex: 1; display: flex; flex-direction: column; list-style: none; cursor: pointer; padding: var(--space-3); }
@@ -300,14 +313,21 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
   .cards .card > summary .one { order: 3; }
   .cards .card > summary .chips { order: 4; margin-top: 0; }
 }
-/* Wide screens: an open card shows its summary and details side by side */
+/* Wide screens: an open card shows its summary and the facts table side by side, and "Open resource" sits under the
+   summary at the foot of the left half, so neither half is left empty beside the taller table (blind critic, #235) */
 @media (min-width: 1200px) {
-  .cards .card[open] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: start; }
+  .cards .card[open] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); grid-template-rows: auto 1fr; align-items: start; }
   .cards .card[open] > summary .chips { margin-top: 0; }
-  /* Both halves fill the card's height, and the details get the card's own 24 px padding */
-  .cards .card[open] > summary { align-self: stretch; }
-  .cards .card[open] > .detail { border-top: 0; border-left: 1px solid var(--line); padding: var(--space-3); align-self: stretch; }
-  .cards .card[open] .detail table { font-size: 15px; margin-top: 0; }
+  .cards .card[open] > summary { grid-column: 1; grid-row: 1; }
+  /* The details' own wrappers step aside, so the table and "Open resource" are placed in the card's grid themselves.
+     A browser without ::details-content keeps "Open resource" under the table, as before (its own rule, so that browser
+     still reads the next one). */
+  .cards .card[open]::details-content { display: contents; }
+  .cards .card[open] > .detail { display: contents; }
+  /* The table takes the card's own 24 px padding (separate borders, so the padding applies) and runs the full height */
+  .cards .card[open] .detail table { grid-column: 2; grid-row: 1 / span 2; align-self: stretch; margin: 0; padding: var(--space-3);
+    border-collapse: separate; border-spacing: 0; border-left: 1px solid var(--line); font-size: 15px; }
+  .cards .card[open] .detail-actions { grid-column: 1; grid-row: 2; align-self: end; margin: 0; padding: 0 var(--space-3) var(--space-3); }
 }
 
 /* Empty state: say what matched nothing and offer the next best way on */
@@ -495,10 +515,21 @@ main:has(.skel, [aria-busy="true"]) { min-height: 100vh; }
 .permalink { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 700; color: var(--link);
   text-decoration: underline dotted; text-underline-offset: 3px; }
 .permalink:hover { text-decoration-style: solid; }
-/* A brief's end: "Back to top" and "Link to this brief" read alike, 24 px apart (16 px between lines when they wrap), 44 px tall */
+/* A brief's end: "Link to this brief" is the action, an outlined 44 px button (the empty state's outlined button) that
+   copies the address; "↑ Back to top" a quiet text link after it, 24 px apart (16 px between lines when they wrap) (#235) */
 .to-top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-top: var(--space-3); }
 .to-top a { min-height: 44px; display: inline-flex; align-items: center; }
-.to-top .permalink { font-size: inherit; font-weight: inherit; text-decoration: underline; text-underline-offset: auto; }
+/* The outlined 44 px button: "Link to this brief" and a shared link's "Back to all resources" */
+.to-top .permalink, .shared-context a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px;
+  border: 1px solid var(--line-hover); border-radius: 10px; font-size: 16px; font-weight: 700; text-decoration: none; color: var(--link); }
+.to-top .permalink:hover, .shared-context a:hover { background: var(--hover-fill); border-color: var(--link); }
+.to-top .permalink:active, .shared-context a:active { background: var(--press-fill); }
+.to-top .permalink.copied { border-color: var(--accent); background: var(--hover-fill); }
+.to-top .permalink.copied::before { content: "✓ "; white-space: pre; }
+/* Quiet but readable: Mist on the card (over 10:1), a soft underline, 16 px, a 44 px tall tap target with 8 px side room */
+.to-top .top-link { padding: 0 var(--space-1); margin-left: calc(-1 * var(--space-1)); font-size: 16px; font-weight: 600; color: var(--muted);
+  text-decoration: underline; text-decoration-color: var(--line-hover); text-underline-offset: 4px; }
+.to-top .top-link:hover { color: var(--text); text-decoration-color: currentColor; }
 
 /* "In this brief": a contents column beside the brief from 1200 px, a row of section chips above it below that */
 .toc { display: none; }

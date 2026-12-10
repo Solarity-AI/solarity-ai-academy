@@ -120,3 +120,182 @@ test("a resource's link opens its card past the first page, and a brief's link o
   assert.deepEqual(opened, [reports.at(-1).date], "only the linked brief is open");
   assert.ok(brief.includes(`<a class="permalink" href="reports.html?date=${reports.at(-1).date}">Link to this brief</a>`), "an open brief offers its own link");
 });
+
+// #235 (blind UI gate after #234): a shared link's landing, the opened card on monitors, and a brief's share action.
+// These need a real viewport (scroll and layout), so they drive the browser over DevTools like layout-shift.test.mjs.
+async function openPage(t) {
+  const { launch, connect } = await import("./shots.mjs");
+  const base = await startPreview(t);
+  const { ws, end } = await launch(browser);
+  t.after(end);
+  const cdp = await connect(ws);
+  t.after(() => cdp.close());
+  const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
+  const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
+  const on = (method, params) => cdp.send(method, params, sessionId);
+  await on("Page.enable");
+  await on("Page.bringToFront");
+  // Reduced motion: every scroll lands at once, so a measurement never catches a smooth scroll half way.
+  await on("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  const value = async (expression) => (await on("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result.value;
+  const until = async (expression, what) => {
+    const t0 = Date.now();
+    while (!(await value(expression).catch(() => false))) {
+      assert.ok(Date.now() - t0 < 20000, `${what}: never happened`);
+      await new Promise((ok) => setTimeout(ok, 50));
+    }
+  };
+  const settle = () => value("document.fonts.ready.then(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 300)))))");
+  const go = async (path, width, height, ready) => {
+    await on("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 600 });
+    await on("Page.navigate", { url: `${base}${path}` });
+    await until(ready, `${path} at ${width} px`);
+    await settle();
+  };
+  return { base, on, value, until, settle, go };
+}
+const byDefaultOrder = (resources) => [...resources].sort((a, b) => b.added.localeCompare(a.added) || (b.score ?? 0) - (a.score ?? 0) || a.title.localeCompare(b.title));
+const skip = browser ? false : "no Edge or Chrome installed (set BROWSER=<path>)";
+
+test("a shared resource link lands with the card's title near the top, under a Shared resource line whose back link shows the whole library", { skip }, async (t) => {
+  const { value, go, settle } = await openPage(t);
+  const { resources } = data("resources.json");
+  const order = byDefaultOrder(resources);
+  // 1 card on the first page and the last card (past the first page), by position, so the daily library run never breaks it.
+  for (const r of [order[6], order.at(-1)]) {
+    for (const [width, height] of [[1536, 960], [360, 780]]) {
+      await go(`/?open=${encodeURIComponent(r.id)}`, width, height, `!!document.querySelector('#list details.card[open][data-id="${r.id}"]')`);
+      const m = await value(`(() => {
+        const title = document.querySelector('#list details.card[open] h2').getBoundingClientRect();
+        const line = document.getElementById("shared-context");
+        const back = document.getElementById("back-all");
+        return { title: title.top, line: line?.getBoundingClientRect().top, lineHeight: line?.getBoundingClientRect().height, lineText: line?.textContent, nextToCard: line?.nextElementSibling === document.querySelector('#list details.card[open]'),
+          backHeight: back?.getBoundingClientRect().height, backBorder: back && getComputedStyle(back).borderTopStyle };
+      })()`);
+      // Before #235 a "nearest" scroll pulled the card back down: its title sat 646 px down a 960 px laptop screen.
+      assert.ok(m.title >= 0 && m.title <= height * 0.25, `${r.id} at ${width}×${height}: the title is ${Math.round(m.title)} px from the top, not within the top 25%`);
+      assert.ok(m.line >= 8 && m.line < m.title, `${r.id} at ${width} px: the Shared resource line shows above the title (line at ${Math.round(m.line)} px)`);
+      assert.equal(m.lineText, "Shared resourceBack to all resources");
+      assert.ok(m.nextToCard, "the line sits right above the opened card");
+      // The only way out is a real button: 44 px tall and outlined like "Link to this brief", on 1 line with its label.
+      assert.ok(m.backHeight >= 44 && m.backBorder === "solid", `Back to all resources at ${width} px: ${m.backHeight} px tall, border ${m.backBorder}`);
+      assert.ok(m.lineHeight < 50, `the Shared resource line stays on 1 line at ${width} px (${m.lineHeight} px tall)`);
+    }
+  }
+  // "Back to all resources" drops ?open= and every filter, and shows the whole library from the top.
+  await go(`/?q=agent&open=${encodeURIComponent(order[6].id)}`, 360, 780, '!!document.getElementById("back-all")');
+  await value('document.getElementById("back-all").click()');
+  await settle();
+  const after = await value(`({ search: location.search, y: scrollY, line: !!document.getElementById("shared-context"), open: document.querySelectorAll("#list details.card[open]").length, count: document.getElementById("count").textContent, q: document.getElementById("q").value })`);
+  assert.deepEqual(after, { search: "", y: 0, line: false, open: 0, count: countLine(resources.length, resources.length), q: "" });
+  // A card a visitor opens by hand gets no Shared resource line.
+  await go("/", 360, 780, '!!document.querySelector("#list details.card")');
+  await value('document.querySelector("#list details.card summary").click()');
+  await settle();
+  assert.equal(await value('document.querySelectorAll("#list details.card[open]").length'), 1);
+  assert.equal(await value('!!document.getElementById("shared-context")'), false, "only a shared link's landing shows the line");
+});
+
+test("on a 2560 px monitor an open card spans exactly 2 columns and the cards beside it fill its height, each at its own size", { skip }, async (t) => {
+  const { value, go } = await openPage(t);
+  const order = byDefaultOrder(data("resources.json").resources);
+  const MEASURE = `(() => {
+    const L = document.getElementById("list").getBoundingClientRect();
+    const boxes = [...document.querySelectorAll("#list > li")].map((li) => { const r = li.getBoundingClientRect(); return { open: !!li.querySelector(":scope > .card[open]"), left: r.left, right: r.right, top: r.top - L.top, bottom: r.bottom - L.top }; });
+    const gap = parseFloat(getComputedStyle(document.getElementById("list")).columnGap) * (document.getElementById("list").getBoundingClientRect().width / document.getElementById("list").offsetWidth);
+    return { boxes, gap, packed: document.getElementById("list").classList.contains("packed") };
+  })()`;
+  // With no card open the library is plain rows: the first 4 cards share a top.
+  await go("/", 2560, 1440, '!!document.querySelector("#list details.card")');
+  const plain = await value(MEASURE);
+  assert.equal(plain.packed, false);
+  assert.equal(new Set(plain.boxes.slice(0, 4).map((b) => Math.round(b.top))).size, 1, "closed cards stay in rows");
+  // The 2nd card, the 4th (the last of the first row, so the open card starts a new row) and the 7th (in the 2nd row).
+  for (const r of [order[1], order[3], order[6]]) {
+    await go(`/?open=${encodeURIComponent(r.id)}`, 2560, 1440, `!!document.querySelector('#list details.card[open][data-id="${r.id}"]')`);
+    const { boxes, gap } = await value(MEASURE);
+    const open = boxes.find((b) => b.open);
+    const closed = boxes.filter((b) => !b.open);
+    const col = closed[0].right - closed[0].left;
+    assert.ok(Math.abs(open.right - open.left - (2 * col + gap)) < 2, `${r.id}: the open card is exactly 2 columns wide`);
+    // Opening a card never moves the cards before it: they stay where the closed library has them.
+    const at = boxes.indexOf(open);
+    for (const [i, b] of boxes.slice(0, at).entries()) {
+      assert.ok(Math.abs(b.top - plain.boxes[i].top) < 1.5 && Math.abs(b.left - plain.boxes[i].left) < 1.5, `${r.id}: card ${i + 1}, before the open card, moved from ${JSON.stringify(plain.boxes[i])} to ${JSON.stringify(b)}`);
+    }
+    // The open card starts on a row line, right under the tallest card above it: no hole above it beyond a plain row's.
+    const above = boxes.slice(0, at).filter((b) => b.bottom <= open.top + 1);
+    if (above.length) assert.ok(open.top - Math.max(...above.map((b) => b.bottom)) <= gap + 2, `${r.id}: the open card starts ${Math.round(open.top - Math.max(...above.map((b) => b.bottom)))} px under the cards above it`);
+    // No 2 cards overlap.
+    for (const [i, a] of boxes.entries()) for (const b of boxes.slice(i + 1)) {
+      assert.ok(a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1, `${r.id}: 2 cards overlap`);
+    }
+    // Each other column beside the open card is filled down its whole height: no empty run taller than the grid gap
+    // (before #235 the row's shorter neighbours left 75–135 px holes beside it).
+    const columns = [...new Set(closed.map((b) => Math.round(b.left)))].filter((x) => x + col <= open.left + 1 || x >= open.right - 1);
+    for (const x of columns) {
+      const inCol = closed.filter((b) => Math.round(b.left) === x && b.bottom > open.top && b.top < open.bottom).sort((a, b) => a.top - b.top);
+      let reached = open.top;
+      let hole = 0;
+      for (const b of inCol) { hole = Math.max(hole, b.top - reached); reached = Math.max(reached, b.bottom); }
+      hole = Math.max(hole, open.bottom - reached);
+      assert.ok(hole <= gap + 2, `${r.id}: an empty run of ${Math.round(hole)} px beside the open card (gap ${Math.round(gap)} px)`);
+    }
+    // The open card's 2 halves end together: "Open resource" sits under the summary at the foot of the left half,
+    // level with the end of the facts table, so neither half is left empty (blind critic, #235 round 1).
+    const halves = await value(`(() => { const d = document.querySelector("#list details.card[open]"); const r = (s) => { const b = d.querySelector(s).getBoundingClientRect(); return { left: b.left, right: b.right, top: b.top, bottom: b.bottom }; };
+      return { actions: r(".detail-actions"), table: r(".detail table"), summary: r("summary") }; })()`);
+    assert.ok(halves.actions.right <= halves.table.left + 1, `${r.id}: Open resource sits in the left half`);
+    assert.ok(Math.abs(halves.actions.bottom - halves.table.bottom) < 2 && halves.actions.top >= halves.summary.bottom - 1, `${r.id}: Open resource ends level with the table, under the summary`);
+    // Cards keep their own height: no row stretches them to match.
+    assert.ok(new Set(closed.map((b) => Math.round(b.bottom - b.top))).size > 1, "closed cards keep their own heights");
+  }
+});
+
+test("a brief ends with Link to this brief as an outlined 44 px button that copies the address, and Back to top as a quiet link", { skip }, async (t) => {
+  const { base, on, value, go, settle } = await openPage(t);
+  const { reports } = data("reports.json");
+  await import("../docs/shared.js");
+  const link = globalThis.AcademyShared.briefLink(reports[0].date);
+  const READY = '!!document.querySelector(".to-top .permalink")';
+  await on("Browser.grantPermissions", { origin: new URL(base).origin, permissions: ["clipboardReadWrite", "clipboardSanitizedWrite"] });
+  await go("/reports.html", 360, 780, READY);
+  const look = await value(`(() => {
+    const end = document.querySelector(".to-top");
+    const [first, second] = end.children;
+    const s = (e) => getComputedStyle(e);
+    const r = first.getBoundingClientRect();
+    return { first: first.className, second: second.className, href: first.getAttribute("href"), h: r.height, border: s(first).borderTopStyle, topBorder: s(second).borderTopStyle,
+      topH: second.getBoundingClientRect().height, topColor: s(second).color, cardColor: s(end.closest(".card")).backgroundColor };
+  })()`);
+  assert.equal(look.first, "permalink", "sharing comes first");
+  assert.equal(look.second, "top-link");
+  assert.equal(look.href, link);
+  assert.ok(look.h >= 44, `Link to this brief is ${look.h} px tall`);
+  assert.equal(look.border, "solid", "Link to this brief is an outlined button");
+  assert.equal(look.topBorder, "none", "Back to top stays a plain text link");
+  // Quiet, yet readable and easy to tap: at least 4.5:1 on the card and 44 px tall.
+  const lum = (rgb) => { const [r, g, b] = rgb.match(/\d+(\.\d+)?/g).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const [hi, lo] = [lum(look.topColor), lum(look.cardColor)].sort((a, b) => b - a);
+  assert.ok((hi + 0.05) / (lo + 0.05) >= 4.5, `Back to top contrast ${((hi + 0.05) / (lo + 0.05)).toFixed(2)}:1`);
+  assert.ok(look.topH >= 44, `Back to top is ${look.topH} px tall`);
+  // A real click (a user gesture) copies the brief's full address and says so, then the label comes back.
+  const tap = async () => {
+    const at = await value('(() => { const a = document.querySelector(".to-top .permalink"); a.scrollIntoView({ block: "center" }); const r = a.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()');
+    for (const type of ["mousePressed", "mouseReleased"]) await on("Input.dispatchMouseEvent", { type, x: at.x, y: at.y, button: "left", clickCount: 1 });
+    await settle();
+  };
+  await tap();
+  assert.equal(await value('document.querySelector(".to-top .permalink").textContent'), "Link copied");
+  assert.equal(await value("navigator.clipboard.readText()"), new URL(link, `${base}/`).href, "the clipboard holds the brief's address");
+  assert.equal(await value("location.search"), "", "copying stays on the page");
+  await value("new Promise((ok) => setTimeout(ok, 2100))");
+  assert.equal(await value('document.querySelector(".to-top .permalink").textContent'), "Link to this brief", "the label comes back after about 2 s");
+  // Without clipboard access it is the plain link: it opens the brief's own address.
+  const { identifier } = await on("Page.addScriptToEvaluateOnNewDocument", { source: 'Object.defineProperty(Navigator.prototype, "clipboard", { get: () => undefined })' });
+  await go("/reports.html", 360, 780, READY);
+  await tap();
+  await value("new Promise((ok) => setTimeout(ok, 500))");
+  await on("Page.removeScriptToEvaluateOnNewDocument", { identifier });
+  assert.equal(await value("location.search"), `?date=${reports[0].date}`, "with no clipboard the link opens the brief's address");
+});
