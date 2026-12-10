@@ -13,6 +13,7 @@ Run from the repo root. Every command here was run as written.
 | `node --test research/lib.test.mjs` | 1 test file (`npm test` runs them all) | Free |
 | `npm run validate` | Checks `docs/data/resources.json` and the roadmaps' resource links | Free |
 | `npm run serve` | Preview `docs/` at http://localhost:8770/ (another port: `PORT=8771 npm run serve`). Keeps running. | Free |
+| `npm run links` | Checks every library link answers (exit 1 lists dead ones) | Free, ~10 s, calls each resource's site |
 | `npm run research:dry` | Collectors only, writes nothing (calls public APIs) | Free |
 | `node research/run.mjs --help` | All flags of the daily run (also `backfill.mjs --help`) | Free |
 | `node research/run.mjs` | The full daily run | Spends OpenAI credit, up to `DAILY_BUDGET_USD` ($5). Only when asked. |

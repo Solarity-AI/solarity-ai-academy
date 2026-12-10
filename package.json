@@ -9,6 +9,7 @@
     "test": "node --test",
     "validate": "node scripts/validate.mjs",
     "serve": "node scripts/serve.mjs",
-    "research:dry": "node research/run.mjs --no-ai --dry"
+    "research:dry": "node research/run.mjs --no-ai --dry",
+    "links": "node scripts/check-links.mjs"
   }
 }
