@@ -55,6 +55,19 @@
     el.innerHTML = `<span class="resume-label">Continue where you left off</span><button type="button" class="resume-btn" data-level="${esc(l.level)}" data-step="${i}">${esc(cap(l.level))} · step ${i + 1}: ${esc(l.steps[i].title)} →</button>`;
   }
 
+  // A step's resource: its link, then what it is and what it costs, so the learner knows before leaving the page,
+  // and a link to its library card (summary, why it matters). "Opened" once this browser opened it.
+  const OPENED_KEY = "academy.opened";
+  const openedIds = () => { const v = S.load(OPENED_KEY, [], true); return new Set(Array.isArray(v) ? v : []); };
+  function useItem(id) {
+    const x = byId[id];
+    if (!x) return "";
+    const facts = [x.publisher, cap(x.type), cap(x.pricing)].map(esc).join(" · ");
+    const seen = openedIds().has(id) ? '<span class="use-seen">✓ Opened</span>' : "";
+    return `<li><a class="use-link" data-id="${esc(id)}" href="${esc(S.href(x.url))}" target="_blank" rel="noopener">${esc(x.title)} ↗</a>
+      <span class="use-facts">${facts}${seen}<a class="in-lib" href="./?q=${esc(encodeURIComponent(x.title))}&amp;open=${esc(encodeURIComponent(id))}" aria-label="${esc(x.title)} in the library">In the library</a></span></li>`;
+  }
+
   function render() {
     const r = data.roles.find((x) => x.id === role) || data.roles[0];
     role = r.id;
@@ -91,7 +104,7 @@
                 <table>
                   <tr><th scope="row">Do</th><td>${esc(s.do)}</td></tr>
                   <tr><th scope="row">Done when</th><td>${esc(s.check)}</td></tr>
-                  <tr><th scope="row">Use</th><td>${s.resources.map((id) => byId[id] ? `<a href="${esc(S.href(byId[id].url))}" target="_blank" rel="noopener">${esc(byId[id].title)} ↗</a>` : "").filter(Boolean).join("<br>")}</td></tr>
+                  <tr><th scope="row">Use</th><td><ul class="use-list">${s.resources.map(useItem).join("")}</ul></td></tr>
                 </table>
               </details>
             </li>`;
@@ -148,6 +161,13 @@
     render();
     const step = levelCard(open)?.querySelectorAll(".step")[Number(b.dataset.step)];
     if (step) { step.querySelector("details").open = true; step.scrollIntoView({ behavior: S.scrollBehavior(), block: "center" }); step.querySelector("input")?.focus({ preventScroll: true }); }
+  });
+  // Opening a step's resource marks it Opened (the library's cards show the same mark).
+  $("levels").addEventListener("click", (e) => {
+    const a = e.target.closest("a.use-link");
+    if (!a || openedIds().has(a.dataset.id)) return;
+    S.toggleSaved(OPENED_KEY, a.dataset.id, true, [...openedIds()]);
+    a.parentElement.querySelector(".use-facts .in-lib")?.insertAdjacentHTML("beforebegin", '<span class="use-seen">✓ Opened</span>');
   });
   $("levels").addEventListener("change", (e) => {
     const box = e.target.closest("input[data-key]");

@@ -42,6 +42,98 @@
       }
       return n;
     },
+    /**
+     * The words a resource answers to besides its text: its type, level, price and roles, as shown on its card
+     * ("free", "course", "courses", "beginner", "marketers"…). A role word also finds Everyone resources, as the role tabs do.
+     */
+    facets(r) {
+      const ROLE_WORDS = {
+        engineers: ["engineer", "engineers", "software", "developer", "developers", "dev", "devs"],
+        marketers: ["marketer", "marketers", "marketing"],
+        video: ["video", "videos", "creator", "creators"],
+      };
+      const out = new Set([r.type, `${r.type}s`, r.level, r.pricing]);
+      for (const [role, words] of Object.entries(ROLE_WORDS)) {
+        if (r.audience.includes(role) || r.audience.includes("everyone")) for (const w of words) out.add(w);
+      }
+      return out;
+    },
+    /** True when every search word is in the resource's text or is one of its facets (a whole word: "free" is not "freemium"). */
+    searchHit(r, q) {
+      const S = globalThis.AcademyShared;
+      const words = String(q).toLowerCase().split(/\s+/).filter(Boolean);
+      if (!words.length) return true;
+      const hay = [r.title, r.publisher, r.summary, r.why, r.tags.join(" ")].join(" ").toLowerCase();
+      const facets = S.facets(r);
+      return words.every((w) => hay.includes(w) || facets.has(w));
+    },
+    /** How many of the search words a resource's own text contains: text matches rank above facet-only matches. */
+    textHits(r, q) {
+      const hay = [r.title, r.publisher, r.summary, r.why, r.tags.join(" ")].join(" ").toLowerCase();
+      return String(q).toLowerCase().split(/\s+/).filter((w) => w && hay.includes(w)).length;
+    },
+    /**
+     * The library word closest to a mistyped one (1 edit for words of 4–6 letters, 2 for longer), or null.
+     * `vocab` is a Set of words or a Map of word → how often it appears; a tie goes to the more common word.
+     */
+    closestWord(word, vocab) {
+      const w = word.toLowerCase();
+      if (w.length < 4) return null;
+      const max = w.length <= 6 ? 1 : 2;
+      let best = null;
+      let bestD = max + 1;
+      let bestN = 0;
+      for (const [v, n] of vocab instanceof Map ? vocab : [...vocab].map((x) => [x, 1])) {
+        if (v === w || Math.abs(v.length - w.length) > max) continue;
+        // Edit distance with swaps (Damerau), cut off once a row is past the limit.
+        const d = [];
+        for (let i = 0; i <= w.length; i++) d.push([i, ...Array(v.length).fill(0)]);
+        for (let j = 1; j <= v.length; j++) d[0][j] = j;
+        let rowMin = 0;
+        for (let i = 1; i <= w.length; i++) {
+          rowMin = Infinity;
+          for (let j = 1; j <= v.length; j++) {
+            const c = w[i - 1] === v[j - 1] ? 0 : 1;
+            d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + c);
+            if (i > 1 && j > 1 && w[i - 1] === v[j - 2] && w[i - 2] === v[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+            rowMin = Math.min(rowMin, d[i][j]);
+          }
+          if (rowMin > max) break;
+        }
+        const dist = rowMin > max ? Infinity : d[w.length][v.length];
+        if (dist > max) continue; // never a word past the limit, even on a tie
+        if (dist < bestD || (dist === bestD && n > bestN)) { best = v; bestD = dist; bestN = n; }
+      }
+      return best;
+    },
+    /**
+     * A corrected search for one that finds nothing: each word no resource answers to becomes the closest library word.
+     * Returns { q, hits } when the corrected search finds something, else null.
+     */
+    didYouMean(q, resources) {
+      const S = globalThis.AcademyShared;
+      const words = String(q).toLowerCase().split(/\s+/).filter(Boolean);
+      const vocab = new Map();
+      const add = (t) => vocab.set(t, (vocab.get(t) || 0) + 1);
+      for (const r of resources) {
+        for (const w of [r.title, r.publisher, r.summary, r.why, r.tags.join(" ")].join(" ").toLowerCase().split(/[^a-z0-9+#.-]+/)) {
+          const t = w.replace(/^[.-]+|[.-]+$/g, "");
+          if (t.length >= 3) add(t);
+        }
+        for (const f of S.facets(r)) add(f);
+      }
+      let changed = false;
+      const fixed = words.map((w) => {
+        if (resources.some((r) => S.searchHit(r, w))) return w;
+        const c = S.closestWord(w, vocab);
+        if (c) changed = true;
+        return c || w;
+      });
+      if (!changed) return null;
+      const nq = fixed.join(" ");
+      const hits = resources.filter((r) => S.searchHit(r, nq)).length;
+      return hits ? { q: nq, hits } : null;
+    },
     /** Minimal, safe Markdown for the briefs: escape first, then headings, lists, bold, code, links (https only), rules, paragraphs. */
     md(src) {
       const inline = (s) => globalThis.AcademyShared.esc(s)
