@@ -9,7 +9,9 @@
   const AUD = { engineers: "Software engineers", marketers: "Marketers", video: "AI video creators", everyone: "Everyone" };
   const LEVEL_ORDER = { beginner: 0, intermediate: 1, advanced: 2 };
   const $ = (id) => document.getElementById(id);
+  const S = globalThis.AcademyShared;
   const els = { q: $("q"), type: $("type"), level: $("level"), pricing: $("pricing"), sort: $("sort") };
+  const choices = (el) => [...el.options].map((o) => o.value);
   let all = [];
   let state = readState();
   let shown = PAGE;
@@ -17,15 +19,17 @@
   function readState() {
     const p = new URLSearchParams(location.search);
     // A returning visitor with no filters in the address lands on the role they picked last time.
-    const remembered = location.search ? null : localStorage.getItem(ROLE_KEY);
+    const remembered = location.search ? null : S.load(ROLE_KEY, null);
+    // Unknown values (an old or mistyped link) fall back to the defaults, so every control shows a real choice.
+    const roles = [...document.querySelectorAll("#tabs button[data-aud]")].map((b) => b.dataset.aud);
     return {
       fresh: p.get("new") === "1",
-      aud: p.get("aud") || remembered || "all",
+      aud: S.pick(p.get("aud") || remembered, roles, "all"),
       q: p.get("q") || "",
-      type: p.get("type") || "",
-      level: p.get("level") || "",
-      pricing: p.get("pricing") || "",
-      sort: p.get("sort") || "new",
+      type: S.pick(p.get("type") || "", choices(els.type), ""),
+      level: S.pick(p.get("level") || "", choices(els.level), ""),
+      pricing: S.pick(p.get("pricing") || "", choices(els.pricing), ""),
+      sort: S.pick(p.get("sort") || "new", choices(els.sort), "new"),
     };
   }
 
@@ -102,7 +106,11 @@
     $("filters-toggle").textContent = n ? `Filters (${n})` : "Filters";
     $("reset").hidden = !active;
     for (const b of document.querySelectorAll("#tabs button")) b.setAttribute("aria-pressed", String(b.dataset.aud === state.aud));
-    for (const k of Object.keys(els)) if (els[k].value !== state[k]) els[k].value = state[k];
+    for (const k of Object.keys(els)) {
+      // The search box keeps what the person is typing (a pause after a space must not eat the space).
+      const v = k === "q" ? S.syncText(els.q.value, state.q) : els[k].value !== state[k] ? state[k] : null;
+      if (v !== null) els[k].value = v;
+    }
   }
 
   const ROLES = { engineers: "software engineer", marketers: "marketer", video: "AI video creator" };
@@ -117,7 +125,7 @@
   }
 
   function update(patch) {
-    if (patch.aud) patch.aud === "all" ? localStorage.removeItem(ROLE_KEY) : localStorage.setItem(ROLE_KEY, patch.aud);
+    if (patch.aud) S.store(ROLE_KEY, patch.aud === "all" ? null : patch.aud);
     state = { ...state, ...patch };
     shown = PAGE;
     writeState();

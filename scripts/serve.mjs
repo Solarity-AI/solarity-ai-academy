@@ -10,11 +10,14 @@ import { fileURLToPath } from "node:url";
 const DOCS = join(dirname(fileURLToPath(import.meta.url)), "..", "docs");
 const argv = process.argv.slice(2);
 const PORT = Number(argv.includes("--port") ? argv[argv.indexOf("--port") + 1] : process.env.PORT || 8770);
+// GitHub Pages serves the site under this path and answers unknown paths with 404.html; the preview does the same.
+const BASE = "/solarity-ai-academy";
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8", ".xml": "application/xml; charset=utf-8", ".md": "text/markdown; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".txt": "text/plain; charset=utf-8" };
 
 createServer(async (req, res) => {
   try {
     let path = decodeURIComponent(new URL(req.url, "http://x").pathname);
+    if (path === BASE || path.startsWith(`${BASE}/`)) path = path.slice(BASE.length) || "/";
     if (path.endsWith("/")) path += "index.html";
     const file = normalize(join(DOCS, path));
     if (file !== DOCS && !file.startsWith(DOCS + sep)) throw Object.assign(new Error("outside docs"), { code: "ENOENT" });
@@ -22,8 +25,9 @@ createServer(async (req, res) => {
     res.writeHead(200, { "content-type": TYPES[extname(file)] || "application/octet-stream", "cache-control": "no-store" });
     res.end(await readFile(file));
   } catch {
-    res.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
-    res.end("Not found");
+    const page = await readFile(join(DOCS, "404.html")).catch(() => "Not found");
+    res.writeHead(404, { "content-type": typeof page === "string" ? "text/plain; charset=utf-8" : TYPES[".html"] });
+    res.end(page);
   }
 }).on("error", (e) => {
   console.error(`\x1b[31m❌ ${e.code === "EADDRINUSE" ? `port ${PORT} is busy: set PORT to a free one` : e.message}\x1b[0m`);

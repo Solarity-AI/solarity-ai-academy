@@ -6,7 +6,7 @@
 //   node research/backfill.mjs --apply research/backfill-<date>.json             → docs/data/resources.json
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { ROOT, CFG, say, color as c, today, normUrl, runBackground, outputText, record, budgetLeft, spent, worstCase, writeLedgerCsv, ledgerRows } from "./lib.mjs";
+import { ROOT, CFG, say, color as c, today, normUrl, unknownFlags, runBackground, outputText, record, budgetLeft, spent, worstCase, writeLedgerCsv, ledgerRows } from "./lib.mjs";
 import { scoreBatch, alive, toEntry } from "./score.mjs";
 import { publish } from "./publish.mjs";
 
@@ -21,6 +21,11 @@ Usage:
       free: adds the shortlist to docs/data/resources.json and republishes the feed and README
   node research/backfill.mjs --help`);
   process.exit(0);
+}
+const unknown = unknownFlags(argv, ["--help", "-h"], ["--budget", "--roles", "--apply"]);
+if (unknown.length) {
+  console.error(`[31m❌ unknown flag ${unknown.join(", ")}: nothing was run. See node research/backfill.mjs --help[0m`);
+  process.exit(1);
 }
 const opt = (k, d) => (argv.includes(k) ? argv[argv.indexOf(k) + 1] : d);
 const DATE = today();

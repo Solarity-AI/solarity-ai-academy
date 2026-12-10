@@ -2,6 +2,7 @@
 // a "who it's for" line per level and a next-level button. State in the URL (?role=&level=).
 (() => {
   const $ = (id) => document.getElementById(id);
+  const S = globalThis.AcademyShared;
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   const ROLE_KEY = "academy.role";
@@ -12,11 +13,14 @@
     advanced: "Start here if you already build or automate things with AI.",
   };
   const p = new URLSearchParams(location.search);
-  const remembered = localStorage.getItem(ROLE_KEY);
+  const remembered = S.load(ROLE_KEY, null);
+  // An unknown role falls back to the first one in render(); an unknown level opens Beginner.
   let role = p.get("role") || (remembered && remembered !== "all" ? remembered : "engineers");
-  let open = p.get("level") || "beginner";
+  let open = S.pick(p.get("level") || "beginner", Object.keys(FOR_WHO), "beginner");
   let data, byId;
-  let done = new Set(JSON.parse(localStorage.getItem(DONE_KEY) || "[]"));
+  // Saved ticks; blocked storage or a damaged value starts with none instead of breaking the page.
+  const saved = S.load(DONE_KEY, [], true);
+  let done = new Set(Array.isArray(saved) ? saved : []);
 
   const stepKey = (lvl, i) => `${role}/${lvl}/${i}`;
   function save() {
@@ -81,7 +85,7 @@
     const b = e.target.closest("button[data-role]");
     if (!b) return;
     role = b.dataset.role;
-    localStorage.setItem(ROLE_KEY, role);
+    S.store(ROLE_KEY, role);
     open = "beginner";
     save();
     render();
@@ -97,8 +101,12 @@
     save();
   }, true);
   $("levels").addEventListener("click", (e) => {
-    // A tap on the checkbox ticks the step without opening its details.
-    if (e.target.closest(".done-box") && e.target.tagName !== "INPUT") e.preventDefault();
+    // A tap anywhere on the 44 px tick target ticks the step without opening its details.
+    const target = e.target.closest(".done-box");
+    if (target && e.target.tagName !== "INPUT") {
+      e.preventDefault();
+      target.querySelector("input").click();
+    }
     const nx = e.target.closest("button[data-next]");
     if (!nx) return;
     open = nx.dataset.next;
@@ -110,7 +118,7 @@
     const box = e.target.closest("input[data-key]");
     if (!box) return;
     box.checked ? done.add(box.dataset.key) : done.delete(box.dataset.key);
-    localStorage.setItem(DONE_KEY, JSON.stringify([...done]));
+    S.store(DONE_KEY, JSON.stringify([...done]));
     box.closest(".step").classList.toggle("is-done", box.checked);
     const card = box.closest("details.level");
     const l = data.roles.find((x) => x.id === role).levels.find((x) => x.level === card.dataset.level);
@@ -138,8 +146,8 @@
       .then(([rm, lib]) => {
         data = rm;
         byId = Object.fromEntries(lib.resources.map((x) => [x.id, x]));
-        save();
         render();
+        save();
       })
       .catch(() => {
         $("levels").innerHTML = '<div class="state-panel" role="alert"><p><strong>The roadmaps didn\'t load.</strong> Check your connection, then try again.</p><button type="button" class="state-btn" id="retry">Try again</button></div>';

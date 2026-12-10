@@ -1,6 +1,7 @@
 // Daily briefs page: list from data/reports.json, each brief a collapsible card rendered from Markdown on open.
 (() => {
   const $ = (id) => document.getElementById(id);
+  const S = globalThis.AcademyShared;
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
   // Minimal, safe Markdown: escape first, then headings, lists, bold, code, links (https only), rules, paragraphs.
@@ -47,7 +48,7 @@
       const load = (d) => {
         if (!d.open || d.dataset.loaded) return;
         d.dataset.loaded = "1";
-        fetch(d.dataset.file).then((r) => r.text()).then((t) => { const prose = d.querySelector(".prose");
+        S.getText(d.dataset.file).then((t) => { const prose = d.querySelector(".prose");
           prose.innerHTML = md(t.replace(/^\uFEFF?# .*\r?\n/, ""));
           const heads = [...prose.querySelectorAll("h2, h3")];
           if (heads.length > 2) {
