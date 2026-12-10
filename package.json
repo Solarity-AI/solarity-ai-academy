@@ -2,7 +2,11 @@
   "name": "solarity-ai-academy",
   "private": true,
   "description": "Static site (docs/) plus a daily research engine (research/) for the Solarity AI Academy library. No dependencies.",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
+  "author": {
+    "name": "Solarity AI LLC",
+    "url": "https://solarityai.com"
+  },
   "engines": {
     "node": ">=22"
   },

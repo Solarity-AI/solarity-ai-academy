@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
+// SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 // End-to-end smoke test of the 3 pages in the installed Edge or Chrome (headless, no dependencies): each address is
 // loaded from the local preview, its scripts run, and the drawn page is checked against docs/data. The other site
 // tests read the page scripts as text; this one runs them. Skipped, with the reason, when no browser is installed.

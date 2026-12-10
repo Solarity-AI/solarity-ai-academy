@@ -1,8 +1,8 @@
-<p align="center"><img src="docs/assets/brand/solarity-ai-banner-1280x640.png" alt="Solarity AI" width="640"></p>
+<p align="center"><a href="https://solarityai.com"><img src="docs/assets/solarity-ai-logo.png" alt="Solarity AI" height="44"></a></p>
 
 # Solarity AI Academy
 
-**The most practical AI resources, curated for people who ship.** A free, open-source resource by [Solarity AI](https://solarityai.com/).
+**The most practical AI resources, curated for people who ship.** A free resource by [Solarity AI](https://solarityai.com/).
 
 A library of guides, courses, tools and benchmarks for using AI well, focused on **software engineers**, **marketers** and **AI video creators**. Every entry is curated, summarized and tagged with why it matters.
 
@@ -149,14 +149,18 @@ CI runs the same `npm run check` on every pull request that touches the site, th
 
 Every command, with its cost: [AGENTS.md](AGENTS.md#commands). AI coding agents: start with [AGENTS.md](AGENTS.md).
 
-## License
-
-Code: [MIT](LICENSE). Summaries and curation: © Solarity AI. Linked resources belong to their owners.
-
 ## About Solarity AI
 
 <img src="docs/assets/brand/solarity-sun-mark-on-navy-192.png" alt="Solarity AI sun mark" width="64" align="left">
 
 [Solarity AI](https://solarityai.com/) builds AI self-improvement apps and the tools that let its small team ship them fast. Solarity AI Academy is its free library for the people who build with AI.
 
-Brand files, the sun mark and approved descriptions: [Solarity AI press kit](https://solarityai.com/press/). The Solarity AI name and sun mark are trademarks of Solarity AI LLC; the MIT license covers this repository's code and data, not the brand assets in `docs/assets/brand/`.
+## License
+
+Free to download and use, personally or inside your organization, under the [Solarity AI Use License](LICENSE). Selling, redistributing or publishing modified versions needs written permission from Solarity AI LLC.
+
+The linked resources, and the sources their summaries describe, belong to their owners.
+
+---
+Made by [Solarity AI](https://solarityai.com) · Always Better.
+© 2026 Solarity AI LLC. Solarity AI™ and the Solarity AI logo are trademarks of Solarity AI LLC. Free to use under the [Solarity AI Use License](LICENSE); see [TRADEMARKS.md](TRADEMARKS.md).

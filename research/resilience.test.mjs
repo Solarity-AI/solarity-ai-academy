@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
+// SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 // Unit tests: passing network errors must not lose a paid research job or drop a good link.
 import { test, afterEach, beforeEach } from "node:test";
 import assert from "node:assert/strict";

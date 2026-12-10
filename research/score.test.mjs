@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
+// SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 // Unit tests for building library entries from scored research items.
 import { test } from "node:test";
 import assert from "node:assert/strict";

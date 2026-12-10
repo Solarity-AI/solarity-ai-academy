@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you reference this software, please cite it as below."
+title: "Solarity AI Academy"
+type: software
+authors:
+  - name: "Solarity AI LLC"
+    website: "https://solarityai.com"
+repository-code: "https://github.com/Solarity-AI/solarity-ai-academy"
+url: "https://solarityai.com"
+license-url: "https://github.com/Solarity-AI/solarity-ai-academy/blob/main/LICENSE"

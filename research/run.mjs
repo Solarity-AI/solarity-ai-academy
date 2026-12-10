@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
+// SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 // Daily research run: deep-research report (OpenAI, web search) + free collectors → dedupe → OpenAI scoring →
 // link check → append to docs/data/resources.json → save the report → publish feed and README.
 // Hard cap: every OpenAI call is priced at its worst case first; the run never passes CFG.dailyBudgetUsd.

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
+// SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 // Regression test for #220: `npm run shots` must lay each page out at the width it names. Headless Edge and Chrome
 // never open a window narrower than about 500 px, so the old --window-size=360 shot was laid out at 492 px (and
 // 1536 at 1512 px) while its file was still cut to 360 px: the phone rules in docs/styles.css never ran in it.

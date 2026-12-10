@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
+// SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 // Checks that every library link still answers. Exit 1 lists the dead ones. Usage: npm run links
 import { readFileSync } from "node:fs";
 import { alive } from "../research/score.mjs";

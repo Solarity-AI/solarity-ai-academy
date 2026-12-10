@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
+// SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 // Regression test for the loading layout shift: on a real network the footer showed under the empty page, then jumped
 // down when the library, roadmaps or brief arrived, and the library's guide line pushed the search down
 // (layout shift 0.11–0.52 here, up to 0.78 on the live site). Each page loads in the installed Edge or Chrome over a

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
+// SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 // Test helper: replaces globalThis.fetch with canned answers, so research tests never reach the network or a paid API.
 // Any address no route matches throws, so a test that forgets a route fails instead of calling the real service.
 //   const net = stubFetch([[/api\.openai\.com/, (url, init) => json({...})]]); ... net.calls; net.restore();

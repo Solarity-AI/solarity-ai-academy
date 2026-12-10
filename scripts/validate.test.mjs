@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
+// SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 // The data check is the gate the daily bot's pull request passes before it merges itself: each rule it enforces
 // gets a broken copy of the real data in a temp folder, and the check must name the problem and exit 1.
 import { test } from "node:test";

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
+// SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 // The daily run's steps between the paid OpenAI calls: the deep report's link list, the shortlist, the budgeted
 // scoring loop and scoreBatch's failure paths. OpenAI is a fetch stub here: nothing calls a paid or real API.
 import { test, afterEach, beforeEach } from "node:test";

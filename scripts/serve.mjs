@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
+// SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 // Zero-dependency preview of the static site in docs/, for people and agents. Port: PORT env or --port, default 8770.
 //   node scripts/serve.mjs            → http://localhost:8770/
 //   PORT=8771 node scripts/serve.mjs  → a 2nd copy, e.g. from another worktree

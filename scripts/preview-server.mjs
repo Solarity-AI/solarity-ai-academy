@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
+// SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 // Starts the preview (scripts/serve.mjs) on a free port the system picks, so 2 test files, 2 worktrees or a test and
 // `npm run shots` never collide on a port. Returns the base address, e.g. http://localhost:51234
 import { spawn } from "node:child_process";

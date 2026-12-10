@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
+// SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 // The free collectors on hand-written API answers (fetch stub, no network): each source's fields, its time window,
 // and the items it must skip. `since` is fixed, so nothing here depends on today's date.
 import { test, afterEach } from "node:test";

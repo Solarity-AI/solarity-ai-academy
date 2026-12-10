@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
+// SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 // Security regression tests from the security top 10 pass of 2026-12-10: link schemes, the pages' Content Security
 // Policy, escaping in page templates and generated Markdown, the preview server's redirects and the research
 // prompts. Pure checks only: nothing here calls OpenAI or any other paid API.

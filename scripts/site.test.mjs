@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
+// SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 // Regression tests from the QA pass of 2026-12-09: the pages' shared helpers, the data check, the preview server
 // and the research scripts' flags. TC-<n> names the GitHub Test Case each test covers.
 import { test } from "node:test";

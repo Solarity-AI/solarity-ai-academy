@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
+// SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 // Unit tests for the research engine's pure helpers: URL dedupe and the budget math behind the daily cap.
 import { test } from "node:test";
 import assert from "node:assert/strict";

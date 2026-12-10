@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
+// SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 // Roadmaps page: role tabs, 1 collapsible card per level, steps you can tick off (saved in this browser),
 // a "who it's for" line per level and a next-level button. State in the URL (?role=&level=).
 (() => {
