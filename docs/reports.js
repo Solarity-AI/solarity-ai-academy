@@ -45,6 +45,7 @@
   function load() {
     $("count").textContent = "Loading briefs…";
     $("list").innerHTML = `<div class="skel" aria-hidden="true">${S.skeletonCard}</div>`;
+    $("list").setAttribute("aria-busy", "true"); // busy from the page's own markup until the list shows (styles.css keeps the footer still)
     fetch("data/reports.json", S.fetchOpts())
       .then((r) => { if (r.status === 404) return { reports: [] }; if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
       .then(({ reports }) => {
@@ -70,11 +71,16 @@
         const openBrief = (d) => {
           if (!d.open || d.dataset.loaded) return;
           d.dataset.loaded = "1";
-          S.getText(d.dataset.file).then((t) => {
+          // Busy while it loads: also keeps the footer below the fold until the text arrives (styles.css, no layout shift).
+          d.querySelector(".prose").setAttribute("aria-busy", "true");
+          // The library loads beside the brief, not after it, so the "In the library" links show with the text.
+          const lib = library();
+          lib.catch(() => { /* the brief still reads fine without library links */ });
+          S.getText(d.dataset.file).finally(() => d.querySelector(".prose").removeAttribute("aria-busy")).then((t) => {
             const prose = d.querySelector(".prose");
             prose.innerHTML = S.md(t.replace(/^\uFEFF?# .*\r?\n/, ""));
             prose.insertAdjacentHTML("beforeend", '<p class="to-top"><a href="#">\u2191 Back to top</a></p>');
-            library().then((res) => S.linkLibrary(prose, res)).catch(() => { /* the brief still reads fine without library links */ });
+            lib.then((res) => S.linkLibrary(prose, res)).catch(() => {});
             addContents(d, prose);
           })
             .catch(() => {
@@ -91,7 +97,8 @@
         $("count").textContent = "";
         $("more").hidden = true;
         S.failPanel($("list"), "The briefs didn't load.", load);
-      });
+      })
+      .finally(() => $("list").removeAttribute("aria-busy"));
   }
   load();
 })();

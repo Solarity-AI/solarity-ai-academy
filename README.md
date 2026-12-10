@@ -119,7 +119,7 @@ No install needed (Node 22+).
 
 ```bash
 npm run serve    # preview at http://localhost:8770/
-npm run check    # data, syntax, feed and unit tests (~8 s); run it before every PR
+npm run check    # data, syntax, feed and unit tests (~18 s); run it before every PR
 npm run shots    # screenshots at 360, 1536 and 2560 px into .shots/ (starts a preview if none runs; `-- --view phone` for 1 width)
 ```
 

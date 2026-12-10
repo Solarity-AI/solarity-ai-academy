@@ -16,14 +16,25 @@ export const xmlText = (s) => s.replace(/&(?:#x([0-9a-f]+)|#(\d+)|(amp|lt|gt|quo
 /**
  * Runs `ask` for each query and joins the results. A query that fails is passed to `warn` and skipped, so 1 rate
  * limit or blocked page never loses the queries before and after it; a source whose every query fails throws.
+ * `concurrency` queries run at once (default 1, one after another); results and warnings keep the queries' order.
  */
-export async function eachQuery(queries, ask, warn = () => {}) {
+export async function eachQuery(queries, ask, warn = () => {}, concurrency = 1) {
+  const got = [];
+  let next = 0;
+  const worker = async () => {
+    while (next < queries.length) {
+      const i = next++;
+      try { got[i] = { items: await ask(queries[i]) }; } catch (e) { got[i] = { e }; }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(concurrency, queries.length) }, worker));
   const out = [];
   let failed = 0;
   let last;
-  for (const q of queries) {
-    try { out.push(...(await ask(q))); } catch (e) { failed++; last = e; warn(`${q}: ${String(e?.message ?? e).slice(0, 80)}`); }
-  }
+  queries.forEach((q, i) => {
+    const { items, e } = got[i];
+    if (e) { failed++; last = e; warn(`${q}: ${String(e?.message ?? e).slice(0, 80)}`); } else out.push(...items);
+  });
   if (queries.length && failed === queries.length) throw last;
   return out;
 }
@@ -36,7 +47,9 @@ export async function hn({ since, warn }) {
       const url = h.url || `https://news.ycombinator.com/item?id=${h.objectID}`;
       return { url, title: h.title, source: "hn", signal: h.points || 0, text: `${h.num_comments || 0} comments on Hacker News`, published: day(h.created_at_i) };
     });
-  }, warn);
+    // 3 at a time: HN's 9 queries one by one were the whole collect step's wait (Algolia allows 10,000 an hour).
+    // Reddit and GitHub stay 1 at a time: both rate-limit bursts.
+  }, warn, 3);
 }
 
 export async function reddit({ since, warn }) {
