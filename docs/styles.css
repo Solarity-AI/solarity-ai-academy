@@ -73,9 +73,9 @@ a { color: var(--link); }
 .reading .wrap { width: min(680px, 100% - 2 * var(--space-3)); }
 /* Briefs on the laptop: room for the "In this brief" contents beside the brief */
 @media (min-width: 1200px) and (max-width: 1899px) { .reading main.wrap { width: min(980px, 100% - 2 * var(--space-3)); } }
-/* Monitor: roadmaps use the width for 2 columns of steps, briefs for the contents column */
+/* Monitor: roadmaps keep 1 ordered column of steps at the library's 1120 px, briefs use the width for the contents column */
 @media (min-width: 1900px) {
-  .narrow:not(.reading) .wrap { width: min(1400px, 100% - 2 * var(--space-5)); }
+  .narrow:not(.reading) .wrap { width: min(1120px, 100% - 2 * var(--space-5)); }
   .reading .wrap { width: min(1040px, 100% - 2 * var(--space-5)); }
 }
 /* The header and footer keep the library's shell on every page; only the reading column narrows */
@@ -147,7 +147,7 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
 .reading .hero-body { width: min(680px, 100%); }
 @media (min-width: 1200px) and (max-width: 1899px) { .reading .hero-body { width: min(980px, 100%); } }
 @media (min-width: 1900px) {
-  .narrow:not(.reading) .hero-body { width: min(1400px, 100%); }
+  .narrow:not(.reading) .hero-body { width: min(1120px, 100%); }
   .reading .hero-body { width: min(1040px, 100%); }
   /* Monitor library: the sun sits beside the headline instead of 1,100 px away from it */
   body:not(.narrow) .hero-body { max-width: 1120px; }
@@ -230,6 +230,7 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
 .cards > li { display: flex; }
 /* An open card takes its own full row, so its neighbours keep their size */
 .cards > li:has(> .card[open]) { grid-column: 1 / -1; }
+/* A short last row stays on the column lines above it, left-aligned (blind critic, #230 round 2) */
 @media (min-width: 1900px) {
   .cards { grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); align-items: start; }
   .cards > li:has(> .card[open]) { grid-column: span 2; }
@@ -246,14 +247,14 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
 /* Calm meta line: the publisher in bold, then items split by thin dividers; an item never breaks inside itself */
 /* Each divider sits in the gap before its item; the first item of every line has its divider clipped off the left edge,
    so a wrapped line never starts or ends with a divider */
-.cards .card .pub { display: flex; flex-wrap: wrap; align-items: center; column-gap: 21px; row-gap: 2px; overflow: hidden; }
+.cards .card .pub { display: flex; flex-wrap: wrap; align-items: center; column-gap: 20px; row-gap: 2px; overflow: hidden; }
 .cards .card .pub strong { color: var(--text); font-weight: 700; }
 .cards .card .pub span { position: relative; line-height: 1.1; white-space: nowrap; }
-.cards .card .pub span::before { content: ""; position: absolute; left: -11px; top: 0; bottom: 0; border-left: 1px solid var(--line-hover); }
+.cards .card .pub span::before { content: ""; position: absolute; left: -10px; top: 0; bottom: 0; border-left: 1px solid var(--line-hover); }
 .card .one { margin: 0 0 var(--space-2); color: var(--muted); font-size: 15px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .card .chips { margin-top: auto; }
-.chip { font-size: 13px; font-weight: 600; letter-spacing: 0.02em; padding: 3px 10px; border-radius: 999px; background: transparent; color: var(--muted); border: 1px solid var(--line); }
+.chip { font-size: 13px; font-weight: 600; letter-spacing: 0.02em; padding: 4px 10px; border-radius: 999px; background: transparent; color: var(--muted); border: 1px solid var(--line); }
 .chip.engineers { color: var(--eng); }
 .chip.marketers { color: var(--mkt); }
 .chip.video { color: var(--vid); }
@@ -286,15 +287,16 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
   background: var(--accent); color: var(--accent-ink); font-weight: 700; text-decoration: none;
 }
 .open-btn:hover { background: var(--accent-hover); }
-/* Phone: Open and Details sit right under the title, so the first card's action fits the first screen */
+/* Phone: Open and Details sit right under the title, so the first card's action fits the first screen.
+   Library cards only: roadmap levels and briefs keep their reading order (meta, title, text, then the toggle). */
 @media (max-width: 420px) {
-  .card > summary h2 { order: 0; }
-  .card > summary .pub { order: 1; margin-bottom: 0; }
+  .cards .card > summary h2 { order: 0; }
+  .cards .card > summary .pub { order: 1; margin-bottom: 0; }
   /* The publisher takes its own line, so type, level and price stay together on 1 line under it */
   .cards .card .pub strong { flex-basis: 100%; }
-  .card > summary .toggle { order: 2; margin: var(--space-1) 0 var(--space-2); }
-  .card > summary .one { order: 3; }
-  .card > summary .chips { order: 4; margin-top: 0; }
+  .cards .card > summary .toggle { order: 2; margin: var(--space-1) 0 var(--space-2); }
+  .cards .card > summary .one { order: 3; }
+  .cards .card > summary .chips { order: 4; margin-top: 0; }
 }
 /* Wide screens: an open card shows its summary and details side by side */
 @media (min-width: 1200px) {
@@ -305,17 +307,31 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
 }
 
 /* Empty state: say what matched nothing and offer the next best way on */
-.empty { display: grid; gap: var(--space-2); color: var(--muted); text-align: center; padding: var(--space-4) 0; }
+/* A panel like the load-error one, so an empty result reads as a designed answer, not leftover space */
+.empty { display: grid; gap: var(--space-3); color: var(--muted); text-align: center; max-width: 760px; margin: var(--space-1) auto 0;
+  padding: var(--space-4) var(--space-3); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
 .empty p { margin: 0; }
+.empty-what strong { color: var(--text); }
+/* With a typo fix, "Did you mean" is the only heading: the "Nothing matches" line above it turns into a small note */
+.empty:has(.empty-fix) .empty-what { font-size: 14px; }
+.empty:has(.empty-fix) .empty-what strong { color: var(--muted); font-weight: 600; }
+/* The typo fix is the way on: a large display line, read before the buttons */
+.empty-fix { font-family: var(--font-display); font-size: 28px; line-height: 1.25; color: var(--text); font-synthesis: none; text-wrap: balance; }
+/* The other ways on sit under a divider, quieter than the buttons */
+.empty .empty-more { padding-top: var(--space-3); border-top: 1px solid var(--line); }
+/* While the empty state offers "Suggest it", the footer's own Suggest it line would repeat it */
+body:has(#empty:not([hidden]) .empty-more) .foot-note { display: none; }
 .empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
 /* "Not here yet?" then the 3 roadmaps as 1 row of links that wraps between links, never inside one */
 .empty-more .keep, .empty-roads a { white-space: nowrap; }
-.empty-roads { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--space-3); }
+.empty-roads { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-1) var(--space-3); }
 /* Phone: the empty state's buttons stack at full width, the filled one first, the outlined ones after, all 1 height */
 @media (max-width: 420px) {
   .empty-actions { flex-direction: column; align-items: stretch; }
   .empty-actions .state-btn { width: 100%; border: 1px solid var(--accent); }
   .empty-actions .state-btn.ghost { border-color: var(--line-hover); }
+  .empty { padding: var(--space-3) var(--space-2); }
+  .empty-fix { font-size: 24px; }
 }
 .more { text-align: center; margin: var(--space-4) 0; }
 .more button { font: inherit; font-weight: 600; padding: 12px 22px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; }
@@ -343,6 +359,8 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
 .level summary h2 { text-wrap: pretty; }
 .level summary .one { max-width: 75ch; }
 .for-who { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+/* "0 of 5 steps done" never breaks, so a phone never shows "done" alone on a line */
+.level .pub .count { white-space: nowrap; }
 @media (max-width: 420px) {
   .narrow .card > summary h2, .level summary h2 { font-size: 21px; }
   .reading .card > summary h2 { font-size: 20px; }
@@ -367,17 +385,20 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
 .progress { height: 8px; border: 0; background: rgba(144, 224, 239, 0.26); border-radius: 999px; overflow: hidden; margin-top: var(--space-1); margin-bottom: var(--space-2); }
 .progress span { display: block; height: 100%; background: var(--accent); }
 
-/* Steps are rows, not cards: number, tick box and title on 1 line, a bigger How control */
-.steps { margin: var(--space-2) 0 0; padding-left: 0; list-style: none; counter-reset: step; }
+/* Steps are rows, not cards: number, tick box and title on 1 line, a bigger How control. 1 ordered column at every width.
+   --step-indent is where the title starts (8 px edge + 26 px number + 8 + 44 px tick box + 8), so an open step's
+   Do / Done when / Use rows sit under its title and end at the How control's right edge (--step-end). */
+.steps { --step-indent: 94px; --step-end: 8px; margin: var(--space-2) 0 0; padding-left: 0; list-style: none; counter-reset: step; }
 .steps > li { position: relative; padding: var(--space-2) 0; counter-increment: step; }
 .steps > li + li { border-top: 1px solid var(--line); }
 .steps h3 { margin: 0 0 4px; font-family: var(--font-display); font-weight: 400; font-size: 19px; line-height: 1.3; font-synthesis: none; }
-.steps table { max-width: 960px; }
 .steps table th { width: 8.5rem; }
+.steps table th, .steps table td { padding-block: 12px; }
+.steps table td { font-size: 15px; }
 .steps a { color: var(--link); }
 /* A step's resources: the link, then publisher · type · price and a link to its library card */
 .use-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.use-link { font-weight: 700; }
+.use-link { display: inline-block; padding: 4px 0; font-weight: 700; }
 .use-facts { display: block; margin-top: 2px; color: var(--muted); font-size: 14px; }
 .use-seen { margin-left: 10px; padding-left: 10px; border-left: 1px solid var(--line-hover); color: var(--faint); }
 .use-facts .in-lib { display: inline-block; margin-left: 12px; padding: 4px 0; }
@@ -385,14 +406,15 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
 @media (max-width: 420px) {
   .use-list { gap: var(--space-1); }
   .use-facts { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-2); margin-top: 0; }
+  .use-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0; }
   .use-facts .in-lib { display: inline-flex; align-items: center; min-height: 44px; margin-left: 0; padding: 0; }
   .use-seen { margin: 0; padding: 0; border: 0; }
 }
-.steps > li > details > table { margin-left: 0; width: 100%; }
+.steps > li > details > table { width: calc(100% - var(--step-indent) - var(--step-end)); margin: var(--space-1) var(--step-end) 0 var(--step-indent); }
 .step-head { display: flex; align-items: center; gap: var(--space-1); cursor: pointer; list-style: none; border-radius: 0; padding: 2px 8px;
   box-shadow: inset 3px 0 0 transparent; transition: box-shadow 120ms ease, background-color 120ms ease; }
 .step-head::-webkit-details-marker { display: none; }
-.step-head::before { content: counter(step) "."; min-width: 1.6em; color: var(--faint); font-weight: 700; text-align: right; }
+.step-head::before { content: counter(step) "."; min-width: 26px; color: var(--faint); font-weight: 700; text-align: right; }
 .step-head h3 { margin: 0; flex: 1; line-height: 1.3; }
 .step-head .caret { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 600; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); }
 /* The step's toggle says what a tap does: "How ▾" shows the step, "Hide ▴" folds it */
@@ -416,23 +438,17 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
   .step-head { gap: 6px; padding: var(--space-2); }
   .step-head::before { min-width: 1.2em; }
   .step-head .caret { white-space: nowrap; padding: 6px 8px; }
+  /* Phone: the open step's rows line up with its number, inside the row's 16 px edges */
+  .steps { --step-indent: var(--space-2); --step-end: var(--space-2); }
   .steps h3 { font-size: 17px; line-height: 1.3; }
   /* Each row's label sits above its text, so the text gets the full width: fewer wrapped lines, an even 8 px rhythm */
   .steps table, .steps table tbody, .steps table tr, .steps table th, .steps table td { display: block; width: auto; }
-  .steps table { margin: var(--space-1) 0; }
   .steps table th { padding: var(--space-1) 0 0; font-size: 13px; }
   .steps table td { padding: 0 0 var(--space-1); }
   .steps table tr + tr td { border-top: 0; }
   /* The Next tag sits on its own line above the title, so the title keeps its full width */
   .next-tag { display: table; margin: 0 0 4px; }
   .step .saved { margin-top: var(--space-1); }
-}
-/* Monitor: 2 columns of steps; an expanded step takes the whole row, so its details leave no hole beside them */
-@media (min-width: 1900px) {
-  .narrow:not(.reading) .steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-4); }
-  .narrow:not(.reading) .steps > li + li { border-top: 0; }
-  .narrow:not(.reading) .steps > li:nth-child(n+3) { border-top: 1px solid var(--line); }
-  .narrow:not(.reading) .steps > li:has(> details[open]) { grid-column: 1 / -1; }
 }
 .next-level { display: inline-block; margin-top: var(--space-2); font: inherit; font-weight: 700; padding: 10px 16px; border-radius: 10px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); cursor: pointer; text-decoration: none; }
 .next-level:hover { background: var(--accent-hover); }
@@ -458,7 +474,7 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
 .reading .prose { font-size: 18px; }
 @media (min-width: 1900px) { .reading .prose { font-size: 20px; } }
 @media (max-width: 420px) {
-  .prose { padding-top: var(--space-1); font-size: 16px; line-height: 1.55; }
+  .prose { padding-top: var(--space-1); font-size: 16px; line-height: 1.6; }
   .prose ul, .prose ol { padding-left: 18px; }
   .prose li { margin: 8px 0; }
   .reading .prose { font-size: 16px; }
@@ -497,9 +513,9 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
 }
 /* The section chips line up with the brief text under them (the brief's own side padding) */
 @media (max-width: 640px) { .brief-body .toc { padding-inline: var(--space-2) 0; } }
-/* Phone: 1 scrolling row of section chips; the 3rd chip is cut about halfway under a 48 px fade, so the row reads as "more" */
+/* Phone: 1 scrolling row of section chips; the last chip in view fades out over 72 px at the right edge, so the row reads as "more" */
 @media (max-width: 420px) {
-  .brief-body .toc ol { padding-right: 48px; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 48px), rgba(0, 0, 0, 0.15)); mask-image: linear-gradient(to right, #000 calc(100% - 48px), rgba(0, 0, 0, 0.15)); }
+  .brief-body .toc ol { padding-right: 48px; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 72px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 72px), transparent); }
   .brief-body .toc a { padding: 0 12px; font-size: 14px; }
 }
 
@@ -520,6 +536,8 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
 @media (max-width: 900px) { .foot-grid { grid-template-columns: 1fr; } }
 @media (max-width: 420px) {
   .foot, .foot-brand p { font-size: 15px; }
+  /* Phone: 40 px from the last card or panel to the footer, so a short page (an empty search) leaves no dead band */
+  .foot { margin-top: var(--space-4); }
   .foot-links { grid-template-columns: 1fr 1fr; }
 }
 
@@ -530,7 +548,7 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
 }
 /* Phone: inline links in the guide, empty state and footer are 44 px tap targets */
 @media (max-width: 420px) {
-  .guide a, .foot-note a, .foot a, .empty a { display: inline-flex; align-items: center; min-height: 44px; }
+  .guide a, .foot-note a, .foot a, .empty a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
 }
 
 /* ===== Focus and press: every control shows the same focus ring ===== */
