@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
+// SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 // Syntax-checks every script the site and the research engine run (the same files CI checks), on any OS.
 import { readdirSync } from "node:fs";
 import { join, dirname } from "node:path";

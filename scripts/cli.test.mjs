@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
+// SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 // Every command-line script answers --help with its usage and does nothing else. Before, `--help` made validate.mjs
 // read a file named "--help", serve.mjs start a server, check-links.mjs request all 144 library links and
 // check-syntax.mjs run its checks. research/run.mjs and backfill.mjs are left out: tests never spawn them (AGENTS.md).

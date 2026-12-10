@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
+// SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 // Finds the installed Edge or Chrome for headless page checks (npm run shots, scripts/pages.test.mjs): no dependencies.
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";

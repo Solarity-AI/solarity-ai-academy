@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
+// SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 // Shared scoring, link check and entry building for the daily run and the backfill.
 import { CFG, say, color, openai, outputText, record, normUrl, worstCase, budgetLeft, sleep } from "./lib.mjs";
 

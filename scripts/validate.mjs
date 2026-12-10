@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
+// SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 // Validates docs/data/resources.json (required fields, allowed values, unique ids and URLs), roadmaps.json and reports.json.
 // Usage: node scripts/validate.mjs [resources.json] [roadmaps.json] [reports.json]   (exit 1 on any problem; defaults to docs/data/)
 import { readFileSync } from "node:fs";

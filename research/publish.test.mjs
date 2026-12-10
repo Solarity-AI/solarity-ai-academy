@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
+// SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 // The generated feed and README block must match the library, and checking them must write nothing.
 import { test } from "node:test";
 import assert from "node:assert/strict";

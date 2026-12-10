@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
+// SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 // Regenerates docs/feed.xml (RSS 2.0, newest 50 resources) and the README library section from docs/data/resources.json,
 // and docs/briefs.xml (RSS 2.0, newest 30 daily briefs) from docs/data/reports.json and the briefs in docs/reports/.
 // `--check` writes nothing and exits 1 when any of the 3 is out of date (part of `npm run check`).

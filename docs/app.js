@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
+// SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 // Solarity AI Academy — client-side library: search, filters, sort, paging, state in the URL.
 (() => {
   const PAGE = 24;

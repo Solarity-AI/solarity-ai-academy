@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
+// SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 // Screenshots of the preview at the 3 widths DESIGN.md checks (phone 360, laptop 1536, monitor 2560), with the Edge
 // or Chrome already installed: no dependencies. Starts its own preview on a free port when none answers at 8770.
 //   npm run shots                       → the 4 pages into .shots/

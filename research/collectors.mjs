@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
+// SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 // Free source collectors. Each returns Candidate[]: { url, title, source, signal, text, published }.
 // A collector that fails or lacks a key logs and returns [] so one bad source never stops the run.
 import { readFileSync } from "node:fs";

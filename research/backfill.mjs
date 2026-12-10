@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
+// SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 // One-time backfill: 1 deep-research pass per role finds the best evergreen + current AI resources for that role,
 // then scoring (keep 8+), link check, and a saved shortlist. A separate --apply step adds the shortlist to the
 // latest library, so it can run after other merges.

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
+// SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 // Daily briefs page: list from data/reports.json, each brief a collapsible card rendered from Markdown on open.
 (() => {
   const $ = (id) => document.getElementById(id);
