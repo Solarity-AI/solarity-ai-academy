@@ -214,9 +214,9 @@
   }
 
   // Monitors (4 columns): an open card spans 2 columns and is taller than its row neighbours, so equal rows left a hole
-  // beside it (#235). While a card is open, each card goes, in list order, to the top of the shortest column (the open
-  // card to the lowest pair of columns), on 1 px rows, so the cards under its short neighbours move up into the hole.
-  // Every card keeps its own height; with no card open the grid is plain rows again.
+  // beside it (#235). While a card is open, the cards after it go, in list order, to the top of the shortest column,
+  // on 1 px rows, so the cards under its short neighbours move up into the hole. Every card keeps its own height; with
+  // no card open the grid is plain rows again.
   const MONITOR = globalThis.matchMedia?.("(min-width: 1900px)");
   const GAP = 16; // --space-2, the grid's gap
   let packedAs = "";
@@ -229,24 +229,53 @@
       return;
     }
     const cols = getComputedStyle(list).gridTemplateColumns.split(" ").length;
-    // Heights in the grid's own px (a 2560 px screen is zoomed 1.2×, and getBoundingClientRect reports zoomed px).
-    const scale = list.getBoundingClientRect().width / list.offsetWidth || 1;
-    const sizes = items.map((li) => [Math.min(cols, li.querySelector(":scope > .card[open]") ? 2 : 1), Math.ceil(li.getBoundingClientRect().height / scale) + GAP]);
+    // Everything is worked out in screen px (getBoundingClientRect), then turned into 1 px rows. A 2560 px screen is
+    // zoomed 1.2×, and there a 1 px row is drawn about 1.19 screen px tall, so the row size is measured, not assumed.
+    const L = list.getBoundingClientRect();
+    const scale = L.width / list.offsetWidth || 1;
+    const sizes = items.map((li) => [Math.min(cols, li.querySelector(":scope > .card[open]") ? 2 : 1), li.getBoundingClientRect().height]);
     const key = `${cols}:${sizes.join(";")}`;
     if (key === packedAs) return;
     packedAs = key;
     list.classList.add("packed");
+    items[0].style.gridArea = "1001 / 1 / span 1 / span 1";
+    const unit = (items[0].getBoundingClientRect().top - list.getBoundingClientRect().top) / 1000 || scale;
+    const gap = GAP * scale;
+    // Up to the first open card, the cards keep the plain rows of a closed library, so opening a card never moves the
+    // cards above it and the open card starts on a row line (no hole above it). It starts a new row when fewer than 2
+    // columns are left in its row, as the grid does. After it, each card goes to the shortest column.
+    const first = sizes.findIndex(([span]) => span > 1);
     const tops = new Array(cols).fill(0);
+    let c = 0;
+    let rowTop = 0;
+    const place = (li, top, col, span, h) => {
+      li.style.gridArea = `${Math.round(top / unit) + 1} / ${col + 1} / span ${Math.ceil(h / unit)} / span ${span}`;
+      for (let k = col; k < col + span; k++) tops[k] = top + h + gap;
+    };
     items.forEach((li, i) => {
       const [span, h] = sizes[i];
-      let col = 0;
-      let top = Infinity;
-      for (let c = 0; c + span <= cols; c++) {
-        const t = Math.max(...tops.slice(c, c + span));
-        if (t < top) { top = t; col = c; }
+      if (first < 0 || i < first) {
+        if (c + span > cols) { rowTop = Math.max(...tops); c = 0; }
+        place(li, rowTop, c, span, h);
+        c += span;
+      } else if (i === first) {
+        // Columns still free in this row stay open at its row line, for the next cards to fill.
+        for (let k = c; k < cols; k++) tops[k] = Math.max(tops[k], rowTop);
+        const wrap = c + span > cols;
+        const line = wrap ? Math.max(...tops.slice(0, c)) : rowTop;
+        const col = wrap ? 0 : c;
+        // The open card's row line: the other columns of its row start no higher than it.
+        for (let k = 0; k < cols; k++) if (!wrap || k < c) tops[k] = Math.max(tops[k], line);
+        place(li, line, col, span, h);
+      } else {
+        let col = 0;
+        let top = Infinity;
+        for (let k = 0; k + span <= cols; k++) {
+          const t = Math.max(...tops.slice(k, k + span));
+          if (t < top) { top = t; col = k; }
+        }
+        place(li, top, col, span, h);
       }
-      li.style.gridArea = `${top + 1} / ${col + 1} / span ${h} / span ${span}`;
-      for (let c = col; c < col + span; c++) tops[c] = top + h;
     });
   }
   // A card's height changes after it is placed (a late font, its Opened chip): place the cards again.

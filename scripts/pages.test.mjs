@@ -195,7 +195,8 @@ test("on a 2560 px monitor an open card spans exactly 2 columns and the cards be
   const { value, go } = await openPage(t);
   const order = byDefaultOrder(data("resources.json").resources);
   const MEASURE = `(() => {
-    const boxes = [...document.querySelectorAll("#list > li")].map((li) => { const r = li.getBoundingClientRect(); return { open: !!li.querySelector(":scope > .card[open]"), left: r.left, right: r.right, top: r.top + scrollY, bottom: r.bottom + scrollY }; });
+    const L = document.getElementById("list").getBoundingClientRect();
+    const boxes = [...document.querySelectorAll("#list > li")].map((li) => { const r = li.getBoundingClientRect(); return { open: !!li.querySelector(":scope > .card[open]"), left: r.left, right: r.right, top: r.top - L.top, bottom: r.bottom - L.top }; });
     const gap = parseFloat(getComputedStyle(document.getElementById("list")).columnGap) * (document.getElementById("list").getBoundingClientRect().width / document.getElementById("list").offsetWidth);
     return { boxes, gap, packed: document.getElementById("list").classList.contains("packed") };
   })()`;
@@ -204,13 +205,22 @@ test("on a 2560 px monitor an open card spans exactly 2 columns and the cards be
   const plain = await value(MEASURE);
   assert.equal(plain.packed, false);
   assert.equal(new Set(plain.boxes.slice(0, 4).map((b) => Math.round(b.top))).size, 1, "closed cards stay in rows");
-  for (const r of [order[1], order[6]]) {
+  // The 2nd card, the 4th (the last of the first row, so the open card starts a new row) and the 7th (in the 2nd row).
+  for (const r of [order[1], order[3], order[6]]) {
     await go(`/?open=${encodeURIComponent(r.id)}`, 2560, 1440, `!!document.querySelector('#list details.card[open][data-id="${r.id}"]')`);
     const { boxes, gap } = await value(MEASURE);
     const open = boxes.find((b) => b.open);
     const closed = boxes.filter((b) => !b.open);
     const col = closed[0].right - closed[0].left;
     assert.ok(Math.abs(open.right - open.left - (2 * col + gap)) < 2, `${r.id}: the open card is exactly 2 columns wide`);
+    // Opening a card never moves the cards before it: they stay where the closed library has them.
+    const at = boxes.indexOf(open);
+    for (const [i, b] of boxes.slice(0, at).entries()) {
+      assert.ok(Math.abs(b.top - plain.boxes[i].top) < 1.5 && Math.abs(b.left - plain.boxes[i].left) < 1.5, `${r.id}: card ${i + 1}, before the open card, moved from ${JSON.stringify(plain.boxes[i])} to ${JSON.stringify(b)}`);
+    }
+    // The open card starts on a row line, right under the tallest card above it: no hole above it beyond a plain row's.
+    const above = boxes.slice(0, at).filter((b) => b.bottom <= open.top + 1);
+    if (above.length) assert.ok(open.top - Math.max(...above.map((b) => b.bottom)) <= gap + 2, `${r.id}: the open card starts ${Math.round(open.top - Math.max(...above.map((b) => b.bottom)))} px under the cards above it`);
     // No 2 cards overlap.
     for (const [i, a] of boxes.entries()) for (const b of boxes.slice(i + 1)) {
       assert.ok(a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1, `${r.id}: 2 cards overlap`);
