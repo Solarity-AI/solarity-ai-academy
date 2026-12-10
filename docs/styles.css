@@ -560,7 +560,7 @@ body:has(#empty:not([hidden]) .empty-more) .foot-note { display: none; }
 }
 /* Phone: inline links in the guide, empty state and footer are 44 px tap targets */
 @media (max-width: 420px) {
-  .guide a, .foot-note a, .foot a, .empty a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; }
+  .guide a, .foot-note a, .foot a, .empty a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
 }
 
 /* ===== Focus and press: every control shows the same focus ring ===== */
