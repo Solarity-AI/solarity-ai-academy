@@ -8,7 +8,7 @@ The Academy wears the Solarity AI brand from the [Solarity AI brand and press ki
 
 - 1 visual style: flat warm-dark surfaces with thin Umber borders.
 - 1 showpiece effect: the soft Ember glow behind the hero and the sun mark (its job: brand warmth and a focal point).
-- Voice: short headlines, plain sentences, no hype and no superlatives.
+- Voice: short headlines, plain sentences, no hype. The one superlative is the owner-chosen headline "The most practical AI resources" (owner pick, 2026-12-09).
 - Never pink or magenta.
 
 ## Colors (brand kit: `brand/colors`)
