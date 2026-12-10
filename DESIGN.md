@@ -4,33 +4,37 @@ The Academy wears the Solarity AI brand from the [Solarity AI brand and press ki
 
 ## Direction
 
-"Sunrise over the night": a warm, dark library (Night background, cream text, gold accents) lit by one ember glow. Calm and direct, the content is the hero.
+"Sun over the night sky" (owner, 2026-12-09): a navy library, the logo's own blue, lit by cerulean and sky blues, with 1 warm gold. Calm and direct, the content is the hero.
 
-- 1 visual style: flat warm-dark surfaces with thin Umber borders.
-- 1 showpiece effect: the soft Ember glow behind the hero and the sun mark (its job: brand warmth and a focal point).
-- Voice: short headlines, plain sentences, no hype. The one superlative is the owner-chosen headline "The most practical AI resources" (owner pick, 2026-12-09).
-- Never pink or magenta.
+- 1 visual style: flat navy surfaces with thin Navy line borders.
+- 1 showpiece effect: the sky glow, cerulean light over the logo navy, behind the hero and the sun mark (its job: brand light and a focal point). The footer repeats it at 12%.
+- Voice: short headlines, plain sentences, no hype. The one superlative is the owner-chosen headline "The most practical AI resources" (owner pick, 2026-12-09); "most practical" is set in Sunlight.
+- Never pink or magenta, and never HP's sky blues (`#0284C7`, `#38BDF8`).
 
-## Colors (brand kit: `brand/colors`)
+## Colors (brand kit: `brand/colors`, blue palette)
+
+Contrast is the WCAG ratio on `--bg`; `scripts/site.test.mjs` checks every pair below.
 
 | Token | Value | Brand name | Use |
 | --- | --- | --- | --- |
-| `--bg` | `#0F0D0B` | Night | Page background, `theme-color` |
-| `--surface` | `#221C16` | Raised | Cards, inputs |
-| `--line`, `--surface-2` | `#2A231C` | Umber | Borders, dividers, chips |
-| `--line-hover` | Bronze `#9C7446` at 70% | Bronze | Hover borders |
-| `--hover-fill`, `--press-fill` | Bronze at 16% / 26% | Bronze | Hover and pressed fills (never `filter: brightness`) |
-| `--text` | `#F5F1E8` | Cream | Headings and body |
-| `--muted` | `#C9C0B2` | Stone | Secondary text |
-| `--faint` | `#A99F91` | Taupe | Captions, step numbers |
-| `--label` | `#D6BF9A` | Sand | Eyebrows and footer labels |
-| `--link` | `#E9B56A` | Gold | Links and accents |
-| `--accent` | `#FFCF7A` | Light gold | Primary buttons, active tab, focus ring |
-| `--accent-ink` | `#1A140E` | Ink | Text on Light gold |
-| `--ember` | `#D9782F` | Ember | The hero and footer glow only |
-| Role chips | Gold · Sand · Taupe | | Engineers · Marketers · AI video creators |
+| `--bg` | `#0D1120` | Deep navy | Page background, `theme-color` (the logo glow's edge, so the navy logo files blend in) |
+| `--surface` | `#161B3D` | Midnight | Cards, inputs |
+| `--surface-2` | `#1F225C` | Navy | Chips, pressed and hover fills (the logo glow's centre) |
+| `--line` | `#2A2F6B` | Navy line | Borders, dividers |
+| `--line-hover` | `#5B6BB0` | | Hover borders, progress track |
+| `--hover-fill`, `--press-fill` | Cerulean at 16% / 28% | Cerulean | Hover and pressed fills (never `filter: brightness`) |
+| `--text` | `#F3F7FC` | Cloud | Headings and body, 17.46:1 |
+| `--muted` | `#C3D3E6` | Mist | Secondary text, 12.32:1 |
+| `--faint` | `#94A8C4` | Haze | Captions, step numbers, 7.74:1 |
+| `--label` | `#BAE6FD` | Ice | Eyebrows and footer labels, 14.15:1 |
+| `--link`, `--focus` | `#90E0EF` | Sky | Links, text accents, focus ring, 12.61:1 |
+| `--accent` | `#0077B6` | Cerulean | Primary buttons, active tab, progress fill. A fill only, never text (3.86:1) |
+| `--accent-hover` | `#00669A` | Deep cerulean | Button hover; hovers go deeper, never lighter, under white text |
+| `--accent-ink` | `#FFFFFF` | | Text on Cerulean (4.87:1) and Deep cerulean (6.24:1) |
+| `--sunlight` | `#FFD166` | Sunlight | The one warm accent: New badges and "most practical", 13.03:1 |
+| Role chips | Azure `#48CAE4` · Ice `#BAE6FD` · Periwinkle `#A3B8F0` · Mist | | Engineers · Marketers · AI video creators · Everyone |
 
-Sun yellow (`#FFCD07`) belongs to the logo: never use it as an interface color. Navy `#1F225C` → Deep navy `#0D1120` is the logo files' own background; on the Night page the site uses the transparent mark.
+Sun yellow (`#FFCD07`) belongs to the logo: never use it as an interface color. The logo files keep their navy glow, Navy `#1F225C` → Deep navy `#0D1120` (owner, 2026-12-09: navy is Solarity's blue); the page uses the same navy, so they sit on it seamlessly.
 
 ## Type (brand kit: `brand/typography`)
 

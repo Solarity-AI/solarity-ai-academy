@@ -96,3 +96,52 @@ test("TC-93 the whole 44 px tick target ticks the step (the browser check is the
   assert.match(src("roadmaps.js"), /target\.querySelector\("input"\)\.click\(\)/, "a tap on the target, outside the box, clicks the box");
   assert.match(src("styles.css"), /\.done-box input \{ width: 24px; height: 24px;/, "the box itself is at least 24 px (WCAG 2.5.8)");
 });
+
+// Blue palette (owner, 2026-12-09): navy leads, Cerulean is a fill, 1 warm gold, never pink or magenta
+const css = () => src("styles.css");
+const token = (name) => {
+  const m = css().match(new RegExp(`--${name}:\\s*(#[0-9A-Fa-f]{6})`));
+  assert.ok(m, `--${name} is a 6-digit hex color`);
+  return m[1].slice(1);
+};
+const lum = (h) => {
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+
+test("blue palette: text, buttons and focus ring keep their contrast on the navy page", () => {
+  for (const fg of ["text", "muted", "faint", "label", "link", "sunlight", "eng", "mkt", "vid", "all"])
+    for (const bg of ["bg", "surface", "surface-2"])
+      assert.ok(ratio(token(fg), token(bg)) >= 4.5, `--${fg} on --${bg}: ${ratio(token(fg), token(bg)).toFixed(2)}:1`);
+  for (const bg of ["accent", "accent-hover"]) assert.ok(ratio(token("accent-ink"), token(bg)) >= 4.5, `--accent-ink on --${bg}`);
+  assert.ok(ratio(token("focus"), token("bg")) >= 3, "focus ring on the page");
+  assert.ok(ratio(token("accent"), token("bg")) >= 3, "a Cerulean button stands out from the page");
+  assert.equal(token("bg").toUpperCase(), "0D1120", "the page is the logo glow's Deep navy");
+});
+
+test("blue palette: Cerulean is never a text color, and every page's theme-color is the page color", () => {
+  assert.doesNotMatch(css(), /(?<![-\w])color:\s*var\(--accent\)/, "use --link for text; Cerulean as text is only 3.86:1");
+  assert.doesNotMatch(css(), /:hover\s*\{\s*background:\s*var\(--link\)/, "a button hover must not go lighter under white text");
+  for (const page of ["index.html", "roadmaps.html", "reports.html", "404.html"])
+    assert.match(src(page), new RegExp(`<meta name="theme-color" content="#${token("bg")}">`, "i"), page);
+});
+
+test("blue palette: no warm website colors left, and no pink or magenta anywhere", () => {
+  const hue = (h) => {
+    const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min, l = (max + min) / 2;
+    if (!d) return { h: 0, s: 0 };
+    const s = d / (1 - Math.abs(2 * l - 1));
+    const hh = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return { h: (hh * 60 + 360) % 360, s };
+  };
+  for (const page of ["styles.css", "404.html"]) {
+    const text = src(page);
+    assert.doesNotMatch(text, /#0F0D0B|#FFCF7A|#E9B56A|rgba\(217, 120, 47|rgba\(156, 116, 70/i, `${page} still has a warm website color`);
+    for (const [, h] of text.matchAll(/#([0-9A-Fa-f]{6})\b/g)) {
+      const { h: deg, s } = hue(h);
+      assert.ok(!(deg >= 290 && deg <= 345 && s > 0.3), `${page}: #${h} is pink or magenta`);
+    }
+  }
+});
