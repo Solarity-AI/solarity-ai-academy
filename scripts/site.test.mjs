@@ -394,6 +394,14 @@ test("growth: a resource's and a brief's own address, built the 1 way the pages 
   assert.match(src("app.js"), /class="permalink" href="\$\{esc\(S\.cardLink\(r\.id\)\)\}"/, "each card's own link comes from cardLink");
   assert.match(src("reports.js"), /class="permalink" href="\$\{esc\(S\.briefLink\(d\.dataset\.date\)\)\}"/, "each brief's own link comes from briefLink");
   assert.match(readFileSync(join(ROOT, "research", "publish.mjs"), "utf8"), /reports\.html\?date=\$\{r\.date\}/, "the briefs feed links the same address");
+  // A brief's address opens that brief, drawing enough pages of 10 to include it; an unknown date opens the newest.
+  const briefs = Array.from({ length: 12 }, (_, i) => ({ date: new Date(Date.UTC(2026, 11, 12 - i)).toISOString().slice(0, 10) }));
+  assert.deepEqual(S.briefPage(briefs, null, 10), { at: 0, shown: 10 });
+  assert.deepEqual(S.briefPage(briefs, "2026-12-11", 10), { at: 1, shown: 10 }, "the 2nd brief");
+  assert.deepEqual(S.briefPage(briefs, "2026-12-02", 10), { at: 10, shown: 12 }, "the 11th brief is on the 2nd page");
+  assert.deepEqual(S.briefPage(briefs, "1999-01-01", 10), { at: 0, shown: 10 }, "a date with no brief");
+  assert.deepEqual(S.briefPage([], "2026-12-11", 10), { at: 0, shown: 0 }, "no briefs yet");
+  assert.match(src("reports.js"), /S\.briefPage\(reports, WANTED, PAGE\)/, "the briefs page opens the address's brief through briefPage");
 });
 
 test("growth: link previews carry the headline, every indexed page has valid structured data, and every feed link exists", () => {

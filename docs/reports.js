@@ -52,8 +52,9 @@
       .then(({ reports }) => {
         // A brief's own link (?date=YYYY-MM-DD, from "Link to this brief" or the briefs feed) opens that brief, older ones
         // too; with no date, or a date with no brief, the newest opens.
-        const at = Math.max(0, reports.findIndex((r) => r.date === WANTED));
-        let shown = Math.min(Math.ceil((at + 1) / PAGE) * PAGE, reports.length);
+        const page = S.briefPage(reports, WANTED, PAGE);
+        const at = page.at;
+        let shown = page.shown;
         $("count").textContent = countText(reports.length, shown);
         $("list").innerHTML = reports.slice(0, shown).map((r, i) => briefCard(r, i === at)).join("");
         if (at > 0) {
