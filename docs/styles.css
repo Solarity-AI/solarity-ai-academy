@@ -1,25 +1,27 @@
 /* Solarity AI Academy — tokens from DESIGN.md */
 :root {
   /* Solarity AI brand palette (brand and press kit: brand/colors). Sun yellow stays in the logo only. */
-  --bg: #0F0D0B;          /* Night: page background, theme color */
-  --surface: #221C16;     /* Raised: cards, inputs */
-  --surface-2: #2A231C;   /* Umber: chips, pressed and hover fills */
-  --line: #2A231C;        /* Umber: borders, dividers */
-  --line-hover: rgba(156, 116, 70, 0.7); /* Bronze: hover borders */
-  --text: #F5F1E8;        /* Cream: headings and body */
-  --muted: #C9C0B2;       /* Stone: secondary text */
-  --faint: #A99F91;       /* Taupe: captions */
-  --label: #D6BF9A;       /* Sand: labels, eyebrow text */
-  --link: #E9B56A;        /* Gold: links and accents */
-  --accent: #FFCF7A;      /* Light gold: primary buttons, focus ring, active tab */
-  --accent-ink: #1A140E;  /* Ink: text on light gold */
-  --ember: #D9782F;       /* Ember: the warm glow */
+  --bg: #0D1120;          /* Deep navy: page background, theme color (the logo glow's edge) */
+  --surface: #161B3D;     /* Midnight: cards, inputs */
+  --surface-2: #1F225C;   /* Navy: chips, pressed and hover fills (the logo glow's centre) */
+  --line: #2A2F6B;        /* Navy line: borders, dividers */
+  --line-hover: #5B6BB0;  /* Hover borders, progress track */
+  --text: #F3F7FC;        /* Cloud: headings and body, 17.46:1 */
+  --muted: #C3D3E6;       /* Mist: secondary text, 12.32:1 */
+  --faint: #94A8C4;       /* Haze: captions, 7.74:1 */
+  --label: #BAE6FD;       /* Ice: labels, eyebrow text, 14.15:1 */
+  --link: #90E0EF;        /* Sky: links and accents, 12.61:1 */
+  --focus: #90E0EF;       /* Sky: focus ring */
+  --accent: #0077B6;      /* Cerulean: primary buttons, active tab (a fill, never a text color: 3.86:1) */
+  --accent-hover: #00669A; /* Deep cerulean: button hover, white text 6.24:1 */
+  --accent-ink: #FFFFFF;  /* White on Cerulean, 4.87:1 */
+  --sunlight: #FFD166;    /* Sunlight: the one warm accent, New badges and the highlighted headline words, 13.03:1 */
   --navy: #1F225C;
   --navy-deep: #0D1120;
-  --eng: #E9B56A;
-  --mkt: #D6BF9A;
-  --vid: #A99F91;
-  --all: #C9C0B2;
+  --eng: #48CAE4;         /* Azure */
+  --mkt: #BAE6FD;         /* Ice */
+  --vid: #A3B8F0;         /* Periwinkle */
+  --all: #C3D3E6;         /* Mist */
   --radius: 14px;
   --space-1: 8px;
   --space-2: 16px;
@@ -48,12 +50,13 @@ a { color: var(--link); }
 @media (min-width: 1900px) { .wrap { width: min(1840px, 100% - 2 * var(--space-5)); }  .cards { grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); } }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* Hero: the one showpiece is the soft sunrise glow */
+/* Hero: the one showpiece is the sky glow, cerulean light over the logo navy */
 .hero {
   padding: var(--space-3) 0 var(--space-3);
   background:
-    radial-gradient(60% 120% at 85% -20%, rgba(217, 120, 47, 0.26), transparent 60%),
-    linear-gradient(180deg, rgba(34, 28, 22, 0.55) 0%, var(--bg) 100%);
+    radial-gradient(60% 120% at 85% -20%, rgba(0, 119, 182, 0.30), transparent 60%),
+    radial-gradient(45% 100% at 90% 30%, rgba(31, 34, 92, 0.85), transparent 70%),
+    linear-gradient(180deg, rgba(22, 27, 61, 0.55) 0%, var(--bg) 100%);
   border-bottom: 1px solid var(--line);
 }
 .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-2); }
@@ -92,7 +95,7 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
   border: 1px solid var(--line); background: var(--surface); color: var(--text);
 }
 .controls input:focus, .controls select:focus, .tabs button:focus-visible, summary:focus-visible, .link:focus-visible, .more button:focus-visible {
-  outline: 2px solid var(--accent); outline-offset: 2px;
+  outline: 2px solid var(--focus); outline-offset: 2px;
 }
 .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-2); margin: var(--space-3) 0 var(--space-2); color: var(--muted); font-size: 14px; }
 .bar p { margin: 0; }
@@ -133,7 +136,7 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
   padding: 10px 16px; border-radius: 10px;
   background: var(--accent); color: var(--accent-ink); font-weight: 700; text-decoration: none;
 }
-.open-btn:hover { background: var(--link); }
+.open-btn:hover { background: var(--accent-hover); }
 
 .empty { color: var(--muted); text-align: center; padding: var(--space-4) 0; }
 .more { text-align: center; margin: var(--space-4) 0; }
@@ -183,8 +186,8 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
   .controls .search { grid-column: auto; }
   .filters-toggle { display: block; font: inherit; font-size: 15px; font-weight: 600; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; }
   .filters-toggle::after { content: " ▾"; color: var(--muted); }
-  .filters-toggle[aria-expanded="true"] { border-color: var(--accent); background: var(--surface-2); color: var(--accent); }
-  .filters-toggle[aria-expanded="true"]::after { content: " ▴"; color: var(--accent); }
+  .filters-toggle[aria-expanded="true"] { border-color: var(--accent); background: var(--surface-2); color: var(--link); }
+  .filters-toggle[aria-expanded="true"]::after { content: " ▴"; color: var(--link); }
   .filter-set { display: none; grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
   .filter-set.open { display: grid; }
 }
@@ -195,11 +198,11 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
 .bar-actions { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; justify-content: flex-end; }
 .pill { white-space: nowrap; font: inherit; font-size: 14px; font-weight: 600; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer; }
 .pill[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.chip.new { color: var(--accent); border-color: rgba(255, 207, 122, 0.5); }
+.chip.new { color: var(--sunlight); border-color: rgba(255, 209, 102, 0.5); }
 .toggle { display: flex; align-items: center; gap: var(--space-2); }
-.quick-open { font-weight: 700; text-decoration: none; padding: 6px 12px; border: 1px solid var(--accent); border-radius: 8px; color: var(--accent); }
+.quick-open { font-weight: 700; text-decoration: none; padding: 6px 12px; border: 1px solid var(--accent); border-radius: 8px; color: var(--link); }
 .quick-open:hover { background: var(--accent); color: var(--accent-ink); }
-.quick-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.quick-open:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 /* Roadmap progress */
 .step-head { display: flex; align-items: center; gap: var(--space-1); cursor: pointer; list-style: none; }
@@ -210,19 +213,19 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
 .done-box { min-width: 44px; min-height: 44px; justify-content: center; border-radius: 10px; cursor: pointer; }
 .done-box:hover { background: var(--surface-2); }
 .done-box input { width: 24px; height: 24px; accent-color: var(--accent); cursor: pointer; }
-.done-box input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.done-box input:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 .step-head { border-radius: 10px; padding: 2px 8px 2px 0; }
 .step-head:hover { background: var(--surface-2); }
-.step-head:hover .caret { color: var(--accent); }
+.step-head:hover .caret { color: var(--link); }
 .step-head:active { background: var(--surface-2); }
-.step-head:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.next-level:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.step-head:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.next-level:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 .next-level:active, .quick-open:active, .state-btn:active { transform: translateY(1px); }
 .step.is-done h3 { color: var(--muted); text-decoration: line-through; }
-.progress { height: 8px; background: var(--surface-2); border: 1px solid rgba(156, 116, 70, 0.45); border-radius: 999px; overflow: hidden; margin-top: var(--space-1); max-width: 420px; }
+.progress { height: 8px; background: var(--surface-2); border: 1px solid var(--line-hover); border-radius: 999px; overflow: hidden; margin-top: var(--space-1); max-width: 420px; }
 .progress span { display: block; height: 100%; background: var(--accent); }
-.next-level { margin-top: var(--space-2); font: inherit; font-weight: 700; padding: 10px 16px; border-radius: 10px; border: 1px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; text-decoration: none; display: inline-block; }
-.next-level:hover { background: rgba(255, 207, 122, 0.12); }
+.next-level { margin-top: var(--space-2); font: inherit; font-weight: 700; padding: 10px 16px; border-radius: 10px; border: 1px solid var(--accent); background: transparent; color: var(--link); cursor: pointer; text-decoration: none; display: inline-block; }
+.next-level:hover { background: rgba(144, 224, 239, 0.12); }
 .next-level.ready, a.next-level { background: var(--accent); color: var(--accent-ink); }
 .for-who { margin: 0 0 var(--space-1); color: var(--muted); font-size: 14px; }
 
@@ -253,8 +256,8 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
 .state-panel p { margin: 0 0 var(--space-2); color: var(--muted); }
 .state-panel strong { color: var(--text); }
 .state-btn { font: inherit; font-weight: 700; padding: 12px 22px; border-radius: 10px; border: 0; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
-.state-btn:hover { background: var(--link); }
-.state-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.state-btn:hover { background: var(--accent-hover); }
+.state-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 
 /* No single-word last lines in headings and intros */
 h1, .lead, .level summary h2 { text-wrap: pretty; }
@@ -283,7 +286,7 @@ h1, .lead, .level summary h2 { text-wrap: pretty; }
 .prose > :first-child { margin-top: var(--space-1); }
 
 /* Visible hover and keyboard focus on every link and card header */
-a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
 .card > summary:hover .toggle .closed, .card > summary:hover .toggle .opened { text-decoration: underline; text-underline-offset: 3px; }
 .level:hover, .card:hover { border-color: var(--line-hover); }
 .meta a:hover { color: var(--text); }
@@ -294,7 +297,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
 
 /* Footer: the Solarity AI sign-off */
 .foot { margin-top: var(--space-5); padding: var(--space-4) 0 var(--space-5); border-top: 1px solid var(--line); color: var(--muted); font-size: 14px;
-  background: radial-gradient(50% 80% at 10% 100%, rgba(217, 120, 47, 0.10), transparent 70%); }
+  background: radial-gradient(50% 80% at 10% 100%, rgba(0, 119, 182, 0.12), transparent 70%); }
 .foot .wrap > p { margin: 0; }
 .foot-note { padding-bottom: var(--space-3); margin-bottom: var(--space-3) !important; border-bottom: 1px solid var(--line); }
 .foot-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr); gap: var(--space-4); }
@@ -322,7 +325,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
 .narrow .wrap { width: min(880px, 100% - 2 * var(--space-3)); }
 @media (max-width: 420px) { .narrow .wrap { width: calc(100% - 2 * var(--space-2)); } }
 
-/* Hero: the sun mark at the right, under the ember glow (shown as supplied, 1:1, with clear space) */
+/* Hero: the sun mark at the right, under the sky glow (shown as supplied, 1:1, with clear space) */
 .hero-body { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: var(--space-5); }
 .hero-mark { display: none; }
 @media (min-width: 1100px) {
@@ -370,16 +373,16 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
 .level > summary .toggle .closed, .level > summary .toggle .opened { display: inline-block; padding: 8px 14px; border: 1px solid var(--line-hover); border-radius: 10px; font-size: 15px; font-weight: 700; color: var(--link); }
 .level > summary:hover .toggle .closed, .level > summary:hover .toggle .opened { background: var(--surface-2); text-decoration: none; }
 .level[open] > summary .toggle .opened, .level:not([open]) > summary .toggle .closed { display: inline-block; }
-.progress { background: rgba(156, 116, 70, 0.35); }
+.progress { background: var(--surface-2); }
 .done-box { min-width: 44px; min-height: 44px; }
-.toast { position: fixed; left: 50%; bottom: var(--space-3); transform: translateX(-50%); z-index: 10; padding: 10px 18px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 15px; box-shadow: 0 8px 24px rgba(15, 13, 11, 0.7); }
+.toast { position: fixed; left: 50%; bottom: var(--space-3); transform: translateX(-50%); z-index: 10; padding: 10px 18px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 15px; box-shadow: 0 8px 24px rgba(5, 8, 20, 0.7); }
 .toast[hidden] { display: none; }
 
 .step-head .caret { min-height: 44px; display: inline-flex; align-items: center; }
 .toast { white-space: nowrap; padding: 8px 16px; font-size: 14px; bottom: 12px; }
 
 /* ===== Visual design pass (#39) ===== */
-:root { --hover-fill: rgba(156, 116, 70, 0.16); --press-fill: rgba(156, 116, 70, 0.26); }
+:root { --hover-fill: rgba(0, 119, 182, 0.16); --press-fill: rgba(0, 119, 182, 0.28); }
 
 /* Shared #1 Monitor scale: 2560 px screens read like the laptop, everything 1.2x */
 @media (min-width: 2200px) { html { zoom: 1.2; } }
@@ -395,7 +398,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
 /* Shared #3 Brand colors in their kit roles: Umber for lines, Bronze-tinted fills for hover and press */
 .chip { background: transparent; }
 .site-nav a:hover { background: var(--hover-fill); }
-.site-nav a[aria-current="page"] { background: transparent; color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); border-radius: 0; }
+.site-nav a[aria-current="page"] { background: transparent; color: var(--text); box-shadow: inset 0 -2px 0 var(--link); border-radius: 0; }
 .done-box:hover, .step-head:hover, .level > summary:hover .toggle .closed, .level > summary:hover .toggle .opened { background: var(--hover-fill); }
 .step-head:active { background: var(--press-fill); }
 .filters-toggle[aria-expanded="true"] { background: var(--hover-fill); }
@@ -422,10 +425,10 @@ h1 { line-height: 1.2; }
 
 /* Library #3 Kit-styled filters */
 .controls select { appearance: none; -webkit-appearance: none; padding-right: 40px; cursor: pointer;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23C9C0B2' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23C3D3E6' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 14px center; }
 .controls select:hover, .controls input:hover { border-color: var(--line-hover); }
-.controls input::placeholder { color: var(--faint); opacity: 1; }
+.controls input::placeholder { color: var(--muted); opacity: 1; }
 
 /* Library #4 Calmer meta lines and a drawn link icon */
 .cards .card .pub { display: flex; flex-wrap: wrap; align-items: center; row-gap: 2px; }
@@ -438,7 +441,7 @@ h1 { line-height: 1.2; }
 
 /* Roadmaps #1 One primary button per level; a gold edge on the row under the pointer */
 .next-level { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-.next-level:hover { background: var(--link); }
+.next-level:hover { background: var(--accent-hover); }
 .level > summary .toggle .closed, .level > summary .toggle .opened { color: var(--text); border-color: var(--line); font-weight: 600; }
 .step-head { box-shadow: inset 3px 0 0 transparent; transition: box-shadow 120ms ease, background-color 120ms ease; }
 .step-head:hover { box-shadow: inset 3px 0 0 var(--link); }
@@ -480,17 +483,16 @@ h1 { line-height: 1.2; }
   .reading .card > summary h2 { font-size: 20px; }
 }
 .step-head { padding-left: 8px; }
-.progress { height: 6px; border-color: rgba(156, 116, 70, 0.3); background: rgba(156, 116, 70, 0.18); }
+.progress { height: 6px; border-color: var(--line-hover); background: var(--surface-2); }
 @media (min-width: 1900px) {
   .reading .wrap { width: min(760px, 100% - 2 * var(--space-5)); }
   .reading .prose, .reading .lead { font-size: 20px; }
 }
 
 /* Design pass round 3: inline Saved note, a readable progress track, the monitor's width used on roadmaps and briefs */
-:root { --bronze: #9C7446; }
 .steps > li { position: relative; }
 .saved { position: absolute; right: 8px; bottom: 0; font-size: 14px; line-height: 16px; font-weight: 700; color: var(--label); white-space: nowrap; }
-.progress { background: transparent; border: 1px solid var(--bronze); }
+.progress { background: transparent; border: 1px solid var(--line-hover); }
 .toc { display: none; }
 @media (min-width: 1900px) {
   .narrow:not(.reading) .wrap { width: min(1400px, 100% - 2 * var(--space-5)); }
@@ -527,3 +529,8 @@ h1 { line-height: 1.2; }
 
 /* The longer owner headline: keep the first card's Open link on the phone's first screen */
 @media (max-width: 420px) { h1 { font-size: 24px; } }
+
+/* Blue palette (owner, 2026-12-09): the highlighted headline words carry the one warm accent */
+.sun-words { color: var(--sunlight); }
+/* A visible track even at 0%, so an empty progress bar never reads as a stray rule */
+.progress { height: 8px; border: 0; background: rgba(144, 224, 239, 0.26); }
