@@ -74,14 +74,34 @@
         return fallback;
       }
     },
-    /** Saves a value (null removes it); blocked site storage just means nothing is remembered. */
+    /** Saves a value (null removes it) and says whether it worked; blocked or full site storage just means nothing is remembered. */
     store(key, value) {
       try {
         if (value == null) globalThis.localStorage.removeItem(key);
         else globalThis.localStorage.setItem(key, value);
+        return true;
       } catch {
-        /* storage blocked: keep working without it */
+        return false; /* storage blocked or full: keep working without it */
       }
+    },
+    /**
+     * Ticks or unticks 1 item in a saved list, starting from the list as saved now (another tab may have changed it),
+     * so 2 open tabs never overwrite each other's ticks. `current` is this page's list, used when storage can't be read.
+     * Returns the new list and whether it was saved.
+     */
+    toggleSaved(key, item, on, current) {
+      const S = globalThis.AcademyShared;
+      const stored = S.load(key, null, true);
+      const list = new Set(Array.isArray(stored) ? stored : current);
+      if (on) list.add(item);
+      else list.delete(item);
+      const items = [...list];
+      return { items, saved: S.store(key, JSON.stringify(items)) };
+    },
+    /** An error panel with a Try again button in `el`, the same panel the pages show when their data doesn't load. */
+    failPanel(el, what, retry) {
+      el.innerHTML = `<div class="state-panel" role="alert"><p><strong>${globalThis.AcademyShared.esc(what)}</strong> Check your connection, then try again.</p><button type="button" class="state-btn">Try again</button></div>`;
+      el.querySelector(".state-btn").addEventListener("click", retry);
     },
     /** A value from the address, kept only when it is one of the allowed choices. */
     pick(value, allowed, fallback) {

@@ -207,3 +207,45 @@ test("follow-up #189: same-day resources sort by score, a brief link opens its c
   assert.match(src("app.js"), /const OPEN_ID = new URLSearchParams\(location\.search\)\.get\("open"\)/);
   assert.match(src("404.html"), /<form class="find" action="\/solarity-ai-academy\/" method="get" role="search">[\s\S]*name="q"/);
 });
+
+// Reliability pass (top10-reliability, 2026-12-10): saved roadmap ticks and a brief that fails to load.
+test("reliability: store says whether the value was saved, so a tick is never shown as saved when it wasn't", () => {
+  const box = new Map();
+  setStorage({ getItem: (k) => box.get(k) ?? null, setItem: (k, v) => box.set(k, v), removeItem: (k) => box.delete(k) });
+  assert.equal(S.store("academy.role", "video"), true);
+  assert.equal(S.store("academy.role", null), true);
+  const full = () => { throw Object.assign(new Error("quota"), { name: "QuotaExceededError" }); };
+  setStorage({ getItem: () => null, setItem: full, removeItem: full });
+  assert.equal(S.store("academy.role", "video"), false);
+  assert.match(src("roadmaps.js"), /const msg = !saved \? `Not saved on this browser · /, "roadmaps.js says Saved only after the save worked");
+});
+
+test("reliability: a tick merges with ticks another tab saved, and blocked storage keeps this tab's ticks", () => {
+  const box = new Map([["academy.roadmap.done", JSON.stringify(["video/beginner/0"])]]); // saved by another tab
+  setStorage({ getItem: (k) => box.get(k) ?? null, setItem: (k, v) => box.set(k, v), removeItem: (k) => box.delete(k) });
+  // This tab loaded before the other tab ticked, so its own list is still empty.
+  let r = S.toggleSaved("academy.roadmap.done", "video/beginner/1", true, []);
+  assert.deepEqual(r, { items: ["video/beginner/0", "video/beginner/1"], saved: true }, "the other tab's tick survives");
+  r = S.toggleSaved("academy.roadmap.done", "video/beginner/0", false, r.items);
+  assert.deepEqual(JSON.parse(box.get("academy.roadmap.done")), ["video/beginner/1"]);
+  const deny = () => { throw new Error("SecurityError"); };
+  setStorage({ getItem: deny, setItem: deny, removeItem: deny });
+  r = S.toggleSaved("academy.roadmap.done", "video/advanced/3", true, ["video/beginner/1"]);
+  assert.deepEqual(r, { items: ["video/beginner/1", "video/advanced/3"], saved: false }, "this tab keeps its ticks for the visit");
+  assert.match(src("roadmaps.js"), /S\.toggleSaved\(DONE_KEY, box\.dataset\.key, box\.checked, \[\.\.\.done\]\)/, "roadmaps.js saves ticks only through toggleSaved");
+});
+
+test("reliability: a brief that fails to load offers Try again, and opening it again tries again", () => {
+  let html = "";
+  let click;
+  const el = { set innerHTML(v) { html = v; }, get innerHTML() { return html; }, querySelector: (s) => (s === ".state-btn" ? { addEventListener: (ev, fn) => { if (ev === "click") click = fn; } } : null) };
+  let tries = 0;
+  S.failPanel(el, "This brief didn't load.", () => tries++);
+  assert.match(html, /^<div class="state-panel" role="alert"><p><strong>This brief didn&#39;t load\.<\/strong> Check your connection, then try again\.<\/p><button type="button" class="state-btn">Try again<\/button><\/div>$/);
+  click();
+  assert.equal(tries, 1);
+  const rep = src("reports.js");
+  assert.match(rep, /delete d\.dataset\.loaded/, "a failed brief is not marked loaded, so it can load later");
+  assert.match(rep, /S\.failPanel\(/, "a failed brief shows the Try again panel");
+  assert.match(rep, /libraryLoad = null/, "a failed library load is not remembered for the rest of the visit");
+});

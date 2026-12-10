@@ -88,3 +88,34 @@ test("xmlText decodes named and numeric entities once, and leaves unknown ones",
   assert.equal(xmlText("&amp;lt;"), "&lt;", "decoded once, never twice");
   assert.equal(xmlText("&nbsp; &#xFFFFFFF;"), "&nbsp; &#xFFFFFFF;");
 });
+
+// Reliability pass: 1 failed query or feed is noted and skipped, never a lost source. 4xx answers here: a 5xx or a
+// network drop would wait 3 s for get()'s retry.
+test("1 failed query keeps the other queries' results and is reported through warn; only a source that fails every query fails", async () => {
+  const notes = [];
+  const warn = (m) => notes.push(m);
+  net = stubFetch([[/hn\.algolia\.com/, (url) => {
+    const q = new URL(url).searchParams.get("query");
+    if (q === "LLM") return text("rate limited", 429);
+    return json({ hits: q === "AI" || q === "MCP" ? [{ objectID: q, url: `https://example.com/${q}`, title: q, points: 99, created_at_i: after }] : [] });
+  }]]);
+  assert.deepEqual((await hn({ since, warn })).map((x) => x.url), ["https://example.com/AI", "https://example.com/MCP"], "the queries before and after the failed one are kept");
+  assert.equal(notes.length, 1);
+  assert.match(notes[0], /^LLM: HTTP 429/);
+  net.restore();
+  net = stubFetch([[/reddit\.com\/r\/ClaudeAI\//, () => text("blocked", 403)], [/reddit\.com\/r\/LocalLLaMA\//, () => json({ data: { children: [{ data: { title: "t", score: 5, created_utc: after, stickied: false, is_self: false, url: "https://example.com/r", permalink: "/r/x/1", selftext: "" } }] } })], [/reddit\.com/, () => json({})]]);
+  assert.equal((await reddit({ since, warn })).length, 1, "1 blocked sub does not lose the others");
+  assert.match(notes[1], /^ClaudeAI: HTTP 403/);
+  net.restore();
+  net = stubFetch([[/api\.github\.com/, () => text("forbidden", 403)]]);
+  await assert.rejects(github({ since, warn }), /HTTP 403/, "a source whose every query fails still counts as failed");
+});
+
+test("rss: each dead feed is reported through warn by name, so a run's counts show feeds that stopped answering", async () => {
+  const notes = [];
+  net = stubFetch([[(u) => u === feeds[0].url, () => text(RSS)], [() => true, () => text("gone", 404)]]);
+  const out = await rss({ since, warn: (m) => notes.push(m) });
+  assert.equal(out.length, 1);
+  assert.equal(notes.length, feeds.length - 1);
+  assert.ok(notes.some((n) => n.startsWith(`${feeds[1].name}: HTTP 404`)), notes.join(" | "));
+});
