@@ -1,0 +1,81 @@
+// The data check is the gate the daily bot's pull request passes before it merges itself: each rule it enforces
+// gets a broken copy of the real data in a temp folder, and the check must name the problem and exit 1.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, writeFileSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const data = (f) => JSON.parse(readFileSync(join(ROOT, "docs", "data", f), "utf8"));
+const dir = mkdtempSync(join(tmpdir(), "academy-validate-rules-"));
+/** Runs the check on edited copies of the 3 data files; `edit` changes them in place. */
+function check(edit, name) {
+  const files = { lib: data("resources.json"), rm: data("roadmaps.json"), rep: data("reports.json") };
+  edit?.(files);
+  const paths = ["lib", "rm", "rep"].map((k) => join(dir, `${name}-${k}.json`));
+  for (const [i, k] of ["lib", "rm", "rep"].entries()) writeFileSync(paths[i], typeof files[k] === "string" ? files[k] : JSON.stringify(files[k]));
+  return spawnSync(process.execPath, [join(ROOT, "scripts", "validate.mjs"), ...paths], { encoding: "utf8" });
+}
+
+test("the real library, roadmaps and briefs pass, with the resource count", () => {
+  const r = check(null, "ok");
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, new RegExp(`resources\\.json valid · ${data("resources.json").resources.length} resources`));
+});
+
+test("resources: duplicates, bad links, missing fields, bad values and over-long text each fail by name", () => {
+  const r = check(({ lib, rm }) => {
+    // Break only resources no roadmap links, so every problem below is the one this test made.
+    const linked = new Set(rm.roles.flatMap((role) => role.levels.flatMap((l) => l.steps.flatMap((s) => s.resources))));
+    const [a, b, c, d, e, f, g, h, i, j, k] = lib.resources.filter((r) => !linked.has(r.id));
+    b.id = a.id; // duplicate id
+    c.url = `${a.url.toUpperCase()}/`.replace(/^HTTPS/, "https"); // same address, other case, trailing slash
+    d.url = d.url.replace("https://", "http://");
+    delete e.summary;
+    f.tags = [];
+    g.id = "Not Kebab";
+    h.type = "video";
+    i.added = "10/12/2026";
+    j.summary = "x".repeat(241);
+    k.why = "y".repeat(161);
+    lib.updated = "today";
+  }, "bad");
+  assert.equal(r.status, 1);
+  for (const msg of [/duplicate id/, /duplicate url/, /url must start with https:\/\//, /missing summary/, /missing tags/, /id must be kebab-case/, /bad type "video"/, /added must be YYYY-MM-DD/, /summary over 240 characters/, /why over 160 characters/, /"updated" must be YYYY-MM-DD/]) {
+    assert.match(r.stderr, msg);
+  }
+  assert.match(r.stderr, /11 problem\(s\)/, "1 line per problem, nothing else");
+});
+
+test("text at the limits passes: a 240-character summary and a 160-character why", () => {
+  const r = check(({ lib }) => { lib.resources[0].summary = "s".repeat(240); lib.resources[0].why = "w".repeat(160); }, "limits");
+  assert.equal(r.status, 0, r.stderr);
+});
+
+test("roadmaps: a step that links a resource the library lacks, or misses its check, fails", () => {
+  const r = check(({ rm }) => {
+    const step = rm.roles[0].levels[0].steps[0];
+    step.resources = [...step.resources, "no-such-resource"];
+    delete rm.roles[1].levels[1].steps[0].check;
+  }, "roadmap");
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /unknown resource id no-such-resource/);
+  assert.match(r.stderr, /step missing check/);
+});
+
+test("a library file that is not JSON stops the check at once, and a missing briefs index is fine", () => {
+  const bad = check((f) => { f.lib = '{"resources": [ '; }, "unparsable");
+  assert.equal(bad.status, 1);
+  assert.match(bad.stderr, /Cannot parse resources\.json/);
+  const noBriefs = spawnSync(process.execPath, [join(ROOT, "scripts", "validate.mjs"), join(ROOT, "docs", "data", "resources.json"), join(ROOT, "docs", "data", "roadmaps.json"), join(dir, "no-such-reports.json")], { encoding: "utf8" });
+  assert.equal(noBriefs.status, 0, noBriefs.stderr);
+});
+
+test("briefs index: a deep flag that is not true or false fails", () => {
+  const r = check(({ rep }) => { rep.reports[0].deep = "yes"; }, "brief");
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /deep must be true or false/);
+});

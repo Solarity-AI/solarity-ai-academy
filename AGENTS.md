@@ -9,7 +9,7 @@ Run from the repo root. Every command here was run as written.
 
 | Command | What it does | Cost |
 | --- | --- | --- |
-| `npm run check` | Validates the data, syntax-checks every script, checks `feed.xml` and the README library block are current, runs the unit tests. Run it before every PR. | Free, ~3 s |
+| `npm run check` | Validates the data, syntax-checks every script, checks `feed.xml` and the README library block are current, runs the tests (the page test opens the 3 pages in the installed Edge or Chrome, skipped when there is none). Run it before every PR. | Free, ~7 s |
 | `node --test research/lib.test.mjs` | 1 test file (`npm test` runs them all) | Free |
 | `npm run validate` | Checks `docs/data/resources.json` and the roadmaps' resource links | Free |
 | `npm run serve` | Preview `docs/` at http://localhost:8770/ (another port: `PORT=8771 npm run serve`). Keeps running. | Free |
@@ -34,7 +34,8 @@ Run from the repo root. Every command here was run as written.
 | `research/run.mjs` | Daily pipeline: collectors → dedupe → scoring → link check → publish |
 | `research/lib.mjs` | OpenAI calls, the hard budget, URL dedupe (`normUrl`) |
 | `research/score.mjs`, `research/collectors.mjs`, `research/publish.mjs` | Scoring and entry building, sources, feed and README writer |
-| `research/*.test.mjs`, `scripts/site.test.mjs`, `scripts/security.test.mjs` | Unit tests (`node:test`, no dependencies); `TC-<n>` names the GitHub Test Case a test covers |
+| `research/*.test.mjs`, `scripts/*.test.mjs` | Tests (`node:test`, no dependencies); `TC-<n>` names the GitHub Test Case a test covers. `scripts/pages.test.mjs` runs the pages in a headless browser. |
+| `research/fetch-stub.mjs`, `scripts/preview-server.mjs`, `scripts/browser.mjs` | Test helpers: canned `fetch` answers (an unmatched address throws, so no test reaches OpenAI or the web), the preview on a free port, the installed browser |
 | `.github/workflows/check.yml` | CI on PRs that touch `docs/data/`, `research/` or `scripts/` |
 | `.github/workflows/daily-research.yml` | Daily run (cron `0 10 * * *`); its bot opens and merges a `content:` PR |
 
@@ -50,6 +51,8 @@ These are written by scripts; a hand edit is overwritten or corrupts the record.
 - `research/backfill-*.json`: backfill output; apply it with `node research/backfill.mjs --apply <file>`.
 
 ## Rules
+
+- Tests never call OpenAI or the web: stub `fetch` with `research/fetch-stub.mjs`, set `OPENAI_API_KEY` to a fake value, and spawn `run.mjs` only with `--no-ai --dry` and `backfill.mjs` only with a flag it rejects before doing anything (as TC-108 does). Pass temp files to `publish()` and `writeLedgerCsv()` in tests: their defaults are the real feed, README and ledger.
 
 - Library entries need: `id`, `title`, `url`, `publisher`, `audience`, `type`, `level`, `pricing`, `summary`, `why`, `tags`, `added`. Ids and URLs are unique.
 - Copy says "curated", never "verified" or "checked", and makes no claim the data can't back.

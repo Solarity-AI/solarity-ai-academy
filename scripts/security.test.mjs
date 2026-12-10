@@ -87,12 +87,9 @@ test("security: page templates escape every data value they put in an attribute,
 });
 
 test("security: the preview's folder redirect stays on the preview (no //host redirect)", async (t) => {
-  const { spawn } = await import("node:child_process");
-  const port = 19000 + Math.floor(Math.random() * 1000);
-  const server = spawn(process.execPath, [join(ROOT, "scripts", "serve.mjs"), "--port", String(port)], { stdio: ["ignore", "pipe", "pipe"] });
-  t.after(() => server.kill());
-  await new Promise((ok, fail) => { server.stdout.on("data", (d) => String(d).includes("Serving") && ok()); server.on("exit", fail); });
-  const loc = async (p) => (await fetch(`http://localhost:${port}${p}`, { redirect: "manual" })).headers.get("location");
+  const { startPreview } = await import("./preview-server.mjs");
+  const base = await startPreview(t);
+  const loc = async (p) => (await fetch(`${base}${p}`, { redirect: "manual" })).headers.get("location");
   for (const p of ["/%2Fassets", "/%2F%2Fassets", "/%5Cassets"]) {
     const l = await loc(p);
     if (l) assert.match(l, /^\/[^/\\]/, `${p} -> ${l}`);

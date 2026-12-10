@@ -5,6 +5,13 @@ import { join } from "node:path";
 import { ROOT, getJson, getText } from "./lib.mjs";
 
 const day = (sec) => new Date(sec * 1000).toISOString().slice(0, 10);
+const ENTITY = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
+/** Feed text as written: XML entities decoded, so `?a=1&amp;b=2` is stored as the real address `?a=1&b=2`. */
+export const xmlText = (s) => s.replace(/&(?:#x([0-9a-f]+)|#(\d+)|(amp|lt|gt|quot|apos));/gi, (m, hex, dec, name) => {
+  const code = hex ? parseInt(hex, 16) : dec ? Number(dec) : null;
+  if (code === null) return ENTITY[name.toLowerCase()];
+  return code <= 0x10ffff ? String.fromCodePoint(code) : m;
+});
 
 export async function hn({ since }) {
   const queries = ["AI", "LLM", "agent", "Claude", "OpenAI", "Gemini", "prompt", "AI video", "MCP"];
@@ -80,12 +87,14 @@ export async function rss({ since }) {
       const xml = await getText(f.url);
       const items = xml.match(/<(item|entry)[\s\S]*?<\/\1>/g) || [];
       for (const it of items.slice(0, 15)) {
-        const pick = (re) => (it.match(re)?.[1] || "").replace(/<!\[CDATA\[|\]\]>/g, "").trim();
-        const link = pick(/<link>([^<]+)<\/link>/) || (it.match(/<link[^>]*href="([^"]+)"/)?.[1] ?? "");
+        const pick = (re) => xmlText((it.match(re)?.[1] || "").replace(/<!\[CDATA\[|\]\]>/g, "")).trim();
+        // Atom: the entry's page is its rel="alternate" link (or a link with no rel), never "replies", "self" or "edit".
+        const atom = [...it.matchAll(/<link\b[^>]*>/g)].map(([tag]) => ({ rel: tag.match(/\brel="([^"]*)"/)?.[1] ?? "alternate", href: tag.match(/\bhref="([^"]+)"/)?.[1] })).find((l) => l.rel === "alternate" && l.href);
+        const link = pick(/<link>([^<]+)<\/link>/) || xmlText(atom?.href ?? "");
         const date = new Date(pick(/<(?:pubDate|published|updated)>([^<]+)</));
         if (!link || isNaN(date) || date.getTime() / 1000 < since) continue;
         const title = pick(/<title[^>]*>([\s\S]*?)<\/title>/).replace(/<[^>]+>/g, "");
-        const text = pick(/<(?:description|summary)[^>]*>([\s\S]*?)<\/(?:description|summary)>/).replace(/<[^>]+>/g, " ").slice(0, 400);
+        const text = pick(/<(?:description|summary)[^>]*>([\s\S]*?)<\/(?:description|summary)>/).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 400);
         out.push({ url: link, title, source: `rss/${f.name}`, signal: f.weight ?? 50, text, published: date.toISOString().slice(0, 10) });
       }
     }),
