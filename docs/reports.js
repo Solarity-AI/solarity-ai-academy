@@ -47,7 +47,17 @@
       const load = (d) => {
         if (!d.open || d.dataset.loaded) return;
         d.dataset.loaded = "1";
-        fetch(d.dataset.file).then((r) => r.text()).then((t) => { d.querySelector(".prose").innerHTML = md(t.replace(/^\uFEFF?# .*\r?\n/, "")); })
+        fetch(d.dataset.file).then((r) => r.text()).then((t) => { const prose = d.querySelector(".prose");
+          prose.innerHTML = md(t.replace(/^\uFEFF?# .*\r?\n/, ""));
+          const heads = [...prose.querySelectorAll("h2, h3")];
+          if (heads.length > 2) {
+            heads.forEach((h, k) => { h.id = `${d.dataset.file.replace(/\W+/g, "-")}-${k}`; });
+            const nav = document.createElement("nav");
+            nav.className = "toc";
+            nav.setAttribute("aria-label", "In this brief");
+            nav.innerHTML = `<p>In this brief</p><ol>${heads.map((h) => `<li class="${h.tagName.toLowerCase()}"><a href="#${h.id}">${esc(h.textContent)}</a></li>`).join("")}</ol>`;
+            prose.before(nav);
+          } })
           .catch(() => { d.querySelector(".prose").textContent = "Could not load this brief."; });
       };
       document.querySelectorAll("#list details").forEach(load);

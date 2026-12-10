@@ -429,9 +429,9 @@ h1 { line-height: 1.2; }
 .controls input::placeholder { color: var(--faint); opacity: 1; }
 
 /* Library #4 Calmer meta lines and a drawn link icon */
-.card .pub { display: flex; flex-wrap: wrap; align-items: center; row-gap: 2px; }
-.card .pub strong { color: var(--text); font-weight: 700; margin-right: 10px; }
-.card .pub span { padding-left: 10px; margin-right: 10px; border-left: 1px solid var(--line-hover); line-height: 1.1; }
+.cards .card .pub { display: flex; flex-wrap: wrap; align-items: center; row-gap: 2px; }
+.cards .card .pub strong { color: var(--text); font-weight: 700; margin-right: 10px; }
+.cards .card .pub span { padding-left: 10px; margin-right: 10px; border-left: 1px solid var(--line-hover); line-height: 1.1; }
 .ext { display: inline-block; width: 0.85em; height: 0.85em; margin-left: 6px; vertical-align: -0.05em; background: currentColor;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M9 2h5v5M14 2 7.5 8.5M12 9.5V13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3.5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M9 2h5v5M14 2 7.5 8.5M12 9.5V13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3.5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
@@ -473,3 +473,46 @@ h1 { line-height: 1.2; }
 }
 .bar { margin-top: var(--space-2); }
 @media (max-width: 420px) { .bar { margin-top: var(--space-1); } }
+
+/* Design pass round 2: phone tabs in a 2 x 2 grid, aligned step rows, lighter empty progress, wider brief on monitors */
+@media (max-width: 420px) {
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; }
+  .tabs button { justify-content: center; text-align: center; }
+  .step-head { align-items: flex-start; padding-left: 8px; }
+  .step-head::before, .step-head .done-box, .step-head .caret { margin-top: 0; }
+  .step-head h3 { padding-top: 10px; }
+  .prose ul, .prose ol { padding-left: 18px; }
+  .reading .card > summary h2 { white-space: nowrap; }
+}
+.step-head { padding-left: 8px; }
+.progress { height: 6px; border-color: rgba(156, 116, 70, 0.3); background: rgba(156, 116, 70, 0.18); }
+@media (min-width: 1900px) {
+  .reading .wrap { width: min(760px, 100% - 2 * var(--space-5)); }
+  .reading .prose, .reading .lead { font-size: 20px; }
+}
+
+/* Design pass round 3: inline Saved note, a readable progress track, the monitor's width used on roadmaps and briefs */
+:root { --bronze: #9C7446; }
+.steps > li { position: relative; }
+.saved { position: absolute; right: 8px; bottom: 0; font-size: 14px; line-height: 16px; font-weight: 700; color: var(--label); white-space: nowrap; }
+.progress { background: transparent; border: 1px solid var(--bronze); }
+.toc { display: none; }
+@media (min-width: 1900px) {
+  .narrow:not(.reading) .wrap { width: min(1840px, 100% - 2 * var(--space-5)); }
+  .narrow:not(.reading) .levels { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+  .reading .wrap { width: min(1100px, 100% - 2 * var(--space-5)); }
+  .reading .level[open] { display: grid; grid-template-columns: 240px minmax(0, 1fr); column-gap: var(--space-4); }
+  .reading .level[open] > summary { grid-column: 1 / -1; }
+  .reading .level[open] > .detail { border-top: 0; padding-left: 0; }
+  .toc { display: block; position: sticky; top: var(--space-3); align-self: start; padding: var(--space-2) 0 var(--space-2) var(--space-3); }
+  .toc p { margin: 0 0 var(--space-1); font-size: 14px; font-weight: 700; color: var(--label); }
+  .toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .toc li.h3 { padding-left: var(--space-2); }
+  .toc a { display: block; padding: 4px 0; color: var(--muted); text-decoration: none; font-size: 15px; }
+  .toc a:hover { color: var(--text); }
+}
+@media (max-width: 420px) {
+  .hero { padding-top: var(--space-1); }
+  .topbar { margin-bottom: var(--space-1); }
+  .guide { margin-bottom: var(--space-1); }
+}
