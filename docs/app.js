@@ -126,7 +126,7 @@
     $("reset").hidden = !active;
     // Named by what it clears (it clears the search, filters and sort), never "filters" when only a search is set.
     const narrowed = filtered() || state.sort !== "new";
-    $("reset").textContent = state.q && narrowed ? "Clear all" : state.q ? "Clear the search" : "Clear filters";
+    $("reset").textContent = state.q && narrowed ? "Clear search and filters" : state.q ? "Clear the search" : "Clear filters";
     for (const b of document.querySelectorAll("#tabs button")) b.setAttribute("aria-pressed", String(b.dataset.aud === state.aud));
     for (const k of Object.keys(els)) {
       // The search box keeps what the person is typing (a pause after a space must not eat the space).

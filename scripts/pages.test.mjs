@@ -40,8 +40,8 @@ const countLine = (n, total) => `${!n ? "No matches" : n > 24 ? `24 of ${n} show
 test("the 3 pages draw the library, an empty search, a filtered role, a roadmap and the briefs", { skip: browser ? false : "no Edge or Chrome installed (set BROWSER=<path>)" }, async (t) => {
   const base = await startPreview(t);
   const { resources } = data("resources.json");
-  const [search, nothing, filtered, roadmap, briefs] = await Promise.all([
-    "/?q=agent", "/?q=zzqx-no-such-thing", "/?aud=marketers&level=beginner", "/roadmaps.html?role=video&level=advanced", "/reports.html",
+  const [search, nothing, filtered, roadmap, briefs, both] = await Promise.all([
+    "/?q=agent", "/?q=zzqx-no-such-thing", "/?aud=marketers&level=beginner", "/roadmaps.html?role=video&level=advanced", "/reports.html", "/?q=zzqx-no-such-thing&type=podcast",
   ].map((p) => dumpDom(`${base}${p}`)));
 
   // Library search: every word must appear in the resource's text, 24 cards a page.
@@ -65,6 +65,9 @@ test("the 3 pages draw the library, an empty search, a filtered role, a roadmap 
   const marketers = resources.filter((r) => (r.audience.includes("marketers") || r.audience.includes("everyone")) && r.level === "beginner").length;
   assert.match(filtered, new RegExp(`id="count"[^>]*>${countLine(marketers, resources.length)}<`));
   assert.match(filtered, /id="reset"[^>]*>Clear filters</);
+  // A search and a filter: the bar link clears both, unlike the empty state's "Clear all filters", which keeps the search.
+  assert.match(both, /id="reset"[^>]*>Clear search and filters</);
+  assert.match(both, /data-empty="reset">Clear all filters</);
   assert.match(filtered, /<button[^>]*data-aud="marketers"[^>]*aria-pressed="true"|<button[^>]*aria-pressed="true"[^>]*data-aud="marketers"/);
 
   // Roadmap: the role's 3 levels, the asked level open.
