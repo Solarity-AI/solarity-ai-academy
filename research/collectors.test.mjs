@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT } from "./lib.mjs";
-import { hn, reddit, github, papers, youtube, rss } from "./collectors.mjs";
+import { hn, reddit, github, papers, youtube, rss, eachQuery } from "./collectors.mjs";
 import { stubFetch, json, text } from "./fetch-stub.mjs";
 
 const since = Date.UTC(2026, 11, 9, 0, 0, 0) / 1000; // 2026-12-09 00:00 UTC
@@ -118,4 +118,25 @@ test("rss: each dead feed is reported through warn by name, so a run's counts sh
   assert.equal(out.length, 1);
   assert.equal(notes.length, feeds.length - 1);
   assert.ok(notes.some((n) => n.startsWith(`${feeds[1].name}: HTTP 404`)), notes.join(" | "));
+});
+
+test("eachQuery: N queries at a time, results and warnings in the queries' order, and 1 at a time by default", async () => {
+  const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  for (const [concurrency, most] of [[undefined, 1], [3, 3]]) {
+    let running = 0;
+    let peak = 0;
+    const notes = [];
+    // Later queries answer first, so an order kept only by timing would come out reversed.
+    const out = await eachQuery(["a", "b", "c", "d", "e"], async (q) => {
+      peak = Math.max(peak, ++running);
+      await wait(("e".charCodeAt(0) - q.charCodeAt(0)) * 5);
+      running--;
+      if (q === "b" || q === "d") throw new Error(`HTTP 429 ${q}`);
+      return [q];
+    }, (m) => notes.push(m), concurrency);
+    assert.equal(peak, most);
+    assert.deepEqual(out, ["a", "c", "e"]);
+    assert.deepEqual(notes, ["b: HTTP 429 b", "d: HTTP 429 d"]);
+  }
+  await assert.rejects(eachQuery(["x", "y"], async (q) => { throw new Error(`fail ${q}`); }, () => {}, 2), /fail y/, "every query failed: the last query's error, as before");
 });

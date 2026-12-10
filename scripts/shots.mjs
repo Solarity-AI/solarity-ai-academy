@@ -25,7 +25,7 @@ const within = (promise, what, ms = TIMEOUT) => {
 };
 
 /** Starts the browser headless with a throwaway profile and returns its DevTools address and a way to end it. */
-async function launch(browser) {
+export async function launch(browser) {
   const profile = mkdtempSync(join(tmpdir(), "academy-shots-"));
   const proc = spawn(browser, ["--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check", "--disable-extensions",
     "--disable-background-networking", "--disable-component-update", "--disable-sync", "--hide-scrollbars",
@@ -51,7 +51,7 @@ async function launch(browser) {
 }
 
 /** A minimal Chrome DevTools Protocol client over Node's built-in WebSocket. */
-async function connect(url) {
+export async function connect(url) {
   if (typeof WebSocket !== "function") throw new Error(`Node ${process.versions.node} has no built-in WebSocket: use Node 22+ (see .nvmrc)`);
   const ws = new WebSocket(url);
   const pending = new Map();

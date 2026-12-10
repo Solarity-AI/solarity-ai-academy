@@ -337,6 +337,9 @@ body:has(#empty:not([hidden]) .empty-more) .foot-note { display: none; }
 .more button { font: inherit; font-weight: 600; padding: 12px 22px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; }
 
 /* Loading skeleton and load error, shown where the results go */
+/* While a page's data or a brief loads, the main column holds at least a screen, so the footer waits below the fold
+   instead of showing and then jumping down when the content arrives (a layout shift of 0.1–0.8 on laptops and monitors). */
+main:has(.skel, [aria-busy="true"]) { min-height: 100vh; }
 .skel .card { min-height: 190px; padding: var(--space-3); display: grid; align-content: start; gap: 12px; }
 .skel span { display: block; height: 14px; border-radius: 7px; background: var(--surface-2); animation: skel-pulse 1.4s ease-in-out infinite; }
 .skel span:nth-child(1) { width: 70%; height: 20px; }

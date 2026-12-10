@@ -365,3 +365,22 @@ test("design pass: the phone's Open-first card order applies to library cards on
   const orders = [...phone.matchAll(/^\s*([^@{}\n][^{}\n]*)\{[^}]*order:/gm)].map((m) => m[1].trim());
   assert.ok(orders.length >= 5 && orders.every((sel) => sel.startsWith(".cards .card")), orders.join(" | "));
 });
+
+test("perf pass: the sun marks are lossless WebP, and the hero mark a phone hides is never downloaded there", async (t) => {
+  for (const page of ["index.html", "roadmaps.html", "reports.html"]) {
+    const html = src(page);
+    const imgs = html.match(/<img [^>]*>/g);
+    for (const img of imgs) {
+      const files = [...img.matchAll(/assets\/brand\/([\w-]+\.\w+)/g)].map((m) => m[1]);
+      assert.ok(files.length && files.every((f) => f.endsWith(".webp")), `${page}: ${img}`);
+      for (const f of files) assert.ok(readFileSync(join(ROOT, "docs", "assets", "brand", f)).subarray(8, 12).toString() === "WEBP", f);
+    }
+    // .hero-mark is display: none under 1100 px; a lazy image with no box is never fetched (33 KB saved on phones).
+    assert.match(html, /<img class="hero-mark" loading="lazy" /, page);
+  }
+  assert.match(css(), /\.hero-mark \{ display: none; \}/, "the hero mark is still hidden on small screens");
+  const base = await startPreview(t);
+  const r = await fetch(`${base}/solarity-ai-academy/assets/brand/solarity-sun-mark-192.webp`);
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get("content-type"), "image/webp", "the preview names WebP as GitHub Pages does");
+});

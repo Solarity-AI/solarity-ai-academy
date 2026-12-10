@@ -247,6 +247,9 @@
     $("count").textContent = "Loading resources…";
     $("load-error").hidden = true;
     $("list").innerHTML = skeleton;
+    $("list").setAttribute("aria-busy", "true"); // busy from the page's own markup until the library shows (styles.css keeps the footer still)
+    // The guide line needs no data: shown now, so the search and list don't move down when the library arrives.
+    renderGuide();
     S.getJson("data/resources.json")
       .then((d) => {
         all = d.resources;
@@ -260,7 +263,8 @@
         $("count").textContent = "";
         $("list").innerHTML = "";
         $("load-error").hidden = false;
-      });
+      })
+      .finally(() => $("list").removeAttribute("aria-busy"));
   }
   $("retry").addEventListener("click", load);
   load();
