@@ -41,14 +41,14 @@ Sun yellow (`#FFCD07`) belongs to the logo: never use it as an interface color. 
 | Role | Face | Where |
 | --- | --- | --- |
 | Display and headings | Newsreader 400, `Georgia, serif` fallback | `h1`, card titles, level goals, brief headings |
-| Body, interface, labels | Manrope 200–800, `Arial, sans-serif` fallback | Everything else; eyebrows and footer labels bold Sand in their own case (the kit never writes "SOLARITY") |
+| Body, interface, labels | Manrope 200–800, `Arial, sans-serif` fallback | Everything else; eyebrows and footer labels bold Ice (`--label`) in their own case (the kit never writes "SOLARITY") |
 
 Both are self-hosted in `docs/assets/fonts/` (SIL Open Font License) and preloaded.
 
 ## The sun mark (brand kit: `brand/logos`)
 
 - Files in `docs/assets/brand/` are the kit's scaled copies, used as supplied: no recolor, stretch, rotation, outline or effects.
-- Lockup: the transparent mark at 34 px, then "Solarity AI" in Manrope 800 (normal case, never "SOLARITY"), then "Academy" in Newsreader Gold after an Umber divider.
+- Lockup: the transparent mark at 34 px, then "Solarity AI" in Manrope 800 (normal case, never "SOLARITY"), then "Academy" in Newsreader Sky (`--link`) after a 1 px `--line-hover` divider.
 - Hero: the transparent mark at 168 px at the right, from 1100 px wide; hidden on phones. On-navy files only where the kit names them (Apple touch icon, RSS image), never cropped or rounded.
 - Clear space at least a quarter of the mark's width on every side.
 - Favicon: the 64 px mark; Apple touch icon and RSS image: the navy 192 px version; share image: the kit's `solarity-ai-og-default.jpg`.
@@ -59,7 +59,7 @@ Both are self-hosted in `docs/assets/fonts/` (SIL Open Font License) and preload
 | --- | --- |
 | Spacing | 8 · 16 · 24 · 40 · 64 px; when in doubt, add space |
 | Radius | 14 px cards, 10 px controls, pill tabs and chips |
-| Widths | 1 shell for every page: header and footer 1120 px (1840 px on monitors). Reading column: library full width; roadmaps 880 px (1120 px on monitors, still 1 column of steps); briefs 680 px, 980 px with the "In this brief" column from 1200 px |
+| Widths | 1 shell for every page: header and footer 1120 px (1840 px on monitors). Reading column: library full width; roadmaps 880 px (1120 px on monitors, still 1 column of steps); briefs 680 px, 980 px with the "In this brief" column from 1200 px, 1040 px on monitors |
 | Monitor scale | From 2200 px wide, `html { zoom: 1.2 }`, so a 2560 px screen reads like the laptop |
 | Tap targets | At least 24 px on desktop and 44 px on the phone, links included |
 

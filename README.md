@@ -85,12 +85,12 @@ npm run check
 
 ```mermaid
 flowchart LR
-  A[Daily 04:00 Dallas<br/>GitHub Actions] --> B[OpenAI deep-research brief<br/>+ Hacker News · GitHub · papers · RSS]
+  A[Daily 04:00 Dallas<br/>GitHub Actions] --> B[OpenAI deep-research brief<br/>+ Hacker News · Reddit · GitHub · papers · YouTube · RSS]
   B --> C[Dedupe vs library]
   C --> D[OpenAI scores each item<br/>keeps 8+/10, max 15]
-  D --> E[Link check + validator]
-  E --> F[Bot PR, auto-merged]
-  F --> G[Site · Daily brief · RSS · README]
+  D --> E[Link check]
+  E --> F[Bot PR: npm run check,<br/>then merged]
+  F --> G[Site · Daily brief · 2 RSS feeds · README]
 ```
 
 | Part | Where |
@@ -99,19 +99,38 @@ flowchart LR
 | Library data | `docs/data/resources.json` |
 | 9 roadmaps (3 roles × 3 levels) | `docs/data/roadmaps.json` |
 | Daily briefs | `docs/reports/` + `docs/data/reports.json` |
+| RSS feeds (new resources, daily briefs) | `docs/feed.xml`, `docs/briefs.xml` (written by `research/publish.mjs`) |
 | Research engine | `research/run.mjs` (collectors, scoring, publish) |
-| Daily run | `.github/workflows/daily-research.yml` |
+| Daily run | `.github/workflows/daily-research.yml`: a read-only research job, then a publish job that runs `npm run check` before it merges |
 | Cost log | `research/ledger.csv` |
+
+Every resource and brief has its own link: the library page with `?open=<id>` opens 1 resource card, `reports.html?date=YYYY-MM-DD` opens 1 brief (the briefs feed links there).
 
 **Budget:** every OpenAI call is priced at its worst case before it is sent, and a run stops before it can pass `DAILY_BUDGET_USD` (default $5).
 
-Run it yourself (needs `OPENAI_API_KEY`):
+Run it yourself. The first 2 commands spend OpenAI credit and need `OPENAI_API_KEY`; the 3rd is free:
 
 ```bash
-node research/run.mjs            # full run
-node research/run.mjs --skip-deep  # no deep-research brief, scoring only
-node research/run.mjs --no-ai --dry  # collectors only, writes nothing
+node research/run.mjs              # full run
+node research/run.mjs --skip-deep  # no deep-research brief; still spends credit on scoring
+npm run research:dry               # collectors only, no OpenAI calls, writes nothing
 ```
+
+## Configuration
+
+Nothing is needed to preview the site or run `npm run check`. These environment variables are read by the code:
+
+| Variable | Used by | Default | Purpose |
+| --- | --- | --- | --- |
+| `OPENAI_API_KEY` | `research/run.mjs`, `research/backfill.mjs` | none: the run works without AI (`--no-ai`) | OpenAI key. Locally it can instead sit in `~/.config/deep-research/openai.key` (Windows: `%USERPROFILE%\.config\deep-research\openai.key`). In CI it is the `OPENAI_API_KEY` repo secret. |
+| `DAILY_BUDGET_USD` | research run | `5` | Hard cap on 1 run's OpenAI spend. In CI, the `DAILY_BUDGET_USD` repo variable. |
+| `OPENAI_MODEL` | research run | `gpt-6.2-astra` | Model for the brief and the scoring |
+| `DEEP_WINDOW` | research run | `2h` | Deep-research price window (`soonest`, `2h` or `8h`) |
+| `GITHUB_TOKEN` | GitHub collector | none | Higher GitHub search rate limit (CI passes its own token) |
+| `YOUTUBE_API_KEY` | YouTube collector | none: YouTube is skipped | YouTube Data API key; the `YOUTUBE_API_KEY` repo secret in CI |
+| `PORT` | `npm run serve` | `8770` | Preview port (`--port <n>` does the same) |
+| `BASE`, `OUT` | `npm run shots` | the preview at 8770, `.shots/` | Another preview address, another output folder |
+| `BROWSER` | `npm run shots`, browser tests | the installed Edge or Chrome | Path to the browser |
 
 ## Run locally
 
@@ -119,11 +138,13 @@ No install needed (Node 22+).
 
 ```bash
 npm run serve    # preview at http://localhost:8770/
-npm run check    # data, syntax, feed and unit tests (~18 s); run it before every PR
+npm run check    # data, syntax, feeds and every test; run it before every PR
 npm run shots    # screenshots at 360, 1536 and 2560 px into .shots/ (starts a preview if none runs; `-- --view phone` for 1 width)
 ```
 
-CI runs the same `npm run check` on every pull request that touches the site, the research engine, the scripts or a workflow.
+Every script prints its flags with `--help`, for example `node scripts/serve.mjs --help`.
+
+CI runs the same `npm run check` on every pull request that touches the site, the research engine, the scripts, `package.json`, `.nvmrc` or a workflow.
 
 Every command, with its cost: [AGENTS.md](AGENTS.md#commands). AI coding agents: start with [AGENTS.md](AGENTS.md).
 
