@@ -27,9 +27,9 @@ Run from the repo root. Every command here was run as written.
 | `docs/index.html`, `docs/app.js` | Library page: role tabs, search, filters, cards |
 | `docs/roadmaps.html`, `docs/roadmaps.js` | 9 roadmaps (3 roles × 3 levels), progress saved in localStorage |
 | `docs/reports.html`, `docs/reports.js` | Daily briefs, rendered from Markdown |
-| `docs/shared.js` | Helpers the 3 pages share: safe storage, address checks, text fetch. Loaded before each page's script. |
-| `docs/styles.css` | The only stylesheet; tokens at the top. Follow `DESIGN.md`. |
-| `docs/data/resources.json` | The library. Hand edits are fine; the schema is in `scripts/validate.mjs`. |
+| `docs/shared.js` | Helpers the 3 pages share: safe storage, address checks, data and text fetch (`getJson`, `getText`), the Try again panel, the loading card. Loaded before each page's script. |
+| `docs/styles.css` | The only stylesheet; tokens at the top, then 1 section per part of the page (header, library, cards, roadmaps, briefs, footer, focus rings). Change a rule in its section; never append an override pass at the end (a test fails on a rule stated twice for the same screen size). Follow `DESIGN.md`. |
+| `docs/data/resources.json` | The library. Hand edits are fine; the schema is in `scripts/validate.mjs`, its allowed values in `ALLOWED` (`research/score.mjs`). |
 | `docs/data/roadmaps.json` | Roadmap steps; each step's `resources` must be library ids |
 | `research/run.mjs` | Daily pipeline: collectors → dedupe → scoring → link check → publish |
 | `research/lib.mjs` | OpenAI calls, the hard budget, URL dedupe (`normUrl`) |

@@ -119,6 +119,18 @@
     scrollBehavior() {
       return globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
     },
+    /** The text with its first letter in capitals ("beginner" → "Beginner"). */
+    cap(s) {
+      return s.charAt(0).toUpperCase() + s.slice(1);
+    },
+    /** A grey placeholder card shown where results will appear while the data loads. */
+    skeletonCard: '<div class="card"><span></span><span></span><span></span><span></span></div>',
+    /** Fetches a JSON data file and fails on an HTTP error, so the page shows its Try again state. */
+    async getJson(url, fetcher = globalThis.fetch) {
+      const r = await fetcher(url, globalThis.AcademyShared.fetchOpts());
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json();
+    },
     /** Fetches a text file and fails on an HTTP error, so a missing file shows the error line, not the error page. */
     async getText(url, fetcher = globalThis.fetch) {
       const r = await fetcher(url, globalThis.AcademyShared.fetchOpts());

@@ -24,7 +24,7 @@ Usage:
 }
 const unknown = unknownFlags(argv, ["--help", "-h"], ["--budget", "--roles", "--apply"]);
 if (unknown.length) {
-  console.error(`[31m❌ unknown flag ${unknown.join(", ")}: nothing was run. See node research/backfill.mjs --help[0m`);
+  console.error(c.r(`❌ unknown flag ${unknown.join(", ")}: nothing was run. See node research/backfill.mjs --help`));
   process.exit(1);
 }
 const opt = (k, d) => (argv.includes(k) ? argv[argv.indexOf(k) + 1] : d);

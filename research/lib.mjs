@@ -126,6 +126,9 @@ export async function openai(method, path, body) {
   return JSON.parse(text);
 }
 
+/** True while a background response is still waiting or working at OpenAI. */
+const stillRunning = (resp) => ["queued", "in_progress"].includes(resp.status);
+
 /** Submit a background response and wait for it. Falls back to the soonest window when a discount window is refused. */
 export async function runBackground(body, { window = "soonest", maxWaitMin = 180, pollSec = 30 } = {}) {
   const make = (w) => ({ ...body, background: true, store: true, ...(w !== "soonest" ? { background_options: { completion_window: w } } : {}) });
@@ -141,7 +144,7 @@ export async function runBackground(body, { window = "soonest", maxWaitMin = 180
   }
   const end = Date.now() + maxWaitMin * 60000;
   let misses = 0;
-  while (["queued", "in_progress"].includes(resp.status) && Date.now() < end) {
+  while (stillRunning(resp) && Date.now() < end) {
     await sleep(pollSec * 1000);
     try {
       resp = await openai("GET", `/responses/${resp.id}`);
@@ -179,7 +182,7 @@ export async function runBackgroundOrCancel(body, opts, reserveUsd) {
     if (e.responseId) await abandon(e.responseId);
     throw e;
   }
-  if (["queued", "in_progress"].includes(out.resp.status)) out = { ...out, resp: (await abandon(out.resp.id)) || out.resp };
+  if (stillRunning(out.resp)) out = { ...out, resp: (await abandon(out.resp.id)) || out.resp };
   return out;
 }
 

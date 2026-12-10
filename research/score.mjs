@@ -2,7 +2,7 @@
 import { CFG, say, color, openai, outputText, record, normUrl, worstCase, budgetLeft, sleep } from "./lib.mjs";
 
 export const AUDIENCE_TEXT = "software engineers, marketers (incl. marketing engineers) and AI video creators";
-/** The values scripts/validate.mjs accepts; a scored item with any other value is dropped, not stored. */
+/** The only allowed values (scripts/validate.mjs and the scoring schema use these); a scored item with any other value is dropped, not stored. */
 export const ALLOWED = {
   audience: ["engineers", "marketers", "video", "everyone"],
   type: ["guide", "course", "docs", "tool", "benchmark", "newsletter", "podcast"],
@@ -16,6 +16,14 @@ export const isHttps = (u) => {
   try { return new URL(u).protocol === "https:"; } catch { return false; }
 };
 
+/** True when a scored item's choices are all allowed values and its title, summary and why are not empty. */
+const validFields = (r) =>
+  ["type", "level", "pricing"].every((k) => ALLOWED[k].includes(r[k])) &&
+  Array.isArray(r.audience) && r.audience.every((a) => ALLOWED.audience.includes(a)) &&
+  ["title", "summary", "why"].every((k) => typeof r[k] === "string" && r[k].trim());
+/** A scored item's text tags, blanks and non-text dropped. */
+const textTags = (r) => (Array.isArray(r.tags) ? r.tags.filter((t) => typeof t === "string" && t.trim()) : []);
+
 /**
  * The scored items worth adding, best first: kept, at or above `minScore`, matching a collected https candidate and
  * with every field in the allowed values. The model only echoes the URL and normUrl ignores scheme and case, so the
@@ -27,11 +35,8 @@ export function accepted(items, candidates, minScore = 8) {
   for (const r of Array.isArray(items) ? items : []) {
     const c = r && typeof r.url === "string" ? byUrl.get(normUrl(r.url)) : null;
     const score = Number(r?.score);
-    if (!c || r.keep !== true || !(score >= minScore)) continue;
-    if (!["type", "level", "pricing"].every((k) => ALLOWED[k].includes(r[k]))) continue;
-    if (!Array.isArray(r.audience) || r.audience.some((a) => !ALLOWED.audience.includes(a))) continue;
-    if (!["title", "summary", "why"].every((k) => typeof r[k] === "string" && r[k].trim())) continue;
-    const tags = Array.isArray(r.tags) ? r.tags.filter((t) => typeof t === "string" && t.trim()) : [];
+    if (!c || r.keep !== true || !(score >= minScore) || !validFields(r)) continue;
+    const tags = textTags(r);
     if (!tags.length) continue; // the validator rejects an entry with no tags
     const key = normUrl(c.url);
     if (!best.has(key) || best.get(key).score < score) best.set(key, { ...r, score, url: c.url, tags });
@@ -68,10 +73,10 @@ const ITEM_SCHEMA = {
     score: { type: "integer" },
     title: { type: "string" },
     publisher: { type: "string" },
-    audience: { type: "array", items: { type: "string", enum: ["engineers", "marketers", "video", "everyone"] } },
-    type: { type: "string", enum: ["guide", "course", "docs", "tool", "benchmark", "newsletter", "podcast"] },
-    level: { type: "string", enum: ["beginner", "intermediate", "advanced"] },
-    pricing: { type: "string", enum: ["free", "freemium", "paid"] },
+    audience: { type: "array", items: { type: "string", enum: ALLOWED.audience } },
+    type: { type: "string", enum: ALLOWED.type },
+    level: { type: "string", enum: ALLOWED.level },
+    pricing: { type: "string", enum: ALLOWED.pricing },
     summary: { type: "string" },
     why: { type: "string" },
     tags: { type: "array", items: { type: "string" } },
@@ -168,7 +173,7 @@ export async function alive(url, { tries = 2, waitMs = 1500 } = {}) {
       return res.status < 400 || res.status === 403 || res.status === 429;
     } catch {
       if (i >= tries) return false;
-      await new Promise((r) => setTimeout(r, waitMs));
+      await sleep(waitMs);
     }
   }
 }

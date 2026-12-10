@@ -2,14 +2,10 @@
 // Validates docs/data/resources.json (required fields, allowed values, unique ids and URLs), roadmaps.json and reports.json.
 // Usage: node scripts/validate.mjs [resources.json] [roadmaps.json] [reports.json]   (exit 1 on any problem; defaults to docs/data/)
 import { readFileSync } from "node:fs";
+// The allowed values live once, beside the scoring that must produce them.
+import { ALLOWED } from "../research/score.mjs";
 
 const [file = new URL("../docs/data/resources.json", import.meta.url), roadmapsFile = new URL("../docs/data/roadmaps.json", import.meta.url), reportsFile = new URL("../docs/data/reports.json", import.meta.url)] = process.argv.slice(2);
-const ALLOWED = {
-  audience: ["engineers", "marketers", "video", "everyone"],
-  type: ["guide", "course", "docs", "tool", "benchmark", "newsletter", "podcast"],
-  level: ["beginner", "intermediate", "advanced"],
-  pricing: ["free", "freemium", "paid"],
-};
 const REQUIRED = ["id", "title", "url", "publisher", "audience", "type", "level", "pricing", "summary", "why", "tags", "added"];
 
 const errors = [];
