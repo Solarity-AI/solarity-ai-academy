@@ -36,7 +36,7 @@ Sun yellow (`#FFCD07`) belongs to the logo: never use it as an interface color.
 | Role | Face | Where |
 | --- | --- | --- |
 | Display and headings | Newsreader 400, `Georgia, serif` fallback | `h1`, card titles, level goals, brief headings |
-| Body, interface, labels | Manrope 200–800, `Arial, sans-serif` fallback | Everything else; eyebrows and footer labels in capitals with 0.14em spacing |
+| Body, interface, labels | Manrope 200–800, `Arial, sans-serif` fallback | Everything else; eyebrows and footer labels bold Sand in their own case (the kit never writes "SOLARITY") |
 
 Both are self-hosted in `docs/assets/fonts/` (SIL Open Font License) and preloaded.
 

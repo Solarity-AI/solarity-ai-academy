@@ -119,7 +119,7 @@
     card.querySelector(".progress span").style.width = `${pr.pct}%`;
     card.querySelector(".next-level")?.classList.toggle("ready", pr.n === pr.total);
     const t = $("toast");
-    t.textContent = box.checked ? `✓ Saved · ${pr.n} of ${pr.total} steps done` : `Unticked · ${pr.n} of ${pr.total} steps done`;
+    t.textContent = box.checked ? `✓ Saved · ${pr.n} of ${pr.total} done` : `Unticked · ${pr.n} of ${pr.total} done`;
     t.hidden = false;
     clearTimeout(t._h);
     t._h = setTimeout(() => { t.hidden = true; }, 2400);

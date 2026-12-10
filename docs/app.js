@@ -68,10 +68,10 @@
     return `<li><details class="card">
       <summary>
         <h2>${esc(r.title)}</h2>
-        <p class="pub">${esc(r.publisher)} · ${esc(cap(r.type))} · ${esc(cap(r.level))} · <span class="${r.pricing === "free" ? "free" : ""}">${esc(cap(r.pricing))}</span></p>
+        <p class="pub"><strong>${esc(r.publisher)}</strong><span>${esc(cap(r.type))}</span><span>${esc(cap(r.level))}</span><span class="${r.pricing === "free" ? "free" : ""}">${esc(cap(r.pricing))}</span></p>
         <p class="one">${esc(r.why)}</p>
         <div class="chips">${isNew(r) ? '<span class="chip new">New</span>' : ""}${aud}</div>
-        <p class="toggle"><a class="quick-open" href="${esc(r.url)}" target="_blank" rel="noopener" aria-label="Open ${esc(r.title)} in a new tab">Open ↗</a><span class="closed">Details ▾</span><span class="opened">Hide details ▴</span></p>
+        <p class="toggle"><a class="quick-open" href="${esc(r.url)}" target="_blank" rel="noopener" aria-label="Open ${esc(r.title)} in a new tab">Open<span class="ext" aria-hidden="true"></span></a><span class="closed">Details ▾</span><span class="opened">Hide details ▴</span></p>
       </summary>
       <div class="detail">
         <table>
@@ -81,7 +81,7 @@
           <tr><th scope="row">Tags</th><td>${r.tags.map(esc).join(", ")}</td></tr>
           <tr><th scope="row">Added</th><td>${esc(r.added)}</td></tr>
         </table>
-        <a class="open-btn" href="${esc(r.url)}" target="_blank" rel="noopener">Open resource ↗</a>
+        <a class="open-btn" href="${esc(r.url)}" target="_blank" rel="noopener">Open resource<span class="ext" aria-hidden="true"></span></a>
       </div>
     </details></li>`;
   }
