@@ -478,11 +478,8 @@ h1 { line-height: 1.2; }
 @media (max-width: 420px) {
   .tabs { display: grid; grid-template-columns: 1fr 1fr; }
   .tabs button { justify-content: center; text-align: center; }
-  .step-head { align-items: flex-start; padding-left: 8px; }
-  .step-head::before, .step-head .done-box, .step-head .caret { margin-top: 0; }
-  .step-head h3 { padding-top: 10px; }
   .prose ul, .prose ol { padding-left: 18px; }
-  .reading .card > summary h2 { white-space: nowrap; }
+  .reading .card > summary h2 { font-size: 20px; }
 }
 .step-head { padding-left: 8px; }
 .progress { height: 6px; border-color: rgba(156, 116, 70, 0.3); background: rgba(156, 116, 70, 0.18); }
@@ -498,12 +495,13 @@ h1 { line-height: 1.2; }
 .progress { background: transparent; border: 1px solid var(--bronze); }
 .toc { display: none; }
 @media (min-width: 1900px) {
-  .narrow:not(.reading) .wrap { width: min(1840px, 100% - 2 * var(--space-5)); }
-  .narrow:not(.reading) .levels { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
-  .reading .wrap { width: min(1100px, 100% - 2 * var(--space-5)); }
-  .reading .level[open] { display: grid; grid-template-columns: 240px minmax(0, 1fr); column-gap: var(--space-4); }
-  .reading .level[open] > summary { grid-column: 1 / -1; }
-  .reading .level[open] > .detail { border-top: 0; padding-left: 0; }
+  .narrow:not(.reading) .wrap { width: min(1400px, 100% - 2 * var(--space-5)); }
+  .narrow:not(.reading) .steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-4); }
+  .narrow:not(.reading) .steps > li + li { border-top: 0; }
+  .narrow:not(.reading) .steps > li:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .reading .wrap { width: min(1040px, 100% - 2 * var(--space-5)); }
+  .brief-body { display: grid; grid-template-columns: 240px minmax(0, 1fr); column-gap: var(--space-4); border-top: 1px solid var(--line); }
+  .brief-body > .detail { border-top: 0; padding-left: 0; }
   .toc { display: block; position: sticky; top: var(--space-3); align-self: start; padding: var(--space-2) 0 var(--space-2) var(--space-3); }
   .toc p { margin: 0 0 var(--space-1); font-size: 14px; font-weight: 700; color: var(--label); }
   .toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
@@ -516,3 +514,6 @@ h1 { line-height: 1.2; }
   .topbar { margin-bottom: var(--space-1); }
   .guide { margin-bottom: var(--space-1); }
 }
+
+/* Steps are rows, not cards */
+.step-head { border-radius: 0; }

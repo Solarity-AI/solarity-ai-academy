@@ -56,7 +56,10 @@
             nav.className = "toc";
             nav.setAttribute("aria-label", "In this brief");
             nav.innerHTML = `<p>In this brief</p><ol>${heads.map((h) => `<li class="${h.tagName.toLowerCase()}"><a href="#${h.id}">${esc(h.textContent)}</a></li>`).join("")}</ol>`;
-            prose.before(nav);
+            const body = document.createElement("div");
+            body.className = "brief-body";
+            prose.before(body);
+            body.append(nav, prose);
           } })
           .catch(() => { d.querySelector(".prose").textContent = "Could not load this brief."; });
       };
