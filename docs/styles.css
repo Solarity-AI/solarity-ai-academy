@@ -524,3 +524,6 @@ h1 { line-height: 1.2; }
 
 /* Monitor roadmaps: an expanded step takes the whole row, so its details leave no hole beside them */
 @media (min-width: 1900px) { .narrow:not(.reading) .steps > li:has(> details[open]) { grid-column: 1 / -1; } }
+
+/* The longer owner headline: keep the first card's Open link on the phone's first screen */
+@media (max-width: 420px) { h1 { font-size: 24px; } }
