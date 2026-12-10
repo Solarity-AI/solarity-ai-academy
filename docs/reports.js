@@ -6,6 +6,12 @@
 
   const fmt = (d) => new Date(`${d}T12:00:00`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 
+  // The library, loaded once and only when a brief opens, to link the brief's picks to their library cards.
+  let libraryLoad;
+  const library = () => (libraryLoad ??= fetch("data/resources.json", S.fetchOpts())
+    .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+    .then((d) => d.resources));
+
   function load() {
     $("count").textContent = "Loading briefs…";
     $("list").innerHTML = '<div class="skel" aria-hidden="true"><div class="card"><span></span><span></span><span></span><span></span></div></div>';
@@ -27,6 +33,8 @@
           d.dataset.loaded = "1";
           S.getText(d.dataset.file).then((t) => { const prose = d.querySelector(".prose");
             prose.innerHTML = S.md(t.replace(/^\uFEFF?# .*\r?\n/, ""));
+            prose.insertAdjacentHTML("beforeend", '<p class="to-top"><a href="#">\u2191 Back to top</a></p>');
+            library().then((res) => S.linkLibrary(prose, res)).catch(() => { /* the brief still reads fine without library links */ });
             const heads = [...prose.querySelectorAll("h2, h3")];
             if (heads.length > 2) {
               heads.forEach((h, k) => { h.id = `${d.dataset.file.replace(/\W+/g, "-")}-${k}`; });

@@ -622,3 +622,34 @@ h1 { line-height: 1.2; }
 
 /* Quick wins (top10-quick-wins, 2026-12-09): every button shows the same focus ring */
 .pill:focus-visible, .filters-toggle:focus-visible, .open-btn:focus-visible, .state-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* ===== Follow-ups #186 and #189 (2026-12-10) ===== */
+/* Library on a laptop: the lead runs 2 lines, not 3, so a full row of cards shows on the first screen */
+@media (min-width: 1024px) and (max-width: 1899px) { body:not(.narrow) .lead { max-width: 84ch; } }
+/* The 1-tap "Free beginner picks" preset in the role hint */
+.guide .preset { margin-left: 6px; font-weight: 700; }
+/* Briefs: a pick that is in the library links straight to its card */
+.in-lib { margin-left: 2px; font-size: 14px; font-weight: 700; color: var(--link); white-space: nowrap;
+  text-decoration: underline dotted; text-underline-offset: 3px; }
+.in-lib::after { content: " →"; }
+.in-lib:hover { text-decoration-style: solid; }
+.in-lib:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.to-top { margin-top: var(--space-3); }
+/* Briefs under 1200 px: "In this brief" is a row of section chips above the brief, so phones can jump too */
+@media (max-width: 1199px) {
+  .brief-body .toc { display: block; position: static; margin: 0 0 var(--space-2); padding: var(--space-2) 0 0; min-width: 0; }
+  .brief-body .toc p { margin: 0 0 var(--space-1); font-size: 14px; font-weight: 700; color: var(--label); }
+  .brief-body .toc ol { list-style: none; margin: 0; padding: 0 24px 0 0; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
+  .brief-body .toc ol::-webkit-scrollbar { display: none; }
+  .brief-body .toc li, .brief-body .toc li.h3 { flex: none; padding-left: 0; }
+  .brief-body .toc a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--line-hover);
+    border-radius: 999px; white-space: nowrap; color: var(--link); text-decoration: none; font-size: 15px; }
+}
+@media (max-width: 420px) {
+  .to-top a { min-height: 44px; display: inline-flex; align-items: center; }
+  .guide .preset { display: flex; align-items: center; min-height: 44px; margin: 0; padding: 0; }
+}
+/* The section chips line up with the brief text under them (the brief's own side padding) */
+@media (max-width: 1199px) { .brief-body .toc { padding-inline: var(--space-3) 0; } }
+@media (max-width: 640px) { .brief-body .toc { padding-inline: var(--space-2) 0; } }
