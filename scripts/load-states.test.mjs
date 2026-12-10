@@ -1,0 +1,252 @@
+// SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
+// SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
+// The pages' data loads as state machines (docs/shared.js LOAD and BRIEF): every transition of the library, the roadmaps,
+// the briefs list and a brief's text, driven in the installed Edge or Chrome over DevTools. A data request is held (the
+// loading state) or failed (the error state) with the DevTools Fetch domain, so no test waits on a slow network.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { findBrowser } from "./browser.mjs";
+import { startPreview } from "./preview-server.mjs";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const data = (f) => JSON.parse(readFileSync(join(ROOT, "docs", "data", f), "utf8"));
+const browser = findBrowser();
+const skip = browser ? false : "no Edge or Chrome installed (set BROWSER=<path>)";
+
+/** A page in the browser whose data requests (`/data/*.json`, a brief's `.md`) follow `rules`: "hold" or "fail" by URL. */
+async function openPage(t) {
+  const { launch, connect } = await import("./shots.mjs");
+  const base = await startPreview(t);
+  const { ws, end } = await launch(browser);
+  t.after(end);
+  const cdp = await connect(ws);
+  t.after(() => cdp.close());
+  const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
+  const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
+  const on = (method, params) => cdp.send(method, params, sessionId);
+  let rules = [];
+  const held = [];
+  const requests = [];
+  const errors = [];
+  cdp.listen((m) => {
+    if (m.sessionId !== sessionId) return;
+    if (m.method === "Runtime.exceptionThrown") errors.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
+    if (m.method !== "Fetch.requestPaused") return;
+    const { requestId, request } = m.params;
+    requests.push(request.url);
+    const rule = rules.find(([re]) => re.test(request.url));
+    if (rule?.[1] === "hold") held.push(requestId);
+    else if (rule?.[1] === "fail") on("Fetch.failRequest", { requestId, errorReason: "Failed" }).catch(() => {});
+    else on("Fetch.continueRequest", { requestId }).catch(() => {});
+  });
+  await on("Page.enable");
+  await on("Runtime.enable");
+  await on("Fetch.enable", { patterns: [{ urlPattern: "*/data/*" }, { urlPattern: "*.md*" }] });
+  await on("Emulation.setDeviceMetricsOverride", { width: 1536, height: 960, deviceScaleFactor: 1, mobile: false });
+  await on("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  const value = async (expression) => (await on("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result.value;
+  const until = async (expression, what) => {
+    const t0 = Date.now();
+    while (!(await value(expression).catch(() => false))) {
+      assert.ok(Date.now() - t0 < 20000, `${what}: never happened`);
+      await new Promise((ok) => setTimeout(ok, 50));
+    }
+  };
+  const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  /** Waits on this side (not in the page) until `check()` is true. */
+  const waitFor = async (check, what) => {
+    const t0 = Date.now();
+    while (!check()) { assert.ok(Date.now() - t0 < 20000, `${what}: never happened`); await wait(50); }
+  };
+  const go = async (path, newRules, ready) => {
+    rules = newRules;
+    held.length = 0;
+    requests.length = 0;
+    errors.length = 0;
+    await on("Page.navigate", { url: `${base}${path}` });
+    await until(ready, path);
+  };
+  const setRules = (r) => { rules = r; };
+  const release = async () => { for (const requestId of held.splice(0)) await on("Fetch.continueRequest", { requestId }); };
+  return { value, until, wait, waitFor, go, setRules, release, held, requests, errors };
+}
+
+const LIB = /\/data\/resources\.json/;
+const ROADMAPS = /\/data\/roadmaps\.json/;
+const BRIEFS = /\/data\/reports\.json/;
+const BRIEF_TEXT = /\/reports\/[^/]+\.md/;
+const LIB_STATE = `({ meta: document.getElementById("meta").textContent, count: document.getElementById("count").textContent,
+  busy: document.getElementById("list").getAttribute("aria-busy"), skel: document.querySelectorAll("#list .skel").length,
+  cards: document.querySelectorAll("#list details.card").length, empty: document.getElementById("empty").hidden,
+  error: document.getElementById("load-error").hidden })`;
+const countLine = (n, total) => `${!n ? "No matches" : n > 24 ? `24 of ${n} shown` : `${n} shown`}${n === total ? "" : ` · ${total} in the library`}`;
+
+test("library: loading shows the skeleton and Loading lines, then the library arrives (loading → ready)", { skip }, async (t) => {
+  const p = await openPage(t);
+  await p.go("/", [[LIB, "hold"]], "document.readyState === 'complete'");
+  await p.waitFor(() => p.held.length > 0, "library request held");
+  assert.deepEqual(await p.value(LIB_STATE), { meta: "Loading library…", count: "Loading resources…", busy: "true", skel: 6, cards: 0, empty: true, error: true });
+  await p.release();
+  await p.until('document.querySelectorAll("#list details.card").length > 0', "library shown");
+  const { resources } = data("resources.json");
+  const s = await p.value(LIB_STATE);
+  assert.equal(s.count, countLine(resources.length, resources.length));
+  assert.deepEqual({ busy: s.busy, skel: s.skel, empty: s.empty, error: s.error }, { busy: null, skel: 0, empty: true, error: true });
+});
+
+test("library: a search typed while it loads waits for the library, then shows its results (no empty state while loading)", { skip }, async (t) => {
+  const p = await openPage(t);
+  await p.go("/", [[LIB, "hold"]], "document.readyState === 'complete'");
+  await p.waitFor(() => p.held.length > 0, "library request held");
+  await p.value('(() => { const q = document.getElementById("q"); q.value = "agent"; q.dispatchEvent(new Event("input")); })()');
+  await p.wait(400); // past the 150 ms search pause
+  const during = await p.value(LIB_STATE);
+  assert.deepEqual(during, { meta: "Loading library…", count: "Loading resources…", busy: "true", skel: 6, cards: 0, empty: true, error: true }, "still loading, not 'No matches'");
+  assert.equal(await p.value("location.search"), "?q=agent", "the search is kept in the address");
+  await p.release();
+  await p.until('document.querySelectorAll("#list details.card").length > 0', "results shown");
+  const { resources } = data("resources.json");
+  const words = (r) => [r.title, r.publisher, r.summary, r.why, r.tags.join(" ")].join(" ").toLowerCase();
+  const hits = resources.filter((r) => words(r).includes("agent")).length;
+  assert.equal((await p.value(LIB_STATE)).count, countLine(hits, resources.length));
+  assert.deepEqual(p.errors, []);
+});
+
+test("library: a failed load shows the error panel, and Try again loads it (loading → error → loading → ready)", { skip }, async (t) => {
+  const p = await openPage(t);
+  await p.go("/", [[LIB, "fail"]], '!document.getElementById("load-error").hidden');
+  assert.deepEqual(await p.value(LIB_STATE), { meta: "The library didn't load.", count: "", busy: null, skel: 0, cards: 0, empty: true, error: false });
+  p.setRules([]);
+  await p.value('document.getElementById("retry").click()');
+  await p.until('document.querySelectorAll("#list details.card").length > 0', "library shown after Try again");
+  const s = await p.value(LIB_STATE);
+  assert.deepEqual({ empty: s.empty, error: s.error, busy: s.busy }, { empty: true, error: true, busy: null });
+});
+
+test("library: a filter changed after a failed load keeps the error panel, never a 'No resources match' empty state", { skip }, async (t) => {
+  const p = await openPage(t);
+  await p.go("/", [[LIB, "fail"]], '!document.getElementById("load-error").hidden');
+  await p.value('(() => { const s = document.getElementById("type"); s.value = "course"; s.dispatchEvent(new Event("change")); })()');
+  await p.wait(100);
+  const s = await p.value(LIB_STATE);
+  assert.deepEqual({ count: s.count, empty: s.empty, error: s.error }, { count: "", empty: true, error: false });
+  assert.equal(await p.value("location.search"), "?type=course", "the filter is kept in the address");
+  p.setRules([]);
+  await p.value('document.getElementById("retry").click()');
+  await p.until('document.querySelectorAll("#list details.card").length > 0', "library shown after Try again");
+  const { resources } = data("resources.json");
+  assert.equal((await p.value(LIB_STATE)).count, countLine(resources.filter((r) => r.type === "course").length, resources.length), "Try again shows the filter picked meanwhile");
+});
+
+test("roadmaps: a role picked while they load shows once they arrive", { skip }, async (t) => {
+  const p = await openPage(t);
+  await p.go("/roadmaps.html?role=engineers", [[ROADMAPS, "hold"]], "document.readyState === 'complete'");
+  await p.waitFor(() => p.held.length > 0, "roadmaps request held");
+  await p.value('document.querySelector("#tabs button[data-role=marketers]").click()');
+  await p.release();
+  await p.until('document.querySelectorAll("details.level").length === 3', "roadmaps shown");
+  assert.equal(await p.value('document.querySelector("#tabs button[aria-pressed=true]")?.dataset.role'), "marketers");
+  assert.match(await p.value("location.search"), /role=marketers/);
+});
+
+test("roadmaps: picking a role while they load or after they failed throws no error", { skip }, async (t) => {
+  const p = await openPage(t);
+  await p.go("/roadmaps.html", [[ROADMAPS, "hold"]], "document.readyState === 'complete'");
+  await p.waitFor(() => p.held.length > 0, "roadmaps request held");
+  await p.value('document.querySelector("#tabs button[data-role=video]").click()');
+  await p.wait(100);
+  assert.deepEqual(p.errors, [], "a tab click while loading");
+  await p.release();
+  await p.go("/roadmaps.html", [[ROADMAPS, "fail"]], '/The roadmaps didn/.test(document.getElementById("levels").textContent)');
+  await p.value('document.querySelector("#tabs button[data-role=marketers]").click()');
+  await p.wait(100);
+  assert.deepEqual(p.errors, [], "a tab click after a failed load");
+  assert.match(await p.value('document.getElementById("levels").textContent'), /The roadmaps didn't load\./, "the error panel stays");
+});
+
+test("roadmaps: a failed load shows the error panel, and Try again loads them (loading → error → loading → ready)", { skip }, async (t) => {
+  const p = await openPage(t);
+  await p.go("/roadmaps.html?role=video", [[ROADMAPS, "fail"]], '/The roadmaps didn/.test(document.getElementById("levels").textContent)');
+  assert.equal(await p.value('document.getElementById("levels").getAttribute("aria-busy")'), null);
+  p.setRules([]);
+  await p.value('document.querySelector("#levels .state-btn").click()');
+  await p.until('document.querySelectorAll("details.level").length === 3', "roadmaps shown after Try again");
+  assert.equal(await p.value('document.querySelector("#tabs button[aria-pressed=true]")?.dataset.role'), "video");
+});
+
+test("briefs: a failed list shows the error panel, and Try again loads it (loading → error → loading → ready)", { skip }, async (t) => {
+  const p = await openPage(t);
+  await p.go("/reports.html", [[BRIEFS, "fail"]], '/The briefs didn/.test(document.getElementById("list").textContent)');
+  assert.deepEqual(await p.value('({ count: document.getElementById("count").textContent, more: document.getElementById("more").hidden, busy: document.getElementById("list").getAttribute("aria-busy") })'), { count: "", more: true, busy: null });
+  p.setRules([]);
+  await p.value('document.querySelector("#list .state-btn").click()');
+  await p.until('document.querySelectorAll("#list details").length > 0', "briefs shown after Try again");
+  const n = data("reports.json").reports.length;
+  assert.match(await p.value('document.getElementById("count").textContent'), new RegExp(`^${n} brief`));
+});
+
+test("a brief's text: a failed load shows Try again in the brief, reopening tries again, and a loaded brief is fetched once", { skip }, async (t) => {
+  const p = await openPage(t);
+  const prose = 'document.querySelector("#list details[open] .prose")';
+  await p.go("/reports.html", [[BRIEF_TEXT, "fail"]], `/This brief didn't load/.test(${prose}?.textContent ?? "")`);
+  const tries = () => p.requests.filter((u) => BRIEF_TEXT.test(u)).length;
+  assert.equal(tries(), 1);
+  // Closing and opening the brief tries again (idle → loading after an error).
+  await p.value('(() => { const d = document.querySelector("#list details[open]"); d.dataset.mark = "1"; d.open = false; })()');
+  await p.wait(100);
+  await p.value('document.querySelector("#list details[data-mark]").open = true');
+  await p.until(`/This brief didn't load/.test(document.querySelector("#list details[data-mark] .prose").textContent)`, "second failure shown");
+  assert.equal(tries(), 2);
+  // Try again in the brief loads it.
+  p.setRules([]);
+  await p.value('document.querySelector("#list details[data-mark] .prose .state-btn").click()');
+  await p.until('!!document.querySelector("#list details[data-mark] .prose .permalink")', "brief text shown");
+  assert.equal(tries(), 3);
+  // A loaded brief closed and opened again is not fetched again.
+  await p.value('document.querySelector("#list details[data-mark]").open = false');
+  await p.wait(100);
+  await p.value('document.querySelector("#list details[data-mark]").open = true');
+  await p.wait(300);
+  assert.equal(tries(), 3);
+  assert.deepEqual(p.errors, []);
+});
+
+test("the LOAD and BRIEF tables list every move, and an event a state doesn't list leaves it as it is", async () => {
+  await import("../docs/shared.js");
+  const S = globalThis.AcademyShared;
+  const moves = (m) => Object.entries(m).flatMap(([from, evs]) => Object.entries(evs).map(([ev, to]) => `${from} -${ev}-> ${to}`));
+  assert.deepEqual(moves(S.LOAD), ["idle -load-> loading", "loading -ok-> ready", "loading -fail-> error", "error -load-> loading"]);
+  assert.deepEqual(moves(S.BRIEF), ["idle -open-> loading", "loading -ok-> ready", "loading -fail-> error", "error -open-> loading"]);
+  for (const m of [S.LOAD, S.BRIEF]) {
+    for (const state of Object.keys(m)) for (const ev of ["load", "open", "ok", "fail", "nonsense"]) {
+      const to = S.step(m, state, ev);
+      assert.equal(to, m[state][ev] ?? state, `${state} + ${ev}`);
+    }
+    assert.ok(Object.isFrozen(m));
+  }
+  const el = { dataset: {} };
+  assert.equal(S.move(el, "load", S.LOAD, "ok"), "idle", "ok before load is ignored");
+  assert.equal(S.move(el, "load", S.LOAD, "load"), "loading");
+  assert.equal(S.move(el, "load", S.LOAD, "fail"), "error");
+  assert.equal(el.dataset.load, "error");
+});
+
+test("each page keeps its load state in 1 attribute: data-load on the list, data-brief on a brief", { skip }, async (t) => {
+  const p = await openPage(t);
+  const attr = (sel, name) => p.value(`document.querySelector(${JSON.stringify(sel)})?.dataset.${name} ?? null`);
+  await p.go("/", [[LIB, "hold"]], "document.readyState === 'complete'");
+  await p.waitFor(() => p.held.length > 0, "library request held");
+  assert.equal(await attr("#list", "load"), "loading");
+  await p.release();
+  await p.until('document.getElementById("list").dataset.load === "ready"', "library ready");
+  await p.go("/", [[LIB, "fail"]], 'document.getElementById("list").dataset.load === "error"');
+  await p.go("/roadmaps.html", [[ROADMAPS, "fail"]], 'document.getElementById("levels").dataset.load === "error"');
+  await p.go("/roadmaps.html", [], 'document.getElementById("levels").dataset.load === "ready"');
+  await p.go("/reports.html", [[BRIEF_TEXT, "fail"]], 'document.querySelector("#list details[open]")?.dataset.brief === "error"');
+  assert.equal(await attr("#list", "load"), "ready");
+  await p.go("/reports.html", [], 'document.querySelector("#list details[open]")?.dataset.brief === "ready"');
+  assert.equal(await attr("#list details:not([open])", "brief"), null, "a closed brief never loaded stays idle");
+});
