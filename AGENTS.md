@@ -29,14 +29,14 @@ Every script takes `--help`. Environment variables (API keys, budget, model, pre
 | `docs/index.html`, `docs/app.js` | Library page: role tabs, search, filters, cards; `?open=<id>` opens 1 card (its "Link to this resource") |
 | `docs/roadmaps.html`, `docs/roadmaps.js` | 9 roadmaps (3 roles × 3 levels), progress saved in localStorage |
 | `docs/reports.html`, `docs/reports.js` | Daily briefs, rendered from Markdown; `?date=YYYY-MM-DD` opens 1 brief (its "Link to this brief", the briefs feed) |
-| `docs/shared.js` | Helpers the 3 pages share: safe storage, address checks, data and text fetch (`getJson`, `getText`), the library search (`searchHit`, `didYouMean`), the Try again panel, the loading card. Loaded before each page's script. |
+| `docs/shared.js` | Helpers the 3 pages share: safe storage, address checks, data and text fetch (`getJson`, `getText`), the library search (`searchHit`, `didYouMean`), the Try again panel, the loading card, and the data-load state machines (`LOAD` for a page's data, `BRIEF` for 1 brief's text: each page keeps its state in `data-load` / `data-brief`, moved only through `S.move`). Loaded before each page's script. |
 | `docs/styles.css` | The only stylesheet; tokens at the top, then 1 section per part of the page (header, library, cards, roadmaps, briefs, footer, focus rings). Change a rule in its section; never append an override pass at the end (a test fails on a rule stated twice for the same screen size). Follow `DESIGN.md`. |
 | `docs/data/resources.json` | The library. Hand edits are fine; the schema is in `scripts/validate.mjs`, its allowed values in `ALLOWED` (`research/score.mjs`). |
 | `docs/data/roadmaps.json` | Roadmap steps; each step's `resources` must be library ids |
 | `research/run.mjs` | Daily pipeline: collectors → dedupe → scoring → link check → publish |
 | `research/lib.mjs` | OpenAI calls, the hard budget, URL dedupe (`normUrl`) |
 | `research/score.mjs`, `research/collectors.mjs`, `research/publish.mjs` | Scoring and entry building, sources, feeds (`feed.xml`, `briefs.xml`) and README writer |
-| `research/*.test.mjs`, `scripts/*.test.mjs` | Tests (`node:test`, no dependencies); `TC-<n>` names the GitHub Test Case a test covers. `scripts/pages.test.mjs` runs the pages in a headless browser. |
+| `research/*.test.mjs`, `scripts/*.test.mjs` | Tests (`node:test`, no dependencies); `TC-<n>` names the GitHub Test Case a test covers. `scripts/pages.test.mjs` runs the pages in a headless browser; `scripts/load-states.test.mjs` drives every load transition (loading, failed, Try again) by holding or failing data requests. |
 | `research/fetch-stub.mjs`, `scripts/preview-server.mjs`, `scripts/browser.mjs` | Test helpers: canned `fetch` answers (an unmatched address throws, so no test reaches OpenAI or the web), the preview on a free port, the installed browser |
 | `.github/workflows/check.yml` | CI: `npm run check` on PRs that touch `docs/`, `research/`, `scripts/`, `package.json`, `.nvmrc` or a workflow |
 | `.github/workflows/daily-research.yml` | Daily run (cron `0 10 * * *`): a read-only job researches and uploads a patch; a 2nd job with the write token applies it, runs `npm run check`, then opens and merges a `content:` PR |
