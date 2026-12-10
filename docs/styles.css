@@ -534,3 +534,62 @@ h1 { line-height: 1.2; }
 .sun-words { color: var(--sunlight); }
 /* A visible track even at 0%, so an empty progress bar never reads as a stray rule */
 .progress { height: 8px; border: 0; background: rgba(144, 224, 239, 0.26); }
+
+/* ===== Design pass 4 (top10-visual-design, 2026-12-09) ===== */
+/* #1 One shell for every page: the brand and nav sit in the same place on the library, roadmaps and briefs;
+   only the reading column under them narrows. */
+:root { --shell: min(1120px, 100% - 2 * var(--space-3)); }
+@media (min-width: 1900px) { :root { --shell: min(1840px, 100% - 2 * var(--space-5)); } }
+@media (max-width: 420px) { :root { --shell: calc(100% - 2 * var(--space-2)); } }
+.narrow .hero > .wrap, .narrow .foot > .wrap { width: var(--shell); }
+.narrow .hero-body { width: min(880px, 100%); margin-inline: auto; }
+.reading .hero-body { width: min(680px, 100%); }
+@media (min-width: 1900px) {
+  .narrow:not(.reading) .hero-body { width: min(1400px, 100%); }
+  .reading .hero-body { width: min(1040px, 100%); }
+}
+
+/* #2 Monitor library: the sun sits beside the headline instead of 1,100 px away from it */
+@media (min-width: 1900px) { body:not(.narrow) .hero-body { max-width: 1120px; } }
+
+/* #3 Roadmap levels: a numbered step marker gives the 3 levels a visible order */
+.levels { counter-reset: lvl; }
+.narrow:not(.reading) .level { counter-increment: lvl; }
+.narrow:not(.reading) .level > summary { display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: var(--space-3); align-items: start; }
+.narrow:not(.reading) .level > summary > * { grid-column: 2; }
+.narrow:not(.reading) .level > summary::before { content: counter(lvl); grid-column: 1; grid-row: 1 / span 6; display: grid; place-items: center;
+  width: 56px; height: 56px; border-radius: 50%; border: 1px solid var(--line-hover); background: var(--surface-2);
+  font-family: var(--font-display); font-size: 28px; line-height: 1; color: var(--link); }
+.narrow:not(.reading) .level[open] > summary::before { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+@media (max-width: 420px) {
+  .narrow:not(.reading) .level > summary { grid-template-columns: 40px minmax(0, 1fr); column-gap: var(--space-2); }
+  .narrow:not(.reading) .level > summary::before { width: 40px; height: 40px; font-size: 22px; }
+}
+
+/* #4 Briefs on the laptop: the "In this brief" contents sit beside the brief from 1200 px, not only on monitors */
+@media (min-width: 1200px) and (max-width: 1899px) {
+  .reading main.wrap { width: min(980px, 100% - 2 * var(--space-3)); }
+  .reading .hero-body { width: min(980px, 100%); }
+  .brief-body { display: grid; grid-template-columns: 220px minmax(0, 1fr); column-gap: var(--space-4); border-top: 1px solid var(--line); }
+  .brief-body > .detail { border-top: 0; padding-left: 0; }
+  .toc { display: block; position: sticky; top: var(--space-3); align-self: start; padding: var(--space-2) 0 var(--space-2) var(--space-3); }
+  .toc p { margin: 0 0 var(--space-1); font-size: 14px; font-weight: 700; color: var(--label); }
+  .toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .toc li.h3 { padding-left: var(--space-2); }
+  .toc a { display: block; padding: 4px 0; color: var(--muted); text-decoration: none; font-size: 15px; }
+  .toc a:hover { color: var(--text); }
+}
+
+/* #5 Drawn compass in the roadmap hint, in place of an emoji (1 icon family, like the Open ↗ icon) */
+.ico-compass { display: inline-block; width: 1.05em; height: 1.05em; margin-right: 6px; vertical-align: -0.15em; background: var(--link);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.6' fill='none' stroke='black' stroke-width='1.6'/%3E%3Cpath d='M10.8 5.2 9.2 9.2 5.2 10.8 6.8 6.8Z' fill='black'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.6' fill='none' stroke='black' stroke-width='1.6'/%3E%3Cpath d='M10.8 5.2 9.2 9.2 5.2 10.8 6.8 6.8Z' fill='black'/%3E%3C/svg%3E") center / contain no-repeat; }
+
+/* Lint: phone step rows keep 16 px from their edge */
+@media (max-width: 420px) { .step-head { padding: var(--space-2); } }
+/* Phone: the reading column keeps the same 16 px edge as the header above it */
+@media (max-width: 420px) { .narrow main.wrap { width: var(--shell); } }
+/* Briefs on the laptop: the prose keeps about 70 characters a line beside the contents */
+.reading .brief-body > .prose { max-width: 60ch; }
+/* Library cards: a meta item never breaks inside itself (no stray divider before a wrapped word) */
+.cards .card .pub span { white-space: nowrap; }
