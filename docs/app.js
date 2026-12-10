@@ -46,17 +46,20 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
-  function matches(r) {
+  // The words of the search box all appear in a resource's text.
+  const hitsQuery = (r) => {
+    const hay = [r.title, r.publisher, r.summary, r.why, r.tags.join(" ")].join(" ").toLowerCase();
+    return state.q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w));
+  };
+  // queryOnly: test the search words alone, ignoring every filter (for the empty state's "show all" offer).
+  function matches(r, queryOnly) {
+    if (queryOnly) return !state.q || hitsQuery(r);
     if (state.fresh && !isNew(r)) return false;
     if (state.aud !== "all" && !r.audience.includes(state.aud) && !r.audience.includes("everyone")) return false;
     if (state.type && r.type !== state.type) return false;
     if (state.level && r.level !== state.level) return false;
     if (state.pricing && r.pricing !== state.pricing) return false;
-    if (state.q) {
-      const hay = [r.title, r.publisher, r.summary, r.why, r.tags.join(" ")].join(" ").toLowerCase();
-      return state.q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w));
-    }
-    return true;
+    return !state.q || hitsQuery(r);
   }
 
   function sorted(list) {
@@ -91,10 +94,11 @@
   }
 
   function render() {
-    const hits = sorted(all.filter(matches));
+    const hits = sorted(all.filter((r) => matches(r)));
     $("list").innerHTML = hits.slice(0, shown).map(card).join("");
     $("count").textContent = `${Math.min(shown, hits.length)} of ${hits.length} shown · ${all.length} in the library`;
     $("empty").hidden = hits.length > 0;
+    if (!hits.length) renderEmpty();
     $("more").hidden = hits.length <= shown;
     const active = state.aud !== "all" || state.fresh || state.q || state.type || state.level || state.pricing || state.sort !== "new";
     const fresh = all.filter(isNew).length;
@@ -113,10 +117,29 @@
     }
   }
 
+  // A smart empty state: say what matched nothing, and offer the next best way on.
+  const SUGGEST = "https://github.com/Solarity-AI/solarity-ai-academy/issues/new?template=suggest-resource.yml";
+  function renderEmpty() {
+    const filtered = state.aud !== "all" || state.fresh || state.type || state.level || state.pricing;
+    const qHits = state.q ? all.filter((r) => matches(r, true)).length : 0;
+    const parts = [];
+    if (state.q && !filtered) parts.push(`<strong>Nothing in the library matches “${esc(state.q)}”.</strong>`);
+    else if (state.q) parts.push(`<strong>No resources match “${esc(state.q)}” with these filters.</strong>`);
+    else parts.push("<strong>No resources match these filters.</strong>");
+    const acts = [];
+    if (state.q && filtered && qHits) acts.push(`<button type="button" class="state-btn" data-empty="keep-q">Show all ${qHits} matching “${esc(state.q)}”</button>`);
+    if (filtered) acts.push(`<button type="button" class="state-btn ghost" data-empty="reset">Clear all filters</button>`);
+    if (state.q) acts.push(`<button type="button" class="state-btn ghost" data-empty="clear-q">Clear the search</button>`);
+    const tail = state.q && !qHits
+      ? `<p>Not here yet? <a href="${SUGGEST}">Suggest it</a>, or follow a roadmap: <a href="roadmaps.html?role=engineers">Software engineers</a> · <a href="roadmaps.html?role=marketers">Marketers</a> · <a href="roadmaps.html?role=video">AI video creators</a>.</p>`
+      : "";
+    $("empty").innerHTML = `<p>${parts.join("")}</p><p class="empty-actions">${acts.join("")}</p>${tail}`;
+  }
+
   const ROLES = { engineers: "software engineer", marketers: "marketer", video: "AI video creator" };
   function renderGuide() {
     const g = $("guide");
-    const road = (id, text) => `<a href="roadmaps.html?role=${id}&level=beginner">${text}</a>`;
+    const road = (id, text) => `<a href="roadmaps.html?role=${id}">${text}</a>`;
     g.innerHTML = state.aud in ROLES
       ? `<span class="ico-compass" aria-hidden="true"></span>New to AI as a ${ROLES[state.aud]}? ${road(state.aud, "Follow the step-by-step roadmap →")}`
       : `<span class="ico-compass" aria-hidden="true"></span>Not sure where to start? <span class="extra">Pick a roadmap: ${road("engineers", "Software engineers")} · ${road("marketers", "Marketers")} · ${road("video", "AI video creators")}</span><a class="phone-only" href="roadmaps.html">Pick a roadmap →</a>`;
@@ -142,7 +165,14 @@
   els.q.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => update({ q: els.q.value.trim() }), 150); });
   for (const k of ["type", "level", "pricing", "sort"]) els[k].addEventListener("change", () => update({ [k]: els[k].value }));
   $("reset").addEventListener("click", reset);
-  $("reset2").addEventListener("click", reset);
+  $("empty").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-empty]");
+    if (!b) return;
+    const a = b.dataset.empty;
+    if (a === "reset") update({ aud: "all", fresh: false, type: "", level: "", pricing: "" });
+    else if (a === "clear-q") update({ q: "" });
+    else if (a === "keep-q") update({ aud: "all", fresh: false, type: "", level: "", pricing: "" });
+  });
   $("more").addEventListener("click", () => { shown += PAGE; render(); });
   $("fresh").addEventListener("click", () => update({ fresh: !state.fresh }));
   // An open card takes a full row; keep it in view after the grid reflows.

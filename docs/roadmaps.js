@@ -17,6 +17,7 @@
   // An unknown role falls back to the first one in render(); an unknown level opens Beginner.
   let role = p.get("role") || (remembered && remembered !== "all" ? remembered : "engineers");
   let open = S.pick(p.get("level") || "beginner", Object.keys(FOR_WHO), "beginner");
+  const askedLevel = p.has("level");
   let data, byId;
   // Saved ticks; blocked storage or a damaged value starts with none instead of breaking the page.
   const saved = S.load(DONE_KEY, [], true);
@@ -33,9 +34,29 @@
     return { n, total: l.steps.length, pct: Math.round((n / l.steps.length) * 100) };
   }
 
+  // The first level with an unticked step (Advanced when all are done): where a returning learner resumes.
+  function resumeLevel(r) {
+    const l = r.levels.find((x) => progressOf(x).n < x.steps.length);
+    return (l || r.levels[r.levels.length - 1]).level;
+  }
+  // The step to do next in a level: its first unticked step, or -1 when the level is done.
+  const nextStep = (l) => l.steps.findIndex((_, i) => !done.has(stepKey(l.level, i)));
+
+  function renderResume(r) {
+    const started = r.levels.some((l) => progressOf(l).n > 0);
+    const l = r.levels.find((x) => nextStep(x) >= 0);
+    const el = $("resume");
+    if (!el) return;
+    if (!started || !l) { el.hidden = true; el.innerHTML = ""; return; }
+    const i = nextStep(l);
+    el.hidden = false;
+    el.innerHTML = `<span class="resume-label">Continue where you left off</span><button type="button" class="resume-btn" data-level="${l.level}" data-step="${i}">${esc(cap(l.level))} · step ${i + 1}: ${esc(l.steps[i].title)} →</button>`;
+  }
+
   function render() {
     const r = data.roles.find((x) => x.id === role) || data.roles[0];
     role = r.id;
+    renderResume(r);
     for (const b of document.querySelectorAll("#tabs button")) b.setAttribute("aria-pressed", String(b.dataset.role === r.id));
     const lib = document.querySelector('.site-nav a[href^="./"]');
     if (lib) lib.href = `./?aud=${r.id}`;
@@ -56,12 +77,13 @@
           <ol class="steps">${l.steps.map((s, i) => {
             const key = stepKey(l.level, i);
             const isDone = done.has(key);
+            const isNext = i === nextStep(l);
             return `
-            <li class="step ${isDone ? "is-done" : ""}">
-              <details>
+            <li class="step ${isDone ? "is-done" : ""} ${isNext ? "is-next" : ""}">
+              <details ${isNext && l.level === open ? "open" : ""}>
                 <summary class="step-head">
                   <label class="done-box" title="Mark this step done"><input type="checkbox" data-key="${key}" ${isDone ? "checked" : ""}><span class="sr">Done:</span></label>
-                  <h3>${esc(s.title)}</h3>
+                  <h3>${isNext ? '<span class="next-tag">Next</span>' : ""}${esc(s.title)}</h3>
                   <span class="caret">How ▾</span>
                 </summary>
                 <table>
@@ -86,7 +108,7 @@
     if (!b) return;
     role = b.dataset.role;
     S.store(ROLE_KEY, role);
-    open = "beginner";
+    open = resumeLevel(data.roles.find((x) => x.id === role) || data.roles[0]);
     save();
     render();
   });
@@ -114,6 +136,15 @@
     render();
     document.querySelector(`details.level[data-level="${open}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" });
   });
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest(".resume-btn");
+    if (!b) return;
+    open = b.dataset.level;
+    save();
+    render();
+    const step = document.querySelector(`details.level[data-level="${open}"] .step:nth-child(${Number(b.dataset.step) + 1})`);
+    if (step) { step.querySelector("details").open = true; step.scrollIntoView({ behavior: "smooth", block: "center" }); step.querySelector("input")?.focus({ preventScroll: true }); }
+  });
   $("levels").addEventListener("change", (e) => {
     const box = e.target.closest("input[data-key]");
     if (!box) return;
@@ -126,6 +157,14 @@
     card.querySelector(".count").textContent = `${pr.n} of ${pr.total} steps done`;
     card.querySelector(".progress span").style.width = `${pr.pct}%`;
     card.querySelector(".next-level")?.classList.toggle("ready", pr.n === pr.total);
+    const ni = nextStep(l);
+    card.querySelectorAll(".step").forEach((li, i) => {
+      li.classList.toggle("is-next", i === ni);
+      const h = li.querySelector("h3");
+      h.querySelector(".next-tag")?.remove();
+      if (i === ni) { h.insertAdjacentHTML("afterbegin", '<span class="next-tag">Next</span>'); if (box.checked) li.querySelector("details").open = true; }
+    });
+    renderResume(data.roles.find((x) => x.id === role));
     const msg = box.checked ? `✓ Saved · ${pr.n} of ${pr.total} done` : `Unticked · ${pr.n} of ${pr.total} done`;
     $("toast").textContent = msg;
     const row = box.closest(".step");
@@ -146,6 +185,7 @@
       .then(([rm, lib]) => {
         data = rm;
         byId = Object.fromEntries(lib.resources.map((x) => [x.id, x]));
+        if (!askedLevel) open = resumeLevel(data.roles.find((x) => x.id === role) || data.roles[0]);
         render();
         save();
       })
