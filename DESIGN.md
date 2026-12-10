@@ -59,18 +59,21 @@ Both are self-hosted in `docs/assets/fonts/` (SIL Open Font License) and preload
 | --- | --- |
 | Spacing | 8 · 16 · 24 · 40 · 64 px; when in doubt, add space |
 | Radius | 14 px cards, 10 px controls, pill tabs and chips |
-| Widths | 1 shell for every page: header and footer 1120 px (1840 px on monitors). Reading column: library full width; roadmaps 880 px; briefs 680 px, 980 px with the "In this brief" column from 1200 px |
+| Widths | 1 shell for every page: header and footer 1120 px (1840 px on monitors). Reading column: library full width; roadmaps 880 px (1120 px on monitors, still 1 column of steps); briefs 680 px, 980 px with the "In this brief" column from 1200 px |
 | Monitor scale | From 2200 px wide, `html { zoom: 1.2 }`, so a 2560 px screen reads like the laptop |
 | Tap targets | At least 24 px on desktop and 44 px on the phone, links included |
 
 ## Patterns
 
 - Resource = collapsible card. Closed: title, publisher · type · level · price, why it matters, role chips, Open ↗ and Details. Open: a details table (side by side with the summary from 1200 px) and "Open resource ↗".
+- Library grid: 3 cards a row on laptops, 4 on monitors, each keeping its own size; a short last row sits centred under the rows above (never 1 card alone in the left corner, never stretched). An opened card spans 2 cards on monitors, the full row on laptops.
 - Library page: role tabs, search, type/level/price filters, sort, a count ("24 of 144 shown"), "Show more" paging, filter state in the address.
 - Search answers to what a card shows: its words plus its type, level, price and role ("free beginner course"); a search that finds nothing offers the closest library words as 1 button ("Search “prompt” (23)").
 - A resource this browser opened shows a quiet dashed "✓ Opened" chip on its card and "✓ Opened" on roadmap steps.
+- Roadmap steps are 1 ordered column at every width. An open step shows its Do / Done when / Use rows under its title, running to the How control's right edge (on the phone, inside the row's 16 px edges).
 - Roadmap steps list each resource with publisher · type · price and an "In the library" link to its card.
 - Daily briefs: the newest 10, then "Show 10 older briefs", with a count.
-- States: skeleton cards while loading, a panel with "Try again" on error, "clear them" on an empty result.
+- States: skeleton cards while loading, a panel with "Try again" on error, and an empty result in the same kind of panel: what matched nothing, then a likely typo fix as a large display line ("Did you mean “prompt”?") above its buttons, then the other ways on under a divider. While that panel offers "Suggest it", the footer drops its own Suggest it line.
+- Phone card order (Open and Details under the title) is for library cards only; roadmap levels and briefs keep their reading order (meta, title, text, then the toggle).
 - Footer on every page: the Solarity AI sign-off with the approved 1-line description, Academy links, open-source links and Solarity AI links (site, apps, company, press kit), then "© 2026 Solarity AI LLC · Dallas, Texas".
 - Check widths: 360 px, 1536 px, 2560 px.

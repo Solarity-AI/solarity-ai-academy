@@ -142,14 +142,15 @@
     const isFiltered = filtered();
     const qHits = state.q ? all.filter((r) => matches(r, true)).length : 0;
     const parts = [];
-    if (state.q && !isFiltered) parts.push(`<strong>Nothing in the library matches “${esc(state.q)}”.</strong>`);
-    else if (state.q) parts.push(`<strong>No resources match “${esc(state.q)}” with these filters.</strong>`);
-    else parts.push("<strong>No resources match these filters.</strong>");
+    if (state.q && !isFiltered) parts.push(`<p class="empty-what"><strong>Nothing in the library matches “${esc(state.q)}”.</strong></p>`);
+    else if (state.q) parts.push(`<p class="empty-what"><strong>No resources match “${esc(state.q)}” with these filters.</strong></p>`);
+    else parts.push(`<p class="empty-what"><strong>No resources match these filters.</strong></p>`);
     const acts = [];
     // A likely typo ("promt") gets a 1-tap corrected search when the corrected words find something.
     const fix = state.q && !qHits ? S.didYouMean(state.q, all) : null;
+    // The suggestion gets its own large line: it is the way on, so it reads before the buttons, not as a footnote.
     if (fix) {
-      parts.push(` Did you mean “${esc(fix.q)}”?`);
+      parts.push(`<p class="empty-fix">Did you mean “${esc(fix.q)}”?</p>`);
       acts.push(`<button type="button" class="state-btn" data-empty="fix-q" data-q="${esc(fix.q)}">Search “${esc(fix.q)}” (${fix.hits})</button>`);
     }
     if (state.q && isFiltered && qHits) acts.push(`<button type="button" class="state-btn" data-empty="keep-q">Show all ${qHits} matching “${esc(state.q)}”</button>`);
@@ -158,7 +159,7 @@
     const tail = state.q && !qHits
       ? `<p class="empty-more">Not here yet? <a href="${SUGGEST}">Suggest it</a>, <span class="keep">or follow a roadmap:</span></p><p class="empty-roads"><a href="roadmaps.html?role=engineers">Software engineers</a><a href="roadmaps.html?role=marketers">Marketers</a><a href="roadmaps.html?role=video">AI video creators</a></p>`
       : "";
-    $("empty").innerHTML = `<p>${parts.join("")}</p><p class="empty-actions">${acts.join("")}</p>${tail}`;
+    $("empty").innerHTML = `${parts.join("")}<p class="empty-actions">${acts.join("")}</p>${tail}`;
   }
 
   const ROLES = { engineers: "software engineer", marketers: "marketer", video: "AI video creator" };

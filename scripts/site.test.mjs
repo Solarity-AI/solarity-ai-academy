@@ -338,3 +338,32 @@ test("ux pass: the briefs list shows the newest 10, then 10 older per tap, with 
   assert.match(js, / · \$\{shown\} shown/);
   assert.match(src("reports.html"), /<button type="button" id="more" hidden>/);
 });
+
+// Design pass (top10-visual-design, 2026-12-10, #227): steps in 1 ordered column, a centred short last row of cards,
+// the typo fix as its own line, and the phone's card order kept to library cards.
+test("design pass: roadmap steps stay 1 ordered column, and an open step's rows run under its title to the row's edge", () => {
+  const s = css();
+  assert.doesNotMatch(s, /\.steps \{[^}]*grid-template-columns/, "no multi-column step grid (it staggered around an open step)");
+  assert.doesNotMatch(s, /\.steps table \{ max-width/, "an open step's rows are not capped short of the card's edge");
+  assert.match(s, /\.steps > li > details > table \{ width: calc\(100% - var\(--step-indent\) - var\(--step-end\)\); margin: [^;]+ var\(--step-indent\); \}/);
+});
+
+test("design pass: a short last row of library cards sits centred on laptops and monitors, never stretched", () => {
+  const s = css();
+  assert.match(s, /\.cards \{ grid-template-columns: repeat\(6, minmax\(0, 1fr\)\); \}/);
+  assert.match(s, /\.cards \{ grid-template-columns: repeat\(8, minmax\(0, 1fr\)\); align-items: start; \}/);
+  assert.match(s, /li:nth-child\(4n\+1\):last-child \{ grid-column: 4 \/ span 2; \}/, "a lone 4th-row card sits in the middle 2 of 8 half-columns");
+  assert.match(s, /li:nth-child\(3n\+1\):last-child \{ grid-column: 3 \/ span 2; \}/);
+  assert.match(s, /\.cards > li:has\(> \.card\[open\]\) \{ grid-column: span 4; \}/, "an open card still spans 2 cards on monitors");
+});
+
+test("design pass: the typo fix is its own line, the footer drops its Suggest it while the empty state offers one", () => {
+  assert.match(src("app.js"), /<p class="empty-fix">Did you mean “\$\{esc\(fix\.q\)\}”\?<\/p>/);
+  assert.match(css(), /body:has\(#empty:not\(\[hidden\]\) \.empty-more\) \.foot-note \{ display: none; \}/);
+});
+
+test("design pass: the phone's Open-first card order applies to library cards only, so briefs and levels keep reading order", () => {
+  const phone = css().match(/Phone: Open and Details sit right under the title[\s\S]*?\n\}/)[0];
+  const orders = [...phone.matchAll(/^\s*([^@{}\n][^{}\n]*)\{[^}]*order:/gm)].map((m) => m[1].trim());
+  assert.ok(orders.length >= 5 && orders.every((sel) => sel.startsWith(".cards .card")), orders.join(" | "));
+});
