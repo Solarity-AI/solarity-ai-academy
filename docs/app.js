@@ -118,8 +118,8 @@
     const g = $("guide");
     const road = (id, text) => `<a href="roadmaps.html?role=${id}&level=beginner">${text}</a>`;
     g.innerHTML = state.aud in ROLES
-      ? `🧭 New to AI as a ${ROLES[state.aud]}? ${road(state.aud, "Follow the step-by-step roadmap →")}`
-      : `🧭 Not sure where to start? <span class="extra">Pick a roadmap: ${road("engineers", "Software engineers")} · ${road("marketers", "Marketers")} · ${road("video", "AI video creators")}</span><a class="phone-only" href="roadmaps.html">Pick a roadmap →</a>`;
+      ? `<span class="ico-compass" aria-hidden="true"></span>New to AI as a ${ROLES[state.aud]}? ${road(state.aud, "Follow the step-by-step roadmap →")}`
+      : `<span class="ico-compass" aria-hidden="true"></span>Not sure where to start? <span class="extra">Pick a roadmap: ${road("engineers", "Software engineers")} · ${road("marketers", "Marketers")} · ${road("video", "AI video creators")}</span><a class="phone-only" href="roadmaps.html">Pick a roadmap →</a>`;
     const nav = document.querySelector('.site-nav a[href^="roadmaps.html"]');
     if (nav) nav.href = state.aud in ROLES ? `roadmaps.html?role=${state.aud}` : "roadmaps.html";
   }

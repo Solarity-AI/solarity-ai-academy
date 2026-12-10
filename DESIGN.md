@@ -59,7 +59,7 @@ Both are self-hosted in `docs/assets/fonts/` (SIL Open Font License) and preload
 | --- | --- |
 | Spacing | 8 · 16 · 24 · 40 · 64 px; when in doubt, add space |
 | Radius | 14 px cards, 10 px controls, pill tabs and chips |
-| Widths | Library 1120 px (1840 px on monitors); roadmaps 880 px and briefs 680 px, 1 centred column |
+| Widths | 1 shell for every page: header and footer 1120 px (1840 px on monitors). Reading column: library full width; roadmaps 880 px; briefs 680 px, 980 px with the "In this brief" column from 1200 px |
 | Monitor scale | From 2200 px wide, `html { zoom: 1.2 }`, so a 2560 px screen reads like the laptop |
 | Tap targets | At least 24 px on desktop and 44 px on the phone, links included |
 
