@@ -34,19 +34,22 @@ function dumpDom(url) {
 }
 const hidden = (dom, id) => new RegExp(`id="${id}"[^>]*\\shidden[\\s>=]`).test(dom) || new RegExp(`\\shidden[^>]*id="${id}"`).test(dom);
 const cards = (dom) => (dom.match(/<details class="card" data-id="/g) || []).length;
+// The library's count line: "24 of 60 shown" while paging, "12 shown" when all fit, "No matches"; the total only when it differs.
+const countLine = (n, total) => `${!n ? "No matches" : n > 24 ? `24 of ${n} shown` : `${n} shown`}${n === total ? "" : ` · ${total} in the library`}`;
 
 test("the 3 pages draw the library, an empty search, a filtered role, a roadmap and the briefs", { skip: browser ? false : "no Edge or Chrome installed (set BROWSER=<path>)" }, async (t) => {
   const base = await startPreview(t);
   const { resources } = data("resources.json");
-  const [search, nothing, filtered, roadmap, briefs] = await Promise.all([
-    "/?q=agent", "/?q=zzqx-no-such-thing", "/?aud=marketers&level=beginner", "/roadmaps.html?role=video&level=advanced", "/reports.html",
+  const [search, nothing, filtered, roadmap, briefs, both] = await Promise.all([
+    "/?q=agent", "/?q=zzqx-no-such-thing", "/?aud=marketers&level=beginner", "/roadmaps.html?role=video&level=advanced", "/reports.html", "/?q=prompt&type=guide",
   ].map((p) => dumpDom(`${base}${p}`)));
 
   // Library search: every word must appear in the resource's text, 24 cards a page.
   const words = (r) => [r.title, r.publisher, r.summary, r.why, r.tags.join(" ")].join(" ").toLowerCase();
   const agentHits = resources.filter((r) => words(r).includes("agent")).length;
   assert.ok(agentHits > 0);
-  assert.match(search, new RegExp(`id="count"[^>]*>${Math.min(24, agentHits)} of ${agentHits} shown · ${resources.length} in the library<`));
+  assert.match(search, new RegExp(`id="count"[^>]*>${countLine(agentHits, resources.length)}<`));
+  assert.match(search, /id="reset"[^>]*>Clear the search</, "with only a search set, the reset link names the search, not filters");
   assert.equal(cards(search), Math.min(24, agentHits));
   assert.ok(hidden(search, "load-error") && hidden(search, "empty"), "no error and no empty state");
   assert.doesNotMatch(search, /class="quick-open" href="(?!https:\/\/)/, "every card links to its https address");
@@ -56,10 +59,15 @@ test("the 3 pages draw the library, an empty search, a filtered role, a roadmap 
   assert.ok(!hidden(nothing, "empty"), "the empty state shows");
   assert.match(nothing, /Nothing in the library matches “zzqx-no-such-thing”/);
   assert.match(nothing, /data-empty="clear-q"/);
+  assert.match(nothing, new RegExp(`id="count"[^>]*>No matches · ${resources.length} in the library<`));
 
   // A role tab and a level from the address filter the cards (an Everyone resource counts for every role).
   const marketers = resources.filter((r) => (r.audience.includes("marketers") || r.audience.includes("everyone")) && r.level === "beginner").length;
-  assert.match(filtered, new RegExp(`${Math.min(24, marketers)} of ${marketers} shown`));
+  assert.match(filtered, new RegExp(`id="count"[^>]*>${countLine(marketers, resources.length)}<`));
+  assert.match(filtered, /id="reset"[^>]*>Clear filters</);
+  // A search and a filter: the bar link names both. With no matches the empty state's buttons are the only clear actions.
+  assert.match(both, /id="reset"[^>]*>Clear search and filters</);
+  assert.ok(!hidden(both, "reset") && hidden(nothing, "reset"));
   assert.match(filtered, /<button[^>]*data-aud="marketers"[^>]*aria-pressed="true"|<button[^>]*aria-pressed="true"[^>]*data-aud="marketers"/);
 
   // Roadmap: the role's 3 levels, the asked level open.
@@ -67,6 +75,9 @@ test("the 3 pages draw the library, an empty search, a filtered role, a roadmap 
   const levels = [...roadmap.matchAll(/<details class="card level" data-level="(\w+)"( open="")?/g)].map((m) => [m[1], !!m[2]]);
   assert.deepEqual(levels, video.levels.map((l) => [l.level, l.level === "advanced"]));
   assert.equal((roadmap.match(/<ol class="steps">/g) || []).length, video.levels.length);
+  // Each tick box is named by its step number, and each step's toggle has a closed and an open label.
+  assert.match(roadmap, /class="sr">Step 1 done</);
+  assert.match(roadmap, /class="caret"><span class="closed">How ▾<\/span><span class="opened">Hide ▴<\/span>/);
 
   // Briefs: 1 card per brief in reports.json, newest first, and the page did not fall back to its error line.
   const { reports } = data("reports.json");
@@ -84,7 +95,7 @@ test("the library finds free beginner courses by those words, and a typo offers 
   await import("../docs/shared.js");
   const want = resources.filter((r) => globalThis.AcademyShared.searchHit(r, "free beginner course")).length;
   assert.ok(want >= resources.filter((r) => r.pricing === "free" && r.level === "beginner" && r.type === "course").length && want > 0);
-  assert.match(facets, new RegExp(`id="count"[^>]*>${Math.min(24, want)} of ${want} shown`));
+  assert.match(facets, new RegExp(`id="count"[^>]*>${countLine(want, resources.length)}<`));
   assert.match(typo, /Did you mean “prompt”\?/);
   assert.match(typo, /data-empty="fix-q" data-q="prompt"/);
   assert.match(roadmap, /class="use-facts">[^<]+ · [A-Z][a-z]+ · (Free|Freemium|Paid)/);

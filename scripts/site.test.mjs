@@ -85,7 +85,7 @@ test("the preview takes any free port with --port 0, and a busy port stops it wi
   assert.ok(port > 0, base);
   const second = spawnSync(process.execPath, [join(ROOT, "scripts", "serve.mjs"), "--port", String(port)], { encoding: "utf8", timeout: 10000 });
   assert.equal(second.status, 1);
-  assert.match(second.stderr, new RegExp(`port ${port} is busy: set PORT to a free one`));
+  assert.match(second.stderr, new RegExp(`port ${port} is busy: stop what is using it, or use another port: npm run serve -- --port ${port + 1}`));
 });
 
 test("TC-108 a mistyped flag stops the research scripts before they spend or write", () => {

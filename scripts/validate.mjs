@@ -43,8 +43,8 @@ for (const [i, r] of (data.resources ?? []).entries()) {
   urls.add(u);
   // The pages call .map and .join on these, so text instead of a list would break the whole library page.
   for (const k of ["audience", "tags"]) if (r[k] !== undefined && (!Array.isArray(r[k]) || r[k].some((x) => typeof x !== "string"))) errors.push(`${at}: ${k} must be a list of text values`);
-  for (const a of Array.isArray(r.audience) ? r.audience : []) if (!ALLOWED.audience.includes(a)) errors.push(`${at}: bad audience "${a}"`);
-  for (const k of ["type", "level", "pricing"]) if (r[k] && !ALLOWED[k].includes(r[k])) errors.push(`${at}: bad ${k} "${r[k]}"`);
+  for (const a of Array.isArray(r.audience) ? r.audience : []) if (!ALLOWED.audience.includes(a)) errors.push(`${at}: bad audience "${a}": use ${ALLOWED.audience.join(", ")}`);
+  for (const k of ["type", "level", "pricing"]) if (r[k] && !ALLOWED[k].includes(r[k])) errors.push(`${at}: bad ${k} "${r[k]}": use ${ALLOWED[k].join(", ")}`);
   if (r.added && !/^\d{4}-\d{2}-\d{2}$/.test(r.added)) errors.push(`${at}: added must be YYYY-MM-DD`);
   if ((r.summary ?? "").length > 240) errors.push(`${at}: summary over 240 characters`);
   if ((r.why ?? "").length > 160) errors.push(`${at}: why over 160 characters`);
@@ -56,7 +56,7 @@ try {
   // Role ids and levels go into the pages' links and attributes, so they must be plain words.
   for (const role of rm.roles) {
     if (!/^[a-z0-9-]+$/.test(role.id ?? "")) errors.push(`roadmap role "${role.id}": id must be kebab-case`);
-    for (const l of role.levels) if (!ALLOWED.level.includes(l.level)) errors.push(`roadmap ${role.id}: bad level "${l.level}"`);
+    for (const l of role.levels) if (!ALLOWED.level.includes(l.level)) errors.push(`roadmap ${role.id}: bad level "${l.level}": use ${ALLOWED.level.join(", ")}`);
   }
   for (const role of rm.roles) for (const l of role.levels) for (const s of l.steps) {
     for (const k of ["title", "do", "check"]) if (!s[k]) errors.push(`roadmap ${role.id}/${l.level}: step missing ${k}`);
@@ -81,7 +81,7 @@ try {
 }
 
 if (errors.length) {
-  console.error(`\n\x1b[31m❌ ${errors.length} problem(s) in the library data\x1b[0m\n`);
+  console.error(`\n\x1b[31m❌ ${errors.length} problem${errors.length === 1 ? "" : "s"} in the library data\x1b[0m\n`);
   for (const e of errors) console.error(`   ⚠ ${e}`);
   console.error("");
   process.exit(1);

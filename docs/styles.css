@@ -308,6 +308,9 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
 .empty { display: grid; gap: var(--space-2); color: var(--muted); text-align: center; padding: var(--space-4) 0; }
 .empty p { margin: 0; }
 .empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
+/* "Not here yet?" then the 3 roadmaps as 1 row of links that wraps between links, never inside one */
+.empty-more .keep, .empty-roads a { white-space: nowrap; }
+.empty-roads { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--space-3); }
 /* Phone: the empty state's buttons stack at full width, the filled one first, the outlined ones after, all 1 height */
 @media (max-width: 420px) {
   .empty-actions { flex-direction: column; align-items: stretch; }
@@ -392,6 +395,8 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
 .step-head::before { content: counter(step) "."; min-width: 1.6em; color: var(--faint); font-weight: 700; text-align: right; }
 .step-head h3 { margin: 0; flex: 1; line-height: 1.3; }
 .step-head .caret { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 600; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); }
+/* The step's toggle says what a tap does: "How ▾" shows the step, "Hide ▴" folds it */
+.step > details[open] .caret .closed, .step > details:not([open]) .caret .opened { display: none; }
 /* A gold edge on the row under the pointer */
 .step-head:hover { background: var(--hover-fill); box-shadow: inset 3px 0 0 var(--link); }
 .step-head:hover .caret { color: var(--link); }

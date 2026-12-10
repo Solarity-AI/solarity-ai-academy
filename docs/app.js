@@ -108,7 +108,10 @@
   function render() {
     const hits = sorted(all.filter((r) => matches(r)));
     $("list").innerHTML = hits.slice(0, shown).map(card).join("");
-    $("count").textContent = `${Math.min(shown, hits.length)} of ${hits.length} shown · ${all.length} in the library`;
+    // "24 of 60 shown" while paging, "12 shown" when all fit, "No matches" for none; the library total only when it differs.
+    const total = hits.length;
+    const showing = !total ? "No matches" : total > shown ? `${shown} of ${total} shown` : `${total} shown`;
+    $("count").textContent = total === all.length ? showing : `${showing} · ${all.length} in the library`;
     $("empty").hidden = hits.length > 0;
     if (!hits.length) renderEmpty();
     $("more").hidden = hits.length <= shown;
@@ -120,7 +123,11 @@
     renderGuide();
     const n = ["type", "level", "pricing"].filter((k) => state[k]).length + (state.sort !== "new" ? 1 : 0);
     $("filters-toggle").textContent = n ? `Filters (${n})` : "Filters";
-    $("reset").hidden = !active;
+    // While the empty state shows, its own buttons clear the search and filters, so the bar link would repeat them.
+    $("reset").hidden = !active || !hits.length;
+    // Named by what it clears (it clears the search, filters and sort), never "filters" when only a search is set.
+    const narrowed = filtered() || state.sort !== "new";
+    $("reset").textContent = state.q && narrowed ? "Clear search and filters" : state.q ? "Clear the search" : "Clear filters";
     for (const b of document.querySelectorAll("#tabs button")) b.setAttribute("aria-pressed", String(b.dataset.aud === state.aud));
     for (const k of Object.keys(els)) {
       // The search box keeps what the person is typing (a pause after a space must not eat the space).
@@ -149,7 +156,7 @@
     if (isFiltered) acts.push(`<button type="button" class="state-btn ghost" data-empty="reset">Clear all filters</button>`);
     if (state.q) acts.push(`<button type="button" class="state-btn ghost" data-empty="clear-q">Clear the search</button>`);
     const tail = state.q && !qHits
-      ? `<p>Not here yet? <a href="${SUGGEST}">Suggest it</a>, or follow a roadmap: <a href="roadmaps.html?role=engineers">Software engineers</a> · <a href="roadmaps.html?role=marketers">Marketers</a> · <a href="roadmaps.html?role=video">AI video creators</a>.</p>`
+      ? `<p class="empty-more">Not here yet? <a href="${SUGGEST}">Suggest it</a>, <span class="keep">or follow a roadmap:</span></p><p class="empty-roads"><a href="roadmaps.html?role=engineers">Software engineers</a><a href="roadmaps.html?role=marketers">Marketers</a><a href="roadmaps.html?role=video">AI video creators</a></p>`
       : "";
     $("empty").innerHTML = `<p>${parts.join("")}</p><p class="empty-actions">${acts.join("")}</p>${tail}`;
   }
@@ -159,7 +166,7 @@
     const g = $("guide");
     const road = (id, text) => `<a href="roadmaps.html?role=${id}">${text}</a>`;
     g.innerHTML = state.aud in ROLES
-      ? `<span class="ico-compass" aria-hidden="true"></span>New to AI as a ${ROLES[state.aud]}? ${road(state.aud, "Follow the step-by-step roadmap →")}${state.level === "beginner" && state.pricing === "free" ? "" : ' <button type="button" class="link preset" data-preset="start">Free beginner picks</button>'}`
+      ? `<span class="ico-compass" aria-hidden="true"></span>New to AI as a ${ROLES[state.aud]}? ${road(state.aud, "Follow the step-by-step roadmap →")}${state.level === "beginner" && state.pricing === "free" ? "" : ' <button type="button" class="link preset" data-preset="start">Show free beginner picks</button>'}`
       : `<span class="ico-compass" aria-hidden="true"></span>Not sure where to start? <span class="extra">Pick a roadmap: ${road("engineers", "Software engineers")} · ${road("marketers", "Marketers")} · ${road("video", "AI video creators")}</span><a class="phone-only" href="roadmaps.html">Pick a roadmap →</a>`;
     const nav = document.querySelector('.site-nav a[href^="roadmaps.html"]');
     if (nav) nav.href = state.aud in ROLES ? `roadmaps.html?role=${state.aud}` : "roadmaps.html";

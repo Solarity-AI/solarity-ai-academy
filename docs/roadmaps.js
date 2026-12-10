@@ -97,9 +97,9 @@
             <li class="step ${isDone ? "is-done" : ""} ${isNext ? "is-next" : ""}">
               <details ${isNext && l.level === open ? "open" : ""}>
                 <summary class="step-head">
-                  <label class="done-box" title="Mark this step done"><input type="checkbox" data-key="${esc(key)}" ${isDone ? "checked" : ""}><span class="sr">Done:</span></label>
+                  <label class="done-box" title="Mark this step done"><input type="checkbox" data-key="${esc(key)}" ${isDone ? "checked" : ""}><span class="sr">Step ${i + 1} done</span></label>
                   <h3>${isNext ? '<span class="next-tag">Next</span>' : ""}${esc(s.title)}</h3>
-                  <span class="caret">How ▾</span>
+                  <span class="caret"><span class="closed">How ▾</span><span class="opened">Hide ▴</span></span>
                 </summary>
                 <table>
                   <tr><th scope="row">Do</th><td>${esc(s.do)}</td></tr>
