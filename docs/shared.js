@@ -5,6 +5,14 @@
     esc(s) {
       return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
     },
+    /** A link target for library data: the address when it is https, else "#", so a bad entry can never run script. Escape it for HTML too. */
+    href(u) {
+      try {
+        return typeof u === "string" && /^https:\/\/\S+$/.test(u) && new URL(u).protocol === "https:" ? u : "#";
+      } catch {
+        return "#";
+      }
+    },
     /** The same address however it is written: no www., no trailing slash, no #part, lower-case host. */
     sameUrl(u) {
       try {

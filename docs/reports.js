@@ -23,7 +23,7 @@
           <details class="card level" data-file="${esc(r.file)}" ${i === 0 ? "open" : ""}>
             <summary>
               <h2>${esc(fmt(r.date))}</h2>
-              <div class="chips"><span class="chip">${r.added} added to the library</span>${r.deep ? '<span class="chip free">Deep research</span>' : ""}</div>
+              <div class="chips"><span class="chip">${esc(r.added)} added to the library</span>${r.deep ? '<span class="chip free">Deep research</span>' : ""}</div>
               <p class="toggle"><span class="closed">Read brief ▾</span><span class="opened">Hide brief ▴</span></p>
             </summary>
             <div class="detail prose">Loading…</div>
@@ -41,7 +41,7 @@
               const nav = document.createElement("nav");
               nav.className = "toc";
               nav.setAttribute("aria-label", "In this brief");
-              nav.innerHTML = `<p>In this brief</p><ol>${heads.map((h) => `<li class="${h.tagName.toLowerCase()}"><a href="#${h.id}">${esc(h.textContent)}</a></li>`).join("")}</ol>`;
+              nav.innerHTML = `<p>In this brief</p><ol>${heads.map((h) => `<li class="${esc(h.tagName.toLowerCase())}"><a href="#${esc(h.id)}">${esc(h.textContent)}</a></li>`).join("")}</ol>`;
               const body = document.createElement("div");
               body.className = "brief-body";
               prose.before(body);

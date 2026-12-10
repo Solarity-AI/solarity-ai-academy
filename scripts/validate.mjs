@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Validates docs/data/resources.json: required fields, allowed values, unique ids and URLs.
-// Usage: node scripts/validate.mjs [resources.json] [roadmaps.json]   (exit 1 on any problem; defaults to docs/data/)
+// Validates docs/data/resources.json (required fields, allowed values, unique ids and URLs), roadmaps.json and reports.json.
+// Usage: node scripts/validate.mjs [resources.json] [roadmaps.json] [reports.json]   (exit 1 on any problem; defaults to docs/data/)
 import { readFileSync } from "node:fs";
 
-const [file = new URL("../docs/data/resources.json", import.meta.url), roadmapsFile = new URL("../docs/data/roadmaps.json", import.meta.url)] = process.argv.slice(2);
+const [file = new URL("../docs/data/resources.json", import.meta.url), roadmapsFile = new URL("../docs/data/roadmaps.json", import.meta.url), reportsFile = new URL("../docs/data/reports.json", import.meta.url)] = process.argv.slice(2);
 const ALLOWED = {
   audience: ["engineers", "marketers", "video", "everyone"],
   type: ["guide", "course", "docs", "tool", "benchmark", "newsletter", "podcast"],
@@ -45,12 +45,31 @@ for (const [i, r] of (data.resources ?? []).entries()) {
 // Roadmaps: every linked resource id must exist in the library.
 try {
   const rm = JSON.parse(readFileSync(roadmapsFile, "utf8"));
+  // Role ids and levels go into the pages' links and attributes, so they must be plain words.
+  for (const role of rm.roles) {
+    if (!/^[a-z0-9-]+$/.test(role.id ?? "")) errors.push(`roadmap role "${role.id}": id must be kebab-case`);
+    for (const l of role.levels) if (!ALLOWED.level.includes(l.level)) errors.push(`roadmap ${role.id}: bad level "${l.level}"`);
+  }
   for (const role of rm.roles) for (const l of role.levels) for (const s of l.steps) {
     for (const k of ["title", "do", "check"]) if (!s[k]) errors.push(`roadmap ${role.id}/${l.level}: step missing ${k}`);
     for (const id of s.resources) if (!ids.has(id)) errors.push(`roadmap ${role.id}/${l.level} "${s.title}": unknown resource id ${id}`);
   }
 } catch (e) {
   errors.push(`roadmaps.json: ${e.message}`);
+}
+
+// Daily briefs index: the briefs page fetches each file, so it must be a brief under reports/, never another address.
+try {
+  const { reports = [] } = JSON.parse(readFileSync(reportsFile, "utf8"));
+  for (const r of reports) {
+    const at = `reports.json ${r.date ?? "(no date)"}`;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(r.date ?? "")) errors.push(`${at}: date must be YYYY-MM-DD`);
+    if (r.file !== `reports/${r.date}.md`) errors.push(`${at}: file must be reports/<date>.md`);
+    if (!Number.isInteger(r.added) || r.added < 0) errors.push(`${at}: added must be a whole number`);
+    if (typeof r.deep !== "boolean") errors.push(`${at}: deep must be true or false`);
+  }
+} catch (e) {
+  if (e.code !== "ENOENT") errors.push(`reports.json: ${e.message}`);
 }
 
 if (errors.length) {

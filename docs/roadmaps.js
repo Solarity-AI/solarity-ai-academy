@@ -24,6 +24,8 @@
   let done = new Set(Array.isArray(saved) ? saved : []);
 
   const stepKey = (lvl, i) => `${role}/${lvl}/${i}`;
+  // A level's card by its level name, found without building a CSS selector from page data.
+  const levelCard = (lvl) => [...document.querySelectorAll("details.level")].find((d) => d.dataset.level === lvl);
   function save() {
     const q = new URLSearchParams({ role, ...(open ? { level: open } : {}) });
     history.replaceState(null, "", `?${q}`);
@@ -50,7 +52,7 @@
     if (!started || !l) { el.hidden = true; el.innerHTML = ""; return; }
     const i = nextStep(l);
     el.hidden = false;
-    el.innerHTML = `<span class="resume-label">Continue where you left off</span><button type="button" class="resume-btn" data-level="${l.level}" data-step="${i}">${esc(cap(l.level))} · step ${i + 1}: ${esc(l.steps[i].title)} →</button>`;
+    el.innerHTML = `<span class="resume-label">Continue where you left off</span><button type="button" class="resume-btn" data-level="${esc(l.level)}" data-step="${i}">${esc(cap(l.level))} · step ${i + 1}: ${esc(l.steps[i].title)} →</button>`;
   }
 
   function render() {
@@ -59,18 +61,18 @@
     renderResume(r);
     for (const b of document.querySelectorAll("#tabs button")) b.setAttribute("aria-pressed", String(b.dataset.role === r.id));
     const lib = document.querySelector('.site-nav a[href^="./"]');
-    if (lib) lib.href = `./?aud=${r.id}`;
+    if (lib) lib.href = `./?aud=${encodeURIComponent(r.id)}`;
     $("levels").innerHTML = r.levels.map((l, li) => {
       const pr = progressOf(l);
       const next = r.levels[li + 1];
       return `
-      <details class="card level" data-level="${l.level}" ${l.level === open ? "open" : ""}>
+      <details class="card level" data-level="${esc(l.level)}" ${l.level === open ? "open" : ""}>
         <summary>
           <p class="pub">${esc(cap(l.level))} · ${esc(l.time)} · <span class="count">${pr.n} of ${pr.total} steps done</span></p>
           <h2>${esc(l.goal)}</h2>
           <p class="for-who">${esc(FOR_WHO[l.level] || "")}</p>
           <p class="one"><strong>You'll have:</strong> ${esc(l.outcome)}</p>
-          <div class="progress" aria-hidden="true"><span style="width:${pr.pct}%"></span></div>
+          <div class="progress" aria-hidden="true"><span></span></div>
           <p class="toggle"><span class="closed">Show steps ▾</span><span class="opened">Hide steps ▴</span></p>
         </summary>
         <div class="detail">
@@ -82,25 +84,27 @@
             <li class="step ${isDone ? "is-done" : ""} ${isNext ? "is-next" : ""}">
               <details ${isNext && l.level === open ? "open" : ""}>
                 <summary class="step-head">
-                  <label class="done-box" title="Mark this step done"><input type="checkbox" data-key="${key}" ${isDone ? "checked" : ""}><span class="sr">Done:</span></label>
+                  <label class="done-box" title="Mark this step done"><input type="checkbox" data-key="${esc(key)}" ${isDone ? "checked" : ""}><span class="sr">Done:</span></label>
                   <h3>${isNext ? '<span class="next-tag">Next</span>' : ""}${esc(s.title)}</h3>
                   <span class="caret">How ▾</span>
                 </summary>
                 <table>
                   <tr><th scope="row">Do</th><td>${esc(s.do)}</td></tr>
                   <tr><th scope="row">Done when</th><td>${esc(s.check)}</td></tr>
-                  <tr><th scope="row">Use</th><td>${s.resources.map((id) => byId[id] ? `<a href="${esc(byId[id].url)}" target="_blank" rel="noopener">${esc(byId[id].title)} ↗</a>` : "").filter(Boolean).join("<br>")}</td></tr>
+                  <tr><th scope="row">Use</th><td>${s.resources.map((id) => byId[id] ? `<a href="${esc(S.href(byId[id].url))}" target="_blank" rel="noopener">${esc(byId[id].title)} ↗</a>` : "").filter(Boolean).join("<br>")}</td></tr>
                 </table>
               </details>
             </li>`;
           }).join("")}
           </ol>
           ${next
-            ? `<button type="button" class="next-level ${pr.n === pr.total ? "ready" : ""}" data-next="${next.level}">Next level: ${esc(cap(next.level))} →</button>`
-            : `<a class="next-level" href="./?aud=${r.id}&level=advanced">Explore advanced resources in the library →</a>`}
+            ? `<button type="button" class="next-level ${pr.n === pr.total ? "ready" : ""}" data-next="${esc(next.level)}">Next level: ${esc(cap(next.level))} →</button>`
+            : `<a class="next-level" href="./?aud=${esc(encodeURIComponent(r.id))}&amp;level=advanced">Explore advanced resources in the library →</a>`}
         </div>
       </details>`;
     }).join("");
+    // Bar widths set here, not in a style attribute, so the page's Content Security Policy needs no inline styles.
+    $("levels").querySelectorAll("details.level").forEach((card, li) => { card.querySelector(".progress span").style.width = `${progressOf(r.levels[li]).pct}%`; });
   }
 
   $("tabs").addEventListener("click", (e) => {
@@ -134,7 +138,7 @@
     open = nx.dataset.next;
     save();
     render();
-    document.querySelector(`details.level[data-level="${open}"]`)?.scrollIntoView({ behavior: S.scrollBehavior(), block: "start" });
+    levelCard(open)?.scrollIntoView({ behavior: S.scrollBehavior(), block: "start" });
   });
   document.addEventListener("click", (e) => {
     const b = e.target.closest(".resume-btn");
@@ -142,7 +146,7 @@
     open = b.dataset.level;
     save();
     render();
-    const step = document.querySelector(`details.level[data-level="${open}"] .step:nth-child(${Number(b.dataset.step) + 1})`);
+    const step = levelCard(open)?.querySelectorAll(".step")[Number(b.dataset.step)];
     if (step) { step.querySelector("details").open = true; step.scrollIntoView({ behavior: S.scrollBehavior(), block: "center" }); step.querySelector("input")?.focus({ preventScroll: true }); }
   });
   $("levels").addEventListener("change", (e) => {

@@ -34,7 +34,7 @@ Run from the repo root. Every command here was run as written.
 | `research/run.mjs` | Daily pipeline: collectors → dedupe → scoring → link check → publish |
 | `research/lib.mjs` | OpenAI calls, the hard budget, URL dedupe (`normUrl`) |
 | `research/score.mjs`, `research/collectors.mjs`, `research/publish.mjs` | Scoring and entry building, sources, feed and README writer |
-| `research/*.test.mjs`, `scripts/site.test.mjs` | Unit tests (`node:test`, no dependencies); `TC-<n>` names the GitHub Test Case a test covers |
+| `research/*.test.mjs`, `scripts/site.test.mjs`, `scripts/security.test.mjs` | Unit tests (`node:test`, no dependencies); `TC-<n>` names the GitHub Test Case a test covers |
 | `.github/workflows/check.yml` | CI on PRs that touch `docs/data/`, `research/` or `scripts/` |
 | `.github/workflows/daily-research.yml` | Daily run (cron `0 10 * * *`); its bot opens and merges a `content:` PR |
 
@@ -55,6 +55,8 @@ These are written by scripts; a hand edit is overwritten or corrupts the record.
 - Copy says "curated", never "verified" or "checked", and makes no claim the data can't back.
 - The OpenAI key comes from `OPENAI_API_KEY` or a key file outside the repo. Never read, print or commit it.
 - Brand: write the name as **Solarity AI**; follow `DESIGN.md` for colors, type and the sun mark.
+- Every page has a Content-Security-Policy meta tag (scripts, styles, fonts and data from the site only). Don't add inline scripts, `style="..."` or `on...=` attributes (set styles through `element.style`); after editing the `<style>` block in `404.html`, put its new hash in that page's `style-src` (`scripts/security.test.mjs` prints it).
+- Page templates pass every data value through `esc()`, and library links through `S.href()` (https only). The research scripts store a scored item only under the collected candidate's own https URL (`accepted()` in `research/score.mjs`).
 
 ## Ship
 

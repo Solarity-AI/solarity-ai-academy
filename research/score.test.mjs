@@ -29,3 +29,51 @@ test("toEntry reserves a unique id and fills the library fields", () => {
 test("toEntry falls back to everyone when no audience is given", () => {
   assert.deepEqual(toEntry(item({ audience: [] }), new Set(), "2026-12-09").audience, ["everyone"]);
 });
+
+test("security: accepted stores the collected https URL, never the model's echo, and drops invalid fields", async () => {
+  const { accepted, isHttps } = await import("./score.mjs");
+  const kept = (over) => item({ keep: true, ...over });
+  const cands = [{ url: "https://example.com/Guide" }, { url: "http://plain.example.com/a" }];
+  // normUrl ignores scheme and case, so these all "match" the candidate; only the candidate's URL may be stored.
+  for (const url of ["javascript://example.com/guide", "http://example.com/guide", "https://EXAMPLE.com/GUIDE"]) {
+    const [r] = accepted([kept({ url })], cands);
+    assert.equal(r.url, "https://example.com/Guide");
+  }
+  assert.equal(accepted([kept({ url: "http://plain.example.com/a" })], cands).length, 0, "an http candidate is never stored");
+  assert.equal(accepted([kept({ url: "https://other.example.com/" })], cands).length, 0, "a URL nobody collected is dropped");
+  for (const bad of [{ type: "video" }, { level: "expert" }, { pricing: "cheap" }, { audience: ["everyone", "x"] }, { audience: "engineers" }, { keep: "yes" }, { score: 7 }, { score: "high" }, { title: 3 }, { why: "" }, { tags: [] }, { tags: [5, " "] }]) {
+    assert.equal(accepted([kept({ url: "https://example.com/Guide", ...bad })], cands).length, 0, JSON.stringify(bad));
+  }
+  assert.deepEqual(accepted([kept({ url: "https://example.com/Guide", tags: ["ok", 5] })], cands)[0].tags, ["ok"]);
+  // 2 echoes of 1 candidate give 1 item (the best), never a duplicate URL.
+  assert.deepEqual(accepted([kept({ url: "https://example.com/Guide", score: 8 }), kept({ url: "http://example.com/guide", score: "10" })], cands).map((r) => r.score), [10]);
+  for (const u of ["https://a.b/c", "https://a.b/?q=1"]) assert.ok(isHttps(u), u);
+  for (const u of ["http://a.b", "javascript:alert(1)", "https://a b", " https://a.b", "https:/a", null]) assert.ok(!isHttps(u), String(u));
+});
+
+test("security: hostile model output still gives library entries the validator accepts", async () => {
+  const { accepted } = await import("./score.mjs");
+  const { spawnSync } = await import("node:child_process");
+  const { mkdtempSync, writeFileSync, readFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join, dirname } = await import("node:path");
+  const { fileURLToPath } = await import("node:url");
+  const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+  const cands = [{ url: "https://example.com/Guide" }, { url: "https://example.org/b" }];
+  const long = "word ".repeat(200);
+  const hostile = [
+    item({ keep: true, url: "javascript://example.com/guide", score: 9 }),
+    item({ keep: true, url: "https://EXAMPLE.com/GUIDE", score: 10, publisher: 7 }),
+    item({ keep: true, url: "http://example.org/b", score: 9, title: long, summary: long, why: long, tags: ["!!!", 5], audience: [] }),
+    item({ keep: true, url: "https://example.org/b", score: 8, tags: [] }),
+  ];
+  const lib = JSON.parse(readFileSync(join(ROOT, "docs", "data", "resources.json"), "utf8"));
+  const ids = new Set(lib.resources.map((r) => r.id));
+  const added = accepted(hostile, cands).map((r) => toEntry(r, ids, "2026-12-10"));
+  assert.equal(added.length, 2);
+  lib.resources.push(...added);
+  const dir = mkdtempSync(join(tmpdir(), "academy-accepted-"));
+  writeFileSync(join(dir, "resources.json"), JSON.stringify(lib));
+  const r = spawnSync(process.execPath, [join(ROOT, "scripts", "validate.mjs"), join(dir, "resources.json")], { encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+});
