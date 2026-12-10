@@ -283,3 +283,54 @@ test("code-quality pass: styles.css states each rule once per screen size, so a 
   const twice = [...seen].filter(([, n]) => n > 1).map(([k]) => k);
   assert.deepEqual(twice, [], "merge these into their first rule (DESIGN.md changes go into the section that owns the part of the page)");
 });
+
+// UX pass (top10-ux, 2026-12-10): search that answers to what a card shows, typo recovery, opened marks, step
+// resources that say what they are, and a briefs list that pages as it grows.
+const res = (o) => ({ title: "", publisher: "", summary: "", why: "", tags: [], audience: ["engineers"], type: "guide", level: "beginner", pricing: "free", ...o });
+test("ux pass: a search word that names a card's type, level, price or role finds it, as a whole word", () => {
+  const course = res({ id: "a", title: "Intro", type: "course", pricing: "free", audience: ["marketers"] });
+  const freemium = res({ id: "b", title: "Tool", type: "tool", pricing: "freemium", level: "advanced" });
+  const everyone = res({ id: "c", title: "Basics", audience: ["everyone"] });
+  assert.ok(S.searchHit(course, "free beginner course"));
+  assert.ok(S.searchHit(course, "marketers"), "a role word finds the role's resources");
+  assert.ok(S.searchHit(everyone, "video"), "a role word finds Everyone resources too, as the role tabs do");
+  assert.ok(!S.searchHit(freemium, "free"), "free is not freemium");
+  assert.ok(S.searchHit(freemium, "freemium tools advanced"));
+  assert.ok(!S.searchHit(course, "intro paid"), "every word must hit");
+  assert.ok(S.searchHit(course, "INTRO"), "text still matches, any case");
+  assert.ok(S.searchHit(course, "  "), "an empty search matches everything");
+  assert.match(src("app.js"), /S\.searchHit\(r, state\.q\)/, "the library searches through the shared helper");
+});
+
+test("ux pass: a search that finds nothing offers the closest library words, never a made-up one", () => {
+  const lib = [res({ id: "p", title: "Prompt engineering guide", tags: ["prompting"] }), res({ id: "g", title: "Agent loops", tags: ["agents"] })];
+  assert.equal(S.closestWord("promt", new Set(["prompt", "print"])), "prompt");
+  assert.equal(S.closestWord("agnet", new Map([["agent", 3], ["anent", 1]])), "agent", "a swap is 1 edit; a tie goes to the more common word");
+  assert.equal(S.closestWord("ai", new Set(["at"])), null, "words under 4 letters are never corrected");
+  assert.equal(S.closestWord("zzqx", new Set(["prompt"])), null);
+  assert.deepEqual(S.didYouMean("promt", lib), { q: "prompt", hits: 1 });
+  assert.deepEqual(S.didYouMean("agnet loops", lib), { q: "agent loops", hits: 1 }, "only the word that finds nothing changes");
+  assert.equal(S.didYouMean("zzqx-no-such-thing", lib), null);
+  assert.match(src("app.js"), /data-empty="fix-q"/, "the empty state shows the corrected search as a button");
+});
+
+test("ux pass: opened resources are remembered through the safe storage helpers and shown on cards and steps", () => {
+  for (const f of ["app.js", "roadmaps.js"]) assert.match(src(f), /"academy\.opened"/, `${f} shares the opened list`);
+  assert.match(src("app.js"), /chip seen">Opened</);
+  assert.match(src("roadmaps.js"), /use-seen">✓ Opened</);
+  assert.match(src("app.js"), /enterkeyhint|els\.q\.blur\(\)/, "Enter closes the phone keyboard");
+  assert.match(src("index.html"), /id="q"[^>]*enterkeyhint="search"/);
+});
+
+test("ux pass: each roadmap step resource shows publisher, type and price and links to its library card", () => {
+  const js = src("roadmaps.js");
+  assert.match(js, /\[x\.publisher, cap\(x\.type\), cap\(x\.pricing\)\]/);
+  assert.match(js, /class="in-lib" href="\.\/\?q=\$\{esc\(encodeURIComponent\(x\.title\)\)\}&amp;open=/);
+});
+
+test("ux pass: the briefs list shows the newest 10, then 10 older per tap, with a count", () => {
+  const js = src("reports.js");
+  assert.match(js, /const PAGE = 10;/);
+  assert.match(js, / · \$\{shown\} shown/);
+  assert.match(src("reports.html"), /<button type="button" id="more" hidden>/);
+});

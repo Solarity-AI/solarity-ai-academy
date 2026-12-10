@@ -27,22 +27,46 @@
     body.append(nav, prose);
   }
 
-  function load() {
-    $("count").textContent = "Loading briefs…";
-    $("list").innerHTML = `<div class="skel" aria-hidden="true">${S.skeletonCard}</div>`;
-    fetch("data/reports.json", S.fetchOpts())
-      .then((r) => { if (r.status === 404) return { reports: [] }; if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
-      .then(({ reports }) => {
-        $("count").textContent = reports.length ? `${reports.length} brief${reports.length > 1 ? "s" : ""} · newest first` : "The first brief arrives after the next daily run (06:00 Dallas time).";
-        $("list").innerHTML = reports.map((r, i) => `
-          <details class="card level" data-file="${esc(r.file)}" ${i === 0 ? "open" : ""}>
+  // The list grows by 1 brief a day: show the newest 10, then 10 older ones per tap, with a count.
+  const PAGE = 10;
+  const briefCard = (r, open) => `
+          <details class="card level" data-file="${esc(r.file)}" ${open ? "open" : ""}>
             <summary>
               <h2>${esc(fmt(r.date))}</h2>
               <div class="chips"><span class="chip">${esc(r.added)} added to the library</span>${r.deep ? '<span class="chip free">Deep research</span>' : ""}</div>
               <p class="toggle"><span class="closed">Read brief ▾</span><span class="opened">Hide brief ▴</span></p>
             </summary>
             <div class="detail prose">Loading…</div>
-          </details>`).join("");
+          </details>`;
+  const countText = (n, shown) => n
+    ? `${n} brief${n > 1 ? "s" : ""} · newest first${shown < n ? ` · ${shown} shown` : ""}`
+    : "The first brief arrives after the next daily run (06:00 Dallas time).";
+
+  function load() {
+    $("count").textContent = "Loading briefs…";
+    $("list").innerHTML = `<div class="skel" aria-hidden="true">${S.skeletonCard}</div>`;
+    fetch("data/reports.json", S.fetchOpts())
+      .then((r) => { if (r.status === 404) return { reports: [] }; if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+      .then(({ reports }) => {
+        let shown = Math.min(PAGE, reports.length);
+        $("count").textContent = countText(reports.length, shown);
+        $("list").innerHTML = reports.slice(0, shown).map((r, i) => briefCard(r, i === 0)).join("");
+        const more = $("more");
+        const showMore = () => {
+          const left = reports.length - shown;
+          more.hidden = left <= 0;
+          more.textContent = `Show ${Math.min(PAGE, left)} older brief${Math.min(PAGE, left) > 1 ? "s" : ""}`;
+        };
+        showMore();
+        more.onclick = () => {
+          // Added below the briefs already open, so a brief being read never reloads or jumps.
+          const first = shown;
+          $("list").insertAdjacentHTML("beforeend", reports.slice(shown, shown + PAGE).map((r) => briefCard(r, false)).join(""));
+          shown = Math.min(shown + PAGE, reports.length);
+          $("count").textContent = countText(reports.length, shown);
+          showMore();
+          $("list").querySelectorAll("details")[first]?.querySelector("summary")?.focus({ preventScroll: true });
+        };
         const openBrief = (d) => {
           if (!d.open || d.dataset.loaded) return;
           d.dataset.loaded = "1";
@@ -65,6 +89,7 @@
       })
       .catch(() => {
         $("count").textContent = "";
+        $("more").hidden = true;
         S.failPanel($("list"), "The briefs didn't load.", load);
       });
   }

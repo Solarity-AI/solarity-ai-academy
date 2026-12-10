@@ -257,6 +257,9 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
 .chip.everyone { color: var(--all); }
 .chip.free { color: var(--mkt); }
 .chip.new { color: var(--sunlight); border-color: rgba(255, 209, 102, 0.5); }
+/* A resource this browser opened before: quiet, dashed, after the role chips */
+.chip.seen { color: var(--faint); border-style: dashed; }
+.chip.seen::before { content: "✓ "; }
 /* Open and Details on 1 row; a hover underlines the Details toggle */
 .toggle { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-2) 0 0; padding: 4px 0; font-size: 14px; font-weight: 600; color: var(--link); }
 .card[open] .toggle .closed, .card:not([open]) .toggle .opened { display: none; }
@@ -299,7 +302,7 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
 /* Empty state: say what matched nothing and offer the next best way on */
 .empty { display: grid; gap: var(--space-2); color: var(--muted); text-align: center; padding: var(--space-4) 0; }
 .empty p { margin: 0; }
-.empty-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
 .more { text-align: center; margin: var(--space-4) 0; }
 .more button { font: inherit; font-weight: 600; padding: 12px 22px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; }
 
@@ -358,6 +361,12 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
 .steps table { max-width: 960px; }
 .steps table th { width: 8.5rem; }
 .steps a { color: var(--link); }
+/* A step's resources: the link, then publisher · type · price and a link to its library card */
+.use-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.use-link { font-weight: 700; }
+.use-facts { display: block; margin-top: 2px; color: var(--muted); font-size: 14px; }
+.use-seen { margin-left: 10px; padding-left: 10px; border-left: 1px solid var(--line-hover); color: var(--faint); }
+.use-facts .in-lib { display: inline-block; margin-left: 12px; padding: 4px 0; }
 .steps > li > details > table { margin-left: 0; width: 100%; }
 .step-head { display: flex; align-items: center; gap: var(--space-1); cursor: pointer; list-style: none; border-radius: 0; padding: 2px 8px;
   box-shadow: inset 3px 0 0 transparent; transition: box-shadow 120ms ease, background-color 120ms ease; }
@@ -487,7 +496,7 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
 }
 /* Phone: inline links in the guide, empty state and footer are 44 px tap targets */
 @media (max-width: 420px) {
-  .guide a, .foot-note a, .foot a, .empty a { display: inline-flex; align-items: center; min-height: 44px; }
+  .guide a, .foot-note a, .foot a, .empty a, .use-facts .in-lib { display: inline-flex; align-items: center; min-height: 44px; }
 }
 
 /* ===== Focus and press: every control shows the same focus ring ===== */

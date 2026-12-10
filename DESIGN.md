@@ -67,6 +67,10 @@ Both are self-hosted in `docs/assets/fonts/` (SIL Open Font License) and preload
 
 - Resource = collapsible card. Closed: title, publisher · type · level · price, why it matters, role chips, Open ↗ and Details. Open: a details table (side by side with the summary from 1200 px) and "Open resource ↗".
 - Library page: role tabs, search, type/level/price filters, sort, a count ("24 of 144 shown"), "Show more" paging, filter state in the address.
+- Search answers to what a card shows: its words plus its type, level, price and role ("free beginner course"); a search that finds nothing offers the closest library words as 1 button ("Search “prompt” (23)").
+- A resource this browser opened shows a quiet dashed "✓ Opened" chip on its card and "✓ Opened" on roadmap steps.
+- Roadmap steps list each resource with publisher · type · price and an "In the library" link to its card.
+- Daily briefs: the newest 10, then "Show 10 older briefs", with a count.
 - States: skeleton cards while loading, a panel with "Try again" on error, "clear them" on an empty result.
 - Footer on every page: the Solarity AI sign-off with the approved 1-line description, Academy links, open-source links and Solarity AI links (site, apps, company, press kit), then "© 2026 Solarity AI LLC · Dallas, Texas".
 - Check widths: 360 px, 1536 px, 2560 px.

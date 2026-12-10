@@ -10,6 +10,10 @@
   const LEVEL_ORDER = { beginner: 0, intermediate: 1, advanced: 2 };
   const $ = (id) => document.getElementById(id);
   const S = globalThis.AcademyShared;
+  // Resources this browser opened before, so a returning visitor sees at a glance what they have already read.
+  const OPENED_KEY = "academy.opened";
+  const savedOpened = S.load(OPENED_KEY, [], true);
+  let opened = new Set(Array.isArray(savedOpened) ? savedOpened : []);
   const els = { q: $("q"), type: $("type"), level: $("level"), pricing: $("pricing"), sort: $("sort") };
   const choices = (el) => [...el.options].map((o) => o.value);
   let all = [];
@@ -46,11 +50,8 @@
   const esc = (s) => S.esc(s);
   const cap = (s) => S.cap(s);
 
-  // The words of the search box all appear in a resource's text.
-  const hitsQuery = (r) => {
-    const hay = [r.title, r.publisher, r.summary, r.why, r.tags.join(" ")].join(" ").toLowerCase();
-    return state.q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w));
-  };
+  // Each word of the search box appears in a resource's text or names its type, level, price or role ("free beginner course").
+  const hitsQuery = (r) => S.searchHit(r, state.q);
   // queryOnly: test the search words alone, ignoring every filter (for the empty state's "show all" offer).
   function matches(r, queryOnly) {
     if (queryOnly) return !state.q || hitsQuery(r);
@@ -78,7 +79,7 @@
         <h2>${esc(r.title)}</h2>
         <p class="pub"><strong>${esc(r.publisher)}</strong><span>${esc(cap(r.type))}</span><span>${esc(cap(r.level))}</span><span class="${r.pricing === "free" ? "free" : ""}">${esc(cap(r.pricing))}</span></p>
         <p class="one">${esc(r.why)}</p>
-        <div class="chips">${isNew(r) ? '<span class="chip new">New</span>' : ""}${aud}</div>
+        <div class="chips">${isNew(r) ? '<span class="chip new">New</span>' : ""}${aud}${opened.has(r.id) ? '<span class="chip seen">Opened</span>' : ""}</div>
         <p class="toggle"><a class="quick-open" href="${esc(S.href(r.url))}" target="_blank" rel="noopener" aria-label="Open ${esc(r.title)} in a new tab">Open<span class="ext" aria-hidden="true"></span></a><span class="closed">Details ▾</span><span class="opened">Hide details ▴</span></p>
       </summary>
       <div class="detail">
@@ -132,6 +133,12 @@
     else if (state.q) parts.push(`<strong>No resources match “${esc(state.q)}” with these filters.</strong>`);
     else parts.push("<strong>No resources match these filters.</strong>");
     const acts = [];
+    // A likely typo ("promt") gets a 1-tap corrected search when the corrected words find something.
+    const fix = state.q && !qHits ? S.didYouMean(state.q, all) : null;
+    if (fix) {
+      parts.push(` Did you mean “${esc(fix.q)}”?`);
+      acts.push(`<button type="button" class="state-btn" data-empty="fix-q" data-q="${esc(fix.q)}">Search “${esc(fix.q)}” (${fix.hits})</button>`);
+    }
     if (state.q && isFiltered && qHits) acts.push(`<button type="button" class="state-btn" data-empty="keep-q">Show all ${qHits} matching “${esc(state.q)}”</button>`);
     if (isFiltered) acts.push(`<button type="button" class="state-btn ghost" data-empty="reset">Clear all filters</button>`);
     if (state.q) acts.push(`<button type="button" class="state-btn ghost" data-empty="clear-q">Clear the search</button>`);
@@ -179,6 +186,13 @@
   });
   let t;
   els.q.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => update({ q: els.q.value.trim() }), 150); });
+  // Enter searches at once; on a touch screen it also closes the keyboard, so the results it covered come into view.
+  els.q.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" || e.isComposing) return;
+    clearTimeout(t);
+    update({ q: els.q.value.trim() });
+    if (globalThis.matchMedia?.("(pointer: coarse)").matches) els.q.blur();
+  });
   for (const k of ["type", "level", "pricing", "sort"]) els[k].addEventListener("change", () => update({ [k]: els[k].value }));
   $("reset").addEventListener("click", reset);
   $("guide").addEventListener("click", (e) => {
@@ -191,8 +205,18 @@
     // "Show all matching" keeps the search and drops the filters, the same as Clear all filters.
     if (a === "reset" || a === "keep-q") update(NO_FILTERS);
     else if (a === "clear-q") update({ q: "" });
+    else if (a === "fix-q") update({ q: b.dataset.q });
   });
   $("more").addEventListener("click", () => { shown += PAGE; render(); });
+  // Opening a resource (Open or Open resource) marks its card Opened, here and on the next visit.
+  $("list").addEventListener("click", (e) => {
+    const a = e.target.closest("a.quick-open, a.open-btn");
+    const id = a?.closest("details.card")?.dataset.id;
+    if (!id || opened.has(id)) return;
+    opened = new Set(S.toggleSaved(OPENED_KEY, id, true, [...opened]).items);
+    const chips = a.closest("details.card").querySelector(".chips");
+    if (chips && !chips.querySelector(".seen")) chips.insertAdjacentHTML("beforeend", '<span class="chip seen">Opened</span>');
+  });
   $("fresh").addEventListener("click", () => update({ fresh: !state.fresh }));
   // An open card takes a full row; keep it in view after the grid reflows.
   $("list").addEventListener("toggle", (e) => {

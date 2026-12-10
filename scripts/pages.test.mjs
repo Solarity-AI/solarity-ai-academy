@@ -74,3 +74,19 @@ test("the 3 pages draw the library, an empty search, a filtered role, a roadmap 
   assert.ok(briefs.indexOf(reports[0].date) > 0, "the newest brief is listed");
   assert.doesNotMatch(briefs, /The briefs didn't load/);
 });
+
+// UX pass (top10-ux, 2026-12-10): the drawn library answers facet words and offers a typo fix; steps link to cards.
+test("the library finds free beginner courses by those words, and a typo offers the corrected search", { skip: browser ? false : "no Edge or Chrome installed (set BROWSER=<path>)" }, async (t) => {
+  const base = await startPreview(t);
+  const { resources } = data("resources.json");
+  const [facets, typo, roadmap] = await Promise.all(["/?q=free%20beginner%20course", "/?q=promt", "/roadmaps.html?role=engineers&level=beginner"].map((p) => dumpDom(`${base}${p}`)));
+  // The drawn count is the shared rule's count (unit-tested in site.test.mjs), and includes the free beginner courses.
+  await import("../docs/shared.js");
+  const want = resources.filter((r) => globalThis.AcademyShared.searchHit(r, "free beginner course")).length;
+  assert.ok(want >= resources.filter((r) => r.pricing === "free" && r.level === "beginner" && r.type === "course").length && want > 0);
+  assert.match(facets, new RegExp(`id="count"[^>]*>${Math.min(24, want)} of ${want} shown`));
+  assert.match(typo, /Did you mean “prompt”\?/);
+  assert.match(typo, /data-empty="fix-q" data-q="prompt"/);
+  assert.match(roadmap, /class="use-facts">[^<]+ · [A-Z][a-z]+ · (Free|Freemium|Paid)/);
+  assert.match(roadmap, /class="in-lib" href="\.\/\?q=[^"]+&amp;open=/);
+});
