@@ -1,25 +1,33 @@
-name: Check data
+name: Check
 
+# Runs the same `npm run check` as a local clone: data, syntax, feed and every test,
+# including the headless-browser page tests (Chrome is preinstalled on ubuntu-latest).
 on:
   pull_request:
     paths:
-      - "docs/data/**"
+      - "docs/**"
       - "research/**"
       - "scripts/**"
+      - "package.json"
+      - ".nvmrc"
+      - ".github/workflows/**"
 
 permissions:
   contents: read
 
 jobs:
-  validate:
+  check:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - name: Validate library and roadmaps
-        run: node scripts/validate.mjs
-      - name: Syntax-check scripts
-        run: for f in research/*.mjs scripts/*.mjs docs/*.js; do node --check "$f"; done
+      # Ubuntu 24.04 blocks the user namespaces Chrome's sandbox needs; allow them for this runner only.
+      - name: Let headless Chrome start
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: npm run check
+        run: npm run check
