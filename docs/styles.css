@@ -461,3 +461,15 @@ h1 { line-height: 1.2; }
 .prose p { margin: 0 0 16px; }
 .prose ul, .prose ol { padding-left: 24px; }
 .reading .lead { font-size: 18px; }
+
+/* Keep the first card's Open link on the first screen at every view */
+.tabs { margin-top: var(--space-2); }
+.hero { padding-bottom: var(--space-2); }
+@media (max-width: 420px) {
+  .hero { padding-top: var(--space-2); }
+  .tabs { margin: var(--space-2) 0 var(--space-1); }
+  .guide { margin-bottom: 12px; }
+  .bar { margin: var(--space-1) 0; }
+}
+.bar { margin-top: var(--space-2); }
+@media (max-width: 420px) { .bar { margin-top: var(--space-1); } }

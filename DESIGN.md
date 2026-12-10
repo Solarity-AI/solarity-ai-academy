@@ -19,6 +19,7 @@ The Academy wears the Solarity AI brand from the [Solarity AI brand and press ki
 | `--surface` | `#221C16` | Raised | Cards, inputs |
 | `--line`, `--surface-2` | `#2A231C` | Umber | Borders, dividers, chips |
 | `--line-hover` | Bronze `#9C7446` at 70% | Bronze | Hover borders |
+| `--hover-fill`, `--press-fill` | Bronze at 16% / 26% | Bronze | Hover and pressed fills (never `filter: brightness`) |
 | `--text` | `#F5F1E8` | Cream | Headings and body |
 | `--muted` | `#C9C0B2` | Stone | Secondary text |
 | `--faint` | `#A99F91` | Taupe | Captions, step numbers |
@@ -29,7 +30,7 @@ The Academy wears the Solarity AI brand from the [Solarity AI brand and press ki
 | `--ember` | `#D9782F` | Ember | The hero and footer glow only |
 | Role chips | Gold · Sand · Taupe | | Engineers · Marketers · AI video creators |
 
-Sun yellow (`#FFCD07`) belongs to the logo: never use it as an interface color.
+Sun yellow (`#FFCD07`) belongs to the logo: never use it as an interface color. Navy `#1F225C` → Deep navy `#0D1120` appears only as the sun mark's own tile.
 
 ## Type (brand kit: `brand/typography`)
 
@@ -44,7 +45,7 @@ Both are self-hosted in `docs/assets/fonts/` (SIL Open Font License) and preload
 
 - Files in `docs/assets/brand/` are the kit's scaled copies, used as supplied: no recolor, stretch, rotation, outline or effects.
 - Lockup: the transparent mark at 34 px, then "Solarity AI" in Manrope 800 (normal case, never "SOLARITY"), then "Academy" in Newsreader Gold after an Umber divider.
-- Hero: the transparent mark at 168 px (220 px on monitors) at the right, from 1100 px wide; hidden on phones.
+- Hero: the kit's on-navy mark as a 168 px tile (28 px corners) at the right, from 1100 px wide; hidden on phones. The footer mark is the on-navy tile too.
 - Clear space at least a quarter of the mark's width on every side.
 - Favicon: the 64 px mark; Apple touch icon and RSS image: the navy 192 px version; share image: the kit's `solarity-ai-og-default.jpg`.
 
@@ -54,7 +55,9 @@ Both are self-hosted in `docs/assets/fonts/` (SIL Open Font License) and preload
 | --- | --- |
 | Spacing | 8 · 16 · 24 · 40 · 64 px; when in doubt, add space |
 | Radius | 14 px cards, 10 px controls, pill tabs and chips |
-| Widths | Library 1120 px (1840 px on monitors); roadmaps and briefs 1 centred 880 px column |
+| Widths | Library 1120 px (1840 px on monitors); roadmaps 880 px and briefs 680 px, 1 centred column |
+| Monitor scale | From 2200 px wide, `html { zoom: 1.2 }`, so a 2560 px screen reads like the laptop |
+| Tap targets | At least 24 px on desktop and 44 px on the phone, links included |
 
 ## Patterns
 
