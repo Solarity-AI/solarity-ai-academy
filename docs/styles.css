@@ -517,3 +517,9 @@ h1 { line-height: 1.2; }
 
 /* Steps are rows, not cards */
 .step-head { border-radius: 0; }
+
+/* After round 3: the reading pages keep room under the header on the phone; role tabs stay on 1 line each */
+@media (max-width: 420px) {
+  .narrow .topbar { margin-bottom: var(--space-3); }
+  .tabs button { padding: 8px; white-space: nowrap; }
+}
