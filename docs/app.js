@@ -108,6 +108,9 @@
   function render() {
     const hits = sorted(all.filter((r) => matches(r)));
     $("list").innerHTML = hits.slice(0, shown).map(card).join("");
+    pack();
+    resized?.disconnect();
+    for (const li of $("list").children) resized?.observe(li);
     // "24 of 60 shown" while paging, "12 shown" when all fit, "No matches" for none; the library total only when it differs.
     const total = hits.length;
     const showing = !total ? "No matches" : total > shown ? `${shown} of ${total} shown` : `${total} shown`;
@@ -176,19 +179,79 @@
   // A resource's own link (?open=<id>: a card's "Link to this resource", a daily brief, a roadmap step) opens its card
   // and brings it into view, also when the card is past the first page of results.
   const OPEN_ID = new URLSearchParams(location.search).get("open"); // read before writeState() rewrites the address
+  let landing = null; // the card a shared link opened: its own scroll, not the toggle listener's (#235)
   function openFromAddress() {
     const id = OPEN_ID;
     const at = id ? sorted(all.filter((r) => matches(r))).findIndex((r) => r.id === id) : -1;
     if (at >= shown) { shown = Math.ceil((at + 1) / PAGE) * PAGE; render(); }
     const d = id && [...document.querySelectorAll("#list details.card")].find((x) => x.dataset.id === id);
     if (!d) return;
+    landing = d;
     d.open = true;
     // The whole card is ringed (summary and details), not only its focused summary, until focus moves on.
     d.classList.add("linked");
     d.addEventListener("focusout", (e) => { if (!d.contains(e.relatedTarget)) d.classList.remove("linked"); });
-    requestAnimationFrame(() => d.scrollIntoView({ block: "center", behavior: S.scrollBehavior() }));
+    // A visitor from a shared link sees what this page is and a way to the whole library, above the card (#235).
+    const li = d.parentElement;
+    li.classList.add("shared");
+    d.insertAdjacentHTML("beforebegin", '<p class="shared-context" id="shared-context">Shared resource<a href="./" id="back-all">Back to all resources</a></p>');
+    pack();
+    // The line and the card's title land at the top of the screen (scroll-margin in styles.css). A "nearest" or "center"
+    // scroll put a tall card's title off the top on phones and the card low on the screen on laptops (#235).
+    requestAnimationFrame(() => li.scrollIntoView({ block: "start", behavior: S.scrollBehavior() }));
     d.querySelector("summary")?.focus({ preventScroll: true });
   }
+
+  // "Back to all resources": the whole library from the top, with ?open= and every filter gone. The saved role stays
+  // (update() would clear it), and focus goes to the All tab, since the link itself is redrawn away.
+  function showAll() {
+    state = { ...state, ...NO_FILTERS, q: "", sort: "new" };
+    shown = PAGE;
+    writeState();
+    render();
+    scrollTo({ top: 0, behavior: S.scrollBehavior() });
+    document.querySelector('#tabs button[data-aud="all"]')?.focus({ preventScroll: true });
+  }
+
+  // Monitors (4 columns): an open card spans 2 columns and is taller than its row neighbours, so equal rows left a hole
+  // beside it (#235). While a card is open, each card goes, in list order, to the top of the shortest column (the open
+  // card to the lowest pair of columns), on 1 px rows, so the cards under its short neighbours move up into the hole.
+  // Every card keeps its own height; with no card open the grid is plain rows again.
+  const MONITOR = globalThis.matchMedia?.("(min-width: 1900px)");
+  const GAP = 16; // --space-2, the grid's gap
+  let packedAs = "";
+  function pack() {
+    const list = $("list");
+    const items = [...list.children];
+    const open = MONITOR?.matches && items.some((li) => li.querySelector(":scope > .card[open]"));
+    if (!open) {
+      if (packedAs) { for (const li of items) li.style.gridArea = ""; list.classList.remove("packed"); packedAs = ""; }
+      return;
+    }
+    const cols = getComputedStyle(list).gridTemplateColumns.split(" ").length;
+    // Heights in the grid's own px (a 2560 px screen is zoomed 1.2×, and getBoundingClientRect reports zoomed px).
+    const scale = list.getBoundingClientRect().width / list.offsetWidth || 1;
+    const sizes = items.map((li) => [Math.min(cols, li.querySelector(":scope > .card[open]") ? 2 : 1), Math.ceil(li.getBoundingClientRect().height / scale) + GAP]);
+    const key = `${cols}:${sizes.join(";")}`;
+    if (key === packedAs) return;
+    packedAs = key;
+    list.classList.add("packed");
+    const tops = new Array(cols).fill(0);
+    items.forEach((li, i) => {
+      const [span, h] = sizes[i];
+      let col = 0;
+      let top = Infinity;
+      for (let c = 0; c + span <= cols; c++) {
+        const t = Math.max(...tops.slice(c, c + span));
+        if (t < top) { top = t; col = c; }
+      }
+      li.style.gridArea = `${top + 1} / ${col + 1} / span ${h} / span ${span}`;
+      for (let c = col; c < col + span; c++) tops[c] = top + h;
+    });
+  }
+  // A card's height changes after it is placed (a late font, its Opened chip): place the cards again.
+  const resized = globalThis.ResizeObserver && new ResizeObserver(() => requestAnimationFrame(pack));
+  MONITOR?.addEventListener?.("change", pack);
 
   function update(patch) {
     if (patch.aud) S.store(ROLE_KEY, patch.aud === "all" ? null : patch.aud);
@@ -230,6 +293,7 @@
   $("more").addEventListener("click", () => { shown += PAGE; render(); });
   // Opening a resource (Open or Open resource) marks its card Opened, here and on the next visit.
   $("list").addEventListener("click", (e) => {
+    if (e.target.closest("#back-all") && !(e.ctrlKey || e.metaKey || e.shiftKey)) { e.preventDefault(); showAll(); return; }
     const a = e.target.closest("a.quick-open, a.open-btn");
     const id = a?.closest("details.card")?.dataset.id;
     if (!id || opened.has(id)) return;
@@ -238,9 +302,13 @@
     if (chips && !chips.querySelector(".seen")) chips.insertAdjacentHTML("beforeend", '<span class="chip seen">Opened</span>');
   });
   $("fresh").addEventListener("click", () => update({ fresh: !state.fresh }));
-  // An open card takes a full row; keep it in view after the grid reflows.
+  // An open card takes a full row (2 columns on monitors); keep it in view after the grid reflows. The card a shared link
+  // opened is already scrolled to the top by openFromAddress(); a "nearest" scroll here would pull it back down (#235).
   $("list").addEventListener("toggle", (e) => {
-    if (e.target.matches?.(".card[open]")) requestAnimationFrame(() => e.target.scrollIntoView({ block: "nearest", behavior: S.scrollBehavior() }));
+    if (!e.target.matches?.(".card")) return;
+    pack();
+    if (e.target === landing) { landing = null; return; }
+    if (e.target.open) requestAnimationFrame(() => e.target.scrollIntoView({ block: "nearest", behavior: S.scrollBehavior() }));
   }, true);
   $("filters-toggle").addEventListener("click", () => {
     const open = $("filter-set").classList.toggle("open");

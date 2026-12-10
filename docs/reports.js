@@ -89,7 +89,8 @@
           S.getText(d.dataset.file).finally(() => d.querySelector(".prose").removeAttribute("aria-busy")).then((t) => {
             const prose = d.querySelector(".prose");
             prose.innerHTML = S.md(t.replace(/^\uFEFF?# .*\r?\n/, ""));
-            prose.insertAdjacentHTML("beforeend", `<p class="to-top"><a href="#">\u2191 Back to top</a><a class="permalink" href="${esc(S.briefLink(d.dataset.date))}">Link to this brief</a></p>`);
+            // The brief's end: sharing first, as a button that copies the address; "Back to top" a quiet link after it (#235).
+            prose.insertAdjacentHTML("beforeend", `<p class="to-top" aria-live="polite"><a class="permalink" href="${esc(S.briefLink(d.dataset.date))}">Link to this brief</a><a class="top-link" href="#">\u2191 Back to top</a></p>`);
             lib.then((res) => S.linkLibrary(prose, res)).catch(() => {});
             addContents(d, prose);
           })
@@ -110,5 +111,19 @@
       })
       .finally(() => $("list").removeAttribute("aria-busy"));
   }
+  // "Link to this brief" copies the brief's full address and says "Link copied" for 2 s. Without clipboard access (an
+  // old browser, a page not served over https) it stays the plain link, so it still opens the brief's own address.
+  $("list").addEventListener("click", (e) => {
+    const a = e.target.closest(".to-top .permalink");
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey || !navigator.clipboard?.writeText) return;
+    e.preventDefault();
+    navigator.clipboard.writeText(a.href).then(() => {
+      a.style.minWidth = `${a.offsetWidth}px`; // the shorter "Link copied" never moves "Back to top"
+      a.textContent = "Link copied";
+      a.classList.add("copied");
+      clearTimeout(Number(a.dataset.timer));
+      a.dataset.timer = String(setTimeout(() => { a.textContent = "Link to this brief"; a.classList.remove("copied"); a.style.minWidth = ""; }, 2000));
+    }, () => { location.href = a.href; });
+  });
   load();
 })();
