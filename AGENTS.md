@@ -9,7 +9,7 @@ Run from the repo root. Every command here was run as written.
 
 | Command | What it does | Cost |
 | --- | --- | --- |
-| `npm run check` | Validates the data, syntax-checks every script, checks `feed.xml` and the README library block are current, runs the tests (the page, shots and layout-shift tests open the installed Edge or Chrome, skipped when there is none). Run it before every PR. | Free, ~30 s |
+| `npm run check` | Validates the data, syntax-checks every script, checks `feed.xml`, `briefs.xml` and the README library block are current, runs the tests (the page, shots and layout-shift tests open the installed Edge or Chrome, skipped when there is none). Run it before every PR. | Free, ~18 s |
 | `node --test research/lib.test.mjs` | 1 test file (`npm test` runs them all) | Free |
 | `npm run validate` | Checks `docs/data/resources.json`, the roadmaps' resource links and the briefs index (`docs/data/reports.json`) | Free |
 | `npm run serve` | Preview `docs/` at http://localhost:8770/ (another port: `PORT=8771 npm run serve`). Keeps running. | Free |

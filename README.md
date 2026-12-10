@@ -78,7 +78,8 @@ Each resource has: title, link, publisher, audience, type, level, price, a 1-lin
 Open a [resource suggestion](https://github.com/Solarity-AI/solarity-ai-academy/issues/new?template=suggest-resource.yml) or send a pull request that adds 1 entry to `docs/data/resources.json`, then run:
 
 ```bash
-npm run check
+node research/publish.mjs   # updates docs/feed.xml and the README list for the new entry
+npm run check               # fails until the line above has run
 ```
 
 ## How it works
