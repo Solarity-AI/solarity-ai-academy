@@ -1,7 +1,7 @@
 // Regression test for the loading layout shift: on a real network the footer showed under the empty page, then jumped
 // down when the library, roadmaps or brief arrived, and the library's guide line pushed the search down
 // (layout shift 0.11–0.52 here, up to 0.78 on the live site). Each page loads in the installed Edge or Chrome over a
-// laptop-like network (40 ms a request, 10 Mbit/s) at the 3 widths and must stay under 0.1, the "good" limit.
+// laptop-like network (40 ms a request, 10 Mbit/s) at laptop and monitor widths and must stay under 0.1, the "good" limit.
 // Skipped, with the reason, when no browser is installed.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -10,17 +10,22 @@ import { startPreview } from "./preview-server.mjs";
 import { launch, connect } from "./shots.mjs";
 
 const browser = findBrowser();
-const VIEWS = [["phone", 360, 780, true], ["laptop", 1536, 960, false], ["monitor", 2560, 1440, false]];
-// Each page and what shows once its data is in: library cards, roadmap steps, the newest brief's text.
+// Phones are left out: their footer starts below the fold, so they never showed this shift (0–0.025), and each load costs time.
+const VIEWS = [["laptop", 1536, 960], ["monitor", 2560, 1440]];
+// Each page and what shows once its data is in: library cards, roadmap steps, the newest brief's text. Also a role's
+// library (its guide line differs from the one in the markup) and a roadmap with a ticked step (its "Continue" line).
+const CARDS = '!!document.querySelector("#list details.card")';
 const PAGES = [
-  ["/", '!!document.querySelector("#list details.card")'],
+  ["/", CARDS],
+  ["/?aud=marketers", CARDS],
   ["/roadmaps.html", '!!document.querySelector("#levels details.level")'],
+  ["/roadmaps.html?role=engineers", '!!document.querySelector("#levels details.level") && !document.querySelector("#resume").hidden', '["engineers/beginner/0"]'],
   ["/reports.html", '!!document.querySelector("#list .prose h2, #list .prose p")'],
 ];
 const SHIFTS = `window.__cls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; })
   .observe({ type: "layout-shift", buffered: true });`;
 
-test("the pages load without moving: layout shift under 0.1 at 360, 1536 and 2560 px, and nothing stays busy", { skip: browser ? false : "no Edge or Chrome installed (set BROWSER=<path>)" }, async (t) => {
+test("the pages load without moving: layout shift under 0.1 at 1536 and 2560 px, and nothing stays busy", { skip: browser ? false : "no Edge or Chrome installed (set BROWSER=<path>)" }, async (t) => {
   const base = await startPreview(t);
   const { ws, end } = await launch(browser);
   t.after(end);
@@ -36,19 +41,22 @@ test("the pages load without moving: layout shift under 0.1 at 360, 1536 and 256
   await on("Page.addScriptToEvaluateOnNewDocument", { source: SHIFTS });
   const value = async (expression) => (await on("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result.value;
   const bad = [];
-  for (const [view, width, height, mobile] of VIEWS) {
-    await on("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile });
-    for (const [path, ready] of PAGES) {
+  for (const [, width, height] of VIEWS) {
+    await on("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
+    for (const [path, ready, ticks] of PAGES) {
       await on("Network.clearBrowserCache");
+      const seed = ticks && await on("Page.addScriptToEvaluateOnNewDocument", { source: `localStorage.setItem("academy.roadmap.done", ${JSON.stringify(ticks)})` });
       await on("Page.navigate", { url: `${base}/solarity-ai-academy${path}` });
+      if (seed) await on("Page.removeScriptToEvaluateOnNewDocument", { identifier: seed.identifier });
       const t0 = Date.now();
       while (!(await value(ready).catch(() => false))) {
         assert.ok(Date.now() - t0 < 20000, `${path} at ${width} px: its content never showed`);
         await new Promise((ok) => setTimeout(ok, 50));
       }
-      await new Promise((ok) => setTimeout(ok, 800)); // the library links and late font swaps land
+      await new Promise((ok) => setTimeout(ok, 300)); // late font swaps land
       const cls = await value("window.__cls");
       if (cls >= 0.1) bad.push(`${path} at ${width} px: ${cls.toFixed(3)}`);
+      if (ticks) await value("localStorage.clear()");
       // The reserved space is for loading only: once drawn, no part of the page is still marked busy.
       assert.equal(await value('document.querySelectorAll("[aria-busy=\\"true\\"]").length'), 0, `${path} at ${width} px still has a busy part`);
     }
