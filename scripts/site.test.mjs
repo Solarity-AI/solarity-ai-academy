@@ -300,6 +300,8 @@ test("ux pass: a search word that names a card's type, level, price or role find
   assert.ok(S.searchHit(course, "INTRO"), "text still matches, any case");
   assert.ok(S.searchHit(course, "  "), "an empty search matches everything");
   assert.match(src("app.js"), /S\.searchHit\(r, state\.q\)/, "the library searches through the shared helper");
+  assert.equal(S.textHits(course, "intro free"), 1, "only words in a resource's text count toward the search order");
+  assert.match(src("app.js"), /S\.textHits\(r, state\.q\)/, "in a search, text matches list before facet-only matches");
 });
 
 test("ux pass: a search that finds nothing offers the closest library words, never a made-up one", () => {
@@ -308,6 +310,8 @@ test("ux pass: a search that finds nothing offers the closest library words, nev
   assert.equal(S.closestWord("agnet", new Map([["agent", 3], ["anent", 1]])), "agent", "a swap is 1 edit; a tie goes to the more common word");
   assert.equal(S.closestWord("ai", new Set(["at"])), null, "words under 4 letters are never corrected");
   assert.equal(S.closestWord("zzqx", new Set(["prompt"])), null);
+  assert.equal(S.closestWord("java", new Set(["javbc"])), null, "never a word past the edit limit (4 letters: 1 edit)");
+  assert.equal(S.closestWord("javascrpt", new Set(["javascript"])), "javascript", "longer words allow 2 edits");
   assert.deepEqual(S.didYouMean("promt", lib), { q: "prompt", hits: 1 });
   assert.deepEqual(S.didYouMean("agnet loops", lib), { q: "agent loops", hits: 1 }, "only the word that finds nothing changes");
   assert.equal(S.didYouMean("zzqx-no-such-thing", lib), null);

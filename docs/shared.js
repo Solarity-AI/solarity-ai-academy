@@ -67,6 +67,11 @@
       const facets = S.facets(r);
       return words.every((w) => hay.includes(w) || facets.has(w));
     },
+    /** How many of the search words a resource's own text contains: text matches rank above facet-only matches. */
+    textHits(r, q) {
+      const hay = [r.title, r.publisher, r.summary, r.why, r.tags.join(" ")].join(" ").toLowerCase();
+      return String(q).toLowerCase().split(/\s+/).filter((w) => w && hay.includes(w)).length;
+    },
     /**
      * The library word closest to a mistyped one (1 edit for words of 4–6 letters, 2 for longer), or null.
      * `vocab` is a Set of words or a Map of word → how often it appears; a tie goes to the more common word.
@@ -96,6 +101,7 @@
           if (rowMin > max) break;
         }
         const dist = rowMin > max ? Infinity : d[w.length][v.length];
+        if (dist > max) continue; // never a word past the limit, even on a tie
         if (dist < bestD || (dist === bestD && n > bestN)) { best = v; bestD = dist; bestN = n; }
       }
       return best;

@@ -69,6 +69,12 @@
     else if (state.sort === "level") out.sort((a, b) => LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level] || a.title.localeCompare(b.title));
     // Newest first; resources added the same day show the highest-scored first, so the order means something.
     else out.sort((a, b) => b.added.localeCompare(a.added) || (b.score ?? 0) - (a.score ?? 0) || a.title.localeCompare(b.title));
+    // In a search, resources whose own text has the words come before those found only by type, level, price or role
+    // ("marketing" lists the 7 that mention it before the other marketer resources). An explicit sort keeps its order.
+    if (state.q && state.sort === "new") {
+      const rank = new Map(out.map((r) => [r, S.textHits(r, state.q)]));
+      out.sort((a, b) => rank.get(b) - rank.get(a));
+    }
     return out;
   }
 
