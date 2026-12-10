@@ -1,5 +1,5 @@
 // Shared helpers for the daily research engine: OpenAI calls, cost tracking with a hard daily budget, URLs, dates.
-import { readFileSync, existsSync, appendFileSync, mkdirSync } from "node:fs";
+import { readFileSync, existsSync, appendFileSync, mkdirSync, writeFileSync, renameSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
@@ -15,6 +15,12 @@ export const CFG = {
 };
 
 const c = { g: (s) => `\x1b[32m${s}\x1b[0m`, r: (s) => `\x1b[31m${s}\x1b[0m`, y: (s) => `\x1b[33m${s}\x1b[0m`, b: (s) => `\x1b[1m${s}\x1b[0m` };
+/** Writes a whole file or nothing: a crash mid-write leaves the old file, never a half-written one. */
+export function writeAtomic(file, text) {
+  const tmp = `${file}.${process.pid}.tmp`;
+  writeFileSync(tmp, text);
+  renameSync(tmp, file);
+}
 export const say = (icon, msg) => console.log(`\n${icon} ${msg}`);
 export const color = c;
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

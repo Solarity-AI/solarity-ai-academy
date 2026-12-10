@@ -5,7 +5,7 @@
 // Flags: --no-ai (collect and report counts only), --skip-deep (no deep-research report), --dry (write nothing).
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { ROOT, CFG, say, color as c, today, normUrl, apiKey, unknownFlags, openai, runBackground, outputText, record, budgetLeft, spent, worstCase, writeLedgerCsv, ledgerRows } from "./lib.mjs";
+import { ROOT, CFG, say, color as c, today, normUrl, apiKey, unknownFlags, writeAtomic, openai, runBackground, outputText, record, budgetLeft, spent, worstCase, writeLedgerCsv, ledgerRows } from "./lib.mjs";
 import { ALL } from "./collectors.mjs";
 import { publish } from "./publish.mjs";
 import { scoreBatch, alive, toEntry } from "./score.mjs";
@@ -156,7 +156,7 @@ say(added.length ? "✅" : "ℹ", `${added.length} new resources (of ${kept.leng
 if (!DRY) {
   if (added.length) { lib.resources.push(...added); }
   lib.updated = DATE;
-  writeFileSync(LIB, JSON.stringify(lib, null, 2) + "\n");
+  writeAtomic(LIB, JSON.stringify(lib, null, 2) + "\n");
   // report
   const repDir = join(ROOT, "docs", "reports");
   mkdirSync(repDir, { recursive: true });
@@ -165,9 +165,9 @@ if (!DRY) {
   const stats = `\n\n---\n\n**Run stats:** ${all.length} candidates from ${Object.keys(counts).length} sources · ${short.length} new · ${added.length} added to the library · model ${CFG.model} · cost $${spent().toFixed(2)} of $${CFG.dailyBudgetUsd} daily budget.\n\n**Added today:**\n\n${added.map((r) => `- [${r.title}](${r.url}) (${r.audience.join(", ")}): ${r.why}`).join("\n") || "- Nothing new passed the 8/10 bar today."}\n`;
   const md = (deep?.markdown || `# AI Daily Brief: ${DATE}\n\nNo deep-research report today (budget or API unavailable).`) + stats;
   if (deep || added.length) {
-    writeFileSync(join(repDir, `${DATE}.md`), md);
+    writeAtomic(join(repDir, `${DATE}.md`), md);
     index.reports = [{ date: DATE, file: `reports/${DATE}.md`, added: added.length, costUsd: Number(spent().toFixed(2)), deep: !!deep }, ...index.reports.filter((r) => r.date !== DATE)];
-    writeFileSync(indexFile, JSON.stringify(index, null, 2) + "\n");
+    writeAtomic(indexFile, JSON.stringify(index, null, 2) + "\n");
   }
   if (ledgerRows().length) writeLedgerCsv(DATE);
   publish();

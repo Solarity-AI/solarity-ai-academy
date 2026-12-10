@@ -1,9 +1,9 @@
 // Regenerates docs/feed.xml (RSS 2.0, newest 50) and the README library section from docs/data/resources.json.
 // `--check` writes nothing and exits 1 when either file is out of date (part of `npm run check`).
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ROOT } from "./lib.mjs";
+import { ROOT, writeAtomic } from "./lib.mjs";
 
 const SITE = "https://solarity-ai.github.io/solarity-ai-academy/";
 const AUD = { engineers: "Software engineers", marketers: "Marketers", video: "AI video creators" };
@@ -55,7 +55,7 @@ ${items}
   // Compared without carriage returns, so a Windows checkout with CRLF line endings is not reported as stale.
   const same = (file, text) => readFileSync(file, "utf8").replace(/\r\n/g, "\n") === text;
   const stale = [[feedFile, feed], [readmeFile, next]].filter(([file, text]) => !same(file, text)).map(([file]) => file);
-  if (write) { writeFileSync(feedFile, feed); writeFileSync(readmeFile, next); }
+  if (write) { writeAtomic(feedFile, feed); writeAtomic(readmeFile, next); }
   return stale;
 }
 

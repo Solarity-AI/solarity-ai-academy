@@ -35,3 +35,16 @@ test("a call never costs more than its worst-case reservation (the daily cap's i
   }
   assert.equal(costOf({}).usd, 0);
 });
+
+test("writeAtomic replaces the whole file and leaves no temp file behind", async () => {
+  const { writeAtomic } = await import("./lib.mjs");
+  const { mkdtempSync, readFileSync, readdirSync, writeFileSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const { tmpdir } = await import("node:os");
+  const dir = mkdtempSync(join(tmpdir(), "academy-atomic-"));
+  const f = join(dir, "lib.json");
+  writeFileSync(f, "old");
+  writeAtomic(f, "new");
+  assert.equal(readFileSync(f, "utf8"), "new");
+  assert.deepEqual(readdirSync(dir), ["lib.json"]);
+});

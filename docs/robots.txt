@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://solarity-ai.github.io/solarity-ai-academy/sitemap.xml

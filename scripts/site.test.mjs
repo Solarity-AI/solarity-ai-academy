@@ -145,3 +145,19 @@ test("blue palette: no warm website colors left, and no pink or magenta anywhere
     }
   }
 });
+
+test("mix pass: HTML escaping lives once, in shared.js", () => {
+  assert.equal(S.esc(`<a href="x">'&'</a>`), "&lt;a href=&quot;x&quot;&gt;&#39;&amp;&#39;&lt;/a&gt;");
+  for (const f of ["app.js", "roadmaps.js", "reports.js"]) assert.doesNotMatch(src(f), /\.replace\(\/\[&<>"'\]\/g/, `${f} must use AcademyShared.esc`);
+});
+
+test("mix pass: every page is in the sitemap with a canonical address, and the 404 page is never indexed", () => {
+  const base = "https://solarity-ai.github.io/solarity-ai-academy/";
+  const map = src("sitemap.xml");
+  for (const [page, path] of [["index.html", ""], ["roadmaps.html", "roadmaps.html"], ["reports.html", "reports.html"]]) {
+    assert.match(map, new RegExp(`<loc>${(base + path).replace(/[.]/g, "\.")}</loc>`), `${page} missing from sitemap.xml`);
+    assert.ok(src(page).includes(`<link rel="canonical" href="${base}${path}">`), `${page} needs its canonical link`);
+  }
+  assert.match(src("robots.txt"), /Sitemap: https:\/\/solarity-ai\.github\.io\/solarity-ai-academy\/sitemap\.xml/);
+  assert.match(src("404.html"), /<meta name="robots" content="noindex">/);
+});
