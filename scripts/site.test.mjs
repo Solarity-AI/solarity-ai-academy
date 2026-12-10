@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { startPreview } from "./preview-server.mjs";
-import { mkdtempSync, writeFileSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -383,4 +383,39 @@ test("perf pass: the sun marks are lossless WebP, and the hero mark a phone hide
   const r = await fetch(`${base}/solarity-ai-academy/assets/brand/solarity-sun-mark-192.webp`);
   assert.equal(r.status, 200);
   assert.equal(r.headers.get("content-type"), "image/webp", "the preview names WebP as GitHub Pages does");
+});
+
+// Growth pass (top10-growth, 2026-12-10): shareable addresses, the link preview's title, structured data and feed links.
+test("growth: a resource's and a brief's own address, built the 1 way the pages and the feed use", () => {
+  assert.equal(S.cardLink("veo-prompt-guide"), "./?open=veo-prompt-guide");
+  assert.equal(S.cardLink('a&b"c'), "./?open=a%26b%22c", "an id can never add a parameter or end the attribute");
+  assert.equal(S.briefLink("2026-12-09"), "reports.html?date=2026-12-09");
+  for (const bad of ["2026-12-9", "x", "", null, '2026-12-09"><script>']) assert.equal(S.briefLink(bad), "reports.html", String(bad));
+  assert.match(src("app.js"), /class="permalink" href="\$\{esc\(S\.cardLink\(r\.id\)\)\}"/, "each card's own link comes from cardLink");
+  assert.match(src("reports.js"), /class="permalink" href="\$\{esc\(S\.briefLink\(d\.dataset\.date\)\)\}"/, "each brief's own link comes from briefLink");
+  assert.match(readFileSync(join(ROOT, "research", "publish.mjs"), "utf8"), /reports\.html\?date=\$\{r\.date\}/, "the briefs feed links the same address");
+  // A brief's address opens that brief, drawing enough pages of 10 to include it; an unknown date opens the newest.
+  const briefs = Array.from({ length: 12 }, (_, i) => ({ date: new Date(Date.UTC(2026, 11, 12 - i)).toISOString().slice(0, 10) }));
+  assert.deepEqual(S.briefPage(briefs, null, 10), { at: 0, shown: 10 });
+  assert.deepEqual(S.briefPage(briefs, "2026-12-11", 10), { at: 1, shown: 10 }, "the 2nd brief");
+  assert.deepEqual(S.briefPage(briefs, "2026-12-02", 10), { at: 10, shown: 12 }, "the 11th brief is on the 2nd page");
+  assert.deepEqual(S.briefPage(briefs, "1999-01-01", 10), { at: 0, shown: 10 }, "a date with no brief");
+  assert.deepEqual(S.briefPage([], "2026-12-11", 10), { at: 0, shown: 0 }, "no briefs yet");
+  assert.match(src("reports.js"), /S\.briefPage\(reports, WANTED, PAGE\)/, "the briefs page opens the address's brief through briefPage");
+});
+
+test("growth: link previews carry the headline, every indexed page has valid structured data, and every feed link exists", () => {
+  // The library's preview title is its page title (the approved headline), not the bare product name.
+  assert.match(src("index.html"), /<meta property="og:title" content="Solarity AI Academy · The most practical AI resources, curated">/);
+  const base = "https://solarity-ai.github.io/solarity-ai-academy/";
+  for (const [page, path] of [["index.html", ""], ["roadmaps.html", "roadmaps.html"], ["reports.html", "reports.html"]]) {
+    const blocks = [...src(page).matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+    assert.ok(blocks.length, `${page} has structured data`);
+    const urls = JSON.stringify(blocks);
+    assert.ok(urls.includes(`"${base}${path}"`), `${page}: its structured data names its own canonical address`);
+    for (const b of blocks) assert.equal(b["@context"], "https://schema.org", page);
+    // Every RSS link on the page (autodiscovery and visible) points at a feed file that exists.
+    for (const m of src(page).matchAll(/href="([a-z]+\.xml)"/g)) assert.ok(existsSync(join(ROOT, "docs", m[1])), `${page}: ${m[1]} exists`);
+    assert.match(src(page), /<link rel="alternate" type="application\/rss\+xml"/, `${page} lets a feed reader find the feed`);
+  }
 });

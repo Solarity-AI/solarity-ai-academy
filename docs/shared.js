@@ -22,6 +22,22 @@
         return String(u);
       }
     },
+    /** A resource card's own address in the library (relative to the site): opening it opens that card. Escape it for HTML too. */
+    cardLink(id) {
+      return `./?open=${encodeURIComponent(id)}`;
+    },
+    /** A daily brief's own address (relative to the site): opening it opens that brief. Only a YYYY-MM-DD date makes one. */
+    briefLink(date) {
+      return /^\d{4}-\d{2}-\d{2}$/.test(String(date)) ? `reports.html?date=${date}` : "reports.html";
+    },
+    /**
+     * Which brief a briefs-page address opens and how many briefs to draw: the brief dated `date` (its index `at`, the
+     * newest when no brief has that date) and enough pages of `page` briefs to include it.
+     */
+    briefPage(reports, date, page) {
+      const at = Math.max(0, reports.findIndex((r) => r.date === date));
+      return { at, shown: Math.min(Math.ceil((at + 1) / page) * page, reports.length) };
+    },
     /** Adds an "In the library" link after every brief link whose address is a library resource. */
     linkLibrary(root, resources) {
       const byUrl = new Map(resources.map((r) => [globalThis.AcademyShared.sameUrl(r.url), r]));

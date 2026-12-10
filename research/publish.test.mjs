@@ -4,13 +4,13 @@ import assert from "node:assert/strict";
 import { statSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
-import { publish } from "./publish.mjs";
+import { publish, briefSummary } from "./publish.mjs";
 import { ROOT } from "./lib.mjs";
 
-const files = [join(ROOT, "docs", "feed.xml"), join(ROOT, "README.md")];
+const files = [join(ROOT, "docs", "feed.xml"), join(ROOT, "README.md"), join(ROOT, "docs", "briefs.xml")];
 const mtimes = () => files.map((f) => statSync(f).mtimeMs);
 
-test("feed.xml and the README library block are up to date with resources.json", () => {
+test("feed.xml, briefs.xml and the README library block are up to date with resources.json and reports.json", () => {
   const before = mtimes();
   assert.deepEqual(publish({ write: false }), []);
   assert.deepEqual(mtimes(), before);
@@ -38,11 +38,12 @@ test("on a made-up library: the feed keeps the newest 50, escapes XML, and the R
   const day = (i) => `2026-${String(1 + Math.floor(i / 28)).padStart(2, "0")}-${String(1 + (i % 28)).padStart(2, "0")}`;
   const resources = Array.from({ length: 55 }, (_, i) => ({ id: `r${i}`, title: `Resource ${String(i).padStart(2, "0")}`, url: `https://example.com/${i}`, audience: [roles[i % 3]], why: `Why ${i}.`, summary: `What ${i}.`, added: day(i) }));
   resources.push({ id: "tricky", title: `Tools & <Tricks> "for" everyone's | table`, url: "https://example.com/a_(b)", audience: ["everyone"], why: "R&D <fast>", summary: "x", added: "2026-12-31" });
-  const f = { libFile: join(dir, "resources.json"), feedFile: join(dir, "feed.xml"), readmeFile: join(dir, "README.md") };
+  // No briefs here (the reports index is missing): the briefs feed is written empty, never to the real docs/briefs.xml.
+  const f = { libFile: join(dir, "resources.json"), feedFile: join(dir, "feed.xml"), readmeFile: join(dir, "README.md"), reportsFile: join(dir, "data", "reports.json"), briefsFile: join(dir, "briefs.xml") };
   writeFileSync(f.libFile, JSON.stringify({ updated: "2026-12-31", resources }));
   writeFileSync(f.feedFile, "");
   writeFileSync(f.readmeFile, "# Academy\r\n\r\nIntro.\r\n\r\n## Suggest a resource\r\n\r\nOpen an issue.\r\n");
-  assert.deepEqual(publish({ ...f, write: false }).length, 2, "both files start out of date");
+  assert.deepEqual(publish({ ...f, write: false }).length, 3, "the 2 feeds and the README start out of date");
   publish(f);
   assert.deepEqual(publish({ ...f, write: false }), [], "a second run finds nothing to change");
   const feed = readFileSync(f.feedFile, "utf8");
@@ -59,4 +60,42 @@ test("on a made-up library: the feed keeps the newest 50, escapes XML, and the R
     assert.equal(s.match(/^\| \[/gm).length, 10, s.split("\n")[0]);
     assert.ok(s.includes(String.raw`| [Tools & \<Tricks\> "for" everyone's \| table](https://example.com/a_%28b%29) | R&D \<fast\> | 2026-12-31 |`), "an everyone resource is in every role's list, escaped");
   }
+});
+
+// Growth pass (top10-growth, 2026-12-10): "Subscribe with RSS" on the briefs page gave a feed of library resources only.
+test("the briefs feed has 1 item per brief, newest first, each linking to that brief's own address", async () => {
+  const { mkdtempSync, writeFileSync, mkdirSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const dir = mkdtempSync(join(tmpdir(), "academy-briefs-"));
+  mkdirSync(join(dir, "data"));
+  mkdirSync(join(dir, "reports"));
+  // 32 briefs, 2026-12-02 back to 2026-11-01, newest first as reports.json keeps them.
+  const days = Array.from({ length: 32 }, (_, i) => new Date(Date.UTC(2026, 11, 2 - i)).toISOString().slice(0, 10));
+  const reports = days.map((date, i) => ({ date, file: `reports/${date}.md`, added: i === 0 ? 1 : 3, costUsd: 0.5, deep: true }));
+  writeFileSync(join(dir, "data", "reports.json"), JSON.stringify({ reports }));
+  // Written with Windows line endings, as a checkout on Windows may have them.
+  writeFileSync(join(dir, "reports", "2026-12-02.md"), ["# AI Daily Brief: 2026-12-02", "", "## Top 3 today", "", "- **Tools & <Tricks> ship.** More text.",
+    "- **A [linked](https://example.com) `code` pick.** Text.", "", "## Marketers", "", "- **Not a top pick.** Text.", ""].join("\r\n"));
+  writeFileSync(join(dir, "resources.json"), JSON.stringify({ updated: "2026-12-02", resources: [{ id: "a", title: "A", url: "https://example.com/a", audience: ["engineers"], why: "W.", summary: "S.", added: "2026-12-02" }] }));
+  writeFileSync(join(dir, "README.md"), "# Academy\n\n## Suggest a resource\n");
+  const f = { libFile: join(dir, "resources.json"), feedFile: join(dir, "feed.xml"), readmeFile: join(dir, "README.md"), reportsFile: join(dir, "data", "reports.json"), briefsFile: join(dir, "briefs.xml") };
+  publish(f);
+  assert.deepEqual(publish({ ...f, write: false }), [], "a second run finds nothing to change");
+  const feed = readFileSync(f.briefsFile, "utf8");
+  assert.equal(feed.match(/<item>/g).length, 30, "the newest 30 briefs");
+  assert.match(feed, /<atom:link href="https:\/\/solarity-ai\.github\.io\/solarity-ai-academy\/briefs\.xml" rel="self"/);
+  assert.match(feed, /<item>\s+<title>AI Daily Brief: Wednesday, December 2, 2026<\/title>\s+<link>https:\/\/solarity-ai\.github\.io\/solarity-ai-academy\/reports\.html\?date=2026-12-02<\/link>/, "the newest brief comes first and links to its own address");
+  assert.match(feed, /<description>Tools &amp; &lt;Tricks&gt; ship\. A linked code pick\. 1 resource added to the library\.<\/description>/, "the Top 3 leads as escaped plain text, then the count");
+  assert.doesNotMatch(feed, /Not a top pick/);
+  assert.match(feed, /<description>3 resources added to the library\.<\/description>/, "a brief whose file is missing still gets an item");
+  assert.match(feed, /<lastBuildDate>Wed, 02 Dec 2026 12:00:00 GMT<\/lastBuildDate>/);
+  assert.doesNotMatch(feed, /date=2026-11-0[12]</, "the 2 oldest are left out");
+  // The real briefs feed: every brief in the index is an item, and the briefs page subscribes to it.
+  const real = readFileSync(join(ROOT, "docs", "briefs.xml"), "utf8");
+  const index = JSON.parse(readFileSync(join(ROOT, "docs", "data", "reports.json"), "utf8")).reports;
+  assert.equal((real.match(/<item>/g) || []).length, Math.min(30, index.length));
+  const page = readFileSync(join(ROOT, "docs", "reports.html"), "utf8");
+  assert.match(page, /<a href="briefs\.xml">Subscribe with RSS<\/a>/, "the briefs page's Subscribe link is the briefs feed");
+  assert.match(page, /<link rel="alternate" type="application\/rss\+xml" title="[^"]+" href="briefs\.xml">/);
+  assert.equal(briefSummary("", 0), "0 resources added to the library.");
 });

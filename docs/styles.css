@@ -281,8 +281,10 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
 .detail th { text-align: left; width: 140px; color: var(--muted); font-weight: 600; vertical-align: top; padding: 8px 8px 8px 0; }
 .detail td { padding: 8px 0; vertical-align: top; }
 .detail tr + tr th, .detail tr + tr td { border-top: 1px solid var(--line); }
+/* Open resource, then the card's own link beside it (below it when the row is too narrow) */
+.detail-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin: var(--space-1) 0 0; }
 .open-btn {
-  display: inline-block; margin-top: var(--space-1);
+  display: inline-block;
   padding: 10px 16px; border-radius: 10px;
   background: var(--accent); color: var(--accent-ink); font-weight: 700; text-decoration: none;
 }
@@ -302,7 +304,9 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
 @media (min-width: 1200px) {
   .cards .card[open] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: start; }
   .cards .card[open] > summary .chips { margin-top: 0; }
-  .cards .card[open] > .detail { border-top: 0; border-left: 1px solid var(--line); padding: var(--space-2) var(--space-3); align-self: stretch; }
+  /* Both halves fill the card's height, and the details get the card's own 24 px padding */
+  .cards .card[open] > summary { align-self: stretch; }
+  .cards .card[open] > .detail { border-top: 0; border-left: 1px solid var(--line); padding: var(--space-3); align-self: stretch; }
   .cards .card[open] .detail table { font-size: 15px; margin-top: 0; }
 }
 
@@ -487,8 +491,14 @@ main:has(.skel, [aria-busy="true"]) { min-height: 100vh; }
   text-decoration: underline dotted; text-underline-offset: 3px; }
 .in-lib::after { content: " →"; }
 .in-lib:hover { text-decoration-style: solid; }
-.to-top { margin-top: var(--space-3); }
-@media (max-width: 420px) { .to-top a { min-height: 44px; display: inline-flex; align-items: center; } }
+/* "Link to this resource" and "Link to this brief": the address to copy and share, quieter than the actions beside it */
+.permalink { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 700; color: var(--link);
+  text-decoration: underline dotted; text-underline-offset: 3px; }
+.permalink:hover { text-decoration-style: solid; }
+/* A brief's end: "Back to top" and "Link to this brief" read alike, 24 px apart (16 px between lines when they wrap), 44 px tall */
+.to-top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-top: var(--space-3); }
+.to-top a { min-height: 44px; display: inline-flex; align-items: center; }
+.to-top .permalink { font-size: inherit; font-weight: inherit; text-decoration: underline; text-underline-offset: auto; }
 
 /* "In this brief": a contents column beside the brief from 1200 px, a row of section chips above it below that */
 .toc { display: none; }
@@ -561,5 +571,8 @@ main:has(.skel, [aria-busy="true"]) { min-height: 100vh; }
   outline: 2px solid var(--focus); outline-offset: 2px;
 }
 a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+/* The card a link opened (?open=<id>) is ringed whole, its summary and details together, until focus leaves it */
+.card.linked { outline: 2px solid var(--focus); outline-offset: 2px; }
+.card.linked > summary:focus-visible { outline: none; }
 .done-box input:focus-visible, .next-level:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 .next-level:active, .quick-open:active, .state-btn:active { transform: translateY(1px); }

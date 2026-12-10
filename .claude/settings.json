@@ -45,6 +45,7 @@
       "Read(~/.config/deep-research/**)",
       "Read(./research/backfill-*.json)",
       "Edit(./docs/feed.xml)",
+      "Edit(./docs/briefs.xml)",
       "Edit(./research/ledger.csv)",
       "Edit(./research/backfill-*.json)",
       "Edit(./docs/reports/**)",

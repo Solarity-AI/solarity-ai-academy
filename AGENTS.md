@@ -1,7 +1,7 @@
 # Solarity AI Academy: guide for AI coding agents
 
 A free library of practical AI resources for software engineers, marketers and AI video creators.
-2 parts: a static site in `docs/` (GitHub Pages from `main` `/docs`, no build step) and a daily research engine in `research/` (Node 22+, no dependencies) that adds resources, writes the daily brief, the RSS feed and the README library list.
+2 parts: a static site in `docs/` (GitHub Pages from `main` `/docs`, no build step) and a daily research engine in `research/` (Node 22+, no dependencies) that adds resources, writes the daily brief, the 2 RSS feeds (new resources, daily briefs) and the README library list.
 
 ## Commands
 
@@ -24,16 +24,16 @@ Run from the repo root. Every command here was run as written.
 
 | Path | What |
 | --- | --- |
-| `docs/index.html`, `docs/app.js` | Library page: role tabs, search, filters, cards |
+| `docs/index.html`, `docs/app.js` | Library page: role tabs, search, filters, cards; `?open=<id>` opens 1 card (its "Link to this resource") |
 | `docs/roadmaps.html`, `docs/roadmaps.js` | 9 roadmaps (3 roles × 3 levels), progress saved in localStorage |
-| `docs/reports.html`, `docs/reports.js` | Daily briefs, rendered from Markdown |
+| `docs/reports.html`, `docs/reports.js` | Daily briefs, rendered from Markdown; `?date=YYYY-MM-DD` opens 1 brief (its "Link to this brief", the briefs feed) |
 | `docs/shared.js` | Helpers the 3 pages share: safe storage, address checks, data and text fetch (`getJson`, `getText`), the library search (`searchHit`, `didYouMean`), the Try again panel, the loading card. Loaded before each page's script. |
 | `docs/styles.css` | The only stylesheet; tokens at the top, then 1 section per part of the page (header, library, cards, roadmaps, briefs, footer, focus rings). Change a rule in its section; never append an override pass at the end (a test fails on a rule stated twice for the same screen size). Follow `DESIGN.md`. |
 | `docs/data/resources.json` | The library. Hand edits are fine; the schema is in `scripts/validate.mjs`, its allowed values in `ALLOWED` (`research/score.mjs`). |
 | `docs/data/roadmaps.json` | Roadmap steps; each step's `resources` must be library ids |
 | `research/run.mjs` | Daily pipeline: collectors → dedupe → scoring → link check → publish |
 | `research/lib.mjs` | OpenAI calls, the hard budget, URL dedupe (`normUrl`) |
-| `research/score.mjs`, `research/collectors.mjs`, `research/publish.mjs` | Scoring and entry building, sources, feed and README writer |
+| `research/score.mjs`, `research/collectors.mjs`, `research/publish.mjs` | Scoring and entry building, sources, feeds (`feed.xml`, `briefs.xml`) and README writer |
 | `research/*.test.mjs`, `scripts/*.test.mjs` | Tests (`node:test`, no dependencies); `TC-<n>` names the GitHub Test Case a test covers. `scripts/pages.test.mjs` runs the pages in a headless browser. |
 | `research/fetch-stub.mjs`, `scripts/preview-server.mjs`, `scripts/browser.mjs` | Test helpers: canned `fetch` answers (an unmatched address throws, so no test reaches OpenAI or the web), the preview on a free port, the installed browser |
 | `.github/workflows/check.yml` | CI on PRs that touch `docs/data/`, `research/` or `scripts/` |
@@ -45,7 +45,7 @@ Run from the repo root. Every command here was run as written.
 
 These are written by scripts; a hand edit is overwritten or corrupts the record.
 
-- `docs/feed.xml` and the README block between `<!-- LIBRARY:START -->` and `<!-- LIBRARY:END -->`: run `node research/publish.mjs` after changing the library (`npm run check` fails until you do; `--check` alone writes nothing).
+- `docs/feed.xml`, `docs/briefs.xml` and the README block between `<!-- LIBRARY:START -->` and `<!-- LIBRARY:END -->`: run `node research/publish.mjs` after changing the library or the briefs (`npm run check` fails until you do; `--check` alone writes nothing).
 - `research/ledger.csv`: the append-only OpenAI cost ledger.
 - `docs/reports/*.md` and `docs/data/reports.json`: the daily briefs.
 - `research/backfill-*.json`: backfill output; apply it with `node research/backfill.mjs --apply <file>`.

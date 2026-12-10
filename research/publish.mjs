@@ -1,7 +1,8 @@
-// Regenerates docs/feed.xml (RSS 2.0, newest 50) and the README library section from docs/data/resources.json.
-// `--check` writes nothing and exits 1 when either file is out of date (part of `npm run check`).
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+// Regenerates docs/feed.xml (RSS 2.0, newest 50 resources) and the README library section from docs/data/resources.json,
+// and docs/briefs.xml (RSS 2.0, newest 30 daily briefs) from docs/data/reports.json and the briefs in docs/reports/.
+// `--check` writes nothing and exits 1 when any of the 3 is out of date (part of `npm run check`).
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ROOT, writeAtomic } from "./lib.mjs";
 
@@ -13,8 +14,54 @@ export const md = (s) => String(s).replace(/[\\`*_[\]<>|]/g, "\\$&").replace(/\s
 // A link target that can't end the Markdown link early: brackets, angle brackets and spaces percent-encoded.
 export const mdUrl = (u) => String(u).replace(/[()<>\s]/g, (ch) => `%${ch.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0")}`);
 
-/** Rewrites (or with write: false only compares) the feed and the README block. The file paths are for tests. */
-export function publish({ write = true, libFile = join(ROOT, "docs", "data", "resources.json"), feedFile = join(ROOT, "docs", "feed.xml"), readmeFile = join(ROOT, "README.md") } = {}) {
+/** A brief's date as its page shows it: "Wednesday, December 9, 2026". */
+const longDate = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+// Markdown to 1 line of plain text: link text kept, code marks, emphasis and extra spaces dropped.
+const plain = (s) => String(s).replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[`*_]/g, "").replace(/\s+/g, " ").trim();
+/** A brief's feed summary: the bold lead of each pick in its first section ("Top 3 today"), then how many resources it added. */
+export function briefSummary(markdown, added) {
+  const first = String(markdown ?? "").replace(/\r\n/g, "\n").split(/^## /m)[1] ?? "";
+  const leads = [...first.matchAll(/^- \*\*(.+?)\*\*/gm)].map((m) => plain(m[1])).filter(Boolean);
+  return [...leads, `${added} resource${added === 1 ? "" : "s"} added to the library.`].join(" ");
+}
+
+/** The briefs feed: 1 item per daily brief, newest first, each linking to that brief's own address on the site. */
+function briefsFeed(reports, docsDir, updated) {
+  const items = reports.slice(0, 30).map((r) => {
+    const file = join(docsDir, ...String(r.file).split("/"));
+    const text = existsSync(file) ? readFileSync(file, "utf8") : "";
+    const link = `${SITE}reports.html?date=${r.date}`;
+    return `    <item>
+      <title>${x(`AI Daily Brief: ${longDate(r.date)}`)}</title>
+      <link>${x(link)}</link>
+      <guid isPermaLink="true">${x(link)}</guid>
+      <pubDate>${new Date(`${r.date}T12:00:00Z`).toUTCString()}</pubDate>
+      <description>${x(briefSummary(text, r.added))}</description>
+    </item>
+`;
+  }).join("");
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Solarity AI Academy · AI Daily Brief</title>
+    <link>${SITE}reports.html</link>
+    <atom:link href="${SITE}briefs.xml" rel="self" type="application/rss+xml"/>
+    <description>A daily AI research brief for software engineers, marketers and AI video creators: what changed, what to use, and what to try today.</description>
+    <image>
+      <url>${SITE}assets/brand/solarity-sun-mark-on-navy-192.png</url>
+      <title>Solarity AI Academy · AI Daily Brief</title>
+      <link>${SITE}reports.html</link>
+    </image>
+    <language>en</language>
+    <lastBuildDate>${new Date(`${reports[0]?.date ?? updated}T12:00:00Z`).toUTCString()}</lastBuildDate>
+${items}  </channel>
+</rss>
+`;
+}
+
+/** Rewrites (or with write: false only compares) the 2 feeds and the README block. The file paths are for tests. */
+export function publish({ write = true, libFile = join(ROOT, "docs", "data", "resources.json"), feedFile = join(ROOT, "docs", "feed.xml"), readmeFile = join(ROOT, "README.md"),
+  reportsFile = join(ROOT, "docs", "data", "reports.json"), briefsFile = join(ROOT, "docs", "briefs.xml") } = {}) {
   const lib = JSON.parse(readFileSync(libFile, "utf8"));
   const newest = [...lib.resources].sort((a, b) => b.added.localeCompare(a.added) || a.title.localeCompare(b.title));
 
@@ -56,9 +103,11 @@ ${items}
     ? readme.replace(/<!-- LIBRARY:START -->[\s\S]*<!-- LIBRARY:END -->/, block)
     : readme.replace("## Suggest a resource", `${block}\n\n## Suggest a resource`);
   // Compared without carriage returns, so a Windows checkout with CRLF line endings is not reported as stale.
-  const same = (file, text) => readFileSync(file, "utf8").replace(/\r\n/g, "\n") === text;
-  const stale = [[feedFile, feed], [readmeFile, next]].filter(([file, text]) => !same(file, text)).map(([file]) => file);
-  if (write) { writeAtomic(feedFile, feed); writeAtomic(readmeFile, next); }
+  const same = (file, text) => existsSync(file) && readFileSync(file, "utf8").replace(/\r\n/g, "\n") === text;
+  const reports = existsSync(reportsFile) ? JSON.parse(readFileSync(reportsFile, "utf8")).reports ?? [] : [];
+  const briefs = briefsFeed(reports, dirname(dirname(reportsFile)), lib.updated);
+  const stale = [[feedFile, feed], [readmeFile, next], [briefsFile, briefs]].filter(([file, text]) => !same(file, text)).map(([file]) => file);
+  if (write) { writeAtomic(feedFile, feed); writeAtomic(readmeFile, next); writeAtomic(briefsFile, briefs); }
   return stale;
 }
 
@@ -67,17 +116,18 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   if (args.includes("--help") || args.includes("-h")) {
     console.log([
       "Usage: node research/publish.mjs [--check]",
-      "  (no flag)  rewrite docs/feed.xml and the README library section from docs/data/resources.json",
-      "  --check    write nothing; exit 1 if either file is out of date",
+      "  (no flag)  rewrite docs/feed.xml and the README library section from docs/data/resources.json,",
+      "             and docs/briefs.xml from docs/data/reports.json and the briefs in docs/reports/",
+      "  --check    write nothing; exit 1 if any of the 3 is out of date",
     ].join("\n"));
   } else if (args.includes("--check")) {
     const stale = publish({ write: false }).map((file) => file.slice(ROOT.length + 1).replace(/\\/g, "/"));
     if (stale.length) {
       console.error(`❌ out of date: ${stale.join(", ")}. Run: node research/publish.mjs`);
       process.exitCode = 1;
-    } else console.log("✅ feed.xml and README library section are up to date");
+    } else console.log("✅ feed.xml, briefs.xml and README library section are up to date");
   } else {
     publish();
-    console.log("✅ feed.xml and README library section updated");
+    console.log("✅ feed.xml, briefs.xml and README library section updated");
   }
 }

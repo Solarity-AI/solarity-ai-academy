@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Solarity AI Academy · AI Daily Brief</title>
+    <link>https://solarity-ai.github.io/solarity-ai-academy/reports.html</link>
+    <atom:link href="https://solarity-ai.github.io/solarity-ai-academy/briefs.xml" rel="self" type="application/rss+xml"/>
+    <description>A daily AI research brief for software engineers, marketers and AI video creators: what changed, what to use, and what to try today.</description>
+    <image>
+      <url>https://solarity-ai.github.io/solarity-ai-academy/assets/brand/solarity-sun-mark-on-navy-192.png</url>
+      <title>Solarity AI Academy · AI Daily Brief</title>
+      <link>https://solarity-ai.github.io/solarity-ai-academy/reports.html</link>
+    </image>
+    <language>en</language>
+    <lastBuildDate>Wed, 09 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>AI Daily Brief: Wednesday, December 9, 2026</title>
+      <link>https://solarity-ai.github.io/solarity-ai-academy/reports.html?date=2026-12-09</link>
+      <guid isPermaLink="true">https://solarity-ai.github.io/solarity-ai-academy/reports.html?date=2026-12-09</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Google Search Console now reports AI visibility through its API. Codex CLI can run cloud tasks from scripts. Nano Banana 3 makes a flat image editable in pieces. 10 resources added to the library.</description>
+    </item>
+  </channel>
+</rss>
