@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>Solarity AI Academy</title>
     <link>https://solarity-ai.github.io/solarity-ai-academy/</link>
+    <atom:link href="https://solarity-ai.github.io/solarity-ai-academy/feed.xml" rel="self" type="application/rss+xml"/>
     <description>The most practical AI resources for software engineers, marketers and AI video creators.</description>
     <image>
       <url>https://solarity-ai.github.io/solarity-ai-academy/assets/brand/solarity-sun-mark-on-navy-192.png</url>
@@ -16,7 +17,8 @@
       <link>https://github.com/ACE-Music/ACE-Step-1.5</link>
       <guid isPermaLink="false">ace-step-1-5</guid>
       <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>video, engineers</category>
+      <category>video</category>
+      <category>engineers</category>
       <description>Replace a passage that misses a scene change without discarding the parts of the cue that already fit. — Local music generation and selective regeneration for revising sections of a cue.</description>
     </item>
     <item>
@@ -24,7 +26,8 @@
       <link>https://developers.google.com/analytics/bigquery/advanced-queries</link>
       <guid isPermaLink="false">advanced-queries-for-the-ga4-bigquery-export</guid>
       <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers, marketers</category>
+      <category>engineers</category>
+      <category>marketers</category>
       <description>Adapt the product-pair query to identify cross-sell candidates from observed purchases rather than generated suggestions. — Worked SQL examples for analyzing event and ecommerce data in GA4 BigQuery exports.</description>
     </item>
     <item>
@@ -40,7 +43,8 @@
       <link>https://www.contentful.com/developers/docs/references/content-management-api/ai-actions/</link>
       <guid isPermaLink="false">ai-actions-in-the-content-management-api</guid>
       <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers, marketers</category>
+      <category>engineers</category>
+      <category>marketers</category>
       <description>Invoke a consistent localization instruction on CMS entries instead of having editors paste each description into chat. — API reference for reusable AI operations on Contentful content.</description>
     </item>
     <item>
@@ -120,7 +124,8 @@
       <link>https://www.w3.org/WAI/tutorials/images/decision-tree/</link>
       <guid isPermaLink="false">an-alt-decision-tree</guid>
       <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers, engineers</category>
+      <category>marketers</category>
+      <category>engineers</category>
       <description>Catch a common AI alt-text mistake: describing a linked image’s appearance when the reader needs its destination. — A decision tree for choosing text alternatives based on an image’s purpose in context.</description>
     </item>
     <item>
@@ -136,7 +141,8 @@
       <link>https://github.com/anthropics/courses</link>
       <guid isPermaLink="false">anthropic-courses</guid>
       <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers, everyone</category>
+      <category>engineers</category>
+      <category>everyone</category>
       <description>Hands-on exercises you can run in an afternoon, from first API call to tool use. — Free notebook courses on the API, prompt engineering, real-world prompting, prompt evaluations and tool use.</description>
     </item>
     <item>
@@ -184,7 +190,8 @@
       <link>https://github.com/contentauth/c2patool</link>
       <guid isPermaLink="false">c2pa-command-line-tool</guid>
       <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers, video</category>
+      <category>engineers</category>
+      <category>video</category>
       <description>Read the manifest from the delivered file to check whether the signed provenance record survived handoff. — A command-line utility for adding signed provenance manifests to supported media and inspecting Content Credentials.</description>
     </item>
     <item>
@@ -192,7 +199,8 @@
       <link>https://github.com/contentauth/c2pa-rs</link>
       <guid isPermaLink="false">c2pa-rust-sdk</guid>
       <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers, video</category>
+      <category>engineers</category>
+      <category>video</category>
       <description>Verify signed provenance at delivery while distinguishing integrity of the record from truth of the depicted claim. — A Rust SDK for creating, reading and validating C2PA provenance manifests in media assets.</description>
     </item>
     <item>
@@ -200,7 +208,8 @@
       <link>https://www.canva.com/magic/</link>
       <guid isPermaLink="false">canva-magic-studio</guid>
       <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers, video</category>
+      <category>marketers</category>
+      <category>video</category>
       <description>Turns one campaign asset into many sizes and languages in minutes. — AI features inside Canva for generating, resizing, editing and translating designs and short videos.</description>
     </item>
     <item>
@@ -232,7 +241,8 @@
       <link>https://docs.comfy.org/</link>
       <guid isPermaLink="false">comfyui-docs</guid>
       <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>video, engineers</category>
+      <category>video</category>
+      <category>engineers</category>
       <description>Full control and repeatable pipelines with open models, no per-clip fees. — Docs for ComfyUI, the node-based app for running open image and video models locally or in the cloud.</description>
     </item>
     <item>
@@ -240,7 +250,8 @@
       <link>https://comfy.org/hub/workflows/</link>
       <guid isPermaLink="false">comfyui-workflow-hub</guid>
       <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>video, engineers</category>
+      <category>video</category>
+      <category>engineers</category>
       <description>Start from a working graph and identify its model dependencies before changing nodes for your footage. — A collection of inspectable workflow graphs for tasks including animation, motion transfer and outpainting.</description>
     </item>
     <item>
@@ -248,7 +259,8 @@
       <link>https://github.com/Lightricks/ComfyUI-LTXVideo</link>
       <guid isPermaLink="false">comfyui-ltxvideo-nodes-and-example-workflows</guid>
       <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>video, engineers</category>
+      <category>video</category>
+      <category>engineers</category>
       <description>Supply pose, depth, edges or tracks to specify blocking that is hard to describe in words. — ComfyUI integration for LTX video generation with example workflows and visual control inputs.</description>
     </item>
     <item>
@@ -256,7 +268,8 @@
       <link>https://iabtechlab.com/standards/content-taxonomy/</link>
       <guid isPermaLink="false">content-taxonomy</guid>
       <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers, engineers</category>
+      <category>marketers</category>
+      <category>engineers</category>
       <description>Map a content classifier’s output to shared category IDs so buyers and publishers can interpret placement rules consistently. — A standardized category vocabulary for describing content in the advertising ecosystem.</description>
     </item>
     <item>
@@ -264,7 +277,8 @@
       <link>https://support.google.com/google-ads/answer/10436762</link>
       <guid isPermaLink="false">create-a-video-experiment</guid>
       <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers, video</category>
+      <category>marketers</category>
+      <category>video</category>
       <description>Test an AI-generated cut against the control without also changing the audience or bidding settings. — Setup guidance for comparing video campaign variants in Google Ads.</description>
     </item>
     <item>
@@ -272,7 +286,8 @@
       <link>https://support.google.com/flow/answer/16353334?hl=en</link>
       <guid isPermaLink="false">create-videos-from-text-ingredients-and-frames</guid>
       <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>video, marketers</category>
+      <category>video</category>
+      <category>marketers</category>
       <description>Use a reference when appearance matters and frame inputs when the shot needs a particular starting or ending composition. — Flow instructions for generating clips using text, reference assets or frames.</description>
     </item>
     <item>
@@ -304,7 +319,8 @@
       <link>https://www.deeplearning.ai/courses</link>
       <guid isPermaLink="false">deeplearning-ai-short-courses</guid>
       <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers, everyone</category>
+      <category>engineers</category>
+      <category>everyone</category>
       <description>Short, focused lessons you can finish in a lunch break. — One-hour courses, often made with the AI labs, on agents, RAG, evals, MCP and prompting.</description>
     </item>
     <item>
@@ -328,7 +344,8 @@
       <link>https://support.google.com/youtube/answer/14328491?hl=en</link>
       <guid isPermaLink="false">disclosing-altered-or-synthetic-content-on-youtube</guid>
       <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>video, marketers</category>
+      <category>video</category>
+      <category>marketers</category>
       <description>Check the platform&apos;s examples before deciding whether a particular upload needs disclosure. — YouTube&apos;s upload guidance and examples for disclosing altered or synthetic content.</description>
     </item>
     <item>
@@ -352,7 +369,9 @@
       <link>https://simonwillison.net/2026/Dec/8/earshot/</link>
       <guid isPermaLink="false">earshot-on-device-speech-to-text</guid>
       <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>video, marketers, engineers</category>
+      <category>video</category>
+      <category>marketers</category>
+      <category>engineers</category>
       <description>Transcribe interview or voice-over audio without uploading the recording to a cloud service. — An introduction linking to Earshot, a speech-to-text tool that keeps transcription on the device.</description>
     </item>
     <item>
@@ -360,7 +379,8 @@
       <link>https://help.descript.com/getting-started/edit-like-a-doc</link>
       <guid isPermaLink="false">edit-like-a-doc</guid>
       <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>video, marketers</category>
+      <category>video</category>
+      <category>marketers</category>
       <description>Restructure a spoken answer sentence by sentence without locating each cut on a waveform. — Introduces transcript-based editing, where deleting or moving words also edits the corresponding media.</description>
     </item>
     <item>
@@ -384,7 +404,9 @@
       <link>https://elevenlabs.io/docs/overview/intro</link>
       <guid isPermaLink="false">elevenlabs-docs</guid>
       <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>video, engineers, marketers</category>
+      <category>video</category>
+      <category>engineers</category>
+      <category>marketers</category>
       <description>The voice layer for videos, ads and voice agents, usable from UI or API. — Docs for AI voiceover, voice cloning, dubbing, sound effects and conversational voice agents.</description>
     </item>
     <item>
@@ -408,7 +430,8 @@
       <link>https://ffmpeg.org/ffmpeg-filters.html</link>
       <guid isPermaLink="false">ffmpeg-audio-and-video-filters-reference</guid>
       <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers, video</category>
+      <category>engineers</category>
+      <category>video</category>
       <description>Turn repetitive finishing adjustments into a reusable filter graph for batches of generated clips. — The official filter reference for scripted audio and video processing, including loudness, frame rate and concatenation.</description>
     </item>
   </channel>

@@ -19,15 +19,16 @@ export function publish({ write = true } = {}) {
       <link>${x(r.url)}</link>
       <guid isPermaLink="false">${x(r.id)}</guid>
       <pubDate>${new Date(`${r.added}T12:00:00Z`).toUTCString()}</pubDate>
-      <category>${x(r.audience.join(", "))}</category>
+${r.audience.map((a) => `      <category>${x(a)}</category>`).join("\n")}
       <description>${x(`${r.why} — ${r.summary}`)}</description>
     </item>`).join("\n");
   const feedFile = join(ROOT, "docs", "feed.xml");
   const feed = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>Solarity AI Academy</title>
     <link>${SITE}</link>
+    <atom:link href="${SITE}feed.xml" rel="self" type="application/rss+xml"/>
     <description>The most practical AI resources for software engineers, marketers and AI video creators.</description>
     <image>
       <url>${SITE}assets/brand/solarity-sun-mark-on-navy-192.png</url>
