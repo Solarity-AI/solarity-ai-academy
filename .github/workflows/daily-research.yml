@@ -2,15 +2,16 @@ name: Daily research
 
 # 10:00 UTC = 04:00 Dallas in winter (05:00 in summer). The deep-research report uses the discounted
 # 2-hour window, so the new brief and resources are live by about 06:00 Dallas.
+#
+# 2 jobs, so the step that reads untrusted web text never holds a write token:
+#   research: read-only token + API keys; runs the research and uploads the changes as a patch.
+#   publish:  write token, no API keys; applies the patch, runs `npm run check`, then opens and merges the PR.
 on:
   schedule:
     - cron: "0 10 * * *"
   workflow_dispatch:
 
-permissions:
-  contents: write
-  pull-requests: write
-  pages: write
+permissions: {}
 
 concurrency:
   group: daily-research
@@ -20,10 +21,18 @@ jobs:
   research:
     runs-on: ubuntu-latest
     timeout-minutes: 240
+    permissions:
+      contents: read
+    outputs:
+      added: ${{ steps.run.outputs.added }}
+      cost: ${{ steps.run.outputs.cost }}
+      changed: ${{ steps.patch.outputs.changed }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
 
@@ -36,24 +45,74 @@ jobs:
           DAILY_BUDGET_USD: ${{ vars.DAILY_BUDGET_USD || '5' }}
         run: node research/run.mjs
 
-      - name: Validate library
-        run: node scripts/validate.mjs
+      - name: Save today's changes as a patch
+        id: patch
+        run: |
+          git add -A
+          if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; echo "No changes today."; exit 0; fi
+          git diff --cached --binary > "$RUNNER_TEMP/daily.patch"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          git diff --cached --stat | tail -1
+
+      - name: Upload the patch
+        if: steps.patch.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: daily-patch
+          path: ${{ runner.temp }}/daily.patch
+          retention-days: 7
+          if-no-files-found: error
+
+  publish:
+    needs: research
+    if: needs.research.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+      pages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: daily-patch
+          path: ${{ runner.temp }}
+
+      - name: Apply the patch
+        run: git apply --index --binary "$RUNNER_TEMP/daily.patch"
+
+      # Ubuntu 24.04 blocks the user namespaces Chrome's sandbox needs; allow them for this runner only.
+      - name: Let headless Chrome start
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      - name: npm run check (data, syntax, feed and every test) before the bot merges
+        run: npm run check
 
       - name: Open and merge the daily pull request
         env:
           GH_TOKEN: ${{ github.token }}
+          ADDED: ${{ needs.research.outputs.added }}
+          COST: ${{ needs.research.outputs.cost }}
+          BUDGET: ${{ vars.DAILY_BUDGET_USD || '5' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RUN_ID: ${{ github.run_id }}
+          REPO: ${{ github.repository }}
         run: |
-          if [ -z "$(git status --porcelain)" ]; then echo "No changes today."; exit 0; fi
           day=$(TZ=America/Chicago date +%F)
-          branch="bot/daily-$day-${{ github.run_id }}"
+          branch="bot/daily-$day-$RUN_ID"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$branch"
-          git add -A
-          git commit -m "content: daily research $day (+${{ steps.run.outputs.added }} resources, \$${{ steps.run.outputs.cost }})"
+          git commit -m "content: daily research $day (+$ADDED resources, \$$COST)"
           git push origin "$branch"
           gh pr create --base main --head "$branch" \
-            --title "Daily research $day: +${{ steps.run.outputs.added }} resources" \
-            --body "Automated daily research run. Validator passed. Cost \$${{ steps.run.outputs.cost }} of the \$${DAILY_BUDGET_USD:-5} daily budget. Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            --title "Daily research $day: +$ADDED resources" \
+            --body "Automated daily research run. \`npm run check\` passed. Cost \$$COST of the \$$BUDGET daily budget. Run: $RUN_URL"
           gh pr merge "$branch" --squash --delete-branch
-          gh api -X POST "repos/${{ github.repository }}/pages/builds" >/dev/null || echo "Pages rebuild request skipped."
+          gh api -X POST "repos/$REPO/pages/builds" >/dev/null || echo "Pages rebuild request skipped."

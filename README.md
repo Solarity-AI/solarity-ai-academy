@@ -123,7 +123,7 @@ npm run check    # data, syntax, feed and unit tests (~18 s); run it before ever
 npm run shots    # screenshots at 360, 1536 and 2560 px into .shots/ (starts a preview if none runs; `-- --view phone` for 1 width)
 ```
 
-CI runs only the data and syntax parts of `npm run check`, so the local run is the only one that runs the tests.
+CI runs the same `npm run check` on every pull request that touches the site, the research engine, the scripts or a workflow.
 
 Every command, with its cost: [AGENTS.md](AGENTS.md#commands). AI coding agents: start with [AGENTS.md](AGENTS.md).
 

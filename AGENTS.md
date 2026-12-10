@@ -36,8 +36,8 @@ Run from the repo root. Every command here was run as written.
 | `research/score.mjs`, `research/collectors.mjs`, `research/publish.mjs` | Scoring and entry building, sources, feeds (`feed.xml`, `briefs.xml`) and README writer |
 | `research/*.test.mjs`, `scripts/*.test.mjs` | Tests (`node:test`, no dependencies); `TC-<n>` names the GitHub Test Case a test covers. `scripts/pages.test.mjs` runs the pages in a headless browser. |
 | `research/fetch-stub.mjs`, `scripts/preview-server.mjs`, `scripts/browser.mjs` | Test helpers: canned `fetch` answers (an unmatched address throws, so no test reaches OpenAI or the web), the preview on a free port, the installed browser |
-| `.github/workflows/check.yml` | CI on PRs that touch `docs/data/`, `research/` or `scripts/` |
-| `.github/workflows/daily-research.yml` | Daily run (cron `0 10 * * *`); its bot opens and merges a `content:` PR |
+| `.github/workflows/check.yml` | CI: `npm run check` on PRs that touch `docs/`, `research/`, `scripts/`, `package.json`, `.nvmrc` or a workflow |
+| `.github/workflows/daily-research.yml` | Daily run (cron `0 10 * * *`): a read-only job researches and uploads a patch; a 2nd job with the write token applies it, runs `npm run check`, then opens and merges a `content:` PR |
 
 `docs/data/resources.json` is about 3,000 lines. Don't read it whole: find an entry with `grep -n '"id": "<id>"' docs/data/resources.json` and read only that range.
 
@@ -64,4 +64,4 @@ These are written by scripts; a hand edit is overwritten or corrupts the record.
 ## Ship
 
 - Branch `<type>/<issue>-<slug>` (`feat`, `fix`, `docs`, `content`); commit `<type>: <subject> (#<issue>)`; 1 PR per change with `Fixes #<issue>`.
-- `npm run check` passes locally; CI `check.yml` must pass before merge. CI skips PRs that touch only the site's pages, scripts and styles, so for those `npm run check` and `npm run shots` (look at all 3 widths) are the only checks.
+- `npm run check` passes locally; CI `check.yml` runs the same `npm run check` and must pass before merge. For page, script or style changes also run `npm run shots` and look at all 3 widths.
