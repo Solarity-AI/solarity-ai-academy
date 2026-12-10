@@ -40,6 +40,6 @@ const server = createServer(async (req, res) => {
   }
 });
 server.on("error", (e) => {
-  console.error(`\x1b[31m❌ ${e.code === "EADDRINUSE" ? `port ${PORT} is busy: set PORT to a free one` : e.message}\x1b[0m`);
+  console.error(`\x1b[31m❌ ${e.code === "EADDRINUSE" ? `port ${PORT} is busy: stop what is using it, or use another port: npm run serve -- --port ${PORT + 1}` : e.message}\x1b[0m`);
   process.exit(1);
 }).listen(PORT, () => console.log(`\x1b[32m✅ Serving docs/ at http://localhost:${server.address().port}/\x1b[0m`));

@@ -108,7 +108,10 @@
   function render() {
     const hits = sorted(all.filter((r) => matches(r)));
     $("list").innerHTML = hits.slice(0, shown).map(card).join("");
-    $("count").textContent = `${Math.min(shown, hits.length)} of ${hits.length} shown · ${all.length} in the library`;
+    // "24 of 60 shown" while paging, "12 shown" when all fit, "No matches" for none; the library total only when it differs.
+    const total = hits.length;
+    const showing = !total ? "No matches" : total > shown ? `${shown} of ${total} shown` : `${total} shown`;
+    $("count").textContent = total === all.length ? showing : `${showing} · ${all.length} in the library`;
     $("empty").hidden = hits.length > 0;
     if (!hits.length) renderEmpty();
     $("more").hidden = hits.length <= shown;
@@ -121,6 +124,9 @@
     const n = ["type", "level", "pricing"].filter((k) => state[k]).length + (state.sort !== "new" ? 1 : 0);
     $("filters-toggle").textContent = n ? `Filters (${n})` : "Filters";
     $("reset").hidden = !active;
+    // Named by what it clears (it clears the search, filters and sort), never "filters" when only a search is set.
+    const narrowed = filtered() || state.sort !== "new";
+    $("reset").textContent = state.q && narrowed ? "Clear all" : state.q ? "Clear the search" : "Clear filters";
     for (const b of document.querySelectorAll("#tabs button")) b.setAttribute("aria-pressed", String(b.dataset.aud === state.aud));
     for (const k of Object.keys(els)) {
       // The search box keeps what the person is typing (a pause after a space must not eat the space).
@@ -159,7 +165,7 @@
     const g = $("guide");
     const road = (id, text) => `<a href="roadmaps.html?role=${id}">${text}</a>`;
     g.innerHTML = state.aud in ROLES
-      ? `<span class="ico-compass" aria-hidden="true"></span>New to AI as a ${ROLES[state.aud]}? ${road(state.aud, "Follow the step-by-step roadmap →")}${state.level === "beginner" && state.pricing === "free" ? "" : ' <button type="button" class="link preset" data-preset="start">Free beginner picks</button>'}`
+      ? `<span class="ico-compass" aria-hidden="true"></span>New to AI as a ${ROLES[state.aud]}? ${road(state.aud, "Follow the step-by-step roadmap →")}${state.level === "beginner" && state.pricing === "free" ? "" : ' <button type="button" class="link preset" data-preset="start">Show free beginner picks</button>'}`
       : `<span class="ico-compass" aria-hidden="true"></span>Not sure where to start? <span class="extra">Pick a roadmap: ${road("engineers", "Software engineers")} · ${road("marketers", "Marketers")} · ${road("video", "AI video creators")}</span><a class="phone-only" href="roadmaps.html">Pick a roadmap →</a>`;
     const nav = document.querySelector('.site-nav a[href^="roadmaps.html"]');
     if (nav) nav.href = state.aud in ROLES ? `roadmaps.html?role=${state.aud}` : "roadmaps.html";

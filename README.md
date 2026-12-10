@@ -4,7 +4,7 @@
 
 **The most practical AI resources, curated for people who ship.** A free, open-source resource by [Solarity AI](https://solarityai.com/).
 
-A free, open library of guides, courses, tools and benchmarks for using AI well — focused on **software engineers**, **marketers** and **AI video creators**. Every entry is curated, summarized and tagged with why it matters.
+A library of guides, courses, tools and benchmarks for using AI well, focused on **software engineers**, **marketers** and **AI video creators**. Every entry is curated, summarized and tagged with why it matters.
 
 🌐 **Browse the library:** https://solarity-ai.github.io/solarity-ai-academy/
 

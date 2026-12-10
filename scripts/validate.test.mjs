@@ -47,7 +47,8 @@ test("resources: duplicates, bad links, missing fields, bad values and over-long
   for (const msg of [/duplicate id/, /duplicate url/, /url must start with https:\/\//, /missing summary/, /missing tags/, /id must be kebab-case/, /bad type "video"/, /added must be YYYY-MM-DD/, /summary over 240 characters/, /why over 160 characters/, /"updated" must be YYYY-MM-DD/]) {
     assert.match(r.stderr, msg);
   }
-  assert.match(r.stderr, /11 problem\(s\)/, "1 line per problem, nothing else");
+  assert.match(r.stderr, /11 problems in the library data/, "1 line per problem, nothing else");
+  assert.match(r.stderr, /bad type "video": use guide, /, "a bad value names the allowed ones");
 });
 
 test("text at the limits passes: a 240-character summary and a 160-character why", () => {

@@ -138,8 +138,8 @@ if (!DRY) {
   mkdirSync(repDir, { recursive: true });
   const indexFile = join(ROOT, "docs", "data", "reports.json");
   const index = existsSync(indexFile) ? JSON.parse(readFileSync(indexFile, "utf8")) : { reports: [] };
-  const stats = `\n\n---\n\n**Run stats:** ${all.length} candidates from ${Object.keys(counts).length} sources · ${short.length} new · ${added.length} added to the library · model ${CFG.model} · cost $${spent().toFixed(2)} of $${CFG.dailyBudgetUsd} daily budget.\n\n**Added today:**\n\n${added.map((r) => `- [${r.title}](${r.url}) (${r.audience.join(", ")}): ${r.why}`).join("\n") || "- Nothing new passed the 8/10 bar today."}\n`;
-  const md = (deep?.markdown || `# AI Daily Brief: ${DATE}\n\nNo deep-research report today (budget or API unavailable).`) + stats;
+  const stats = `\n\n---\n\n**Run stats:** ${all.length} candidates from ${Object.keys(counts).length} sources · ${short.length} new · ${added.length} added to the library · model ${CFG.model} · cost $${spent().toFixed(2)} of $${CFG.dailyBudgetUsd} daily budget.\n\n**Added today:**\n\n${added.map((r) => `- [${r.title}](${r.url}) (${r.audience.join(", ")}): ${r.why}`).join("\n") || "- Nothing new today: no candidate scored 8 out of 10 or higher."}\n`;
+  const md = (deep?.markdown || `# AI Daily Brief: ${DATE}\n\nNo research report today (skipped, over the daily budget, or OpenAI did not answer).`) + stats;
   if (deep || added.length) {
     writeAtomic(join(repDir, `${DATE}.md`), md);
     index.reports = [{ date: DATE, file: `reports/${DATE}.md`, added: added.length, costUsd: Number(spent().toFixed(2)), deep: !!deep }, ...index.reports.filter((r) => r.date !== DATE)];
