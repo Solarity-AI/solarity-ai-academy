@@ -23,16 +23,20 @@ export const isHttps = (u) => {
  */
 export function accepted(items, candidates, minScore = 8) {
   const byUrl = new Map(candidates.filter((x) => isHttps(x?.url)).map((x) => [normUrl(x.url), x]));
-  const out = [];
+  const best = new Map(); // 1 item per candidate: 2 echoes of 1 URL would be a duplicate the validator rejects
   for (const r of Array.isArray(items) ? items : []) {
     const c = r && typeof r.url === "string" ? byUrl.get(normUrl(r.url)) : null;
-    if (!c || r.keep !== true || !(Number(r.score) >= minScore)) continue;
+    const score = Number(r?.score);
+    if (!c || r.keep !== true || !(score >= minScore)) continue;
     if (!["type", "level", "pricing"].every((k) => ALLOWED[k].includes(r[k]))) continue;
     if (!Array.isArray(r.audience) || r.audience.some((a) => !ALLOWED.audience.includes(a))) continue;
     if (!["title", "summary", "why"].every((k) => typeof r[k] === "string" && r[k].trim())) continue;
-    out.push({ ...r, url: c.url, tags: Array.isArray(r.tags) ? r.tags.filter((t) => typeof t === "string") : [] });
+    const tags = Array.isArray(r.tags) ? r.tags.filter((t) => typeof t === "string" && t.trim()) : [];
+    if (!tags.length) continue; // the validator rejects an entry with no tags
+    const key = normUrl(c.url);
+    if (!best.has(key) || best.get(key).score < score) best.set(key, { ...r, score, url: c.url, tags });
   }
-  return out.sort((a, b) => b.score - a.score);
+  return [...best.values()].sort((a, b) => b.score - a.score);
 }
 
 const ITEM_SCHEMA = {
