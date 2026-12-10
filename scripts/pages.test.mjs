@@ -168,13 +168,18 @@ test("a shared resource link lands with the card's title near the top, under a S
       const m = await value(`(() => {
         const title = document.querySelector('#list details.card[open] h2').getBoundingClientRect();
         const line = document.getElementById("shared-context");
-        return { title: title.top, line: line?.getBoundingClientRect().top, lineText: line?.textContent, nextToCard: line?.nextElementSibling === document.querySelector('#list details.card[open]') };
+        const back = document.getElementById("back-all");
+        return { title: title.top, line: line?.getBoundingClientRect().top, lineHeight: line?.getBoundingClientRect().height, lineText: line?.textContent, nextToCard: line?.nextElementSibling === document.querySelector('#list details.card[open]'),
+          backHeight: back?.getBoundingClientRect().height, backBorder: back && getComputedStyle(back).borderTopStyle };
       })()`);
       // Before #235 a "nearest" scroll pulled the card back down: its title sat 646 px down a 960 px laptop screen.
       assert.ok(m.title >= 0 && m.title <= height * 0.25, `${r.id} at ${width}×${height}: the title is ${Math.round(m.title)} px from the top, not within the top 25%`);
       assert.ok(m.line >= 8 && m.line < m.title, `${r.id} at ${width} px: the Shared resource line shows above the title (line at ${Math.round(m.line)} px)`);
       assert.equal(m.lineText, "Shared resourceBack to all resources");
       assert.ok(m.nextToCard, "the line sits right above the opened card");
+      // The only way out is a real button: 44 px tall and outlined like "Link to this brief", on 1 line with its label.
+      assert.ok(m.backHeight >= 44 && m.backBorder === "solid", `Back to all resources at ${width} px: ${m.backHeight} px tall, border ${m.backBorder}`);
+      assert.ok(m.lineHeight < 50, `the Shared resource line stays on 1 line at ${width} px (${m.lineHeight} px tall)`);
     }
   }
   // "Back to all resources" drops ?open= and every filter, and shows the whole library from the top.
@@ -236,6 +241,12 @@ test("on a 2560 px monitor an open card spans exactly 2 columns and the cards be
       hole = Math.max(hole, open.bottom - reached);
       assert.ok(hole <= gap + 2, `${r.id}: an empty run of ${Math.round(hole)} px beside the open card (gap ${Math.round(gap)} px)`);
     }
+    // The open card's 2 halves end together: "Open resource" sits under the summary at the foot of the left half,
+    // level with the end of the facts table, so neither half is left empty (blind critic, #235 round 1).
+    const halves = await value(`(() => { const d = document.querySelector("#list details.card[open]"); const r = (s) => { const b = d.querySelector(s).getBoundingClientRect(); return { left: b.left, right: b.right, top: b.top, bottom: b.bottom }; };
+      return { actions: r(".detail-actions"), table: r(".detail table"), summary: r("summary") }; })()`);
+    assert.ok(halves.actions.right <= halves.table.left + 1, `${r.id}: Open resource sits in the left half`);
+    assert.ok(Math.abs(halves.actions.bottom - halves.table.bottom) < 2 && halves.actions.top >= halves.summary.bottom - 1, `${r.id}: Open resource ends level with the table, under the summary`);
     // Cards keep their own height: no row stretches them to match.
     assert.ok(new Set(closed.map((b) => Math.round(b.bottom - b.top))).size > 1, "closed cards keep their own heights");
   }
@@ -255,7 +266,7 @@ test("a brief ends with Link to this brief as an outlined 44 px button that copi
     const s = (e) => getComputedStyle(e);
     const r = first.getBoundingClientRect();
     return { first: first.className, second: second.className, href: first.getAttribute("href"), h: r.height, border: s(first).borderTopStyle, topBorder: s(second).borderTopStyle,
-      quiet: s(second).color === s(document.body).color ? "same as body" : s(second).fontWeight };
+      topH: second.getBoundingClientRect().height, topColor: s(second).color, cardColor: s(end.closest(".card")).backgroundColor };
   })()`);
   assert.equal(look.first, "permalink", "sharing comes first");
   assert.equal(look.second, "top-link");
@@ -263,6 +274,11 @@ test("a brief ends with Link to this brief as an outlined 44 px button that copi
   assert.ok(look.h >= 44, `Link to this brief is ${look.h} px tall`);
   assert.equal(look.border, "solid", "Link to this brief is an outlined button");
   assert.equal(look.topBorder, "none", "Back to top stays a plain text link");
+  // Quiet, yet readable and easy to tap: at least 4.5:1 on the card and 44 px tall.
+  const lum = (rgb) => { const [r, g, b] = rgb.match(/\d+(\.\d+)?/g).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const [hi, lo] = [lum(look.topColor), lum(look.cardColor)].sort((a, b) => b - a);
+  assert.ok((hi + 0.05) / (lo + 0.05) >= 4.5, `Back to top contrast ${((hi + 0.05) / (lo + 0.05)).toFixed(2)}:1`);
+  assert.ok(look.topH >= 44, `Back to top is ${look.topH} px tall`);
   // A real click (a user gesture) copies the brief's full address and says so, then the label comes back.
   const tap = async () => {
     const at = await value('(() => { const a = document.querySelector(".to-top .permalink"); a.scrollIntoView({ block: "center" }); const r = a.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()');
