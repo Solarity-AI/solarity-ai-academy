@@ -29,7 +29,7 @@ const within = (promise, what, ms = TIMEOUT) => {
 /** Starts the browser headless with a throwaway profile and returns its DevTools address and a way to end it. */
 export async function launch(browser) {
   const profile = mkdtempSync(join(tmpdir(), "academy-shots-"));
-  const proc = spawn(browser, ["--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check", "--disable-extensions",
+  const proc = spawn(browser, ["--headless=new", "--host-resolver-rules=MAP static.cloudflareinsights.com ~NOTFOUND, MAP cloudflareinsights.com ~NOTFOUND", "--disable-gpu", "--no-first-run", "--no-default-browser-check", "--disable-extensions",
     "--disable-background-networking", "--disable-component-update", "--disable-sync", "--hide-scrollbars",
     `--user-data-dir=${profile}`, "--remote-debugging-port=0", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
   let err = "";

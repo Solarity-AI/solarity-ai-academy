@@ -36,7 +36,9 @@ test("security: every page sets a strict Content Security Policy, and nothing in
     assert.ok(html.indexOf(m[0]) < html.search(/<link|<script|<style/), `${f}: the CSP comes before any style or script`);
     const pol = Object.fromEntries(m[1].split(";").map((d) => d.trim().split(/\s+/)).map(([k, ...v]) => [k, v]));
     assert.deepEqual(pol["default-src"], ["'self'"], f);
-    assert.deepEqual(pol["script-src"], ["'self'"], f);
+    // The 1 outside script is the owner-approved visit count (Cloudflare Web Analytics, no cookies) and its report address.
+    assert.deepEqual(pol["script-src"], ["'self'", "https://static.cloudflareinsights.com"], f);
+    assert.deepEqual(pol["connect-src"], ["'self'", "https://cloudflareinsights.com"], f);
     assert.deepEqual(pol["object-src"], ["'none'"], f);
     assert.deepEqual(pol["base-uri"], ["'self'"], f);
     assert.doesNotMatch(m[1], /unsafe-inline|unsafe-eval|\*/, f);
@@ -122,4 +124,14 @@ test("security: a failed research request never logs its query string, where API
   } finally {
     globalThis.fetch = real;
   }
+});
+
+test("every page loads the visit count once, with the same real Cloudflare site token", () => {
+  const tokens = ["index.html", "roadmaps.html", "reports.html", "404.html"].map((f) => {
+    const tags = src(f).match(/<script defer src="https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js" data-cf-beacon='\{"token": "([^"]*)"\}'><\/script>/g) || [];
+    assert.equal(tags.length, 1, `${f}: 1 visit-count script`);
+    return tags[0].match(/"token": "([^"]*)"/)[1];
+  });
+  assert.equal(new Set(tokens).size, 1, "the same token on every page");
+  assert.match(tokens[0], /^[0-9a-f]{32}$/, "a real site token from Cloudflare Web Analytics (32 hex characters), not a placeholder");
 });

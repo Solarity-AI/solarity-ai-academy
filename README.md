@@ -149,6 +149,10 @@ CI runs the same `npm run check` on every pull request that touches the site, th
 
 Every command, with its cost: [AGENTS.md](AGENTS.md#commands). AI coding agents: start with [AGENTS.md](AGENTS.md).
 
+## Visit count
+
+The pages count visits with [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/): no cookies, nothing stored in your browser, and no personal data; it records page views, the referring site, and the country and device type. It is the only script the site loads from outside.
+
 ## About Solarity AI
 
 <img src="docs/assets/brand/solarity-sun-mark-on-navy-192.png" alt="Solarity AI sun mark" width="64" align="left">

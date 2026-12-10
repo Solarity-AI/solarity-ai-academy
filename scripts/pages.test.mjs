@@ -22,7 +22,7 @@ const browser = findBrowser();
 function dumpDom(url) {
   const profile = mkdtempSync(join(tmpdir(), "academy-browser-"));
   return new Promise((ok, fail) => {
-    const p = spawn(browser, ["--headless=new", "--disable-gpu", "--no-first-run", "--disable-extensions", "--disable-background-networking", "--disable-component-update", "--disable-sync", "--window-size=1536,960", "--virtual-time-budget=4000", `--user-data-dir=${profile}`, "--dump-dom", url]);
+    const p = spawn(browser, ["--headless=new", "--host-resolver-rules=MAP static.cloudflareinsights.com ~NOTFOUND, MAP cloudflareinsights.com ~NOTFOUND", "--disable-gpu", "--no-first-run", "--disable-extensions", "--disable-background-networking", "--disable-component-update", "--disable-sync", "--window-size=1536,960", "--virtual-time-budget=4000", `--user-data-dir=${profile}`, "--dump-dom", url]);
     let out = "";
     p.stdout.on("data", (d) => { out += d; });
     const timer = setTimeout(() => { p.kill(); fail(new Error(`${url}: no page after 60 s`)); }, 60000);
