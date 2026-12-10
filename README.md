@@ -119,10 +119,13 @@ No install needed (Node 22+).
 
 ```bash
 npm run serve    # preview at http://localhost:8770/
-npm run check    # data, syntax and unit tests: what CI runs
+npm run check    # data, syntax, feed and unit tests (~8 s); run it before every PR
+npm run shots    # screenshots at 360, 1536 and 2560 px into .shots/ (starts a preview if none runs; `-- --view phone` for 1 width)
 ```
 
-AI coding agents: start with [AGENTS.md](AGENTS.md).
+CI runs only the data and syntax parts of `npm run check`, so the local run is the only one that runs the tests.
+
+Every command, with its cost: [AGENTS.md](AGENTS.md#commands). AI coding agents: start with [AGENTS.md](AGENTS.md).
 
 ## License
 
