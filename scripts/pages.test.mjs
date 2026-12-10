@@ -41,7 +41,7 @@ test("the 3 pages draw the library, an empty search, a filtered role, a roadmap 
   const base = await startPreview(t);
   const { resources } = data("resources.json");
   const [search, nothing, filtered, roadmap, briefs, both] = await Promise.all([
-    "/?q=agent", "/?q=zzqx-no-such-thing", "/?aud=marketers&level=beginner", "/roadmaps.html?role=video&level=advanced", "/reports.html", "/?q=zzqx-no-such-thing&type=podcast",
+    "/?q=agent", "/?q=zzqx-no-such-thing", "/?aud=marketers&level=beginner", "/roadmaps.html?role=video&level=advanced", "/reports.html", "/?q=prompt&type=guide",
   ].map((p) => dumpDom(`${base}${p}`)));
 
   // Library search: every word must appear in the resource's text, 24 cards a page.
@@ -65,9 +65,9 @@ test("the 3 pages draw the library, an empty search, a filtered role, a roadmap 
   const marketers = resources.filter((r) => (r.audience.includes("marketers") || r.audience.includes("everyone")) && r.level === "beginner").length;
   assert.match(filtered, new RegExp(`id="count"[^>]*>${countLine(marketers, resources.length)}<`));
   assert.match(filtered, /id="reset"[^>]*>Clear filters</);
-  // A search and a filter: the bar link clears both, unlike the empty state's "Clear all filters", which keeps the search.
+  // A search and a filter: the bar link names both. With no matches the empty state's buttons are the only clear actions.
   assert.match(both, /id="reset"[^>]*>Clear search and filters</);
-  assert.match(both, /data-empty="reset">Clear all filters</);
+  assert.ok(!hidden(both, "reset") && hidden(nothing, "reset"));
   assert.match(filtered, /<button[^>]*data-aud="marketers"[^>]*aria-pressed="true"|<button[^>]*aria-pressed="true"[^>]*data-aud="marketers"/);
 
   // Roadmap: the role's 3 levels, the asked level open.

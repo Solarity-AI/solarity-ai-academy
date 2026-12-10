@@ -123,7 +123,8 @@
     renderGuide();
     const n = ["type", "level", "pricing"].filter((k) => state[k]).length + (state.sort !== "new" ? 1 : 0);
     $("filters-toggle").textContent = n ? `Filters (${n})` : "Filters";
-    $("reset").hidden = !active;
+    // While the empty state shows, its own buttons clear the search and filters, so the bar link would repeat them.
+    $("reset").hidden = !active || !hits.length;
     // Named by what it clears (it clears the search, filters and sort), never "filters" when only a search is set.
     const narrowed = filtered() || state.sort !== "new";
     $("reset").textContent = state.q && narrowed ? "Clear search and filters" : state.q ? "Clear the search" : "Clear filters";
@@ -155,7 +156,7 @@
     if (isFiltered) acts.push(`<button type="button" class="state-btn ghost" data-empty="reset">Clear all filters</button>`);
     if (state.q) acts.push(`<button type="button" class="state-btn ghost" data-empty="clear-q">Clear the search</button>`);
     const tail = state.q && !qHits
-      ? `<p>Not here yet? <a href="${SUGGEST}">Suggest it</a>, or follow a roadmap: <a href="roadmaps.html?role=engineers">Software engineers</a> · <a href="roadmaps.html?role=marketers">Marketers</a> · <a href="roadmaps.html?role=video">AI video creators</a>.</p>`
+      ? `<p class="empty-more">Not here yet? <a href="${SUGGEST}">Suggest it</a>, <span class="keep">or follow a roadmap:</span></p><p class="empty-roads"><a href="roadmaps.html?role=engineers">Software engineers</a><a href="roadmaps.html?role=marketers">Marketers</a><a href="roadmaps.html?role=video">AI video creators</a></p>`
       : "";
     $("empty").innerHTML = `<p>${parts.join("")}</p><p class="empty-actions">${acts.join("")}</p>${tail}`;
   }
