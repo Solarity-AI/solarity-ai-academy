@@ -125,14 +125,20 @@
     $("fresh").hidden = !fresh && !state.fresh;
     $("fresh").textContent = `New this week (${fresh})`;
     $("fresh").setAttribute("aria-pressed", String(state.fresh));
-    renderGuide();
-    const n = ["type", "level", "pricing"].filter((k) => state[k]).length + (state.sort !== "new" ? 1 : 0);
-    $("filters-toggle").textContent = n ? `Filters (${n})` : "Filters";
     // While the empty state shows, its own buttons clear the search and filters, so the bar link would repeat them.
     $("reset").hidden = !active || !hits.length;
     // Named by what it clears (it clears the search, filters and sort), never "filters" when only a search is set.
     const narrowed = filtered() || state.sort !== "new";
     $("reset").textContent = state.q && narrowed ? "Clear search and filters" : state.q ? "Clear the search" : "Clear filters";
+    renderControls();
+  }
+
+  // The tabs, the filter controls and the guide line show `state` and need no data, so they follow every pick, also
+  // while the library loads or after it failed (when render() has no library to draw).
+  function renderControls() {
+    renderGuide();
+    const n = ["type", "level", "pricing"].filter((k) => state[k]).length + (state.sort !== "new" ? 1 : 0);
+    $("filters-toggle").textContent = n ? `Filters (${n})` : "Filters";
     for (const b of document.querySelectorAll("#tabs button")) b.setAttribute("aria-pressed", String(b.dataset.aud === state.aud));
     for (const k of Object.keys(els)) {
       // The search box keeps what the person is typing (a pause after a space must not eat the space).
@@ -289,7 +295,10 @@
     state = { ...state, ...patch };
     shown = PAGE;
     writeState();
-    render();
+    // The list is drawn only from a loaded library (S.LOAD's ready state): a pick made while it loads, or after it failed,
+    // is kept in the address and the controls, and shows when the library arrives, never as a "No matches" empty state.
+    if (ready()) render();
+    else renderControls();
   }
 
   function reset() { update({ ...NO_FILTERS, q: "", sort: "new" }); }
@@ -347,7 +356,10 @@
   });
 
   const skeleton = `<li class="skel" aria-hidden="true">${S.skeletonCard}</li>`.repeat(6);
+  // The library's load state (S.LOAD: idle → loading → ready | error, Try again → loading) lives in #list's data-load.
+  const ready = () => $("list").dataset.load === "ready";
   function load() {
+    S.move($("list"), "load", S.LOAD, "load");
     $("meta").textContent = "Loading library…";
     $("count").textContent = "Loading resources…";
     $("load-error").hidden = true;
@@ -362,8 +374,10 @@
         $("meta").innerHTML = `${all.length} curated resources · updated ${esc(d.updated)}<span class="extra"> · new ones added daily</span>`;
         render();
         openFromAddress();
+        S.move($("list"), "load", S.LOAD, "ok"); // after drawing it: a drawing error still ends in the error state
       })
       .catch(() => {
+        S.move($("list"), "load", S.LOAD, "fail");
         $("meta").textContent = "The library didn't load.";
         $("count").textContent = "";
         $("list").innerHTML = "";

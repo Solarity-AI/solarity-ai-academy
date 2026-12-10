@@ -45,7 +45,10 @@
     ? `${n} brief${n > 1 ? "s" : ""} · newest first${shown < n ? ` · ${shown} shown` : ""}`
     : "The first brief arrives after the next daily run, early in the morning Dallas time.";
 
+  // The list's load state (S.LOAD: idle → loading → ready | error, Try again → loading) lives in #list's data-load, and
+  // each brief's text load (S.BRIEF: idle → loading → ready | error, reopen or Try again → loading) in its data-brief.
   function load() {
+    S.move($("list"), "load", S.LOAD, "load");
     $("count").textContent = "Loading briefs…";
     $("list").innerHTML = `<div class="skel" aria-hidden="true">${S.skeletonCard}</div>`;
     $("list").setAttribute("aria-busy", "true"); // busy from the page's own markup until the list shows (styles.css keeps the footer still)
@@ -81,8 +84,10 @@
           $("list").querySelectorAll("details")[first]?.querySelector("summary")?.focus({ preventScroll: true });
         };
         const openBrief = (d) => {
-          if (!d.open || d.dataset.loaded) return;
-          d.dataset.loaded = "1";
+          // Only an idle brief, or one whose text failed, starts loading; a loading or loaded brief stays as it is.
+          if (!d.open) return;
+          const was = d.dataset.brief || "idle";
+          if (S.move(d, "brief", S.BRIEF, "open") === was) return;
           // Busy while it loads: also keeps the footer below the fold until the text arrives (styles.css, no layout shift).
           d.querySelector(".prose").setAttribute("aria-busy", "true");
           // The library loads beside the brief, not after it, so the "In the library" links show with the text.
@@ -95,18 +100,21 @@
             prose.insertAdjacentHTML("beforeend", `<p class="to-top" aria-live="polite"><a class="permalink" href="${esc(S.briefLink(d.dataset.date))}">Link to this brief</a><a class="top-link" href="#">\u2191 Back to top</a></p>`);
             lib.then((res) => S.linkLibrary(prose, res)).catch(() => {});
             addContents(d, prose);
+            S.move(d, "brief", S.BRIEF, "ok");
           })
             .catch(() => {
-              // Not marked loaded, so Try again (or closing and opening the brief) fetches it again.
-              delete d.dataset.loaded;
+              // In the error state, Try again (or closing and opening the brief) fetches it again.
+              S.move(d, "brief", S.BRIEF, "fail");
               const prose = d.querySelector(".prose");
               S.failPanel(prose, "This brief didn't load.", () => { prose.textContent = "Loading…"; openBrief(d); });
             });
         };
         document.querySelectorAll("#list details").forEach(openBrief);
         if (!$("list").dataset.listening) { $("list").dataset.listening = "1"; $("list").addEventListener("toggle", (e) => openBrief(e.target), true); }
+        S.move($("list"), "load", S.LOAD, "ok");
       })
       .catch(() => {
+        S.move($("list"), "load", S.LOAD, "fail");
         $("count").textContent = "";
         $("more").hidden = true;
         S.failPanel($("list"), "The briefs didn't load.", load);

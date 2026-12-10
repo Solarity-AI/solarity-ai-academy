@@ -208,6 +208,33 @@
       const items = [...list];
       return { items, saved: S.store(key, JSON.stringify(items)) };
     },
+    /**
+     * The pages' data loads as state machines: each table lists every allowed move, state → { event: next state }.
+     * LOAD is a page's data (the library, the roadmaps, the briefs list); BRIEF is 1 brief's text. Tests:
+     * scripts/load-states.test.mjs drives every transition in the browser.
+     *
+     *   stateDiagram-v2                        stateDiagram-v2
+     *     [*] --> idle                           [*] --> idle
+     *     idle --> loading: load                 idle --> loading: open
+     *     loading --> ready: ok                  loading --> ready: ok
+     *     loading --> error: fail                loading --> error: fail
+     *     error --> loading: load (Try again)    error --> loading: open (reopen or Try again)
+     */
+    LOAD: Object.freeze({ idle: { load: "loading" }, loading: { ok: "ready", fail: "error" }, error: { load: "loading" }, ready: {} }),
+    BRIEF: Object.freeze({ idle: { open: "loading" }, loading: { ok: "ready", fail: "error" }, error: { open: "loading" }, ready: {} }),
+    /** The next state of `machine` (LOAD or BRIEF) after `event`; an event the state doesn't list leaves it as it is. */
+    step(machine, state, event) {
+      return machine[state]?.[event] ?? state;
+    },
+    /**
+     * Moves the machine whose state `el` keeps in its `data-<name>` attribute (idle when unset) and returns the new state,
+     * so a page, its tests and an agent read 1 value instead of guessing from aria-busy, hidden panels and text.
+     */
+    move(el, name, machine, event) {
+      const next = globalThis.AcademyShared.step(machine, el.dataset[name] || "idle", event);
+      el.dataset[name] = next;
+      return next;
+    },
     /** An error panel with a Try again button in `el`, the same panel the pages show when their data doesn't load. */
     failPanel(el, what, retry) {
       el.innerHTML = `<div class="state-panel" role="alert"><p><strong>${globalThis.AcademyShared.esc(what)}</strong> Check your connection, then try again.</p><button type="button" class="state-btn">Try again</button></div>`;

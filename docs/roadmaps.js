@@ -127,6 +127,8 @@
     if (!b) return;
     role = b.dataset.role;
     S.store(ROLE_KEY, role);
+    // Before the roadmaps are ready (S.LOAD: loading, or error until Try again) the pick is kept and shows when they arrive.
+    if ($("levels").dataset.load !== "ready") return;
     open = resumeLevel(data.roles.find((x) => x.id === role) || data.roles[0]);
     save();
     render();
@@ -204,7 +206,9 @@
     setTimeout(() => note.remove(), 2400);
   });
 
+  // The roadmaps' load state (S.LOAD: idle → loading → ready | error, Try again → loading) lives in #levels' data-load.
   function load() {
+    S.move($("levels"), "load", S.LOAD, "load");
     $("levels").innerHTML = '<p class="bar">Loading roadmaps…</p>' + `<div class="skel" aria-hidden="true">${S.skeletonCard}</div>`.repeat(3);
     $("levels").setAttribute("aria-busy", "true");
     Promise.all([S.getJson("data/roadmaps.json"), S.getJson("data/resources.json")])
@@ -214,8 +218,10 @@
         if (!askedLevel) open = resumeLevel(data.roles.find((x) => x.id === role) || data.roles[0]);
         render();
         save();
+        S.move($("levels"), "load", S.LOAD, "ok");
       })
       .catch(() => {
+        S.move($("levels"), "load", S.LOAD, "fail");
         S.failPanel($("levels"), "The roadmaps didn't load.", load);
       })
       .finally(() => $("levels").removeAttribute("aria-busy"));

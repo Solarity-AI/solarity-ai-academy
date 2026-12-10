@@ -247,7 +247,10 @@ test("reliability: a brief that fails to load offers Try again, and opening it a
   click();
   assert.equal(tries, 1);
   const rep = src("reports.js");
-  assert.match(rep, /delete d\.dataset\.loaded/, "a failed brief is not marked loaded, so it can load later");
+  // A failed brief goes to S.BRIEF's error state, which opening it again (or Try again) leaves for loading, so it can load
+  // later; scripts/load-states.test.mjs drives this in the browser.
+  assert.match(rep, /S\.move\(d, "brief", S\.BRIEF, "fail"\)/, "a failed brief moves to the error state");
+  assert.equal(S.step(S.BRIEF, "error", "open"), "loading", "a failed brief loads again when opened");
   assert.match(rep, /S\.failPanel\(/, "a failed brief shows the Try again panel");
   assert.match(rep, /libraryLoad = null/, "a failed library load is not remembered for the rest of the visit");
 });
