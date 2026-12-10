@@ -28,15 +28,17 @@
 
   const fmt = (d) => new Date(`${d}T12:00:00`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 
+  function load() {
+  $("count").textContent = "Loading briefs…";
+  $("list").innerHTML = '<div class="skel" aria-hidden="true"><div class="card"><span></span><span></span><span></span><span></span></div></div>';
   fetch("data/reports.json", { cache: "no-cache" })
-    .then((r) => (r.ok ? r.json() : { reports: [] }))
+    .then((r) => { if (r.status === 404) return { reports: [] }; if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
     .then(({ reports }) => {
       $("count").textContent = reports.length ? `${reports.length} brief${reports.length > 1 ? "s" : ""} · newest first` : "The first brief arrives after the next daily run (06:00 Dallas time).";
       $("list").innerHTML = reports.map((r, i) => `
         <details class="card level" data-file="${esc(r.file)}" ${i === 0 ? "open" : ""}>
           <summary>
-            <p class="pub">${esc(fmt(r.date))}</p>
-            <h2>AI Daily Brief · ${esc(r.date)}</h2>
+            <h2>${esc(fmt(r.date))}</h2>
             <div class="chips"><span class="chip">${r.added} added to the library</span>${r.deep ? '<span class="chip free">Deep research</span>' : ""}</div>
             <p class="toggle"><span class="closed">Read brief ▾</span><span class="opened">Hide brief ▴</span></p>
           </summary>
@@ -45,11 +47,30 @@
       const load = (d) => {
         if (!d.open || d.dataset.loaded) return;
         d.dataset.loaded = "1";
-        fetch(d.dataset.file).then((r) => r.text()).then((t) => { d.querySelector(".prose").innerHTML = md(t.replace(/^# .*\n/, "")); })
+        fetch(d.dataset.file).then((r) => r.text()).then((t) => { const prose = d.querySelector(".prose");
+          prose.innerHTML = md(t.replace(/^\uFEFF?# .*\r?\n/, ""));
+          const heads = [...prose.querySelectorAll("h2, h3")];
+          if (heads.length > 2) {
+            heads.forEach((h, k) => { h.id = `${d.dataset.file.replace(/\W+/g, "-")}-${k}`; });
+            const nav = document.createElement("nav");
+            nav.className = "toc";
+            nav.setAttribute("aria-label", "In this brief");
+            nav.innerHTML = `<p>In this brief</p><ol>${heads.map((h) => `<li class="${h.tagName.toLowerCase()}"><a href="#${h.id}">${esc(h.textContent)}</a></li>`).join("")}</ol>`;
+            const body = document.createElement("div");
+            body.className = "brief-body";
+            prose.before(body);
+            body.append(nav, prose);
+          } })
           .catch(() => { d.querySelector(".prose").textContent = "Could not load this brief."; });
       };
       document.querySelectorAll("#list details").forEach(load);
       $("list").addEventListener("toggle", (e) => load(e.target), true);
     })
-    .catch(() => { $("count").textContent = "Could not load the briefs. Reload to try again."; });
+    .catch(() => {
+      $("count").textContent = "";
+      $("list").innerHTML = '<div class="state-panel" role="alert"><p><strong>The briefs didn\'t load.</strong> Check your connection, then try again.</p><button type="button" class="state-btn" id="retry">Try again</button></div>';
+      $("retry").addEventListener("click", load);
+    });
+  }
+  load();
 })();

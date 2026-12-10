@@ -1,64 +1,151 @@
-// Roadmaps page: role tabs, 1 collapsible card per level, steps with resource links. State in the URL (?role=&level=).
+// Roadmaps page: role tabs, 1 collapsible card per level, steps you can tick off (saved in this browser),
+// a "who it's for" line per level and a next-level button. State in the URL (?role=&level=).
 (() => {
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const ROLE_KEY = "academy.role";
+  const DONE_KEY = "academy.roadmap.done";
+  const FOR_WHO = {
+    beginner: "Start here if you've used ChatGPT or Claude only a few times.",
+    intermediate: "Start here if you use AI every week and want repeatable workflows.",
+    advanced: "Start here if you already build or automate things with AI.",
+  };
   const p = new URLSearchParams(location.search);
-  let role = p.get("role") || "engineers";
+  const remembered = localStorage.getItem(ROLE_KEY);
+  let role = p.get("role") || (remembered && remembered !== "all" ? remembered : "engineers");
   let open = p.get("level") || "beginner";
   let data, byId;
+  let done = new Set(JSON.parse(localStorage.getItem(DONE_KEY) || "[]"));
 
+  const stepKey = (lvl, i) => `${role}/${lvl}/${i}`;
   function save() {
     const q = new URLSearchParams({ role, ...(open ? { level: open } : {}) });
     history.replaceState(null, "", `?${q}`);
   }
 
+  function progressOf(l) {
+    const n = l.steps.filter((_, i) => done.has(stepKey(l.level, i))).length;
+    return { n, total: l.steps.length, pct: Math.round((n / l.steps.length) * 100) };
+  }
+
   function render() {
     const r = data.roles.find((x) => x.id === role) || data.roles[0];
+    role = r.id;
     for (const b of document.querySelectorAll("#tabs button")) b.setAttribute("aria-pressed", String(b.dataset.role === r.id));
-    $("levels").innerHTML = r.levels.map((l) => `
+    const lib = document.querySelector('.site-nav a[href^="./"]');
+    if (lib) lib.href = `./?aud=${r.id}`;
+    $("levels").innerHTML = r.levels.map((l, li) => {
+      const pr = progressOf(l);
+      const next = r.levels[li + 1];
+      return `
       <details class="card level" data-level="${l.level}" ${l.level === open ? "open" : ""}>
         <summary>
-          <p class="pub">${esc(cap(l.level))} · ${esc(l.time)} · ${l.steps.length} steps</p>
+          <p class="pub">${esc(cap(l.level))} · ${esc(l.time)} · <span class="count">${pr.n} of ${pr.total} steps done</span></p>
           <h2>${esc(l.goal)}</h2>
+          <p class="for-who">${esc(FOR_WHO[l.level] || "")}</p>
           <p class="one"><strong>You'll have:</strong> ${esc(l.outcome)}</p>
+          <div class="progress" aria-hidden="true"><span style="width:${pr.pct}%"></span></div>
           <p class="toggle"><span class="closed">Show steps ▾</span><span class="opened">Hide steps ▴</span></p>
         </summary>
         <div class="detail">
-          <ol class="steps">${l.steps.map((s) => `
-            <li>
-              <h3>${esc(s.title)}</h3>
-              <table>
-                <tr><th scope="row">Do</th><td>${esc(s.do)}</td></tr>
-                <tr><th scope="row">Done when</th><td>${esc(s.check)}</td></tr>
-                <tr><th scope="row">Use</th><td>${s.resources.map((id) => byId[id] ? `<a href="${esc(byId[id].url)}" target="_blank" rel="noopener">${esc(byId[id].title)} ↗</a>` : "").filter(Boolean).join("<br>")}</td></tr>
-              </table>
-            </li>`).join("")}
+          <ol class="steps">${l.steps.map((s, i) => {
+            const key = stepKey(l.level, i);
+            const isDone = done.has(key);
+            return `
+            <li class="step ${isDone ? "is-done" : ""}">
+              <details>
+                <summary class="step-head">
+                  <label class="done-box" title="Mark this step done"><input type="checkbox" data-key="${key}" ${isDone ? "checked" : ""}><span class="sr">Done:</span></label>
+                  <h3>${esc(s.title)}</h3>
+                  <span class="caret">How ▾</span>
+                </summary>
+                <table>
+                  <tr><th scope="row">Do</th><td>${esc(s.do)}</td></tr>
+                  <tr><th scope="row">Done when</th><td>${esc(s.check)}</td></tr>
+                  <tr><th scope="row">Use</th><td>${s.resources.map((id) => byId[id] ? `<a href="${esc(byId[id].url)}" target="_blank" rel="noopener">${esc(byId[id].title)} ↗</a>` : "").filter(Boolean).join("<br>")}</td></tr>
+                </table>
+              </details>
+            </li>`;
+          }).join("")}
           </ol>
+          ${next
+            ? `<button type="button" class="next-level ${pr.n === pr.total ? "ready" : ""}" data-next="${next.level}">Next level: ${esc(cap(next.level))} →</button>`
+            : `<a class="next-level" href="./?aud=${r.id}&level=advanced">Explore advanced resources in the library →</a>`}
         </div>
-      </details>`).join("");
+      </details>`;
+    }).join("");
   }
 
   $("tabs").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-role]");
     if (!b) return;
     role = b.dataset.role;
+    localStorage.setItem(ROLE_KEY, role);
     open = "beginner";
     save();
     render();
   });
   $("levels").addEventListener("toggle", (e) => {
     const d = e.target;
-    if (d.open) open = d.dataset.level;
-    else if (open === d.dataset.level) open = "";
+    if (!d.classList.contains("level")) return;
+    if (d.open) {
+      open = d.dataset.level;
+      // One level open at a time, so the current level is always clear.
+      for (const o of document.querySelectorAll("details.level[open]")) if (o !== d) o.open = false;
+    } else if (open === d.dataset.level) open = "";
     save();
   }, true);
+  $("levels").addEventListener("click", (e) => {
+    // A tap on the checkbox ticks the step without opening its details.
+    if (e.target.closest(".done-box") && e.target.tagName !== "INPUT") e.preventDefault();
+    const nx = e.target.closest("button[data-next]");
+    if (!nx) return;
+    open = nx.dataset.next;
+    save();
+    render();
+    document.querySelector(`details.level[data-level="${open}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  $("levels").addEventListener("change", (e) => {
+    const box = e.target.closest("input[data-key]");
+    if (!box) return;
+    box.checked ? done.add(box.dataset.key) : done.delete(box.dataset.key);
+    localStorage.setItem(DONE_KEY, JSON.stringify([...done]));
+    box.closest(".step").classList.toggle("is-done", box.checked);
+    const card = box.closest("details.level");
+    const l = data.roles.find((x) => x.id === role).levels.find((x) => x.level === card.dataset.level);
+    const pr = progressOf(l);
+    card.querySelector(".count").textContent = `${pr.n} of ${pr.total} steps done`;
+    card.querySelector(".progress span").style.width = `${pr.pct}%`;
+    card.querySelector(".next-level")?.classList.toggle("ready", pr.n === pr.total);
+    const msg = box.checked ? `✓ Saved · ${pr.n} of ${pr.total} done` : `Unticked · ${pr.n} of ${pr.total} done`;
+    $("toast").textContent = msg;
+    const row = box.closest(".step");
+    row.querySelector(".saved")?.remove();
+    const note = document.createElement("span");
+    note.className = "saved";
+    note.setAttribute("aria-hidden", "true");
+    note.textContent = msg;
+    row.append(note);
+    setTimeout(() => note.remove(), 2400);
+  });
 
-  Promise.all([fetch("data/roadmaps.json").then((r) => r.json()), fetch("data/resources.json").then((r) => r.json())])
-    .then(([rm, lib]) => {
-      data = rm;
-      byId = Object.fromEntries(lib.resources.map((x) => [x.id, x]));
-      render();
-    })
-    .catch((e) => { $("levels").textContent = `Could not load the roadmaps (${e.message}). Reload to try again.`; });
+  const getJson = (u) => fetch(u, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); });
+  function load() {
+    $("levels").innerHTML = '<p class="bar">Loading roadmaps…</p>' + '<div class="skel" aria-hidden="true"><div class="card"><span></span><span></span><span></span><span></span></div></div>'.repeat(3);
+    $("levels").setAttribute("aria-busy", "true");
+    Promise.all([getJson("data/roadmaps.json"), getJson("data/resources.json")])
+      .then(([rm, lib]) => {
+        data = rm;
+        byId = Object.fromEntries(lib.resources.map((x) => [x.id, x]));
+        save();
+        render();
+      })
+      .catch(() => {
+        $("levels").innerHTML = '<div class="state-panel" role="alert"><p><strong>The roadmaps didn\'t load.</strong> Check your connection, then try again.</p><button type="button" class="state-btn" id="retry">Try again</button></div>';
+        $("retry").addEventListener("click", load);
+      })
+      .finally(() => $("levels").removeAttribute("aria-busy"));
+  }
+  load();
 })();

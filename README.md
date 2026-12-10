@@ -1,6 +1,8 @@
+<p align="center"><img src="docs/assets/brand/solarity-ai-banner-1280x640.png" alt="Solarity AI" width="640"></p>
+
 # Solarity AI Academy
 
-**The most practical AI resources, curated for people who ship.**
+**The most practical AI resources, curated for people who ship.** A free, open-source resource by [Solarity AI](https://solarityai.com/).
 
 A free, open library of guides, courses, tools and benchmarks for using AI well — focused on **software engineers**, **marketers** and **AI video creators**. Every entry is curated, summarized and tagged with why it matters.
 
@@ -125,3 +127,11 @@ AI coding agents: start with [AGENTS.md](AGENTS.md).
 ## License
 
 Code: [MIT](LICENSE). Summaries and curation: © Solarity AI. Linked resources belong to their owners.
+
+## About Solarity AI
+
+<img src="docs/assets/brand/solarity-sun-mark-on-navy-192.png" alt="Solarity AI sun mark" width="64" align="left">
+
+[Solarity AI](https://solarityai.com/) builds AI self-improvement apps and the tools that let its small team ship them fast. Solarity AI Academy is its free library for the people who build with AI.
+
+Brand files, the sun mark and approved descriptions: [Solarity AI press kit](https://solarityai.com/press/). The Solarity AI name and sun mark are trademarks of Solarity AI LLC; the MIT license covers this repository's code and data, not the brand assets in `docs/assets/brand/`.
