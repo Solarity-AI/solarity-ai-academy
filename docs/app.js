@@ -72,14 +72,14 @@
   }
 
   function card(r) {
-    const aud = r.audience.map((a) => `<span class="chip ${a}">${esc(AUD[a] || a)}</span>`).join("");
+    const aud = r.audience.map((a) => `<span class="chip ${esc(a)}">${esc(AUD[a] || a)}</span>`).join("");
     return `<li><details class="card" data-id="${esc(r.id)}">
       <summary>
         <h2>${esc(r.title)}</h2>
         <p class="pub"><strong>${esc(r.publisher)}</strong><span>${esc(cap(r.type))}</span><span>${esc(cap(r.level))}</span><span class="${r.pricing === "free" ? "free" : ""}">${esc(cap(r.pricing))}</span></p>
         <p class="one">${esc(r.why)}</p>
         <div class="chips">${isNew(r) ? '<span class="chip new">New</span>' : ""}${aud}</div>
-        <p class="toggle"><a class="quick-open" href="${esc(r.url)}" target="_blank" rel="noopener" aria-label="Open ${esc(r.title)} in a new tab">Open<span class="ext" aria-hidden="true"></span></a><span class="closed">Details ▾</span><span class="opened">Hide details ▴</span></p>
+        <p class="toggle"><a class="quick-open" href="${esc(S.href(r.url))}" target="_blank" rel="noopener" aria-label="Open ${esc(r.title)} in a new tab">Open<span class="ext" aria-hidden="true"></span></a><span class="closed">Details ▾</span><span class="opened">Hide details ▴</span></p>
       </summary>
       <div class="detail">
         <table>
@@ -89,7 +89,7 @@
           <tr><th scope="row">Tags</th><td>${r.tags.map(esc).join(", ")}</td></tr>
           <tr><th scope="row">Added</th><td>${esc(r.added)}</td></tr>
         </table>
-        <a class="open-btn" href="${esc(r.url)}" target="_blank" rel="noopener">Open resource<span class="ext" aria-hidden="true"></span></a>
+        <a class="open-btn" href="${esc(S.href(r.url))}" target="_blank" rel="noopener">Open resource<span class="ext" aria-hidden="true"></span></a>
       </div>
     </details></li>`;
   }

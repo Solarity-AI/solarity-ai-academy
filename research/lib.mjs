@@ -154,6 +154,10 @@ export function outputText(resp) {
     .join("\n");
 }
 
+/** An address safe to print in logs: no query string, where API keys travel (YouTube's `key=`). */
+export const logUrl = (u) => {
+  try { const x = new URL(u); return `${x.origin}${x.pathname}`; } catch { return "(bad address)"; }
+};
 const UA = "SolarityAIAcademyBot/1.0 (+https://github.com/Solarity-AI/solarity-ai-academy)";
 /** GET with 1 retry after 3 s on network errors and 5xx (sources like Hugging Face drop connections now and then). */
 async function get(url, headers = {}) {
@@ -161,7 +165,7 @@ async function get(url, headers = {}) {
     try {
       const res = await fetch(url, { headers: { "user-agent": UA, ...headers }, signal: AbortSignal.timeout(20000) });
       if (res.status >= 500 && attempt < 2) throw new Error(`HTTP ${res.status}`);
-      if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status} ${url}`), { final: true });
+      if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status} ${logUrl(url)}`), { final: true });
       return res;
     } catch (e) {
       if (e.final || attempt >= 2) throw e;

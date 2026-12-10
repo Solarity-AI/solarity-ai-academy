@@ -16,12 +16,14 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=
 
 createServer(async (req, res) => {
   try {
-    let path = decodeURIComponent(new URL(req.url, "http://x").pathname);
+    const raw = new URL(req.url, "http://x").pathname;
+    let path = decodeURIComponent(raw);
     if (path === BASE || path.startsWith(`${BASE}/`)) path = path.slice(BASE.length) || "/";
     if (path.endsWith("/")) path += "index.html";
     const file = normalize(join(DOCS, path));
     if (file !== DOCS && !file.startsWith(DOCS + sep)) throw Object.assign(new Error("outside docs"), { code: "ENOENT" });
-    if ((await stat(file)).isDirectory()) { res.writeHead(301, { location: `${path}/` }); return res.end(); }
+    // Redirect to the address as asked (still encoded) with 1 leading slash, so it can never name another host.
+    if ((await stat(file)).isDirectory()) { res.writeHead(301, { location: `${raw.replace(/^\/+/, "/")}/` }); return res.end(); }
     res.writeHead(200, { "content-type": TYPES[extname(file)] || "application/octet-stream", "cache-control": "no-store" });
     res.end(await readFile(file));
   } catch {

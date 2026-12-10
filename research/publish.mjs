@@ -8,7 +8,10 @@ import { ROOT, writeAtomic } from "./lib.mjs";
 const SITE = "https://solarity-ai.github.io/solarity-ai-academy/";
 const AUD = { engineers: "Software engineers", marketers: "Marketers", video: "AI video creators" };
 const x = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[ch]);
-const md = (s) => String(s).replace(/\|/g, "\\|");
+// Model-written text goes into the README's Markdown table: escape what could end a cell or a link, or start markup.
+export const md = (s) => String(s).replace(/[\\`*_[\]<>|]/g, "\\$&").replace(/\s+/g, " ");
+// A link target that can't end the Markdown link early: brackets, angle brackets and spaces percent-encoded.
+export const mdUrl = (u) => String(u).replace(/[()<>\s]/g, (ch) => `%${ch.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0")}`);
 
 export function publish({ write = true } = {}) {
   const lib = JSON.parse(readFileSync(join(ROOT, "docs", "data", "resources.json"), "utf8"));
@@ -44,7 +47,7 @@ ${items}
 
   const sections = Object.entries(AUD).map(([k, label]) => {
     const rows = newest.filter((r) => r.audience.includes(k) || r.audience.includes("everyone")).slice(0, 10)
-      .map((r) => `| [${md(r.title)}](${r.url}) | ${md(r.why)} | ${r.added} |`).join("\n");
+      .map((r) => `| [${md(r.title)}](${mdUrl(r.url)}) | ${md(r.why)} | ${md(r.added)} |`).join("\n");
     return `### ${label}\n\n| Resource | Why it matters | Added |\n| --- | --- | --- |\n${rows}`;
   }).join("\n\n");
   const block = `<!-- LIBRARY:START -->\n## Newest resources\n\n${lib.resources.length} resources in the library · updated ${lib.updated} · [browse all](${SITE}) · [RSS](${SITE}feed.xml)\n\n${sections}\n<!-- LIBRARY:END -->`;
