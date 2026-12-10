@@ -249,3 +249,37 @@ test("reliability: a brief that fails to load offers Try again, and opening it a
   assert.match(rep, /S\.failPanel\(/, "a failed brief shows the Try again panel");
   assert.match(rep, /libraryLoad = null/, "a failed library load is not remembered for the rest of the visit");
 });
+
+test("code-quality pass: data files load through 1 shared getJson, and shared helpers replace page copies", async () => {
+  const calls = [];
+  const fake = (ok, status) => async (url, opts) => { calls.push([url, opts.cache]); return { ok, status, json: async () => ({ resources: [1] }) }; };
+  await assert.rejects(S.getJson("data/resources.json", fake(false, 503)), /HTTP 503/);
+  assert.deepEqual(await S.getJson("data/resources.json", fake(true, 200)), { resources: [1] });
+  assert.deepEqual(calls, [["data/resources.json", "no-cache"], ["data/resources.json", "no-cache"]], "never a stale cached data file");
+  assert.equal(S.cap("beginner"), "Beginner");
+  assert.equal(S.skeletonCard, '<div class="card"><span></span><span></span><span></span><span></span></div>');
+  for (const f of ["app.js", "roadmaps.js", "reports.js"]) {
+    assert.doesNotMatch(src(f), /\(r\) => \{ if \(!r\.ok\) throw/, `${f} loads its data through AcademyShared.getJson`);
+    assert.doesNotMatch(src(f), /charAt\(0\)\.toUpperCase/, `${f} uses AcademyShared.cap`);
+    assert.doesNotMatch(src(f), /<span><\/span><span><\/span>/, `${f} draws its loading cards from AcademyShared.skeletonCard`);
+  }
+  for (const f of ["roadmaps.js", "reports.js"]) assert.match(src(f), /S\.failPanel\(\$\("(levels|list)"\), "The (roadmaps|briefs) didn't load\.", load\)/, `${f} shows the shared Try again panel`);
+});
+
+test("code-quality pass: styles.css states each rule once per screen size, so a change edits its rule instead of appending an override", () => {
+  const body = css().replace(/\/\*[\s\S]*?\*\//g, "");
+  const seen = new Map();
+  const stack = [];
+  let where = "all sizes";
+  for (const m of body.matchAll(/([^{}]+)\{|\}/g)) {
+    if (m[0] === "}") { if (stack.pop() === "media") where = "all sizes"; continue; }
+    const head = m[1].trim().replace(/\s+/g, " ");
+    if (head.startsWith("@media")) { stack.push("media"); where = head; continue; }
+    stack.push(head.startsWith("@") ? "at" : "rule");
+    if (head.startsWith("@") || stack.includes("at")) continue;
+    const key = `${where} → ${head}`;
+    seen.set(key, (seen.get(key) || 0) + 1);
+  }
+  const twice = [...seen].filter(([, n]) => n > 1).map(([k]) => k);
+  assert.deepEqual(twice, [], "merge these into their first rule (DESIGN.md changes go into the section that owns the part of the page)");
+});

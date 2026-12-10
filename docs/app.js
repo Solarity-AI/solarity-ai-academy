@@ -44,7 +44,7 @@
   }
 
   const esc = (s) => S.esc(s);
-  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const cap = (s) => S.cap(s);
 
   // The words of the search box all appear in a resource's text.
   const hitsQuery = (r) => {
@@ -94,6 +94,10 @@
     </details></li>`;
   }
 
+  // Any filter narrowing the list (the search box and the sort aside), and the patch that clears them all.
+  const filtered = () => state.aud !== "all" || state.fresh || state.type || state.level || state.pricing;
+  const NO_FILTERS = { aud: "all", fresh: false, type: "", level: "", pricing: "" };
+
   function render() {
     const hits = sorted(all.filter((r) => matches(r)));
     $("list").innerHTML = hits.slice(0, shown).map(card).join("");
@@ -101,7 +105,7 @@
     $("empty").hidden = hits.length > 0;
     if (!hits.length) renderEmpty();
     $("more").hidden = hits.length <= shown;
-    const active = state.aud !== "all" || state.fresh || state.q || state.type || state.level || state.pricing || state.sort !== "new";
+    const active = filtered() || state.q || state.sort !== "new";
     const fresh = all.filter(isNew).length;
     $("fresh").hidden = !fresh && !state.fresh;
     $("fresh").textContent = `New this week (${fresh})`;
@@ -121,15 +125,15 @@
   // A smart empty state: say what matched nothing, and offer the next best way on.
   const SUGGEST = "https://github.com/Solarity-AI/solarity-ai-academy/issues/new?template=suggest-resource.yml";
   function renderEmpty() {
-    const filtered = state.aud !== "all" || state.fresh || state.type || state.level || state.pricing;
+    const isFiltered = filtered();
     const qHits = state.q ? all.filter((r) => matches(r, true)).length : 0;
     const parts = [];
-    if (state.q && !filtered) parts.push(`<strong>Nothing in the library matches “${esc(state.q)}”.</strong>`);
+    if (state.q && !isFiltered) parts.push(`<strong>Nothing in the library matches “${esc(state.q)}”.</strong>`);
     else if (state.q) parts.push(`<strong>No resources match “${esc(state.q)}” with these filters.</strong>`);
     else parts.push("<strong>No resources match these filters.</strong>");
     const acts = [];
-    if (state.q && filtered && qHits) acts.push(`<button type="button" class="state-btn" data-empty="keep-q">Show all ${qHits} matching “${esc(state.q)}”</button>`);
-    if (filtered) acts.push(`<button type="button" class="state-btn ghost" data-empty="reset">Clear all filters</button>`);
+    if (state.q && isFiltered && qHits) acts.push(`<button type="button" class="state-btn" data-empty="keep-q">Show all ${qHits} matching “${esc(state.q)}”</button>`);
+    if (isFiltered) acts.push(`<button type="button" class="state-btn ghost" data-empty="reset">Clear all filters</button>`);
     if (state.q) acts.push(`<button type="button" class="state-btn ghost" data-empty="clear-q">Clear the search</button>`);
     const tail = state.q && !qHits
       ? `<p>Not here yet? <a href="${SUGGEST}">Suggest it</a>, or follow a roadmap: <a href="roadmaps.html?role=engineers">Software engineers</a> · <a href="roadmaps.html?role=marketers">Marketers</a> · <a href="roadmaps.html?role=video">AI video creators</a>.</p>`
@@ -167,7 +171,7 @@
     render();
   }
 
-  function reset() { update({ aud: "all", fresh: false, q: "", type: "", level: "", pricing: "", sort: "new" }); }
+  function reset() { update({ ...NO_FILTERS, q: "", sort: "new" }); }
 
   $("tabs").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-aud]");
@@ -184,9 +188,9 @@
     const b = e.target.closest("button[data-empty]");
     if (!b) return;
     const a = b.dataset.empty;
-    if (a === "reset") update({ aud: "all", fresh: false, type: "", level: "", pricing: "" });
+    // "Show all matching" keeps the search and drops the filters, the same as Clear all filters.
+    if (a === "reset" || a === "keep-q") update(NO_FILTERS);
     else if (a === "clear-q") update({ q: "" });
-    else if (a === "keep-q") update({ aud: "all", fresh: false, type: "", level: "", pricing: "" });
   });
   $("more").addEventListener("click", () => { shown += PAGE; render(); });
   $("fresh").addEventListener("click", () => update({ fresh: !state.fresh }));
@@ -199,14 +203,13 @@
     $("filters-toggle").setAttribute("aria-expanded", String(open));
   });
 
-  const skeleton = Array.from({ length: 6 }, () => '<li class="skel" aria-hidden="true"><div class="card"><span></span><span></span><span></span><span></span></div></li>').join("");
+  const skeleton = `<li class="skel" aria-hidden="true">${S.skeletonCard}</li>`.repeat(6);
   function load() {
     $("meta").textContent = "Loading library…";
     $("count").textContent = "Loading resources…";
     $("load-error").hidden = true;
     $("list").innerHTML = skeleton;
-    fetch("data/resources.json", S.fetchOpts())
-      .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+    S.getJson("data/resources.json")
       .then((d) => {
         all = d.resources;
         launchDay = all.reduce((m, r) => (r.added < m ? r.added : m), "9999");

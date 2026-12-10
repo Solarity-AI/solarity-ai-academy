@@ -4,7 +4,7 @@
   const $ = (id) => document.getElementById(id);
   const S = globalThis.AcademyShared;
   const esc = (s) => S.esc(s);
-  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const cap = (s) => S.cap(s);
   const ROLE_KEY = "academy.role";
   const DONE_KEY = "academy.roadmap.done";
   const FOR_WHO = {
@@ -182,11 +182,10 @@
     setTimeout(() => note.remove(), 2400);
   });
 
-  const getJson = (u) => fetch(u, S.fetchOpts()).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); });
   function load() {
-    $("levels").innerHTML = '<p class="bar">Loading roadmaps…</p>' + '<div class="skel" aria-hidden="true"><div class="card"><span></span><span></span><span></span><span></span></div></div>'.repeat(3);
+    $("levels").innerHTML = '<p class="bar">Loading roadmaps…</p>' + `<div class="skel" aria-hidden="true">${S.skeletonCard}</div>`.repeat(3);
     $("levels").setAttribute("aria-busy", "true");
-    Promise.all([getJson("data/roadmaps.json"), getJson("data/resources.json")])
+    Promise.all([S.getJson("data/roadmaps.json"), S.getJson("data/resources.json")])
       .then(([rm, lib]) => {
         data = rm;
         byId = Object.fromEntries(lib.resources.map((x) => [x.id, x]));
@@ -195,8 +194,7 @@
         save();
       })
       .catch(() => {
-        $("levels").innerHTML = '<div class="state-panel" role="alert"><p><strong>The roadmaps didn\'t load.</strong> Check your connection, then try again.</p><button type="button" class="state-btn" id="retry">Try again</button></div>';
-        $("retry").addEventListener("click", load);
+        S.failPanel($("levels"), "The roadmaps didn't load.", load);
       })
       .finally(() => $("levels").removeAttribute("aria-busy"));
   }
