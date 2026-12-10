@@ -348,13 +348,11 @@ test("design pass: roadmap steps stay 1 ordered column, and an open step's rows 
   assert.match(s, /\.steps > li > details > table \{ width: calc\(100% - var\(--step-indent\) - var\(--step-end\)\); margin: [^;]+ var\(--step-indent\); \}/);
 });
 
-test("design pass: a short last row of library cards sits centred on laptops and monitors, never stretched", () => {
+test("design pass: a short last row of library cards stays left-aligned on the column lines, and an open card spans 2 on monitors", () => {
   const s = css();
-  assert.match(s, /\.cards \{ grid-template-columns: repeat\(6, minmax\(0, 1fr\)\); \}/);
-  assert.match(s, /\.cards \{ grid-template-columns: repeat\(8, minmax\(0, 1fr\)\); align-items: start; \}/);
-  assert.match(s, /li:nth-child\(4n\+1\):last-child \{ grid-column: 4 \/ span 2; \}/, "a lone 4th-row card sits in the middle 2 of 8 half-columns");
-  assert.match(s, /li:nth-child\(3n\+1\):last-child \{ grid-column: 3 \/ span 2; \}/);
-  assert.match(s, /\.cards > li:has\(> \.card\[open\]\) \{ grid-column: span 4; \}/, "an open card still spans 2 cards on monitors");
+  assert.doesNotMatch(s, /:last-child \{ grid-column: \d+ \/ span/, "no card is moved off the column lines to centre a short last row");
+  assert.match(s, /\.cards \{ grid-template-columns: repeat\(auto-fill, minmax\(420px, 1fr\)\); align-items: start; \}/, "monitor cards keep their own height");
+  assert.match(s, /\.cards > li:has\(> \.card\[open\]\) \{ grid-column: span 2; \}/, "an open card spans 2 cards on monitors, never the full row");
 });
 
 test("design pass: the typo fix is its own line, the footer drops its Suggest it while the empty state offers one", () => {

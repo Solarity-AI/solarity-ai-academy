@@ -230,25 +230,10 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
 .cards > li { display: flex; }
 /* An open card takes its own full row, so its neighbours keep their size */
 .cards > li:has(> .card[open]) { grid-column: 1 / -1; }
-/* Laptop (3 cards a row) and monitor (4): each card spans 2 half-columns, so a short last row sits centred under the
-   rows above instead of leaving 1 card alone in the left corner. Cards keep their own width; off while a card is open. */
-@media (min-width: 1100px) and (max-width: 1899px) {
-  .cards { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .cards > li { grid-column: span 2; }
-  .cards:not(:has(.card[open])) > li:nth-child(3n+1):last-child { grid-column: 3 / span 2; }
-  .cards:not(:has(.card[open])) > li:nth-child(3n+1):nth-last-child(2) { grid-column: 2 / span 2; }
-  .cards:not(:has(.card[open])) > li:nth-child(3n+2):last-child { grid-column: 4 / span 2; }
-}
+/* A short last row stays on the column lines above it, left-aligned (blind critic, #230 round 2) */
 @media (min-width: 1900px) {
-  .cards { grid-template-columns: repeat(8, minmax(0, 1fr)); align-items: start; }
-  .cards > li { grid-column: span 2; }
-  .cards > li:has(> .card[open]) { grid-column: span 4; }
-  .cards:not(:has(.card[open])) > li:nth-child(4n+1):last-child { grid-column: 4 / span 2; }
-  .cards:not(:has(.card[open])) > li:nth-child(4n+1):nth-last-child(2) { grid-column: 3 / span 2; }
-  .cards:not(:has(.card[open])) > li:nth-child(4n+2):last-child { grid-column: 5 / span 2; }
-  .cards:not(:has(.card[open])) > li:nth-child(4n+1):nth-last-child(3) { grid-column: 2 / span 2; }
-  .cards:not(:has(.card[open])) > li:nth-child(4n+2):nth-last-child(2) { grid-column: 4 / span 2; }
-  .cards:not(:has(.card[open])) > li:nth-child(4n+3):last-child { grid-column: 6 / span 2; }
+  .cards { grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); align-items: start; }
+  .cards > li:has(> .card[open]) { grid-column: span 2; }
 }
 @media (max-width: 420px) { .cards { grid-template-columns: 1fr; } }
 .card { flex: 1; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
@@ -323,20 +308,23 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
 
 /* Empty state: say what matched nothing and offer the next best way on */
 /* A panel like the load-error one, so an empty result reads as a designed answer, not leftover space */
-.empty { display: grid; gap: var(--space-2); color: var(--muted); text-align: center; max-width: 760px; margin: var(--space-1) auto 0;
+.empty { display: grid; gap: var(--space-3); color: var(--muted); text-align: center; max-width: 760px; margin: var(--space-1) auto 0;
   padding: var(--space-4) var(--space-3); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
 .empty p { margin: 0; }
 .empty-what strong { color: var(--text); }
+/* With a typo fix, "Did you mean" is the only heading: the "Nothing matches" line above it turns into a small note */
+.empty:has(.empty-fix) .empty-what { font-size: 14px; }
+.empty:has(.empty-fix) .empty-what strong { color: var(--muted); font-weight: 600; }
 /* The typo fix is the way on: a large display line, read before the buttons */
 .empty-fix { font-family: var(--font-display); font-size: 28px; line-height: 1.25; color: var(--text); font-synthesis: none; text-wrap: balance; }
 /* The other ways on sit under a divider, quieter than the buttons */
-.empty .empty-more { margin-top: var(--space-1); padding-top: var(--space-3); border-top: 1px solid var(--line); }
+.empty .empty-more { padding-top: var(--space-3); border-top: 1px solid var(--line); }
 /* While the empty state offers "Suggest it", the footer's own Suggest it line would repeat it */
 body:has(#empty:not([hidden]) .empty-more) .foot-note { display: none; }
 .empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
 /* "Not here yet?" then the 3 roadmaps as 1 row of links that wraps between links, never inside one */
 .empty-more .keep, .empty-roads a { white-space: nowrap; }
-.empty-roads { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--space-3); }
+.empty-roads { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-1) var(--space-3); }
 /* Phone: the empty state's buttons stack at full width, the filled one first, the outlined ones after, all 1 height */
 @media (max-width: 420px) {
   .empty-actions { flex-direction: column; align-items: stretch; }
@@ -486,7 +474,7 @@ body:has(#empty:not([hidden]) .empty-more) .foot-note { display: none; }
 .reading .prose { font-size: 18px; }
 @media (min-width: 1900px) { .reading .prose { font-size: 20px; } }
 @media (max-width: 420px) {
-  .prose { padding-top: var(--space-1); font-size: 16px; line-height: 1.55; }
+  .prose { padding-top: var(--space-1); font-size: 16px; line-height: 1.6; }
   .prose ul, .prose ol { padding-left: 18px; }
   .prose li { margin: 8px 0; }
   .reading .prose { font-size: 16px; }
@@ -525,9 +513,9 @@ body:has(#empty:not([hidden]) .empty-more) .foot-note { display: none; }
 }
 /* The section chips line up with the brief text under them (the brief's own side padding) */
 @media (max-width: 640px) { .brief-body .toc { padding-inline: var(--space-2) 0; } }
-/* Phone: 1 scrolling row of section chips; the 3rd chip is cut about halfway under a 48 px fade, so the row reads as "more" */
+/* Phone: 1 scrolling row of section chips; the last chip in view fades out over 72 px at the right edge, so the row reads as "more" */
 @media (max-width: 420px) {
-  .brief-body .toc ol { padding-right: 48px; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 48px), rgba(0, 0, 0, 0.15)); mask-image: linear-gradient(to right, #000 calc(100% - 48px), rgba(0, 0, 0, 0.15)); }
+  .brief-body .toc ol { padding-right: 48px; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 72px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 72px), transparent); }
   .brief-body .toc a { padding: 0 12px; font-size: 14px; }
 }
 
