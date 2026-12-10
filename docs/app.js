@@ -183,6 +183,9 @@
     const d = id && [...document.querySelectorAll("#list details.card")].find((x) => x.dataset.id === id);
     if (!d) return;
     d.open = true;
+    // The whole card is ringed (summary and details), not only its focused summary, until focus moves on.
+    d.classList.add("linked");
+    d.addEventListener("focusout", (e) => { if (!d.contains(e.relatedTarget)) d.classList.remove("linked"); });
     requestAnimationFrame(() => d.scrollIntoView({ block: "center", behavior: S.scrollBehavior() }));
     d.querySelector("summary")?.focus({ preventScroll: true });
   }

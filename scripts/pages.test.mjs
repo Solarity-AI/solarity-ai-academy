@@ -114,7 +114,7 @@ test("a resource's link opens its card past the first page, and a brief's link o
   const { reports } = data("reports.json");
   const [card, brief] = await Promise.all([`/${S.cardLink(last.id).slice(2)}`, `/${S.briefLink(reports.at(-1).date)}`].map((p) => dumpDom(`${base}${p}`)));
   assert.ok(resources.length > 24, "the library has more than 1 page");
-  assert.match(card, new RegExp(`<details class="card" data-id="${last.id}" open=""`), `${last.id} opens from its link`);
+  assert.match(card, new RegExp(`<details class="card linked" data-id="${last.id}" open=""`), `${last.id} opens from its link, ringed whole as the linked card`);
   assert.ok(card.includes(`<a class="permalink" href="./?open=${last.id}">Link to this resource</a>`), "an open card offers its own link");
   const opened = [...brief.matchAll(/<details class="card level" id="brief-([\d-]+)"([^>]*)>/g)].filter((m) => / open=""/.test(m[2])).map((m) => m[1]);
   assert.deepEqual(opened, [reports.at(-1).date], "only the linked brief is open");
