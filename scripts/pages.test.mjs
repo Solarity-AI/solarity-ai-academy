@@ -183,7 +183,11 @@ test("a shared resource link lands with the card's title near the top, under a S
     }
   }
   // "Back to all resources" drops ?open= and every filter, and shows the whole library from the top.
-  await go(`/?q=agent&open=${encodeURIComponent(order[6].id)}`, 360, 780, '!!document.getElementById("back-all")');
+  // The search and filters come from the card itself, so they always match it: a fixed "q=agent" matched card 7 only by
+  // chance, and the next daily run that put a new resource first would have failed this test and blocked its own merge.
+  const shared = order[6];
+  const word = shared.title.toLowerCase().match(/[a-z]{4,}/)?.[0] ?? "";
+  await go(`/?q=${encodeURIComponent(word)}&type=${shared.type}&level=${shared.level}&open=${encodeURIComponent(shared.id)}`, 360, 780, '!!document.getElementById("back-all")');
   await value('document.getElementById("back-all").click()');
   await settle();
   const after = await value(`({ search: location.search, y: scrollY, line: !!document.getElementById("shared-context"), open: document.querySelectorAll("#list details.card[open]").length, count: document.getElementById("count").textContent, q: document.getElementById("q").value })`);
@@ -194,6 +198,16 @@ test("a shared resource link lands with the card's title near the top, under a S
   await settle();
   assert.equal(await value('document.querySelectorAll("#list details.card[open]").length'), 1);
   assert.equal(await value('!!document.getElementById("shared-context")'), false, "only a shared link's landing shows the line");
+});
+
+// Guard for the fix above: whichever resource a daily run moves to 7th place, the search built from its own title finds it.
+test("the shared landing's search, built from a card's own title, finds that card for every resource", async () => {
+  await import("../docs/shared.js");
+  const S = globalThis.AcademyShared;
+  for (const r of data("resources.json").resources) {
+    const word = r.title.toLowerCase().match(/[a-z]{4,}/)?.[0] ?? "";
+    assert.ok(S.searchHit(r, word), `${r.id}: "${word}" from its title does not find it`);
+  }
 });
 
 test("on a 2560 px monitor an open card spans exactly 2 columns and the cards beside it fill its height, each at its own size", { skip }, async (t) => {
