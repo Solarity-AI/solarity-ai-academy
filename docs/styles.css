@@ -593,3 +593,29 @@ h1 { line-height: 1.2; }
 .reading .brief-body > .prose { max-width: 60ch; }
 /* Library cards: a meta item never breaks inside itself (no stray divider before a wrapped word) */
 .cards .card .pub span { white-space: nowrap; }
+
+/* ===== UX pass (top10-ux, 2026-12-09) ===== */
+/* Hidden always wins, so an empty "New this week (0)" chip never shows on the phone */
+[hidden] { display: none !important; }
+/* Roadmaps: the step to do next is marked and its How is open */
+.step.is-next > details > .step-head { background: var(--surface-2); box-shadow: inset 3px 0 0 var(--link); }
+.next-tag { display: inline-block; margin-right: 8px; padding: 2px 8px; border-radius: 999px; background: var(--accent); color: var(--accent-ink);
+  font-family: var(--font-body, inherit); font-size: 13px; font-weight: 700; vertical-align: 2px; }
+/* Roadmaps: a returning learner's 1-tap way back to the next step */
+.resume { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin: 0 0 var(--space-3);
+  padding: var(--space-2) var(--space-3); border: 1px solid var(--line-hover); border-radius: 12px; background: var(--surface); }
+.resume-label { font-size: 14px; font-weight: 700; color: var(--label); }
+.resume-btn { font: inherit; font-weight: 700; color: var(--link); background: none; border: 0; padding: 10px 0; min-height: 44px; cursor: pointer; text-align: left; }
+.resume-btn:hover { text-decoration: underline; }
+.resume-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* Library: the empty state offers the next best way on */
+.empty { display: grid; gap: var(--space-2); }
+.empty p { margin: 0; }
+.empty-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.state-btn.ghost { background: transparent; color: var(--link); border: 1px solid var(--line-hover); }
+/* Phone: inline links in the guide and footer are 44 px tap targets */
+@media (max-width: 420px) {
+  .guide a, .foot-note a, .foot a, .empty a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+/* Phone: the Next tag sits on its own line above the title, so the title keeps its full width */
+@media (max-width: 420px) { .next-tag { display: table; margin: 0 0 4px; } .step .saved { margin-top: var(--space-1); } }
