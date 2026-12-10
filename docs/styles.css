@@ -619,3 +619,6 @@ h1 { line-height: 1.2; }
 }
 /* Phone: the Next tag sits on its own line above the title, so the title keeps its full width */
 @media (max-width: 420px) { .next-tag { display: table; margin: 0 0 4px; } .step .saved { margin-top: var(--space-1); } }
+
+/* Quick wins (top10-quick-wins, 2026-12-09): every button shows the same focus ring */
+.pill:focus-visible, .filters-toggle:focus-visible, .open-btn:focus-visible, .state-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }

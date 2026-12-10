@@ -134,7 +134,7 @@
     open = nx.dataset.next;
     save();
     render();
-    document.querySelector(`details.level[data-level="${open}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.querySelector(`details.level[data-level="${open}"]`)?.scrollIntoView({ behavior: S.scrollBehavior(), block: "start" });
   });
   document.addEventListener("click", (e) => {
     const b = e.target.closest(".resume-btn");
@@ -143,7 +143,7 @@
     save();
     render();
     const step = document.querySelector(`details.level[data-level="${open}"] .step:nth-child(${Number(b.dataset.step) + 1})`);
-    if (step) { step.querySelector("details").open = true; step.scrollIntoView({ behavior: "smooth", block: "center" }); step.querySelector("input")?.focus({ preventScroll: true }); }
+    if (step) { step.querySelector("details").open = true; step.scrollIntoView({ behavior: S.scrollBehavior(), block: "center" }); step.querySelector("input")?.focus({ preventScroll: true }); }
   });
   $("levels").addEventListener("change", (e) => {
     const box = e.target.closest("input[data-key]");
@@ -177,7 +177,7 @@
     setTimeout(() => note.remove(), 2400);
   });
 
-  const getJson = (u) => fetch(u, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); });
+  const getJson = (u) => fetch(u, S.fetchOpts()).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); });
   function load() {
     $("levels").innerHTML = '<p class="bar">Loading roadmaps…</p>' + '<div class="skel" aria-hidden="true"><div class="card"><span></span><span></span><span></span><span></span></div></div>'.repeat(3);
     $("levels").setAttribute("aria-busy", "true");

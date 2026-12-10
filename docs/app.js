@@ -177,7 +177,7 @@
   $("fresh").addEventListener("click", () => update({ fresh: !state.fresh }));
   // An open card takes a full row; keep it in view after the grid reflows.
   $("list").addEventListener("toggle", (e) => {
-    if (e.target.matches?.(".card[open]")) requestAnimationFrame(() => e.target.scrollIntoView({ block: "nearest", behavior: "smooth" }));
+    if (e.target.matches?.(".card[open]")) requestAnimationFrame(() => e.target.scrollIntoView({ block: "nearest", behavior: S.scrollBehavior() }));
   }, true);
   $("filters-toggle").addEventListener("click", () => {
     const open = $("filter-set").classList.toggle("open");
@@ -190,7 +190,7 @@
     $("count").textContent = "Loading resources…";
     $("load-error").hidden = true;
     $("list").innerHTML = skeleton;
-    fetch("data/resources.json", { cache: "no-cache" })
+    fetch("data/resources.json", S.fetchOpts())
       .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
       .then((d) => {
         all = d.resources;

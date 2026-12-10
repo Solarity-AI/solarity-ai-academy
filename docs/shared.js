@@ -5,6 +5,28 @@
     esc(s) {
       return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
     },
+    /** Minimal, safe Markdown for the briefs: escape first, then headings, lists, bold, code, links (https only), rules, paragraphs. */
+    md(src) {
+      const inline = (s) => globalThis.AcademyShared.esc(s)
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+      const out = [];
+      let list = null;
+      const close = () => { if (list) { out.push(`</${list}>`); list = null; } };
+      for (const line of src.split(/\r?\n/)) {
+        let m;
+        if (!line.trim()) { close(); continue; }
+        if ((m = line.match(/^(#{1,4})\s+(.*)/))) { close(); const n = Math.min(m[1].length + 1, 4); out.push(`<h${n}>${inline(m[2])}</h${n}>`); continue; }
+        if (/^---+$/.test(line.trim())) { close(); out.push("<hr>"); continue; }
+        if ((m = line.match(/^\s*[-*]\s+(.*)/))) { if (list !== "ul") { close(); out.push("<ul>"); list = "ul"; } out.push(`<li>${inline(m[1])}</li>`); continue; }
+        if ((m = line.match(/^\s*\d+\.\s+(.*)/))) { if (list !== "ol") { close(); out.push("<ol>"); list = "ol"; } out.push(`<li>${inline(m[1])}</li>`); continue; }
+        close();
+        out.push(`<p>${inline(line)}</p>`);
+      }
+      close();
+      return out.join("\n");
+    },
     /** A saved value that never throws: blocked site storage or a damaged value gives the fallback. */
     load(key, fallback, parse = false) {
       try {
@@ -32,9 +54,17 @@
     syncText(current, wanted) {
       return current.trim() === wanted ? null : wanted;
     },
+    /** Fetch options for data files: never cached stale, and given up after 15 s so a hung request reaches the "Try again" state. */
+    fetchOpts() {
+      return { cache: "no-cache", signal: globalThis.AbortSignal?.timeout ? AbortSignal.timeout(15000) : undefined };
+    },
+    /** "smooth", or "auto" for people who asked their system for reduced motion. */
+    scrollBehavior() {
+      return globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+    },
     /** Fetches a text file and fails on an HTTP error, so a missing file shows the error line, not the error page. */
     async getText(url, fetcher = globalThis.fetch) {
-      const r = await fetcher(url, { cache: "no-cache" });
+      const r = await fetcher(url, globalThis.AcademyShared.fetchOpts());
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       return r.text();
     },

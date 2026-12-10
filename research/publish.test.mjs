@@ -1,7 +1,7 @@
 // The generated feed and README block must match the library, and checking them must write nothing.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { statSync } from "node:fs";
+import { statSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { publish } from "./publish.mjs";
@@ -22,4 +22,10 @@ test("--help prints usage and writes nothing", () => {
   assert.equal(run.status, 0);
   assert.match(run.stdout, /Usage: node research\/publish\.mjs/);
   assert.deepEqual(mtimes(), before);
+});
+
+test("the feed names itself and gives each audience its own category", () => {
+  const feed = readFileSync(join(ROOT, "docs", "feed.xml"), "utf8");
+  assert.match(feed, /<atom:link href="[^"]+feed\.xml" rel="self" type="application\/rss\+xml"\/>/);
+  assert.doesNotMatch(feed, /<category>[^<]*,[^<]*<\/category>/);
 });

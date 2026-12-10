@@ -161,3 +161,21 @@ test("mix pass: every page is in the sitemap with a canonical address, and the 4
   assert.match(src("robots.txt"), /Sitemap: https:\/\/solarity-ai\.github\.io\/solarity-ai-academy\/sitemap\.xml/);
   assert.match(src("404.html"), /<meta name="robots" content="noindex">/);
 });
+
+test("quick wins: the brief renderer escapes HTML, links https only, and builds lists", () => {
+  const html = S.md(`## Top <script>\n- [ok](https://example.com/a) and [bad](javascript:alert(1))\n- **two**\n\n1. one`);
+  assert.match(html, /<h3>Top &lt;script&gt;<\/h3>/);
+  assert.match(html, /<a href="https:\/\/example\.com\/a" target="_blank" rel="noopener">ok<\/a>/);
+  assert.doesNotMatch(html, /href="javascript:/);
+  assert.match(html, /<ul>\n<li>.*<\/li>\n<li><strong>two<\/strong><\/li>\n<\/ul>\n<ol>\n<li>one<\/li>\n<\/ol>/s);
+});
+
+test("quick wins: data fetches give up after a timeout, scrolls respect reduced motion, pages say when JavaScript is off", () => {
+  assert.equal(S.fetchOpts().cache, "no-cache");
+  for (const f of ["app.js", "roadmaps.js", "reports.js"]) {
+    assert.doesNotMatch(src(f), /fetch\([^)]*\{ cache: "no-cache" \}\)/, `${f} must fetch with AcademyShared.fetchOpts()`);
+    assert.doesNotMatch(src(f), /behavior: "smooth"/, `${f} must use AcademyShared.scrollBehavior()`);
+  }
+  for (const page of ["index.html", "roadmaps.html", "reports.html"]) assert.match(src(page), /<noscript>/, `${page} needs a noscript line`);
+  assert.equal((src("404.html").match(/name="robots"/g) || []).length, 1);
+});
