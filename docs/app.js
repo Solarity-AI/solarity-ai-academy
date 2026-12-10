@@ -43,7 +43,7 @@
     history.replaceState(null, "", qs ? `?${qs}` : location.pathname);
   }
 
-  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const esc = (s) => S.esc(s);
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
   // The words of the search box all appear in a resource's text.

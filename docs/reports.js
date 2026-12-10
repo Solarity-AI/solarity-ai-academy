@@ -2,7 +2,7 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const S = globalThis.AcademyShared;
-  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const esc = (s) => S.esc(s);
 
   // Minimal, safe Markdown: escape first, then headings, lists, bold, code, links (https only), rules, paragraphs.
   function md(src) {

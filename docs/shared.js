@@ -1,6 +1,10 @@
 // Helpers shared by the 3 pages, loaded before app.js, roadmaps.js and reports.js. Unit tests: scripts/site.test.mjs.
 (() => {
   globalThis.AcademyShared = {
+    /** Escapes text for HTML, so data never becomes markup. */
+    esc(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    },
     /** A saved value that never throws: blocked site storage or a damaged value gives the fallback. */
     load(key, fallback, parse = false) {
       try {
