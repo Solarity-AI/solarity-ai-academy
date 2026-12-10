@@ -1,0 +1,6 @@
+# Every text file is stored and checked out with LF, so Windows checkouts match CI and the generated files.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary
