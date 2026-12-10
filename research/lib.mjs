@@ -1,5 +1,5 @@
 // Shared helpers for the daily research engine: OpenAI calls, cost tracking with a hard daily budget, URLs, dates.
-import { readFileSync, existsSync, appendFileSync, mkdirSync, writeFileSync, renameSync } from "node:fs";
+import { readFileSync, existsSync, appendFileSync, mkdirSync, writeFileSync, renameSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
@@ -18,8 +18,14 @@ const c = { g: (s) => `\x1b[32m${s}\x1b[0m`, r: (s) => `\x1b[31m${s}\x1b[0m`, y:
 /** Writes a whole file or nothing: a crash mid-write leaves the old file, never a half-written one. */
 export function writeAtomic(file, text) {
   const tmp = `${file}.${process.pid}.tmp`;
-  writeFileSync(tmp, text);
-  renameSync(tmp, file);
+  try {
+    writeFileSync(tmp, text);
+    renameSync(tmp, file);
+  } catch (e) {
+    // A failed write or rename (disk full, a file locked on Windows) must not leave a stray .tmp that `git add -A` commits.
+    rmSync(tmp, { force: true });
+    throw e;
+  }
 }
 export const say = (icon, msg) => console.log(`\n${icon} ${msg}`);
 export const color = c;
@@ -60,9 +66,11 @@ export function apiKey() {
 
 // ---------- budget ----------
 let spentUsd = 0;
+// Worst cases of background jobs this run stopped waiting for: their real cost never reaches the ledger.
+let heldUsd = 0;
 const ledger = [];
 export const spent = () => spentUsd;
-export const budgetLeft = () => CFG.dailyBudgetUsd - spentUsd;
+export const budgetLeft = () => CFG.dailyBudgetUsd - spentUsd - heldUsd;
 
 /** Worst-case cost of a call before sending it, so the run never passes the daily cap. */
 export function worstCase({ inputTokens, maxOutputTokens, maxSearches = 0, window = "soonest" }) {
@@ -89,11 +97,15 @@ export function record(step, resp, window) {
 }
 export const ledgerRows = () => ledger;
 
-/** Appends this run's calls to the cost ledger (`file` is a temp file in tests; the real ledger is append-only). */
-export function writeLedgerCsv(date, file = join(ROOT, "research", "ledger.csv")) {
+/**
+ * Appends this run's calls to the cost ledger (`file` is a temp file in tests; the real ledger is append-only).
+ * `from` skips the rows an earlier call already saved; returns the row count to pass as `from` next time.
+ */
+export function writeLedgerCsv(date, file = join(ROOT, "research", "ledger.csv"), from = 0) {
   mkdirSync(dirname(file), { recursive: true });
   if (!existsSync(file)) appendFileSync(file, "date,step,response_id,model,window,input_tokens,cached_tokens,output_tokens,web_searches,cost_usd\n");
-  for (const r of ledger) appendFileSync(file, [date, r.step, r.id, r.model, r.window, r.input, r.cached, r.output, r.searches, r.usd.toFixed(4)].join(",") + "\n");
+  for (const r of ledger.slice(from)) appendFileSync(file, [date, r.step, r.id, r.model, r.window, r.input, r.cached, r.output, r.searches, r.usd.toFixed(4)].join(",") + "\n");
+  return ledger.length;
 }
 
 // ---------- OpenAI Responses API ----------
@@ -107,7 +119,10 @@ export async function openai(method, path, body) {
     signal: AbortSignal.timeout(120000),
   });
   const text = await res.text();
-  if (!res.ok) throw Object.assign(new Error(`OpenAI ${res.status}: ${text.slice(0, 300)}`), { status: res.status });
+  if (!res.ok) {
+    const wait = Number(res.headers.get("retry-after") ?? NaN); // seconds; a date or no header gives NaN
+    throw Object.assign(new Error(`OpenAI ${res.status}: ${text.slice(0, 300)}`), { status: res.status, ...(Number.isFinite(wait) && wait >= 0 ? { retryAfterSec: wait } : {}) });
+  }
   return JSON.parse(text);
 }
 
@@ -133,11 +148,39 @@ export async function runBackground(body, { window = "soonest", maxWaitMin = 180
       misses = 0;
     } catch (e) {
       // The paid job keeps running at OpenAI: a passing network or server error must not lose it.
-      if (!transient(e) || ++misses > 5) throw e;
+      if (!transient(e) || ++misses > 5) throw Object.assign(e, { responseId: resp.id });
       say("⚠", c.y(`poll failed (${e.status || e.name}), trying again (${misses} of 5)`));
     }
   }
   return { resp, window: used };
+}
+
+/**
+ * runBackground for the paid deep-research jobs: a job it stops waiting for (time limit, or polling that gives up)
+ * would keep running and billing at OpenAI with no cost on the ledger, so it is cancelled and its worst case
+ * (`reserveUsd`) stays out of the budget for the rest of the run. Returns what runBackground returns, or rethrows.
+ */
+export async function runBackgroundOrCancel(body, opts, reserveUsd) {
+  const abandon = async (id) => {
+    heldUsd += reserveUsd;
+    try {
+      const r = await openai("POST", `/responses/${id}/cancel`); // idempotent: a 2nd cancel returns the final state
+      say("⏹", c.y(`stopped waiting: job ${id} ${r.status}; its worst case $${reserveUsd.toFixed(2)} stays held from the budget`));
+      return r;
+    } catch (e) {
+      say("⚠", c.y(`could not cancel job ${id} (${e.status || e.name}): it may still finish and bill; $${reserveUsd.toFixed(2)} held from the budget`));
+      return null;
+    }
+  };
+  let out;
+  try {
+    out = await runBackground(body, opts);
+  } catch (e) {
+    if (e.responseId) await abandon(e.responseId);
+    throw e;
+  }
+  if (["queued", "in_progress"].includes(out.resp.status)) out = { ...out, resp: (await abandon(out.resp.id)) || out.resp };
+  return out;
 }
 
 /** True for errors worth retrying: rate limits, server errors, timeouts and network drops. */

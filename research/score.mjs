@@ -1,5 +1,5 @@
 // Shared scoring, link check and entry building for the daily run and the backfill.
-import { CFG, say, color, openai, outputText, record, normUrl, worstCase, budgetLeft } from "./lib.mjs";
+import { CFG, say, color, openai, outputText, record, normUrl, worstCase, budgetLeft, sleep } from "./lib.mjs";
 
 export const AUDIENCE_TEXT = "software engineers, marketers (incl. marketing engineers) and AI video creators";
 /** The values scripts/validate.mjs accepts; a scored item with any other value is dropped, not stored. */
@@ -106,9 +106,20 @@ export async function scoreBatch(batch, { date, effort = "low", maxOutputTokens 
     metadata: { project: "solarity-ai-academy", step, date },
     ...(format ? { text: { format: { type: "json_schema", name: "scores", strict: true, schema: { type: "object", additionalProperties: false, required: ["items"], properties: { items: { type: "array", items: ITEM_SCHEMA } } } } } } : {}),
   });
+  // A 429 means OpenAI refused the call before doing (or billing) any work: wait as told (at most 60 s) and send it
+  // once more, so 1 rate limit doesn't lose a batch of 40. Other errors are not retried: a create call is not idempotent.
+  const send = async (b) => {
+    try { return await openai("POST", "/responses", b); }
+    catch (e) {
+      if (e.status !== 429) throw e;
+      say("⏳", color.y(`rate limited, trying the batch again in ${Math.min(e.retryAfterSec ?? 10, 60)} s`));
+      await sleep(Math.min(e.retryAfterSec ?? 10, 60) * 1000);
+      return openai("POST", "/responses", b);
+    }
+  };
   let resp;
-  try { resp = await openai("POST", "/responses", body(true)); }
-  catch (e) { if (e.status !== 400) throw e; resp = await openai("POST", "/responses", body(false)); }
+  try { resp = await send(body(true)); }
+  catch (e) { if (e.status !== 400) throw e; resp = await send(body(false)); }
   const k = record(step, resp, "soonest");
   const json = JSON.parse(outputText(resp).match(/\{[\s\S]*\}/)?.[0] || "{}");
   say("🧮", `scored ${batch.length} · $${k.usd.toFixed(3)}`);

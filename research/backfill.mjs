@@ -4,9 +4,9 @@
 // latest library, so it can run after other merges.
 //   node research/backfill.mjs [--budget 30] [--roles engineers,marketers,video]   → research/backfill-<date>.json
 //   node research/backfill.mjs --apply research/backfill-<date>.json             → docs/data/resources.json
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ROOT, CFG, say, color as c, today, normUrl, unknownFlags, runBackground, outputText, record, budgetLeft, spent, worstCase, writeLedgerCsv, ledgerRows } from "./lib.mjs";
+import { ROOT, CFG, say, color as c, today, normUrl, unknownFlags, writeAtomic, runBackgroundOrCancel, outputText, record, budgetLeft, spent, worstCase, writeLedgerCsv, ledgerRows } from "./lib.mjs";
 import { scoreBatch, alive, toEntry, accepted } from "./score.mjs";
 import { publish } from "./publish.mjs";
 
@@ -41,7 +41,7 @@ if (argv.includes("--apply")) {
   const add = accepted(kept, kept, 8).filter((r) => !known.has(normUrl(r.url)) && (known.add(normUrl(r.url)), true)).map((r) => toEntry(r, ids, DATE));
   lib.resources.push(...add);
   lib.updated = DATE;
-  writeFileSync(LIB, JSON.stringify(lib, null, 2) + "\n");
+  writeAtomic(LIB, JSON.stringify(lib, null, 2) + "\n");
   publish();
   say("✅", `applied ${add.length} of ${kept.length} (others already in the library) · library now ${lib.resources.length}`);
   process.exit(0);
@@ -71,11 +71,16 @@ These are already in the library, skip them: ${lib.resources.map((r) => r.url).j
 
 Output ONLY one fenced code block tagged json with an array of objects: {"url": "...", "title": "...", "level": "beginner|intermediate|advanced", "why": "1 sentence: what someone can do better after using it"}.`;
   say("🔎", `${role}: deep research submitted (effort ${DEEP.effort}, worst case $${reserve.toFixed(2)})`);
-  const { resp, window } = await runBackground(
-    { model: CFG.model, input, reasoning: { effort: DEEP.effort }, tools: [{ type: "web_search" }], max_tool_calls: DEEP.maxToolCalls, max_output_tokens: DEEP.maxOutputTokens, metadata: { project: "solarity-ai-academy", step: `backfill-${role}` } },
-    { window: DEEP.window, maxWaitMin: 120, pollSec: 30 },
-  );
-  budgetHold -= reserve;
+  let resp, window;
+  try {
+    ({ resp, window } = await runBackgroundOrCancel(
+      { model: CFG.model, input, reasoning: { effort: DEEP.effort }, tools: [{ type: "web_search" }], max_tool_calls: DEEP.maxToolCalls, max_output_tokens: DEEP.maxOutputTokens, metadata: { project: "solarity-ai-academy", step: `backfill-${role}` } },
+      { window: DEEP.window, maxWaitMin: 120, pollSec: 30 },
+      reserve,
+    ));
+  } finally {
+    budgetHold -= reserve; // a job it stopped waiting for keeps its worst case held inside runBackgroundOrCancel
+  }
   const k = record(`backfill-${role}`, resp, window);
   say(resp.status === "completed" ? "✅" : "⚠", `${role}: ${resp.status} · ${k.searches} searches · $${k.usd.toFixed(2)}`);
   const m = outputText(resp).match(/```json\s*([\s\S]*?)```/) || outputText(resp).match(/(\[[\s\S]*\])/);
@@ -103,6 +108,13 @@ const seen = new Set();
 const fresh = cands.filter((x) => x.url && /^https:\/\//.test(x.url) && !known.has(normUrl(x.url)) && !seen.has(normUrl(x.url)) && seen.add(normUrl(x.url)));
 say("📥", `${cands.length} found · ${fresh.length} new after dedupe`);
 
+// The deep passes are the costly part: save their lists and cost rows now, so a crash or Ctrl+C during scoring or the
+// link check never loses what was already paid for. The last write below replaces this file with the shortlist.
+const out = join(ROOT, "research", `backfill-${DATE}.json`);
+const saveCheckpoint = (data) => writeAtomic(out, JSON.stringify({ date: DATE, model: CFG.model, costUsd: Number(spent().toFixed(2)), found: cands.length, fresh: fresh.length, ...data }, null, 2) + "\n");
+saveCheckpoint({ stage: "deep research saved; scoring not finished", kept: [], candidates: fresh });
+const ledgerSaved = ledgerRows().length ? writeLedgerCsv(DATE) : 0;
+
 let scored = [];
 for (let i = 0; i < fresh.length; i += 40) {
   const batch = fresh.slice(i, i + 40);
@@ -115,8 +127,7 @@ const good = accepted(scored, fresh, 8);
 const kept = [];
 for (const r of good) if (await alive(r.url)) kept.push(r); else say("⚠", c.y(`dead link dropped: ${r.url}`));
 
-const out = join(ROOT, "research", `backfill-${DATE}.json`);
-writeFileSync(out, JSON.stringify({ date: DATE, model: CFG.model, costUsd: Number(spent().toFixed(2)), found: cands.length, fresh: fresh.length, kept }, null, 2) + "\n");
-if (ledgerRows().length) writeLedgerCsv(DATE);
+saveCheckpoint({ kept });
+if (ledgerRows().length > ledgerSaved) writeLedgerCsv(DATE, undefined, ledgerSaved);
 say("✅", `${kept.length} kept (8+/10, link alive) → ${out}`);
 say("💰", `spent $${spent().toFixed(2)} of $${CFG.dailyBudgetUsd}`);

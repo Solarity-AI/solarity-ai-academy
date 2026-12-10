@@ -5,7 +5,7 @@
 // Flags: --no-ai (collect and report counts only), --skip-deep (no deep-research report), --dry (write nothing).
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { ROOT, CFG, say, color as c, today, normUrl, apiKey, unknownFlags, writeAtomic, openai, runBackground, outputText, record, budgetLeft, spent, worstCase, writeLedgerCsv, ledgerRows } from "./lib.mjs";
+import { ROOT, CFG, say, color as c, today, normUrl, apiKey, unknownFlags, writeAtomic, openai, runBackgroundOrCancel, outputText, record, budgetLeft, spent, worstCase, writeLedgerCsv, ledgerRows } from "./lib.mjs";
 import { ALL } from "./collectors.mjs";
 import { publish } from "./publish.mjs";
 import { alive, toEntry, accepted, parseDeepReport, shortlist, scoreWithinBudget } from "./score.mjs";
@@ -73,9 +73,10 @@ Write a Markdown report, at most 900 words, exactly in this structure:
 
 Then, after the report, a fenced code block tagged json holding an array of the 10–20 best resource links you cited: [{"url": "...", "title": "...", "audience": ["engineers"|"marketers"|"video"], "why": "1 sentence"}]. Only links you opened and verified exist.`;
   say("🔎", `deep report: submitting (${CFG.model}, effort ${DEEP.effort}, window ${DEEP.window}, worst case $${reserve.toFixed(2)})`);
-  const { resp, window } = await runBackground(
+  const { resp, window } = await runBackgroundOrCancel(
     { model: CFG.model, input, reasoning: { effort: DEEP.effort }, tools: [{ type: "web_search" }], max_tool_calls: DEEP.maxToolCalls, max_output_tokens: DEEP.maxOutputTokens, metadata: { project: "solarity-ai-academy", step: "deep-report", date: DATE } },
     { window: DEEP.window, maxWaitMin: 200 },
+    reserve,
   );
   const k = record("deep-report", resp, window);
   say(resp.status === "completed" ? "✅" : "⚠", `deep report ${resp.status} · ${k.searches} searches · $${k.usd.toFixed(2)}`);
@@ -92,12 +93,15 @@ async function collect() {
   const all = [];
   await Promise.all(
     Object.entries(ALL).map(async ([name, fn]) => {
+      // A collector skips a query or feed that fails and notes it here, so the counts show a partly broken source.
+      const misses = [];
+      const warn = (msg) => misses.push(msg);
       try {
-        const items = await fn({ since });
-        counts[name] = items.length;
+        const items = await fn({ since, warn });
+        counts[name] = misses.length ? `${items.length} (${misses.length} failed, first: ${misses[0].slice(0, 60)})` : items.length;
         all.push(...items);
       } catch (e) {
-        counts[name] = `failed (${e.message.slice(0, 60)})`;
+        counts[name] = `failed (${String(e?.message ?? e).slice(0, 60)})`;
       }
     }),
   );

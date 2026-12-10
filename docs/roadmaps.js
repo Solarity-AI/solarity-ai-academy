@@ -152,8 +152,9 @@
   $("levels").addEventListener("change", (e) => {
     const box = e.target.closest("input[data-key]");
     if (!box) return;
-    box.checked ? done.add(box.dataset.key) : done.delete(box.dataset.key);
-    S.store(DONE_KEY, JSON.stringify([...done]));
+    // Saved from the latest saved list, so a 2nd open tab's ticks are kept; `saved` is false when storage refused it.
+    const { items, saved } = S.toggleSaved(DONE_KEY, box.dataset.key, box.checked, [...done]);
+    done = new Set(items);
     box.closest(".step").classList.toggle("is-done", box.checked);
     const card = box.closest("details.level");
     const l = data.roles.find((x) => x.id === role).levels.find((x) => x.level === card.dataset.level);
@@ -169,7 +170,7 @@
       if (i === ni) { h.insertAdjacentHTML("afterbegin", '<span class="next-tag">Next</span>'); if (box.checked) li.querySelector("details").open = true; }
     });
     renderResume(data.roles.find((x) => x.id === role));
-    const msg = box.checked ? `✓ Saved · ${pr.n} of ${pr.total} done` : `Unticked · ${pr.n} of ${pr.total} done`;
+    const msg = !saved ? `Not saved on this browser · ${pr.n} of ${pr.total} done` : box.checked ? `✓ Saved · ${pr.n} of ${pr.total} done` : `Unticked · ${pr.n} of ${pr.total} done`;
     $("toast").textContent = msg;
     const row = box.closest(".step");
     row.querySelector(".saved")?.remove();

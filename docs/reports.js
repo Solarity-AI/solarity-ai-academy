@@ -10,7 +10,8 @@
   let libraryLoad;
   const library = () => (libraryLoad ??= fetch("data/resources.json", S.fetchOpts())
     .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
-    .then((d) => d.resources));
+    .then((d) => d.resources)
+    .catch((e) => { libraryLoad = null; throw e; })); // a failed load is tried again when the next brief opens
 
   function load() {
     $("count").textContent = "Loading briefs…";
@@ -47,7 +48,12 @@
               prose.before(body);
               body.append(nav, prose);
             } })
-            .catch(() => { d.querySelector(".prose").textContent = "Could not load this brief."; });
+            .catch(() => {
+              // Not marked loaded, so Try again (or closing and opening the brief) fetches it again.
+              delete d.dataset.loaded;
+              const prose = d.querySelector(".prose");
+              S.failPanel(prose, "This brief didn't load.", () => { prose.textContent = "Loading…"; openBrief(d); });
+            });
         };
         document.querySelectorAll("#list details").forEach(openBrief);
         if (!$("list").dataset.listening) { $("list").dataset.listening = "1"; $("list").addEventListener("toggle", (e) => openBrief(e.target), true); }

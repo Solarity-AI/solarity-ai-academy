@@ -91,3 +91,122 @@ test("outputText reads output_text first, else every message's text parts in ord
   assert.equal(outputText(resp), "a\nb");
   assert.equal(outputText({}), "");
 });
+
+// ---------- reliability pass (top10-reliability, 2026-12-10) ----------
+import { stubFetch, json as stubJson } from "./fetch-stub.mjs";
+
+test("writeAtomic: a write that fails keeps the old file and leaves no temp file behind", async () => {
+  const { writeAtomic } = await import("./lib.mjs");
+  const { mkdtempSync, mkdirSync, readdirSync, statSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const { tmpdir } = await import("node:os");
+  const dir = mkdtempSync(join(tmpdir(), "academy-atomic-fail-"));
+  const target = join(dir, "resources.json");
+  mkdirSync(target); // fault: the rename onto it fails (a folder can't be replaced by a file)
+  assert.throws(() => writeAtomic(target, "new"));
+  assert.ok(statSync(target).isDirectory(), "the old entry is untouched");
+  assert.deepEqual(readdirSync(dir), ["resources.json"], "no .tmp file is left next to it");
+});
+
+test("runBackgroundOrCancel: a job still running at the time limit is cancelled and its worst case stays held", async () => {
+  process.env.OPENAI_API_KEY = "test-key-not-real"; // fetch is stubbed: never the real key
+  const { runBackgroundOrCancel, budgetLeft } = await import("./lib.mjs");
+  const net = stubFetch([
+    [/\/responses\/r5\/cancel$/, () => stubJson({ id: "r5", status: "cancelled" })],
+    [/\/responses$/, () => stubJson({ id: "r5", status: "queued" })],
+  ]);
+  try {
+    const before = budgetLeft();
+    const { resp } = await runBackgroundOrCancel({ model: "m" }, { pollSec: 0, maxWaitMin: 0 }, 2.5);
+    assert.equal(resp.status, "cancelled", "the caller sees the job was cancelled, not still running");
+    assert.deepEqual(net.calls.map((c) => [c.init.method, new URL(c.url).pathname]), [["POST", "/v1/responses"], ["POST", "/v1/responses/r5/cancel"]]);
+    assert.ok(Math.abs(before - budgetLeft() - 2.5) < 1e-9, "its unknown cost keeps the worst case out of the budget");
+  } finally { net.restore(); }
+});
+
+test("runBackgroundOrCancel: polling that gives up cancels the job and holds its worst case; a finished job is left alone", async () => {
+  process.env.OPENAI_API_KEY = "test-key-not-real"; // fetch is stubbed: never the real key
+  const { runBackgroundOrCancel, budgetLeft } = await import("./lib.mjs");
+  let net = stubFetch([
+    [/\/responses\/r6\/cancel$/, () => stubJson({ id: "r6", status: "cancelled" })],
+    [/\/responses\/r6$/, () => stubJson({ error: "busy" }, 503)],
+    [/\/responses$/, () => stubJson({ id: "r6", status: "queued" })],
+  ]);
+  try {
+    const before = budgetLeft();
+    await assert.rejects(runBackgroundOrCancel({ model: "m" }, { pollSec: 0 }, 1.25), /OpenAI 503/);
+    assert.equal(net.calls.at(-1).url, "https://api.openai.com/v1/responses/r6/cancel");
+    assert.ok(Math.abs(before - budgetLeft() - 1.25) < 1e-9);
+  } finally { net.restore(); }
+  net = stubFetch([[/\/responses$/, () => stubJson({ id: "r7", status: "completed" })]]);
+  try {
+    const before = budgetLeft();
+    const { resp } = await runBackgroundOrCancel({ model: "m" }, { pollSec: 0 }, 9);
+    assert.equal(resp.status, "completed");
+    assert.equal(net.calls.length, 1, "no cancel for a finished job");
+    assert.equal(budgetLeft(), before, "a finished job's real cost is recorded by the caller, nothing held");
+  } finally { net.restore(); }
+});
+
+test("runBackgroundOrCancel: a cancel that fails is logged, and the worst case is still held", async () => {
+  process.env.OPENAI_API_KEY = "test-key-not-real"; // fetch is stubbed: never the real key
+  const { runBackgroundOrCancel, budgetLeft } = await import("./lib.mjs");
+  const net = stubFetch([
+    [/\/cancel$/, () => stubJson({ error: "down" }, 500)],
+    [/\/responses$/, () => stubJson({ id: "r8", status: "in_progress" })],
+  ]);
+  try {
+    const before = budgetLeft();
+    const { resp } = await runBackgroundOrCancel({ model: "m" }, { pollSec: 0, maxWaitMin: 0 }, 0.75);
+    assert.equal(resp.status, "in_progress");
+    assert.ok(Math.abs(before - budgetLeft() - 0.75) < 1e-9);
+  } finally { net.restore(); }
+});
+
+test("scoreBatch: a 429 rate limit is tried once more after its Retry-After; a 2nd 429 fails the batch", async () => {
+  process.env.OPENAI_API_KEY = "test-key-not-real"; // fetch is stubbed: never the real key
+  const { scoreBatch } = await import("./score.mjs");
+  const limited = () => new Response(JSON.stringify({ error: "rate limit" }), { status: 429, headers: { "retry-after": "0" } });
+  const ok = () => stubJson({ id: "s1", model: "m", usage: { input_tokens: 10, output_tokens: 10 }, output: [{ type: "message", content: [{ type: "output_text", text: '{"items":[{"url":"https://example.com/a","keep":true,"score":9}]}' }] }] });
+  const batch = [{ url: "https://example.com/a", title: "A", source: "hn", signal: 1 }];
+  let net = stubFetch([[/\/responses$/, (u, i, n) => (n === 0 ? limited() : ok())]]);
+  try {
+    assert.deepEqual(await scoreBatch(batch, { date: "2026-12-10" }), [{ url: "https://example.com/a", keep: true, score: 9 }]);
+    assert.equal(net.calls.length, 2);
+  } finally { net.restore(); }
+  net = stubFetch([[/\/responses$/, limited]]);
+  try {
+    await assert.rejects(scoreBatch(batch, { date: "2026-12-10" }), /OpenAI 429/);
+    assert.equal(net.calls.length, 2, "1 retry only: the daily job never loops on a rate limit");
+  } finally { net.restore(); }
+});
+
+test("writeLedgerCsv: from= writes only the rows after an earlier save, so a checkpoint never duplicates a paid call", async () => {
+  const { record, writeLedgerCsv, ledgerRows } = await import("./lib.mjs");
+  const { mkdtempSync, readFileSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const { tmpdir } = await import("node:os");
+  const file = join(mkdtempSync(join(tmpdir(), "academy-ledger-from-")), "ledger.csv");
+  record("deep", { id: "resp_deep", model: "m", usage: { output_tokens: 100 } }, "soonest");
+  const saved = writeLedgerCsv("2026-12-10", file, ledgerRows().length - 1);
+  assert.equal(saved, ledgerRows().length);
+  record("score", { id: "resp_score", model: "m", usage: { output_tokens: 100 } }, "soonest");
+  writeLedgerCsv("2026-12-10", file, saved);
+  const rows = readFileSync(file, "utf8").trimEnd().split("\n").slice(1).map((l) => l.split(",")[2]);
+  assert.deepEqual(rows, ["resp_deep", "resp_score"], "each paid call once, in order");
+});
+
+test("guard: research scripts write data files only through writeAtomic, and backfill saves paid lists before scoring", async () => {
+  const { readFileSync, readdirSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const { ROOT } = await import("./lib.mjs");
+  for (const f of readdirSync(join(ROOT, "research")).filter((n) => n.endsWith(".mjs") && !n.endsWith(".test.mjs") && n !== "lib.mjs")) {
+    const src = readFileSync(join(ROOT, "research", f), "utf8");
+    // The only plain write allowed is the GitHub step output, appended with flag "a".
+    for (const m of src.matchAll(/writeFileSync\(([^;]*)/g)) assert.match(m[1], /GITHUB_OUTPUT[\s\S]*flag: "a"/, `${f}: use writeAtomic, not writeFileSync(${m[1].slice(0, 40)}`);
+  }
+  const back = readFileSync(join(ROOT, "research", "backfill.mjs"), "utf8");
+  const checkpoint = back.indexOf("saveCheckpoint(");
+  assert.ok(checkpoint > 0 && checkpoint < back.indexOf("scoreBatch(batch"), "the paid deep lists are on disk before scoring starts");
+  for (const f of ["run.mjs", "backfill.mjs"]) assert.match(readFileSync(join(ROOT, "research", f), "utf8"), /runBackgroundOrCancel\(/, `${f}: a deep job it stops waiting for is cancelled`);
+});
