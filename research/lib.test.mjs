@@ -48,3 +48,21 @@ test("writeAtomic replaces the whole file and leaves no temp file behind", async
   assert.equal(readFileSync(f, "utf8"), "new");
   assert.deepEqual(readdirSync(dir), ["lib.json"]);
 });
+
+test("the cost ledger gets 1 header and 1 priced row per call, appended, never rewritten", async () => {
+  const { record, writeLedgerCsv, spent } = await import("./lib.mjs");
+  const { mkdtempSync, readFileSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const { tmpdir } = await import("node:os");
+  const file = join(mkdtempSync(join(tmpdir(), "academy-ledger-")), "ledger.csv");
+  const before = spent();
+  const k = record("score", { id: "resp_1", model: "m-1", usage: { input_tokens: 1000, input_tokens_details: { cached_tokens: 400 }, output_tokens: 500 }, output: [{ type: "web_search_call" }] }, "2h");
+  assert.ok(Math.abs(spent() - before - k.usd) < 1e-12, "the run total grows by the call's cost");
+  writeLedgerCsv("2026-12-10", file);
+  writeLedgerCsv("2026-12-11", file);
+  const lines = readFileSync(file, "utf8").trimEnd().split("\n");
+  assert.equal(lines[0], "date,step,response_id,model,window,input_tokens,cached_tokens,output_tokens,web_searches,cost_usd");
+  assert.equal(lines.filter((l) => l.startsWith("date,")).length, 1, "the header is written once");
+  assert.equal(lines.at(-1), `2026-12-11,score,resp_1,m-1,2h,1000,400,500,1,${k.usd.toFixed(4)}`);
+  for (const l of lines) assert.equal(l.split(",").length, 10, l);
+});

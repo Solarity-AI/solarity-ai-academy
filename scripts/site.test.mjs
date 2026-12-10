@@ -2,7 +2,8 @@
 // and the research scripts' flags. TC-<n> names the GitHub Test Case each test covers.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { spawn, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
+import { startPreview } from "./preview-server.mjs";
 import { mkdtempSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
@@ -67,11 +68,8 @@ test("TC-114 the data check rejects tags or audience written as text", () => {
 });
 
 test("TC-118 the preview answers like GitHub Pages: 404 page, /solarity-ai-academy/ paths, nothing outside docs", async (t) => {
-  const port = 18000 + Math.floor(Math.random() * 1000);
-  const server = spawn(process.execPath, [join(ROOT, "scripts", "serve.mjs"), "--port", String(port)], { stdio: ["ignore", "pipe", "pipe"] });
-  t.after(() => server.kill());
-  await new Promise((ok, fail) => { server.stdout.on("data", (d) => String(d).includes("Serving") && ok()); server.on("exit", fail); });
-  const get = (p) => fetch(`http://localhost:${port}${p}`);
+  const base = await startPreview(t);
+  const get = (p) => fetch(`${base}${p}`);
   const missing = await get("/nope");
   assert.equal(missing.status, 404);
   assert.match(missing.headers.get("content-type"), /text\/html/);
@@ -79,6 +77,15 @@ test("TC-118 the preview answers like GitHub Pages: 404 page, /solarity-ai-acade
   assert.equal((await get("/solarity-ai-academy/assets/brand/solarity-sun-mark-64.png")).status, 200);
   assert.equal((await get("/solarity-ai-academy/")).status, 200);
   assert.equal((await get("/..%2f..%2fpackage.json")).status, 404);
+});
+
+test("the preview takes any free port with --port 0, and a busy port stops it with a clear line", async (t) => {
+  const base = await startPreview(t);
+  const port = Number(new URL(base).port);
+  assert.ok(port > 0, base);
+  const second = spawnSync(process.execPath, [join(ROOT, "scripts", "serve.mjs"), "--port", String(port)], { encoding: "utf8", timeout: 10000 });
+  assert.equal(second.status, 1);
+  assert.match(second.stderr, new RegExp(`port ${port} is busy: set PORT to a free one`));
 });
 
 test("TC-108 a mistyped flag stops the research scripts before they spend or write", () => {

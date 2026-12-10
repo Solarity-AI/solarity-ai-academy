@@ -1,5 +1,5 @@
 // Shared scoring, link check and entry building for the daily run and the backfill.
-import { CFG, say, openai, outputText, record, normUrl } from "./lib.mjs";
+import { CFG, say, color, openai, outputText, record, normUrl, worstCase, budgetLeft } from "./lib.mjs";
 
 export const AUDIENCE_TEXT = "software engineers, marketers (incl. marketing engineers) and AI video creators";
 /** The values scripts/validate.mjs accepts; a scored item with any other value is dropped, not stored. */
@@ -37,6 +37,25 @@ export function accepted(items, candidates, minScore = 8) {
     if (!best.has(key) || best.get(key).score < score) best.set(key, { ...r, score, url: c.url, tags });
   }
   return [...best.values()].sort((a, b) => b.score - a.score);
+}
+
+/**
+ * The deep report's Markdown and its cited links as collector candidates. The link list is model output, so anything
+ * but a list of objects with a text url is dropped with a note, never a crash after the report is already paid for.
+ */
+export function parseDeepReport(text, date) {
+  const markdown = text.replace(/```json[\s\S]*?```/, "").trim();
+  const m = text.match(/```json\s*([\s\S]*?)```/);
+  if (!m) return { markdown, links: [], problem: "no json link block, so no links added from it" };
+  let list;
+  try { list = JSON.parse(m[1]); } catch (e) { return { markdown, links: [], problem: `the link list is not valid JSON (${e.message}), so no links added from it` }; }
+  if (!Array.isArray(list)) return { markdown, links: [], problem: "the link list is not a JSON array, so no links added from it" };
+  const str = (v) => (typeof v === "string" ? v : "");
+  const links = list.filter((l) => l && typeof l.url === "string").map((l) => {
+    const audience = (Array.isArray(l.audience) ? l.audience : [l.audience]).filter((a) => typeof a === "string");
+    return { url: l.url, title: str(l.title), source: "deep", signal: 1000, text: `${str(l.why)} (audience: ${audience.join(", ")})`, published: date };
+  });
+  return { markdown, links, problem: null };
 }
 
 const ITEM_SCHEMA = {
@@ -93,7 +112,41 @@ export async function scoreBatch(batch, { date, effort = "low", maxOutputTokens 
   const k = record(step, resp, "soonest");
   const json = JSON.parse(outputText(resp).match(/\{[\s\S]*\}/)?.[0] || "{}");
   say("🧮", `scored ${batch.length} · $${k.usd.toFixed(3)}`);
-  return json.items || [];
+  return Array.isArray(json.items) ? json.items : [];
+}
+
+/** Per-source caps on new candidates sent to scoring, highest signal first. */
+export const SOURCE_CAPS = { deep: 25, hn: 15, github: 12, papers: 8, rss: 20, reddit: 10, youtube: 10 };
+
+/** New https candidates worth scoring: not in the library (`known` holds normUrl keys), 1 per address, capped per source. */
+export function shortlist(cands, known) {
+  const seen = new Set();
+  const bySource = {};
+  for (const x of cands) {
+    // https only: the validator rejects any other link, and 1 such link would fail the whole daily job.
+    if (!isHttps(x.url)) continue;
+    const n = normUrl(x.url);
+    if (known.has(n) || seen.has(n)) continue;
+    seen.add(n);
+    const s = x.source.split("/")[0];
+    (bySource[s] ||= []).push(x);
+  }
+  return Object.entries(bySource).flatMap(([s, xs]) => xs.sort((a, b) => b.signal - a.signal).slice(0, SOURCE_CAPS[s] ?? 10));
+}
+
+/**
+ * Scores candidates in batches and stops before a batch whose worst case would pass the daily cap. A failed batch is
+ * logged and skipped, so 1 bad answer never loses the rest. `score` is scoreBatch (a stub in tests).
+ */
+export async function scoreWithinBudget(cands, { date, effort = "low", batch = 40, maxOutputTokens = 12000, step = "score" } = {}, score = scoreBatch) {
+  const kept = [];
+  for (let i = 0; i < cands.length; i += batch) {
+    const part = cands.slice(i, i + batch);
+    const reserve = worstCase({ inputTokens: 2500 + part.length * 200, maxOutputTokens });
+    if (reserve > budgetLeft()) { say("⏸", color.y(`budget stop: next batch worst case $${reserve.toFixed(2)} > $${budgetLeft().toFixed(2)} left`)); break; }
+    try { kept.push(...(await score(part, { date, effort, maxOutputTokens, step }))); } catch (e) { say("❌", color.r(`scoring failed: ${e.message}`)); }
+  }
+  return kept;
 }
 
 /** True when the link answers (403/429 bot walls count as alive). A network error or timeout is tried again before the link counts as dead. */

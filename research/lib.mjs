@@ -89,8 +89,8 @@ export function record(step, resp, window) {
 }
 export const ledgerRows = () => ledger;
 
-export function writeLedgerCsv(date) {
-  const file = join(ROOT, "research", "ledger.csv");
+/** Appends this run's calls to the cost ledger (`file` is a temp file in tests; the real ledger is append-only). */
+export function writeLedgerCsv(date, file = join(ROOT, "research", "ledger.csv")) {
   mkdirSync(dirname(file), { recursive: true });
   if (!existsSync(file)) appendFileSync(file, "date,step,response_id,model,window,input_tokens,cached_tokens,output_tokens,web_searches,cost_usd\n");
   for (const r of ledger) appendFileSync(file, [date, r.step, r.id, r.model, r.window, r.input, r.cached, r.output, r.searches, r.usd.toFixed(4)].join(",") + "\n");

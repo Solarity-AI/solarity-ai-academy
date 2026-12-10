@@ -13,8 +13,9 @@ export const md = (s) => String(s).replace(/[\\`*_[\]<>|]/g, "\\$&").replace(/\s
 // A link target that can't end the Markdown link early: brackets, angle brackets and spaces percent-encoded.
 export const mdUrl = (u) => String(u).replace(/[()<>\s]/g, (ch) => `%${ch.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0")}`);
 
-export function publish({ write = true } = {}) {
-  const lib = JSON.parse(readFileSync(join(ROOT, "docs", "data", "resources.json"), "utf8"));
+/** Rewrites (or with write: false only compares) the feed and the README block. The file paths are for tests. */
+export function publish({ write = true, libFile = join(ROOT, "docs", "data", "resources.json"), feedFile = join(ROOT, "docs", "feed.xml"), readmeFile = join(ROOT, "README.md") } = {}) {
+  const lib = JSON.parse(readFileSync(libFile, "utf8"));
   const newest = [...lib.resources].sort((a, b) => b.added.localeCompare(a.added) || a.title.localeCompare(b.title));
 
   const items = newest.slice(0, 50).map((r) => `    <item>
@@ -25,7 +26,6 @@ export function publish({ write = true } = {}) {
 ${r.audience.map((a) => `      <category>${x(a)}</category>`).join("\n")}
       <description>${x(`${r.why} — ${r.summary}`)}</description>
     </item>`).join("\n");
-  const feedFile = join(ROOT, "docs", "feed.xml");
   const feed = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
@@ -51,7 +51,6 @@ ${items}
     return `### ${label}\n\n| Resource | Why it matters | Added |\n| --- | --- | --- |\n${rows}`;
   }).join("\n\n");
   const block = `<!-- LIBRARY:START -->\n## Newest resources\n\n${lib.resources.length} resources in the library · updated ${lib.updated} · [browse all](${SITE}) · [RSS](${SITE}feed.xml)\n\n${sections}\n<!-- LIBRARY:END -->`;
-  const readmeFile = join(ROOT, "README.md");
   const readme = readFileSync(readmeFile, "utf8").replace(/\r\n/g, "\n");
   const next = /<!-- LIBRARY:START -->[\s\S]*<!-- LIBRARY:END -->/.test(readme)
     ? readme.replace(/<!-- LIBRARY:START -->[\s\S]*<!-- LIBRARY:END -->/, block)

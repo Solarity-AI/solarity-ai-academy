@@ -1,0 +1,90 @@
+// The free collectors on hand-written API answers (fetch stub, no network): each source's fields, its time window,
+// and the items it must skip. `since` is fixed, so nothing here depends on today's date.
+import { test, afterEach } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { ROOT } from "./lib.mjs";
+import { hn, reddit, github, papers, youtube, rss } from "./collectors.mjs";
+import { stubFetch, json, text } from "./fetch-stub.mjs";
+
+const since = Date.UTC(2026, 11, 9, 0, 0, 0) / 1000; // 2026-12-09 00:00 UTC
+const after = since + 3600;
+let net;
+afterEach(() => net?.restore());
+
+test("hn: story links, a Hacker News link for text posts, points as the signal, only the last 36 h asked for", async () => {
+  net = stubFetch([[/hn\.algolia\.com/, (url) => json({ hits: new URL(url).searchParams.get("query") === "AI" ? [
+    { objectID: "1", url: "https://example.com/post", title: "A tool", points: 120, num_comments: 40, created_at_i: after },
+    { objectID: "2", url: null, title: "Ask HN: agents?", points: 80, created_at_i: after },
+  ] : [] })]]);
+  const out = await hn({ since });
+  assert.deepEqual(out, [
+    { url: "https://example.com/post", title: "A tool", source: "hn", signal: 120, text: "40 comments on Hacker News", published: "2026-12-09" },
+    { url: "https://news.ycombinator.com/item?id=2", title: "Ask HN: agents?", source: "hn", signal: 80, text: "0 comments on Hacker News", published: "2026-12-09" },
+  ]);
+  assert.ok(net.calls.every((c) => c.url.includes(`numericFilters=created_at_i>${since},points>60`)));
+});
+
+test("reddit: skips pinned and older posts, links text posts to their thread", async () => {
+  const post = (over) => ({ data: { title: "t", score: 10, created_utc: after, stickied: false, is_self: false, url: "https://example.com/x", permalink: "/r/x/1", selftext: "", ...over } });
+  net = stubFetch([[/reddit\.com\/r\/LocalLLaMA\//, () => json({ data: { children: [post({ stickied: true }), post({ created_utc: since - 1, url: "https://example.com/old" }), post({ is_self: true, permalink: "/r/LocalLLaMA/comments/abc/", selftext: "body", score: 42 })] } })], [/reddit\.com/, () => json({})]]);
+  const out = await reddit({ since });
+  assert.deepEqual(out, [{ url: "https://www.reddit.com/r/LocalLLaMA/comments/abc/", title: "t", source: "reddit/LocalLLaMA", signal: 42, text: "body", published: "2026-12-09" }]);
+});
+
+test("github: asks for repos created in the last 90 days with 1,000+ stars, and describes the owner for the scorer", async () => {
+  net = stubFetch([[/api\.github\.com\/search\/repositories\?q=topic:llm\+/, () => json({ items: [{ html_url: "https://github.com/o/r", full_name: "o/r", description: null, stargazers_count: 4200, created_at: "2026-11-01T00:00:00Z", owner: { type: "Organization", login: "o" }, language: null }] })], [/api\.github\.com/, () => json({ items: [] })]]);
+  const out = await github({ since });
+  assert.deepEqual(out, [{ url: "https://github.com/o/r", title: "o/r: ", source: "github", signal: 4200, text: "4200 stars, created 2026-11-01, owner Organization o, n/a", published: "2026-11-01" }]);
+  assert.match(net.calls[0].url, /created:>2026-09-10\+stars:>1000/);
+});
+
+test("papers: a non-list answer gives nothing; papers link to their Hugging Face page", async () => {
+  net = stubFetch([[/huggingface\.co\/api\/daily_papers/, () => json({ error: "maintenance" })]]);
+  assert.deepEqual(await papers(), []);
+  net.restore();
+  net = stubFetch([[/huggingface\.co\/api\/daily_papers/, () => json([{ paper: { id: "2612.00001", title: "P", upvotes: 7, summary: "S" }, publishedAt: "2026-12-09T08:00:00Z" }])]]);
+  assert.deepEqual(await papers(), [{ url: "https://huggingface.co/papers/2612.00001", title: "P", source: "papers", signal: 7, text: "S", published: "2026-12-09" }]);
+});
+
+test("youtube: without a key it asks nothing and gives nothing", async () => {
+  const key = process.env.YOUTUBE_API_KEY;
+  delete process.env.YOUTUBE_API_KEY;
+  try {
+    net = stubFetch([]); // any request would throw
+    assert.deepEqual(await youtube({ since }), []);
+    assert.equal(net.calls.length, 0);
+  } finally {
+    if (key !== undefined) process.env.YOUTUBE_API_KEY = key;
+  }
+});
+
+const feeds = JSON.parse(readFileSync(join(ROOT, "research", "feeds.json"), "utf8"));
+const RSS = `<?xml version="1.0"?><rss><channel><title>Feed</title>
+<item><title><![CDATA[Tools & tricks]]></title><link>https://example.com/a?b=1&amp;c=2</link><pubDate>Wed, 09 Dec 2026 10:00:00 GMT</pubDate><description>&lt;p&gt;Use &amp; enjoy&lt;/p&gt;</description></item>
+<item><title>Old</title><link>https://example.com/old</link><pubDate>Mon, 07 Dec 2026 10:00:00 GMT</pubDate></item>
+<item><title>No date</title><link>https://example.com/nodate</link></item>
+</channel></rss>`;
+const ATOM = `<feed xmlns="http://www.w3.org/2005/Atom"><title>Blog</title>
+<entry><title type="html">AT&amp;T &amp; agents</title><link rel="replies" href="https://example.org/post#comments"/><link rel="alternate" type="text/html" href="https://example.org/post?x=1&amp;y=2"/><published>2026-12-09T12:00:00Z</published><summary>Hi</summary></entry>
+</feed>`;
+
+test("rss: RSS items and Atom entries in the window, with their real addresses and plain titles; a dead feed is skipped", async () => {
+  net = stubFetch([[(u) => u === feeds[0].url, () => text(RSS)], [(u) => u === feeds[1].url, () => text(ATOM)], [() => true, () => text("gone", 404)]]);
+  const out = await rss({ since });
+  assert.deepEqual(out.map((x) => [x.url, x.title, x.source]), [
+    ["https://example.com/a?b=1&c=2", "Tools & tricks", `rss/${feeds[0].name}`],
+    ["https://example.org/post?x=1&y=2", "AT&T & agents", `rss/${feeds[1].name}`],
+  ]);
+  assert.equal(out[0].signal, feeds[0].weight);
+  assert.equal(out[0].text, "Use & enjoy");
+  assert.equal(out[1].published, "2026-12-09");
+});
+
+test("xmlText decodes named and numeric entities once, and leaves unknown ones", async () => {
+  const { xmlText } = await import("./collectors.mjs");
+  assert.equal(xmlText("a &amp; b &lt;c&gt; &quot;d&quot; &apos;e&apos; &#8211; &#x2014;"), `a & b <c> "d" 'e' – —`);
+  assert.equal(xmlText("&amp;lt;"), "&lt;", "decoded once, never twice");
+  assert.equal(xmlText("&nbsp; &#xFFFFFFF;"), "&nbsp; &#xFFFFFFF;");
+});

@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { ROOT, CFG, say, color as c, today, normUrl, apiKey, unknownFlags, writeAtomic, openai, runBackground, outputText, record, budgetLeft, spent, worstCase, writeLedgerCsv, ledgerRows } from "./lib.mjs";
 import { ALL } from "./collectors.mjs";
 import { publish } from "./publish.mjs";
-import { scoreBatch, alive, toEntry, accepted, isHttps } from "./score.mjs";
+import { alive, toEntry, accepted, parseDeepReport, shortlist, scoreWithinBudget } from "./score.mjs";
 
 const args = new Set(process.argv.slice(2));
 if (args.has("--help") || args.has("-h")) {
@@ -80,12 +80,8 @@ Then, after the report, a fenced code block tagged json holding an array of the 
   const k = record("deep-report", resp, window);
   say(resp.status === "completed" ? "✅" : "⚠", `deep report ${resp.status} · ${k.searches} searches · $${k.usd.toFixed(2)}`);
   if (resp.status !== "completed") return null;
-  const text = outputText(resp);
-  const m = text.match(/```json\s*([\s\S]*?)```/);
-  let links = [];
-  if (!m) say("⚠", c.y("deep report: no json link block, so no links added from it"));
-  try { links = m ? JSON.parse(m[1]) : []; } catch (e) { say("⚠", c.y(`deep report: the link list is not valid JSON (${e.message}), so no links added from it`)); links = []; }
-  const markdown = text.replace(/```json[\s\S]*?```/, "").trim();
+  const { markdown, links, problem } = parseDeepReport(outputText(resp), DATE);
+  if (problem) say("⚠", c.y(`deep report: ${problem}`));
   return { markdown, links, cost: k.usd };
 }
 
@@ -108,39 +104,15 @@ async function collect() {
   return { all, counts };
 }
 
-function shortlist(cands) {
-  const seen = new Set();
-  const bySource = {};
-  for (const x of cands) {
-    // https only: the validator rejects any other link, and 1 such link would fail the whole daily job.
-    if (!isHttps(x.url)) continue;
-    const n = normUrl(x.url);
-    if (known.has(n) || seen.has(n)) continue;
-    seen.add(n);
-    const s = x.source.split("/")[0];
-    (bySource[s] ||= []).push(x);
-  }
-  const caps = { deep: 25, hn: 15, github: 12, papers: 8, rss: 20, reddit: 10, youtube: 10 };
-  return Object.entries(bySource).flatMap(([s, xs]) => xs.sort((a, b) => b.signal - a.signal).slice(0, caps[s] ?? 10));
-}
-
 // ---------- main ----------
 say("🚀", c.b(`Solarity AI Academy daily research · ${DATE} · budget $${CFG.dailyBudgetUsd} · ${NO_AI ? "no AI (no key or --no-ai)" : CFG.model}`));
 const deep = NO_AI || args.has("--skip-deep") ? null : await deepReport().catch((e) => (say("❌", c.r(`deep report failed: ${e.message}`)), null));
 const { all, counts } = await collect();
-if (deep) { counts.deep = deep.links.length; all.push(...deep.links.map((l) => ({ url: l.url, title: l.title, source: "deep", signal: 1000, text: `${l.why} (audience: ${(l.audience || []).join(", ")})`, published: DATE }))); }
-const short = shortlist(all);
+if (deep) { counts.deep = deep.links.length; all.push(...deep.links); }
+const short = shortlist(all, known);
 say("📥", `collected ${all.length} · new after dedupe ${short.length} · ${Object.entries(counts).map(([k, v]) => `${k} ${v}`).join(" · ")}`);
 
-let kept = [];
-if (!NO_AI) {
-  for (let i = 0; i < short.length; i += SCORE.batch) {
-    const batch = short.slice(i, i + SCORE.batch);
-    const reserve = worstCase({ inputTokens: 2500 + batch.length * 200, maxOutputTokens: SCORE.maxOutputTokens });
-    if (reserve > budgetLeft()) { say("⏸", c.y(`budget stop: next batch worst case $${reserve.toFixed(2)} > $${budgetLeft().toFixed(2)} left`)); break; }
-    try { kept.push(...(await scoreBatch(batch, { date: DATE, effort: SCORE.effort, maxOutputTokens: SCORE.maxOutputTokens }))); } catch (e) { say("❌", c.r(`scoring failed: ${e.message}`)); }
-  }
-}
+let kept = NO_AI ? [] : await scoreWithinBudget(short, { date: DATE, ...SCORE });
 // Only items that match a shortlisted candidate, with valid fields, stored under the candidate's own URL.
 kept = accepted(kept, short, MIN_SCORE);
 

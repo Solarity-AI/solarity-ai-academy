@@ -7,6 +7,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { findBrowser } from "./browser.mjs";
 
 const VIEWS = [["phone", 360, 780], ["laptop", 1536, 960], ["monitor", 2560, 1440]];
 const BASE = process.env.BASE || "http://localhost:8770/";
@@ -15,23 +16,6 @@ const pages = process.argv.slice(2).filter((a) => !a.startsWith("-"));
 if (process.argv.includes("--help")) {
   console.log("Usage: npm run shots [-- <page> ...]   (default: index.html roadmaps.html reports.html 404.html; env BASE, OUT, BROWSER)");
   process.exit(0);
-}
-
-function findBrowser() {
-  const candidates = [
-    process.env.BROWSER,
-    "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-    "C:/Program Files/Microsoft/Edge/Application/msedge.exe",
-    "C:/Program Files/Google/Chrome/Application/chrome.exe",
-    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-    "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
-  ].filter(Boolean);
-  for (const c of candidates) if (existsSync(c)) return c;
-  for (const name of ["google-chrome", "chromium", "chromium-browser", "microsoft-edge"]) {
-    const hit = spawnSync("which", [name], { encoding: "utf8" });
-    if (hit.status === 0 && hit.stdout.trim()) return hit.stdout.trim();
-  }
-  return null;
 }
 
 const browser = findBrowser();
