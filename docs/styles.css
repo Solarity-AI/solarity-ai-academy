@@ -418,7 +418,6 @@ h1 { line-height: 1.2; }
 }
 
 /* Library #2 Hero art: the kit's on-navy mark is its own navy tile (the CSS navy shows while it loads) */
-.hero-mark { border-radius: 28px; background: linear-gradient(160deg, #1F225C, #0D1120); }
 @media (min-width: 1100px) { .hero-body { grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-5); } }
 
 /* Library #3 Kit-styled filters */
@@ -453,7 +452,6 @@ h1 { line-height: 1.2; }
 @media (max-width: 420px) { .reading .prose { font-size: 16px; } }
 
 /* Round 2 of the lint: the footer mark on its navy tile, shorter intro lines, one less type size */
-.brand-sun.tile { border-radius: 8px; background: linear-gradient(160deg, #1F225C, #0D1120); }
 .lead { max-width: 60ch; }
 .brand-name { font-size: 16px; }
 .foot-links a { min-width: 44px; }

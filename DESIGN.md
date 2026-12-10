@@ -30,7 +30,7 @@ The Academy wears the Solarity AI brand from the [Solarity AI brand and press ki
 | `--ember` | `#D9782F` | Ember | The hero and footer glow only |
 | Role chips | Gold · Sand · Taupe | | Engineers · Marketers · AI video creators |
 
-Sun yellow (`#FFCD07`) belongs to the logo: never use it as an interface color. Navy `#1F225C` → Deep navy `#0D1120` appears only as the sun mark's own tile.
+Sun yellow (`#FFCD07`) belongs to the logo: never use it as an interface color. Navy `#1F225C` → Deep navy `#0D1120` is the logo files' own background; on the Night page the site uses the transparent mark.
 
 ## Type (brand kit: `brand/typography`)
 
@@ -45,7 +45,7 @@ Both are self-hosted in `docs/assets/fonts/` (SIL Open Font License) and preload
 
 - Files in `docs/assets/brand/` are the kit's scaled copies, used as supplied: no recolor, stretch, rotation, outline or effects.
 - Lockup: the transparent mark at 34 px, then "Solarity AI" in Manrope 800 (normal case, never "SOLARITY"), then "Academy" in Newsreader Gold after an Umber divider.
-- Hero: the kit's on-navy mark as a 168 px tile (28 px corners) at the right, from 1100 px wide; hidden on phones. The footer mark is the on-navy tile too.
+- Hero: the transparent mark at 168 px at the right, from 1100 px wide; hidden on phones. On-navy files only where the kit names them (Apple touch icon, RSS image), never cropped or rounded.
 - Clear space at least a quarter of the mark's width on every side.
 - Favicon: the 64 px mark; Apple touch icon and RSS image: the navy 192 px version; share image: the kit's `solarity-ai-og-default.jpg`.
 
