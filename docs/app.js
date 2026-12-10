@@ -66,13 +66,14 @@
     const out = [...list];
     if (state.sort === "az") out.sort((a, b) => a.title.localeCompare(b.title));
     else if (state.sort === "level") out.sort((a, b) => LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level] || a.title.localeCompare(b.title));
-    else out.sort((a, b) => b.added.localeCompare(a.added) || a.title.localeCompare(b.title));
+    // Newest first; resources added the same day show the highest-scored first, so the order means something.
+    else out.sort((a, b) => b.added.localeCompare(a.added) || (b.score ?? 0) - (a.score ?? 0) || a.title.localeCompare(b.title));
     return out;
   }
 
   function card(r) {
     const aud = r.audience.map((a) => `<span class="chip ${a}">${esc(AUD[a] || a)}</span>`).join("");
-    return `<li><details class="card">
+    return `<li><details class="card" data-id="${esc(r.id)}">
       <summary>
         <h2>${esc(r.title)}</h2>
         <p class="pub"><strong>${esc(r.publisher)}</strong><span>${esc(cap(r.type))}</span><span>${esc(cap(r.level))}</span><span class="${r.pricing === "free" ? "free" : ""}">${esc(cap(r.pricing))}</span></p>
@@ -141,10 +142,21 @@
     const g = $("guide");
     const road = (id, text) => `<a href="roadmaps.html?role=${id}">${text}</a>`;
     g.innerHTML = state.aud in ROLES
-      ? `<span class="ico-compass" aria-hidden="true"></span>New to AI as a ${ROLES[state.aud]}? ${road(state.aud, "Follow the step-by-step roadmap →")}`
+      ? `<span class="ico-compass" aria-hidden="true"></span>New to AI as a ${ROLES[state.aud]}? ${road(state.aud, "Follow the step-by-step roadmap →")}${state.level === "beginner" && state.pricing === "free" ? "" : ' <button type="button" class="link preset" data-preset="start">Free beginner picks</button>'}`
       : `<span class="ico-compass" aria-hidden="true"></span>Not sure where to start? <span class="extra">Pick a roadmap: ${road("engineers", "Software engineers")} · ${road("marketers", "Marketers")} · ${road("video", "AI video creators")}</span><a class="phone-only" href="roadmaps.html">Pick a roadmap →</a>`;
     const nav = document.querySelector('.site-nav a[href^="roadmaps.html"]');
     if (nav) nav.href = state.aud in ROLES ? `roadmaps.html?role=${state.aud}` : "roadmaps.html";
+  }
+
+  // A link from a daily brief (?open=<id>) opens that resource's card and brings it into view.
+  const OPEN_ID = new URLSearchParams(location.search).get("open"); // read before writeState() rewrites the address
+  function openFromAddress() {
+    const id = OPEN_ID;
+    const d = id && [...document.querySelectorAll("#list details.card")].find((x) => x.dataset.id === id);
+    if (!d) return;
+    d.open = true;
+    requestAnimationFrame(() => d.scrollIntoView({ block: "center", behavior: S.scrollBehavior() }));
+    d.querySelector("summary")?.focus({ preventScroll: true });
   }
 
   function update(patch) {
@@ -165,6 +177,9 @@
   els.q.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => update({ q: els.q.value.trim() }), 150); });
   for (const k of ["type", "level", "pricing", "sort"]) els[k].addEventListener("change", () => update({ [k]: els[k].value }));
   $("reset").addEventListener("click", reset);
+  $("guide").addEventListener("click", (e) => {
+    if (e.target.closest("button[data-preset]")) update({ level: "beginner", pricing: "free" });
+  });
   $("empty").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-empty]");
     if (!b) return;
@@ -197,6 +212,7 @@
         launchDay = all.reduce((m, r) => (r.added < m ? r.added : m), "9999");
         $("meta").innerHTML = `${all.length} curated resources · updated ${esc(d.updated)}<span class="extra"> · new ones added daily</span>`;
         render();
+        openFromAddress();
       })
       .catch(() => {
         $("meta").textContent = "The library didn't load.";

@@ -179,3 +179,24 @@ test("quick wins: data fetches give up after a timeout, scrolls respect reduced 
   for (const page of ["index.html", "roadmaps.html", "reports.html"]) assert.match(src(page), /<noscript>/, `${page} needs a noscript line`);
   assert.equal((src("404.html").match(/name="robots"/g) || []).length, 1);
 });
+
+test("follow-up #189: a brief link to a library resource gets an In the library link to its card", () => {
+  assert.equal(S.sameUrl("https://www.Example.com/a/?x=1#top"), "example.com/a?x=1");
+  assert.equal(S.sameUrl("https://example.com/a"), S.sameUrl("https://www.example.com/a/"));
+  const made = [];
+  const link = (href) => ({ getAttribute: () => href, after: (...n) => made.push(...n.filter((x) => typeof x !== "string")) });
+  const root = {
+    querySelectorAll: () => [link("https://www.example.com/a/"), link("https://elsewhere.org/")],
+    ownerDocument: { createElement: () => ({ setAttribute(k, v) { this[k] = v; } }) },
+  };
+  const n = S.linkLibrary(root, [{ id: "ex-a", title: "Example A", url: "https://example.com/a" }]);
+  assert.equal(n, 1);
+  assert.equal(made[0].href, "./?q=Example%20A&open=ex-a");
+  assert.equal(made[0].textContent, "In the library");
+});
+
+test("follow-up #189: same-day resources sort by score, a brief link opens its card, the 404 page can search", () => {
+  assert.match(src("app.js"), /b\.added\.localeCompare\(a\.added\) \|\| \(b\.score \?\? 0\) - \(a\.score \?\? 0\)/);
+  assert.match(src("app.js"), /const OPEN_ID = new URLSearchParams\(location\.search\)\.get\("open"\)/);
+  assert.match(src("404.html"), /<form class="find" action="\/solarity-ai-academy\/" method="get" role="search">[\s\S]*name="q"/);
+});

@@ -5,6 +5,35 @@
     esc(s) {
       return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
     },
+    /** The same address however it is written: no www., no trailing slash, no #part, lower-case host. */
+    sameUrl(u) {
+      try {
+        const x = new URL(u);
+        return `${x.hostname.replace(/^www\./, "").toLowerCase()}${x.pathname.replace(/\/+$/, "")}${x.search}`;
+      } catch {
+        return String(u);
+      }
+    },
+    /** Adds an "In the library" link after every brief link whose address is a library resource. */
+    linkLibrary(root, resources) {
+      const byUrl = new Map(resources.map((r) => [globalThis.AcademyShared.sameUrl(r.url), r]));
+      let n = 0;
+      for (const a of root.querySelectorAll('a[href^="https://"]')) {
+        const r = byUrl.get(globalThis.AcademyShared.sameUrl(a.getAttribute("href")));
+        if (!r) continue;
+        const li = a.closest?.("li");
+        if (li?.querySelector(".in-lib")) continue;
+        const lib = root.ownerDocument.createElement("a");
+        lib.className = "in-lib";
+        lib.href = `./?q=${encodeURIComponent(r.title)}&open=${encodeURIComponent(r.id)}`;
+        lib.textContent = "In the library";
+        lib.setAttribute("aria-label", `${r.title} in the library`);
+        if (li) li.append(" ", lib);
+        else a.after(" ", lib);
+        n++;
+      }
+      return n;
+    },
     /** Minimal, safe Markdown for the briefs: escape first, then headings, lists, bold, code, links (https only), rules, paragraphs. */
     md(src) {
       const inline = (s) => globalThis.AcademyShared.esc(s)
