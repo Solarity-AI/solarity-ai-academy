@@ -365,6 +365,8 @@ body:has(#empty:not([hidden]) .empty-more) .foot-note { display: none; }
 /* While a page's data or a brief loads, the main column holds at least a screen, so the footer waits below the fold
    instead of showing and then jumping down when the content arrives (a layout shift of 0.1–0.8 on laptops and monitors). */
 main:has(.skel, [aria-busy="true"]) { min-height: 100vh; }
+/* An opening brief holds a screen of space while its text loads, so the closed briefs below it never jump on screen when it arrives */
+#list details[open] .prose[aria-busy="true"] { min-height: 100vh; }
 .skel .card { min-height: 190px; padding: var(--space-3); display: grid; align-content: start; gap: 12px; }
 .skel span { display: block; height: 14px; border-radius: 7px; background: var(--surface-2); animation: skel-pulse 1.4s ease-in-out infinite; }
 .skel span:nth-child(1) { width: 70%; height: 20px; }

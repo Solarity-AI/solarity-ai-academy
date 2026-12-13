@@ -24,37 +24,37 @@ Each resource has: title, link, publisher, audience, type, level, price, a 1-lin
 <!-- LIBRARY:START -->
 ## Newest resources
 
-144 resources in the library · updated 2026-12-09 · [browse all](https://academy.solarityai.com/) · [RSS](https://academy.solarityai.com/feed.xml)
+168 resources in the library · updated 2026-12-09 · [browse all](https://academy.solarityai.com/) · [RSS](https://academy.solarityai.com/feed.xml)
 
 ### Software engineers
 
 | Resource | Why it matters | Added |
 | --- | --- | --- |
-| [ACE-Step 1.5](https://github.com/ACE-Music/ACE-Step-1.5) | Replace a passage that misses a scene change without discarding the parts of the cue that already fit. | 2026-12-09 |
-| [Advanced Queries for the GA4 BigQuery Export](https://developers.google.com/analytics/bigquery/advanced-queries) | Adapt the product-pair query to identify cross-sell candidates from observed purchases rather than generated suggestions. | 2026-12-09 |
-| [AGENTS.md](https://agents.md/) | One file that makes every coding agent productive in your repo faster. | 2026-12-09 |
-| [AI Actions in the Content Management API](https://www.contentful.com/developers/docs/references/content-management-api/ai-actions/) | Invoke a consistent localization instruction on CMS entries instead of having editors paste each description into chat. | 2026-12-09 |
-| [AI Agent Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html) | Audit one agent’s tools for unnecessary privileges and add an approval gate where a mistaken action would be costly. | 2026-12-09 |
-| [AI Engineer Talks and Workshops](https://www.youtube.com/@aiDotEngineer) | Choose a workshop matching your stack and compare its context or feedback strategy with your own implementation. | 2026-12-09 |
-| [AI Hero Newsletter](https://www.aihero.dev/newsletter) | Try a planning or review technique on your next agent-assisted change without replacing your whole development workflow. | 2026-12-09 |
-| [AI SDK Quickstart for the Next.js App Router](https://ai-sdk.dev/docs/getting-started/nextjs-app-router) | Build a working chat UI and render tool results without inventing a client-server message format. | 2026-12-09 |
-| [AI That Works](https://boundaryml.com/podcast) | Follow a testing session to turn an observed model mistake into a check you can rerun. | 2026-12-09 |
-| [Aider LLM leaderboards](https://aider.chat/docs/leaderboards/) | Pick a coding model by both quality and cost per task. | 2026-12-09 |
+| [Draft-First WordPress Publishing with AI Agents](https://slatehq.com/blog/automate-wordpress-publishing-ai-agents) | Automate draft entry while keeping the decision to publish with an editor. | 2026-12-12 |
+| [FreeHand](https://github.com/microsoft/FreeHand) | Compare it with your existing harness on the same tasks to test whether workflow constraints help your chosen model. | 2026-12-11 |
+| [GPT-6.3 Astra vs. Claude Fable 5.2: Intelligence and Cost per Task](https://artificialanalysis.ai/articles/gpt-6-3-astra-new-number-two-intelligence) | Use the cost gap to decide whether Astra merits a trial, then compare both models on tasks from your own workload. | 2026-12-11 |
+| [LLM-as-a-Judge: Evaluating AI Agent Conversations](https://elevenlabs.io/blog/llm-as-a-judge) | Score a sample of conversations with both humans and a model, then use disagreements to revise the rubric before scaling up. | 2026-12-11 |
+| [Query SQLite with GraphQL and Datasette Agent](https://simonwillison.net/2026/Dec/11/adding-graphql-support-to-datasette/) | Point Datasette at a SQLite dataset, expose its GraphQL endpoint and use the agent to assemble a query against your data. | 2026-12-11 |
+| [Resume Interrupted Workflows in Claude Code 2.1.345](https://github.com/anthropics/claude-code/releases/tag/v2.1.345) | Recover an interrupted coding session without rerunning completed steps. | 2026-12-11 |
+| [Analyze Data and Build Apps with Local LLMs in Datasette](https://simonwillison.net/2026/Dec/9/running-local-llms/) | Follow a working setup to query your own data with a local model instead of sending prompts to a hosted API. | 2026-12-10 |
+| [Create and Edit Office Files in the GitHub Copilot App](https://blog.github.com/changelog/2026-12-09-create-and-edit-word-excel-and-powerpoint-files-in-the-github-copilot-app/) | Check license eligibility before planning a shared launch brief or presentation around Copilot edits. | 2026-12-10 |
+| [Filter Copilot Code Review Comments by Severity](https://blog.github.com/changelog/2026-12-09-filter-comments-by-severity-in-copilot-code-review-ga/) | Find the admin setting that hides lower-severity comments so reviewers can focus on higher-priority feedback. | 2026-12-10 |
+| [Image Generation in GitHub Copilot](https://blog.github.com/changelog/2026-12-10-image-generation-in-copilot-ga/) | Create and refine a project asset in place, with billing details available before you iterate. | 2026-12-10 |
 
 ### Marketing engineers
 
 | Resource | Why it matters | Added |
 | --- | --- | --- |
-| [ACE-Step 1.5](https://github.com/ACE-Music/ACE-Step-1.5) | Replace a passage that misses a scene change without discarding the parts of the cue that already fit. | 2026-12-09 |
-| [Advanced Queries for the GA4 BigQuery Export](https://developers.google.com/analytics/bigquery/advanced-queries) | Adapt the product-pair query to identify cross-sell candidates from observed purchases rather than generated suggestions. | 2026-12-09 |
-| [AI Actions in the Content Management API](https://www.contentful.com/developers/docs/references/content-management-api/ai-actions/) | Invoke a consistent localization instruction on CMS entries instead of having editors paste each description into chat. | 2026-12-09 |
-| [AI Filmmaking with Theoretically Media](https://www.youtube.com/channel/UC9Ryt3XOGYBoAJVsBHNGDzA) | Compare motion and editing controls in a worked example before paying to test a model yourself. | 2026-12-09 |
-| [AI for Marketing](https://academy.hubspot.com/courses/AI-for-Marketers) | Turn a brief into a prompt, then check the draft against the intended audience and campaign goal. | 2026-12-09 |
-| [AI Performance Report](https://www.bing.com/webmasters/help/ai-performance-9f8e7d6c) | Find cited pages and related queries while keeping citation counts distinct from visits or conversions. | 2026-12-09 |
-| [An Alt Decision Tree](https://www.w3.org/WAI/tutorials/images/decision-tree/) | Catch a common AI alt-text mistake: describing a linked image’s appearance when the reader needs its destination. | 2026-12-09 |
-| [Answer Engine Optimization](https://ahrefs.com/academy/aeo-course) | Compare mentions for buyer questions and identify a specific information gap before commissioning new content. | 2026-12-09 |
-| [Anthropic courses (GitHub)](https://github.com/anthropics/courses) | Hands-on exercises you can run in an afternoon, from first API call to tool use. | 2026-12-09 |
-| [Brand Validation in GenStudio](https://experienceleague.adobe.com/en/docs/genstudio-for-performance-marketing/user-guide/guidelines/brand-validation) | Use the failed guideline to request a specific correction instead of telling the creator a variant feels off-brand. | 2026-12-09 |
+| [About AI Max Experiments](https://support.google.com/google-ads/answer/16450159) | Compare a test campaign with a control instead of treating conversions attributed to AI Max as proof of incremental lift. | 2026-12-12 |
+| [Draft-First WordPress Publishing with AI Agents](https://slatehq.com/blog/automate-wordpress-publishing-ai-agents) | Automate draft entry while keeping the decision to publish with an editor. | 2026-12-12 |
+| [How to Make an AI Short Film in Venice Studio](https://www.reddit.com/r/VeniceAI/comments/1yj5jod/how_to_make_an_ai_short_film_in_the_new_venice/) | Follow one production from visual references to the final edit, using previews to check shots before committing to them. | 2026-12-12 |
+| [Four AI Video Models Tested on the Same Product](https://voyager.so/blog/best-ai-product-video-generator) | Watch for handling errors across frames before choosing a model for your own product test; one product is not a universal ranking. | 2026-12-11 |
+| [GPT-6.3 Astra vs. Claude Fable 5.2: Intelligence and Cost per Task](https://artificialanalysis.ai/articles/gpt-6-3-astra-new-number-two-intelligence) | Use the cost gap to decide whether Astra merits a trial, then compare both models on tasks from your own workload. | 2026-12-11 |
+| [Make Your First Wan Image-to-Video Clip in ComfyUI](https://omidsaffari.com/blog/comfyui-image-to-video) | Get from a still image to a rendered clip and distinguish a missing model from a GPU memory problem if the run fails. | 2026-12-11 |
+| [Query SQLite with GraphQL and Datasette Agent](https://simonwillison.net/2026/Dec/11/adding-graphql-support-to-datasette/) | Point Datasette at a SQLite dataset, expose its GraphQL endpoint and use the agent to assemble a query against your data. | 2026-12-11 |
+| [Seven ComfyUI Background Removers Tested on a Wine Glass](https://www.reddit.com/r/StableDiffusion/comments/1yi2iym/i_cut_out_a_wine_glass_with_7_background_removers/) | Inspect the glass edges and transparency to shortlist removers for similarly difficult product cutouts. | 2026-12-11 |
+| [Test Three Ad Hooks with One AI Presenter](https://voyager.so/blog/ai-ugc-ads) | Vary the opening while holding the presenter constant, making the hooks easier to compare. | 2026-12-11 |
+| [Two-Reference Character Animation in ComfyUI](https://www.reddit.com/r/StableDiffusion/comments/1yijknu/keeping_a_face_recognizable_from_image_edit_to/) | Reproduce the setup as a baseline for testing whether a face stays recognizable from image edit to animation. | 2026-12-11 |
 <!-- LIBRARY:END -->
 
 ## Suggest a resource

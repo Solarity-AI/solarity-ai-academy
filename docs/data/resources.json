@@ -2983,6 +2983,518 @@
       ],
       "added": "2026-12-09",
       "score": 8
+    },
+    {
+      "id": "analyze-data-and-build-apps-with-local-llms-in-datasette",
+      "title": "Analyze Data and Build Apps with Local LLMs in Datasette",
+      "url": "https://simonwillison.net/2026/Dec/9/running-local-llms/",
+      "publisher": "Simon Willison",
+      "audience": [
+        "engineers",
+        "marketers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Video walkthrough connecting a local model such as Qwen to Datasette Agent through llama.cpp for data analysis and custom apps.",
+      "why": "Follow a working setup to query your own data with a local model instead of sending prompts to a hosted API.",
+      "tags": [
+        "local-llms",
+        "datasette",
+        "data-analysis",
+        "llama-cpp"
+      ],
+      "added": "2026-12-10",
+      "score": 9
+    },
+    {
+      "id": "about-the-search-insights-report",
+      "title": "About the Search Insights Report",
+      "url": "https://support.google.com/google-ads/answer/18986070?hl=en",
+      "publisher": "Google Ads",
+      "audience": [
+        "marketers"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Guide to reading search queries alongside ad copy and landing pages, including destinations selected by AI.",
+      "why": "Trace a query through its ad to its destination and spot where the message stops matching search intent.",
+      "tags": [
+        "google-ads",
+        "search-intent",
+        "landing-pages"
+      ],
+      "added": "2026-12-10",
+      "score": 9
+    },
+    {
+      "id": "flux-3-1-video-working-with-multiple-references",
+      "title": "FLUX 3.1 Video: Working with Multiple References",
+      "url": "https://bfl.ai/blog/flux-3-1-video",
+      "publisher": "Black Forest Labs",
+      "audience": [
+        "marketers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Worked examples showing how different references can supply a subject's identity, the setting and motion for a video.",
+      "why": "Separate what should stay recognizable from what should move when preparing references for a shot.",
+      "tags": [
+        "flux",
+        "reference-to-video",
+        "motion-control"
+      ],
+      "added": "2026-12-10",
+      "score": 9
+    },
+    {
+      "id": "openfilm",
+      "title": "OpenFilm",
+      "url": "https://github.com/openfilm/openfilm",
+      "publisher": "OpenFilm",
+      "audience": [
+        "marketers",
+        "engineers"
+      ],
+      "type": "tool",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Open-source video tool that connects coding agents to video creation and provides editors for revising their output.",
+      "why": "Use a coding agent for a first cut, then edit the result rather than regenerating it for every change.",
+      "tags": [
+        "video-editing",
+        "coding-agents",
+        "open-source"
+      ],
+      "added": "2026-12-10",
+      "score": 8
+    },
+    {
+      "id": "programmatic-tool-calling-in-github-copilot",
+      "title": "Programmatic Tool Calling in GitHub Copilot",
+      "url": "https://blog.github.com/changelog/2026-12-10-programmatic-tool-calling-in-github-copilot/",
+      "publisher": "GitHub",
+      "audience": [
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Official changelog entry with the opt-in command for programmatic tool calls and the permissions that still apply.",
+      "why": "Enable the feature and check which operations still require permission before using it in a workflow.",
+      "tags": [
+        "github-copilot",
+        "tool-calling",
+        "permissions"
+      ],
+      "added": "2026-12-10",
+      "score": 8
+    },
+    {
+      "id": "opencode-2-5-one-connection-per-remote-mcp-server",
+      "title": "OpenCode 2.5: One Connection per Remote MCP Server",
+      "url": "https://opencode.ai/changelog/v2.5.0",
+      "publisher": "OpenCode",
+      "audience": [
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Release notes explaining remote MCP connection pooling and the per-server opt-out.",
+      "why": "Check whether pooling explains a connection change and disable it for just the affected server if needed.",
+      "tags": [
+        "opencode",
+        "mcp",
+        "connection-pooling"
+      ],
+      "added": "2026-12-10",
+      "score": 8
+    },
+    {
+      "id": "filter-copilot-code-review-comments-by-severity",
+      "title": "Filter Copilot Code Review Comments by Severity",
+      "url": "https://blog.github.com/changelog/2026-12-09-filter-comments-by-severity-in-copilot-code-review-ga/",
+      "publisher": "GitHub",
+      "audience": [
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "Official instructions for administrators configuring severity filters on Copilot review comments.",
+      "why": "Find the admin setting that hides lower-severity comments so reviewers can focus on higher-priority feedback.",
+      "tags": [
+        "github-copilot",
+        "code-review"
+      ],
+      "added": "2026-12-10",
+      "score": 8
+    },
+    {
+      "id": "create-and-edit-office-files-in-the-github-copilot-app",
+      "title": "Create and Edit Office Files in the GitHub Copilot App",
+      "url": "https://blog.github.com/changelog/2026-12-09-create-and-edit-word-excel-and-powerpoint-files-in-the-github-copilot-app/",
+      "publisher": "GitHub",
+      "audience": [
+        "marketers",
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "Explains collaboration on Word, Excel and PowerPoint files in Copilot and identifies the license needed for AI edits.",
+      "why": "Check license eligibility before planning a shared launch brief or presentation around Copilot edits.",
+      "tags": [
+        "github-copilot",
+        "office-files",
+        "collaboration"
+      ],
+      "added": "2026-12-10",
+      "score": 8
+    },
+    {
+      "id": "image-generation-in-github-copilot",
+      "title": "Image Generation in GitHub Copilot",
+      "url": "https://blog.github.com/changelog/2026-12-10-image-generation-in-copilot-ga/",
+      "publisher": "GitHub",
+      "audience": [
+        "marketers",
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "Official overview of generating and revising images within a project and how usage is billed.",
+      "why": "Create and refine a project asset in place, with billing details available before you iterate.",
+      "tags": [
+        "github-copilot",
+        "image-generation"
+      ],
+      "added": "2026-12-10",
+      "score": 8
+    },
+    {
+      "id": "magi-2-reference-to-video-playground",
+      "title": "Magi 2 Reference-to-Video Playground",
+      "url": "https://fal.ai/models/sand-ai/magi-2/reference-to-video",
+      "publisher": "fal.ai",
+      "audience": [
+        "marketers"
+      ],
+      "type": "tool",
+      "level": "beginner",
+      "pricing": "paid",
+      "summary": "Interactive Magi 2 playground with reference controls and visible pricing for a short render.",
+      "why": "Price a short test and try your reference before committing to a longer render.",
+      "tags": [
+        "magi-2",
+        "reference-to-video",
+        "model-playground"
+      ],
+      "added": "2026-12-10",
+      "score": 8
+    },
+    {
+      "id": "pamba-api-and-mcp-changelog",
+      "title": "Pamba API and MCP Changelog",
+      "url": "https://pamba.app/changelog/api",
+      "publisher": "Pamba",
+      "audience": [
+        "marketers",
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Dated API and MCP changes covering HappyWan frame inputs, default resolution and pricing.",
+      "why": "Check input requirements, resolution assumptions and cost before updating a HappyWan rendering workflow.",
+      "tags": [
+        "video-api",
+        "mcp",
+        "happywan"
+      ],
+      "added": "2026-12-10",
+      "score": 8
+    },
+    {
+      "id": "query-sqlite-with-graphql-and-datasette-agent",
+      "title": "Query SQLite with GraphQL and Datasette Agent",
+      "url": "https://simonwillison.net/2026/Dec/11/adding-graphql-support-to-datasette/",
+      "publisher": "Simon Willison",
+      "audience": [
+        "engineers",
+        "marketers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Guide to exposing SQLite data through the datasette-graphql plugin and assembling queries with Datasette Agent.",
+      "why": "Point Datasette at a SQLite dataset, expose its GraphQL endpoint and use the agent to assemble a query against your data.",
+      "tags": [
+        "datasette",
+        "graphql",
+        "sqlite",
+        "data-analysis"
+      ],
+      "added": "2026-12-11",
+      "score": 9
+    },
+    {
+      "id": "llm-as-a-judge-evaluating-ai-agent-conversations",
+      "title": "LLM-as-a-Judge: Evaluating AI Agent Conversations",
+      "url": "https://elevenlabs.io/blog/llm-as-a-judge",
+      "publisher": "ElevenLabs",
+      "audience": [
+        "engineers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "A guide to writing conversation-scoring rubrics, comparing model judgments with human reviews and iterating on agent QA.",
+      "why": "Score a sample of conversations with both humans and a model, then use disagreements to revise the rubric before scaling up.",
+      "tags": [
+        "llm-as-a-judge",
+        "agent-evaluation",
+        "quality-assurance"
+      ],
+      "added": "2026-12-11",
+      "score": 9
+    },
+    {
+      "id": "make-your-first-wan-image-to-video-clip-in-comfyui",
+      "title": "Make Your First Wan Image-to-Video Clip in ComfyUI",
+      "url": "https://omidsaffari.com/blog/comfyui-image-to-video",
+      "publisher": "Omid Saffari",
+      "audience": [
+        "marketers"
+      ],
+      "type": "guide",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "A first-render walkthrough for Wan image-to-video generation, with troubleshooting for missing models and memory errors.",
+      "why": "Get from a still image to a rendered clip and distinguish a missing model from a GPU memory problem if the run fails.",
+      "tags": [
+        "comfyui",
+        "wan",
+        "image-to-video",
+        "troubleshooting"
+      ],
+      "added": "2026-12-11",
+      "score": 9
+    },
+    {
+      "id": "gpt-6-3-astra-vs-claude-fable-5-2-intelligence-and-cost-per-",
+      "title": "GPT-6.3 Astra vs. Claude Fable 5.2: Intelligence and Cost per Task",
+      "url": "https://artificialanalysis.ai/articles/gpt-6-3-astra-new-number-two-intelligence",
+      "publisher": "Artificial Analysis",
+      "audience": [
+        "engineers",
+        "marketers"
+      ],
+      "type": "benchmark",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Model comparison reporting a one-point intelligence gap and roughly fourfold lower cost per task for Astra.",
+      "why": "Use the cost gap to decide whether Astra merits a trial, then compare both models on tasks from your own workload.",
+      "tags": [
+        "model-evaluation",
+        "cost-per-task",
+        "model-selection"
+      ],
+      "added": "2026-12-11",
+      "score": 8
+    },
+    {
+      "id": "freehand",
+      "title": "FreeHand",
+      "url": "https://github.com/microsoft/FreeHand",
+      "publisher": "Microsoft",
+      "audience": [
+        "engineers"
+      ],
+      "type": "tool",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "Minimal Python agent harness built around one Bash tool and a short prompt rather than preset workflows.",
+      "why": "Compare it with your existing harness on the same tasks to test whether workflow constraints help your chosen model.",
+      "tags": [
+        "agent-harness",
+        "python",
+        "coding-agents"
+      ],
+      "added": "2026-12-11",
+      "score": 8
+    },
+    {
+      "id": "resume-interrupted-workflows-in-claude-code-2-1-345",
+      "title": "Resume Interrupted Workflows in Claude Code 2.1.345",
+      "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.345",
+      "publisher": "Anthropic",
+      "audience": [
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Official version-specific release notes documenting how to resume interrupted Claude Code work.",
+      "why": "Recover an interrupted coding session without rerunning completed steps.",
+      "tags": [
+        "claude-code",
+        "workflow-recovery"
+      ],
+      "added": "2026-12-11",
+      "score": 8
+    },
+    {
+      "id": "four-ai-video-models-tested-on-the-same-product",
+      "title": "Four AI Video Models Tested on the Same Product",
+      "url": "https://voyager.so/blog/best-ai-product-video-generator",
+      "publisher": "Voyager",
+      "audience": [
+        "marketers"
+      ],
+      "type": "benchmark",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "A single-product comparison with playable clips showing how four video models handle the product in motion.",
+      "why": "Watch for handling errors across frames before choosing a model for your own product test; one product is not a universal ranking.",
+      "tags": [
+        "product-video",
+        "video-models",
+        "model-comparison"
+      ],
+      "added": "2026-12-11",
+      "score": 8
+    },
+    {
+      "id": "test-three-ad-hooks-with-one-ai-presenter",
+      "title": "Test Three Ad Hooks with One AI Presenter",
+      "url": "https://voyager.so/blog/ai-ugc-ads",
+      "publisher": "Voyager",
+      "audience": [
+        "marketers"
+      ],
+      "type": "guide",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "A voice-first workflow for producing three ad openings with the same AI presenter.",
+      "why": "Vary the opening while holding the presenter constant, making the hooks easier to compare.",
+      "tags": [
+        "ad-creative",
+        "ai-presenters",
+        "hook-testing"
+      ],
+      "added": "2026-12-11",
+      "score": 8
+    },
+    {
+      "id": "seven-comfyui-background-removers-tested-on-a-wine-glass",
+      "title": "Seven ComfyUI Background Removers Tested on a Wine Glass",
+      "url": "https://www.reddit.com/r/StableDiffusion/comments/1yi2iym/i_cut_out_a_wine_glass_with_7_background_removers/",
+      "publisher": "r/StableDiffusion community",
+      "audience": [
+        "marketers"
+      ],
+      "type": "benchmark",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "A visual comparison of seven background removers on a subject with fine edges and transparent surfaces.",
+      "why": "Inspect the glass edges and transparency to shortlist removers for similarly difficult product cutouts.",
+      "tags": [
+        "comfyui",
+        "background-removal",
+        "product-imagery"
+      ],
+      "added": "2026-12-11",
+      "score": 8
+    },
+    {
+      "id": "two-reference-character-animation-in-comfyui",
+      "title": "Two-Reference Character Animation in ComfyUI",
+      "url": "https://www.reddit.com/r/StableDiffusion/comments/1yijknu/keeping_a_face_recognizable_from_image_edit_to/",
+      "publisher": "r/StableDiffusion community",
+      "audience": [
+        "marketers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "A local character-animation example documenting its reference inputs, settings, hardware and limitations.",
+      "why": "Reproduce the setup as a baseline for testing whether a face stays recognizable from image edit to animation.",
+      "tags": [
+        "comfyui",
+        "character-consistency",
+        "reference-images"
+      ],
+      "added": "2026-12-11",
+      "score": 8
+    },
+    {
+      "id": "about-ai-max-experiments",
+      "title": "About AI Max Experiments",
+      "url": "https://support.google.com/google-ads/answer/16450159",
+      "publisher": "Google Ads Help",
+      "audience": [
+        "marketers"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Official guidance on using Google Ads experiments to assess AI Max's impact on campaign performance.",
+      "why": "Compare a test campaign with a control instead of treating conversions attributed to AI Max as proof of incremental lift.",
+      "tags": [
+        "google-ads",
+        "ai-max",
+        "incrementality"
+      ],
+      "added": "2026-12-12",
+      "score": 9
+    },
+    {
+      "id": "draft-first-wordpress-publishing-with-ai-agents",
+      "title": "Draft-First WordPress Publishing with AI Agents",
+      "url": "https://slatehq.com/blog/automate-wordpress-publishing-ai-agents",
+      "publisher": "Slate",
+      "audience": [
+        "marketers",
+        "engineers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "A WordPress publishing guide that maps agent-generated content to draft fields and includes human approval before publication.",
+      "why": "Automate draft entry while keeping the decision to publish with an editor.",
+      "tags": [
+        "wordpress",
+        "content-automation",
+        "editorial-review"
+      ],
+      "added": "2026-12-12",
+      "score": 8
+    },
+    {
+      "id": "how-to-make-an-ai-short-film-in-venice-studio",
+      "title": "How to Make an AI Short Film in Venice Studio",
+      "url": "https://www.reddit.com/r/VeniceAI/comments/1yj5jod/how_to_make_an_ai_short_film_in_the_new_venice/",
+      "publisher": "r/VeniceAI community",
+      "audience": [
+        "marketers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "A worked short-film example connecting reference sheets and preview shots with editing and sound in a Venice Studio workflow.",
+      "why": "Follow one production from visual references to the final edit, using previews to check shots before committing to them.",
+      "tags": [
+        "ai-video",
+        "venice-studio",
+        "short-films"
+      ],
+      "added": "2026-12-12",
+      "score": 8
     }
   ]
 }

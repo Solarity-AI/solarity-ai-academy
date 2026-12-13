@@ -116,3 +116,25 @@ jobs:
             --body "Automated daily research run. \`npm run check\` passed. Cost \$$COST of the \$$BUDGET daily budget. Run: $RUN_URL"
           gh pr merge "$branch" --squash --delete-branch
           gh api -X POST "repos/$REPO/pages/builds" >/dev/null || echo "Pages rebuild request skipped."
+
+  # A failed night opens (or comments on) 1 issue, so a missing brief is never silent again
+  # (2026-12-10 and 2026-12-11 failed unseen for 2 days).
+  alert:
+    needs: [research, publish]
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open or update the daily-run failure issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          day=$(TZ=America/Chicago date +%F)
+          title="Daily brief failed"
+          n=$(gh issue list -R "$REPO" --state open --search "\"$title\" in:title" --json number -q '.[0].number')
+          if [ -n "$n" ]; then gh issue comment "$n" -R "$REPO" --body "The $day run failed too: $RUN_URL"
+          else gh issue create -R "$REPO" --title "$title" --body "The daily research run for $day failed, so no brief was published: $RUN_URL"; fi
