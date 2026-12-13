@@ -85,8 +85,8 @@ test("the briefs feed has 1 item per brief, newest first, each linking to that b
   assert.deepEqual(publish({ ...f, write: false }), [], "a second run finds nothing to change");
   const feed = readFileSync(f.briefsFile, "utf8");
   assert.equal(feed.match(/<item>/g).length, 30, "the newest 30 briefs");
-  assert.match(feed, /<atom:link href="https:\/\/solarity-ai\.github\.io\/solarity-ai-academy\/briefs\.xml" rel="self"/);
-  assert.match(feed, /<item>\s+<title>AI Daily Brief: Wednesday, December 2, 2026<\/title>\s+<link>https:\/\/solarity-ai\.github\.io\/solarity-ai-academy\/reports\.html\?date=2026-12-02<\/link>/, "the newest brief comes first and links to its own address");
+  assert.match(feed, /<atom:link href="https:\/\/academy\.solarityai\.com\/briefs\.xml" rel="self"/);
+  assert.match(feed, /<item>\s+<title>AI Daily Brief: Wednesday, December 2, 2026<\/title>\s+<link>https:\/\/academy\.solarityai\.com\/reports\.html\?date=2026-12-02<\/link>/, "the newest brief comes first and links to its own address");
   assert.match(feed, /<description>Tools &amp; &lt;Tricks&gt; ship\. A linked code pick\. 1 resource added to the library\.<\/description>/, "the Top 3 leads as escaped plain text, then the count");
   assert.doesNotMatch(feed, /Not a top pick/);
   assert.match(feed, /<description>3 resources added to the library\.<\/description>/, "a brief whose file is missing still gets an item");

@@ -161,13 +161,13 @@ test("mix pass: HTML escaping lives once, in shared.js", () => {
 });
 
 test("mix pass: every page is in the sitemap with a canonical address, and the 404 page is never indexed", () => {
-  const base = "https://solarity-ai.github.io/solarity-ai-academy/";
+  const base = "https://academy.solarityai.com/";
   const map = src("sitemap.xml");
   for (const [page, path] of [["index.html", ""], ["roadmaps.html", "roadmaps.html"], ["reports.html", "reports.html"]]) {
     assert.match(map, new RegExp(`<loc>${(base + path).replace(/[.]/g, "\.")}</loc>`), `${page} missing from sitemap.xml`);
     assert.ok(src(page).includes(`<link rel="canonical" href="${base}${path}">`), `${page} needs its canonical link`);
   }
-  assert.match(src("robots.txt"), /Sitemap: https:\/\/solarity-ai\.github\.io\/solarity-ai-academy\/sitemap\.xml/);
+  assert.match(src("robots.txt"), /Sitemap: https:\/\/academy\.solarityai\.com\/sitemap\.xml/);
   assert.match(src("404.html"), /<meta name="robots" content="noindex">/);
 });
 
@@ -207,7 +207,7 @@ test("follow-up #189: a brief link to a library resource gets an In the library 
 test("follow-up #189: same-day resources sort by score, a brief link opens its card, the 404 page can search", () => {
   assert.match(src("app.js"), /b\.added\.localeCompare\(a\.added\) \|\| \(b\.score \?\? 0\) - \(a\.score \?\? 0\)/);
   assert.match(src("app.js"), /const OPEN_ID = new URLSearchParams\(location\.search\)\.get\("open"\)/);
-  assert.match(src("404.html"), /<form class="find" action="\/solarity-ai-academy\/" method="get" role="search">[\s\S]*name="q"/);
+  assert.match(src("404.html"), /<form class="find" action="\/" method="get" role="search">[\s\S]*name="q"/);
 });
 
 // Reliability pass (top10-reliability, 2026-12-10): saved roadmap ticks and a brief that fails to load.
@@ -412,7 +412,7 @@ test("growth: a resource's and a brief's own address, built the 1 way the pages 
 test("growth: link previews carry the headline, every indexed page has valid structured data, and every feed link exists", () => {
   // The library's preview title is its page title (the approved headline), not the bare product name.
   assert.match(src("index.html"), /<meta property="og:title" content="Solarity AI Academy · The most practical AI resources, curated">/);
-  const base = "https://solarity-ai.github.io/solarity-ai-academy/";
+  const base = "https://academy.solarityai.com/";
   for (const [page, path] of [["index.html", ""], ["roadmaps.html", "roadmaps.html"], ["reports.html", "reports.html"]]) {
     const blocks = [...src(page).matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
     assert.ok(blocks.length, `${page} has structured data`);
@@ -434,4 +434,16 @@ test("2 roles: an old AI video creators link or saved tick lands in Marketing en
   assert.deepEqual(rm.roles.map((r) => [r.id, r.label]), [["engineers", "Software engineers"], ["marketers", "Marketing engineers"]]);
   const { resources } = JSON.parse(readFileSync(join(ROOT, "docs/data/resources.json"), "utf8"));
   assert.ok(resources.every((r) => r.audience.every((a) => ["engineers", "marketers", "everyone"].includes(a))), "no resource keeps a third role");
+});
+
+// The site lives at academy.solarityai.com: the Pages custom domain file and every public link name it,
+// so no page, feed or sitemap sends people back to the old github.io address.
+test("custom domain: docs/CNAME is academy.solarityai.com and nothing in docs/ links to the github.io address", () => {
+  assert.equal(readFileSync(join(ROOT, "docs/CNAME"), "utf8").trim(), "academy.solarityai.com");
+  const tracked = spawnSync("git", ["ls-files", "docs", "research/publish.mjs"], { cwd: ROOT, encoding: "utf8" }).stdout.split("\n")
+    .filter((f) => f && !f.startsWith("docs/reports/") && !/\.(png|jpe?g|webp|woff2|ico)$/.test(f));
+  const old = tracked.filter((f) => /solarity-ai\.github\.io|["(]\/solarity-ai-academy\//.test(readFileSync(join(ROOT, f), "utf8")));
+  assert.deepEqual(old, [], "these files still point at the old address");
+  for (const page of ["index.html", "roadmaps.html", "reports.html"])
+    assert.match(readFileSync(join(ROOT, "docs", page), "utf8"), /<link rel="canonical" href="https:\/\/academy\.solarityai\.com\//, `${page} canonical`);
 });

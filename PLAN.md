@@ -109,7 +109,7 @@ Flags: `node research/run.mjs --help`.
 
 1. `npm run check` → ends with `ℹ fail 0`.
 2. `npm run research:dry` → prints collector counts; `git status` shows no changes.
-3. After a daily run: a merged `content:` PR, a new `docs/reports/<date>.md`, and https://solarity-ai.github.io/solarity-ai-academy/reports.html shows it.
+3. After a daily run: a merged `content:` PR, a new `docs/reports/<date>.md`, and https://academy.solarityai.com/reports.html shows it.
 
 ### Out of scope for v1
 
