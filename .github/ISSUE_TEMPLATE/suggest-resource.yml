@@ -18,8 +18,7 @@ body:
       multiple: true
       options:
         - Software engineers
-        - Marketers
-        - AI video creators
+        - Marketing engineers
         - Everyone
     validations:
       required: true

@@ -8,7 +8,7 @@
   // "New" means added in the last 7 days and after launch day, so the launch batch isn't all marked New.
   let launchDay = "";
   const isNew = (r) => r.added >= weekAgo && r.added > launchDay;
-  const AUD = { engineers: "Software engineers", marketers: "Marketers", video: "AI video creators", everyone: "Everyone" };
+  const AUD = { engineers: "Software engineers", marketers: "Marketing engineers", everyone: "Everyone" };
   const LEVEL_ORDER = { beginner: 0, intermediate: 1, advanced: 2 };
   const $ = (id) => document.getElementById(id);
   const S = globalThis.AcademyShared;
@@ -30,7 +30,7 @@
     const roles = [...document.querySelectorAll("#tabs button[data-aud]")].map((b) => b.dataset.aud);
     return {
       fresh: p.get("new") === "1",
-      aud: S.pick(p.get("aud") || remembered, roles, "all"),
+      aud: S.pick(S.role(p.get("aud") || remembered), roles, "all"),
       q: p.get("q") || "",
       type: S.pick(p.get("type") || "", choices(els.type), ""),
       level: S.pick(p.get("level") || "", choices(els.level), ""),
@@ -168,18 +168,18 @@
     if (isFiltered) acts.push(`<button type="button" class="state-btn ghost" data-empty="reset">Clear all filters</button>`);
     if (state.q) acts.push(`<button type="button" class="state-btn ghost" data-empty="clear-q">Clear the search</button>`);
     const tail = state.q && !qHits
-      ? `<p class="empty-more">Not here yet? <a href="${SUGGEST}">Suggest it</a>, <span class="keep">or follow a roadmap:</span></p><p class="empty-roads"><a href="roadmaps.html?role=engineers">Software engineers</a><a href="roadmaps.html?role=marketers">Marketers</a><a href="roadmaps.html?role=video">AI video creators</a></p>`
+      ? `<p class="empty-more">Not here yet? <a href="${SUGGEST}">Suggest it</a>, <span class="keep">or follow a roadmap:</span></p><p class="empty-roads"><a href="roadmaps.html?role=engineers">Software engineers</a><a href="roadmaps.html?role=marketers">Marketing engineers</a></p>`
       : "";
     $("empty").innerHTML = `${parts.join("")}<p class="empty-actions">${acts.join("")}</p>${tail}`;
   }
 
-  const ROLES = { engineers: "software engineer", marketers: "marketer", video: "AI video creator" };
+  const ROLES = { engineers: "software engineer", marketers: "marketing engineer" };
   function renderGuide() {
     const g = $("guide");
     const road = (id, text) => `<a href="roadmaps.html?role=${id}">${text}</a>`;
     g.innerHTML = state.aud in ROLES
       ? `<span class="ico-compass" aria-hidden="true"></span>New to AI as a ${ROLES[state.aud]}? ${road(state.aud, "Follow the step-by-step roadmap →")}${state.level === "beginner" && state.pricing === "free" ? "" : ' <button type="button" class="link preset" data-preset="start">Show free beginner picks</button>'}`
-      : `<span class="ico-compass" aria-hidden="true"></span>Not sure where to start? <span class="extra">Pick a roadmap: ${road("engineers", "Software engineers")} · ${road("marketers", "Marketers")} · ${road("video", "AI video creators")}</span><a class="phone-only" href="roadmaps.html">Pick a roadmap →</a>`;
+      : `<span class="ico-compass" aria-hidden="true"></span>Not sure where to start? <span class="extra">Pick a roadmap: ${road("engineers", "Software engineers")} · ${road("marketers", "Marketing engineers")}</span><a class="phone-only" href="roadmaps.html">Pick a roadmap →</a>`;
     const nav = document.querySelector('.site-nav a[href^="roadmaps.html"]');
     if (nav) nav.href = state.aud in ROLES ? `roadmaps.html?role=${state.aud}` : "roadmaps.html";
   }

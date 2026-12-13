@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { ROOT, writeAtomic } from "./lib.mjs";
 
 const SITE = "https://solarity-ai.github.io/solarity-ai-academy/";
-const AUD = { engineers: "Software engineers", marketers: "Marketers", video: "AI video creators" };
+const AUD = { engineers: "Software engineers", marketers: "Marketing engineers" };
 const x = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[ch]);
 // Model-written text goes into the README's Markdown table: escape what could end a cell or a link, or start markup.
 export const md = (s) => String(s).replace(/[\\`*_[\]<>|]/g, "\\$&").replace(/\s+/g, " ");
@@ -48,7 +48,7 @@ function briefsFeed(reports, docsDir, updated) {
     <title>Solarity AI Academy · AI Daily Brief</title>
     <link>${SITE}reports.html</link>
     <atom:link href="${SITE}briefs.xml" rel="self" type="application/rss+xml"/>
-    <description>A daily AI research brief for software engineers, marketers and AI video creators: what changed, what to use, and what to try today.</description>
+    <description>A daily AI research brief for software engineers and marketing engineers: what changed, what to use, and what to try today.</description>
     <image>
       <url>${SITE}assets/brand/solarity-sun-mark-on-navy-192.png</url>
       <title>Solarity AI Academy · AI Daily Brief</title>
@@ -81,7 +81,7 @@ ${r.audience.map((a) => `      <category>${x(a)}</category>`).join("\n")}
     <title>Solarity AI Academy</title>
     <link>${SITE}</link>
     <atom:link href="${SITE}feed.xml" rel="self" type="application/rss+xml"/>
-    <description>The most practical AI resources for software engineers, marketers and AI video creators.</description>
+    <description>The most practical AI resources for software engineers and marketing engineers.</description>
     <image>
       <url>${SITE}assets/brand/solarity-sun-mark-on-navy-192.png</url>
       <title>Solarity AI Academy</title>

@@ -67,8 +67,7 @@
     facets(r) {
       const ROLE_WORDS = {
         engineers: ["engineer", "engineers", "software", "developer", "developers", "dev", "devs"],
-        marketers: ["marketer", "marketers", "marketing"],
-        video: ["video", "videos", "creator", "creators"],
+        marketers: ["marketer", "marketers", "marketing", "video", "videos", "creator", "creators"],
       };
       const out = new Set([r.type, `${r.type}s`, r.level, r.pricing]);
       for (const [role, words] of Object.entries(ROLE_WORDS)) {
@@ -243,6 +242,20 @@
     /** A value from the address, kept only when it is one of the allowed choices. */
     pick(value, allowed, fallback) {
       return allowed.includes(value) ? value : fallback;
+    },
+    /** The AI video creators role is part of Marketing engineers now: an old "video" link or saved choice opens it. */
+    role(value) {
+      return value === "video" ? "marketers" : value;
+    },
+    /**
+     * Saved roadmap ticks with the old AI video creators steps moved to their place in Marketing engineers,
+     * where each level's video steps follow its 4 marketing steps ("video/beginner/0" → "marketers/beginner/4").
+     */
+    mergedSteps(keys) {
+      return [...new Set(keys.map((k) => {
+        const m = /^video\/([a-z]+)\/(\d+)$/.exec(String(k));
+        return m ? `marketers/${m[1]}/${Number(m[2]) + 4}` : k;
+      }))];
     },
     /** What to write back into a search box, or null to leave the person's typing (and its trailing space) alone. */
     syncText(current, wanted) {

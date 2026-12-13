@@ -120,7 +120,7 @@ const lum = (h) => {
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
 test("blue palette: text, buttons and focus ring keep their contrast on the navy page", () => {
-  for (const fg of ["text", "muted", "faint", "label", "link", "sunlight", "eng", "mkt", "vid", "all"])
+  for (const fg of ["text", "muted", "faint", "label", "link", "sunlight", "eng", "mkt", "all"])
     for (const bg of ["bg", "surface", "surface-2"])
       assert.ok(ratio(token(fg), token(bg)) >= 4.5, `--${fg} on --${bg}: ${ratio(token(fg), token(bg)).toFixed(2)}:1`);
   for (const bg of ["accent", "accent-hover"]) assert.ok(ratio(token("accent-ink"), token(bg)) >= 4.5, `--accent-ink on --${bg}`);
@@ -423,4 +423,15 @@ test("growth: link previews carry the headline, every indexed page has valid str
     for (const m of src(page).matchAll(/href="([a-z]+\.xml)"/g)) assert.ok(existsSync(join(ROOT, "docs", m[1])), `${page}: ${m[1]} exists`);
     assert.match(src(page), /<link rel="alternate" type="application\/rss\+xml"/, `${page} lets a feed reader find the feed`);
   }
+});
+
+test("2 roles: an old AI video creators link or saved tick lands in Marketing engineers", () => {
+  assert.equal(S.role("video"), "marketers");
+  assert.equal(S.role("engineers"), "engineers");
+  assert.deepEqual(S.mergedSteps(["video/beginner/0", "video/advanced/3", "marketers/beginner/1", "engineers/intermediate/2", "marketers/beginner/4"]),
+    ["marketers/beginner/4", "marketers/advanced/7", "marketers/beginner/1", "engineers/intermediate/2"], "video step i is Marketing engineers step i + 4, with no duplicate");
+  const rm = JSON.parse(readFileSync(join(ROOT, "docs/data/roadmaps.json"), "utf8"));
+  assert.deepEqual(rm.roles.map((r) => [r.id, r.label]), [["engineers", "Software engineers"], ["marketers", "Marketing engineers"]]);
+  const { resources } = JSON.parse(readFileSync(join(ROOT, "docs/data/resources.json"), "utf8"));
+  assert.ok(resources.every((r) => r.audience.every((a) => ["engineers", "marketers", "everyone"].includes(a))), "no resource keeps a third role");
 });

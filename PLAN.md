@@ -19,7 +19,7 @@ flowchart LR
 | What | At launch (2026-12-09) | Now |
 | --- | --- | --- |
 | Library | 36 hand-picked resources | 144 resources; up to 15 new per day, each scored 8+/10 and link-checked |
-| Audiences | Engineers, marketers, video creators | Same, plus a "New this week" filter (last 7 days) |
+| Audiences | Software engineers, marketing engineers | Same, plus a "New this week" filter (last 7 days) |
 | Sources | Manual | Deep-research brief + 6 collectors (X not built) |
 | Outputs | Library page | Library, 9 roadmaps, daily briefs, 2 RSS feeds, README list |
 

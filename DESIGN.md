@@ -32,7 +32,7 @@ Contrast is the WCAG ratio on `--bg`; `scripts/site.test.mjs` checks every pair 
 | `--accent-hover` | `#00669A` | Deep cerulean | Button hover; hovers go deeper, never lighter, under white text |
 | `--accent-ink` | `#FFFFFF` | | Text on Cerulean (4.87:1) and Deep cerulean (6.24:1) |
 | `--sunlight` | `#FFD166` | Sunlight | The one warm accent: New badges and "most practical", 13.03:1 |
-| Role chips | Azure `#48CAE4` · Ice `#BAE6FD` · Periwinkle `#A3B8F0` · Mist | | Engineers · Marketers · AI video creators · Everyone |
+| Role chips | Azure `#48CAE4` · Ice `#BAE6FD` · Mist | | Software engineers · Marketing engineers · Everyone |
 
 Sun yellow (`#FFCD07`) belongs to the logo: never use it as an interface color. The logo files keep their navy glow, Navy `#1F225C` → Deep navy `#0D1120` (owner, 2026-12-09: navy is Solarity's blue); the page uses the same navy, so they sit on it seamlessly.
 

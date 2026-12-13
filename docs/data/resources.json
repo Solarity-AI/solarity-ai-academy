@@ -312,7 +312,6 @@
       "audience": [
         "engineers",
         "marketers",
-        "video",
         "everyone"
       ],
       "type": "benchmark",
@@ -431,8 +430,7 @@
       "url": "https://www.canva.com/magic/",
       "publisher": "Canva",
       "audience": [
-        "marketers",
-        "video"
+        "marketers"
       ],
       "type": "tool",
       "level": "beginner",
@@ -452,7 +450,6 @@
       "url": "https://deepmind.google/models/veo/",
       "publisher": "Google DeepMind",
       "audience": [
-        "video",
         "marketers"
       ],
       "type": "tool",
@@ -472,7 +469,7 @@
       "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/video/video-gen-prompt-guide",
       "publisher": "Google Cloud",
       "audience": [
-        "video"
+        "marketers"
       ],
       "type": "guide",
       "level": "intermediate",
@@ -491,7 +488,6 @@
       "url": "https://runway.com/",
       "publisher": "Runway",
       "audience": [
-        "video",
         "marketers"
       ],
       "type": "tool",
@@ -511,7 +507,7 @@
       "url": "https://academy.runwayml.com/",
       "publisher": "Runway",
       "audience": [
-        "video"
+        "marketers"
       ],
       "type": "course",
       "level": "beginner",
@@ -530,7 +526,7 @@
       "url": "https://kling.ai/",
       "publisher": "Kuaishou",
       "audience": [
-        "video"
+        "marketers"
       ],
       "type": "tool",
       "level": "beginner",
@@ -549,7 +545,7 @@
       "url": "https://lumalabs.ai/",
       "publisher": "Luma AI",
       "audience": [
-        "video"
+        "marketers"
       ],
       "type": "tool",
       "level": "beginner",
@@ -568,9 +564,8 @@
       "url": "https://elevenlabs.io/docs/overview/intro",
       "publisher": "ElevenLabs",
       "audience": [
-        "video",
-        "engineers",
-        "marketers"
+        "marketers",
+        "engineers"
       ],
       "type": "docs",
       "level": "beginner",
@@ -590,7 +585,6 @@
       "url": "https://www.heygen.com/",
       "publisher": "HeyGen",
       "audience": [
-        "video",
         "marketers"
       ],
       "type": "tool",
@@ -610,7 +604,6 @@
       "url": "https://docs.midjourney.com/hc/en-us",
       "publisher": "Midjourney",
       "audience": [
-        "video",
         "marketers"
       ],
       "type": "docs",
@@ -631,7 +624,7 @@
       "url": "https://docs.comfy.org/",
       "publisher": "Comfy Org",
       "audience": [
-        "video",
+        "marketers",
         "engineers"
       ],
       "type": "docs",
@@ -652,7 +645,6 @@
       "url": "https://suno.com/",
       "publisher": "Suno",
       "audience": [
-        "video",
         "marketers"
       ],
       "type": "tool",
@@ -754,7 +746,6 @@
       "url": "https://simonwillison.net/2026/Dec/8/earshot/",
       "publisher": "Simon Willison",
       "audience": [
-        "video",
         "marketers",
         "engineers"
       ],
@@ -925,7 +916,7 @@
       "url": "https://fal.ai/models/fal-ai/recast-pro",
       "publisher": "fal",
       "audience": [
-        "video"
+        "marketers"
       ],
       "type": "tool",
       "level": "intermediate",
@@ -946,7 +937,6 @@
       "url": "https://fal.ai/models/alibaba/qwen-audio-3.1-tts/plus",
       "publisher": "fal",
       "audience": [
-        "video",
         "marketers"
       ],
       "type": "tool",
@@ -968,7 +958,7 @@
       "url": "https://fal.ai/models/google/nano-banana-3/upsample",
       "publisher": "fal",
       "audience": [
-        "video"
+        "marketers"
       ],
       "type": "tool",
       "level": "beginner",
@@ -1010,7 +1000,7 @@
       "url": "https://help.runwayml.com/hc/en-us/articles/41748090660499-Creating-Multi-Character-Dialogues-with-Act-Two",
       "publisher": "Runway",
       "audience": [
-        "video"
+        "marketers"
       ],
       "type": "guide",
       "level": "intermediate",
@@ -1031,7 +1021,7 @@
       "url": "https://www.archivalproducersalliance.com/tool-kit-for-documentaries",
       "publisher": "Archival Producers Alliance",
       "audience": [
-        "video"
+        "marketers"
       ],
       "type": "guide",
       "level": "intermediate",
@@ -1053,7 +1043,7 @@
       "publisher": "WhisperX project",
       "audience": [
         "engineers",
-        "video"
+        "marketers"
       ],
       "type": "tool",
       "level": "advanced",
@@ -1513,8 +1503,7 @@
       "url": "https://helpx.adobe.com/firefly/web/work-with-images/generate-images/reference-images-for-styling.html",
       "publisher": "Adobe",
       "audience": [
-        "marketers",
-        "video"
+        "marketers"
       ],
       "type": "docs",
       "level": "beginner",
@@ -1556,8 +1545,7 @@
       "url": "https://ads.tiktok.com/business/creativecenter/inspiration/topads/pc/en",
       "publisher": "TikTok Creative Center",
       "audience": [
-        "marketers",
-        "video"
+        "marketers"
       ],
       "type": "tool",
       "level": "beginner",
@@ -1621,7 +1609,6 @@
       "publisher": "Artificial Analysis",
       "audience": [
         "marketers",
-        "video",
         "engineers"
       ],
       "type": "benchmark",
@@ -1642,8 +1629,7 @@
       "url": "https://support.google.com/google-ads/answer/10436762",
       "publisher": "Google Ads",
       "audience": [
-        "marketers",
-        "video"
+        "marketers"
       ],
       "type": "docs",
       "level": "intermediate",
@@ -1816,7 +1802,7 @@
       "publisher": "Content Authenticity Initiative",
       "audience": [
         "engineers",
-        "video"
+        "marketers"
       ],
       "type": "tool",
       "level": "advanced",
@@ -1837,7 +1823,6 @@
       "url": "https://support.google.com/flow/answer/16353334?hl=en",
       "publisher": "Google Flow",
       "audience": [
-        "video",
         "marketers"
       ],
       "type": "docs",
@@ -1859,7 +1844,7 @@
       "url": "https://help.ltx.io/hc/en-us/articles/33578393195922-Introduction-to-Elements",
       "publisher": "LTX Studio",
       "audience": [
-        "video"
+        "marketers"
       ],
       "type": "docs",
       "level": "beginner",
@@ -1879,7 +1864,7 @@
       "url": "https://helpx.adobe.com/firefly/web/firefly-video-editor/generate-videos/generate-video-using-firefly-models.html",
       "publisher": "Adobe",
       "audience": [
-        "video"
+        "marketers"
       ],
       "type": "docs",
       "level": "beginner",
@@ -1900,7 +1885,6 @@
       "url": "https://elevenlabs.io/docs/eleven-creative/voices/voice-design",
       "publisher": "ElevenLabs",
       "audience": [
-        "video",
         "marketers"
       ],
       "type": "docs",
@@ -1921,7 +1905,6 @@
       "url": "https://help.descript.com/getting-started/edit-like-a-doc",
       "publisher": "Descript",
       "audience": [
-        "video",
         "marketers"
       ],
       "type": "docs",
@@ -1942,7 +1925,7 @@
       "url": "https://www.blackmagicdesign.com/products/davinciresolve/training",
       "publisher": "Blackmagic Design",
       "audience": [
-        "video"
+        "marketers"
       ],
       "type": "course",
       "level": "beginner",
@@ -1963,7 +1946,6 @@
       "url": "https://support.google.com/youtube/answer/14328491?hl=en",
       "publisher": "YouTube",
       "audience": [
-        "video",
         "marketers"
       ],
       "type": "docs",
@@ -1984,7 +1966,7 @@
       "url": "https://artificialanalysis.ai/video/leaderboard/text-to-video",
       "publisher": "Artificial Analysis",
       "audience": [
-        "video",
+        "marketers",
         "engineers"
       ],
       "type": "benchmark",
@@ -2006,7 +1988,7 @@
       "url": "https://docs.byteplus.com/en/docs/ModelArk/seedance-2-5-prompt-guide",
       "publisher": "BytePlus",
       "audience": [
-        "video"
+        "marketers"
       ],
       "type": "docs",
       "level": "intermediate",
@@ -2027,7 +2009,7 @@
       "url": "https://sync.so/docs/web-app-guides/studio-workflows",
       "publisher": "Sync Labs",
       "audience": [
-        "video"
+        "marketers"
       ],
       "type": "docs",
       "level": "intermediate",
@@ -2047,7 +2029,7 @@
       "url": "https://comfy.org/hub/workflows/",
       "publisher": "Comfy",
       "audience": [
-        "video",
+        "marketers",
         "engineers"
       ],
       "type": "tool",
@@ -2069,7 +2051,7 @@
       "url": "https://www.youtube.com/channel/UCKBURc62w9crMI1BhzHRnvw",
       "publisher": "Mickmumpitz",
       "audience": [
-        "video"
+        "marketers"
       ],
       "type": "guide",
       "level": "intermediate",
@@ -2090,7 +2072,7 @@
       "url": "https://helpx.adobe.com/premiere/desktop/edit-projects/edit-with-generative-ai/generative-extend-overview.html",
       "publisher": "Adobe",
       "audience": [
-        "video"
+        "marketers"
       ],
       "type": "docs",
       "level": "intermediate",
@@ -2111,7 +2093,7 @@
       "url": "https://docs.topazlabs.com/topaz-video/filters/enhancement",
       "publisher": "Topaz Labs",
       "audience": [
-        "video"
+        "marketers"
       ],
       "type": "docs",
       "level": "intermediate",
@@ -2132,7 +2114,7 @@
       "publisher": "Google",
       "audience": [
         "engineers",
-        "video"
+        "marketers"
       ],
       "type": "docs",
       "level": "advanced",
@@ -2154,7 +2136,7 @@
       "publisher": "Wan-Video",
       "audience": [
         "engineers",
-        "video"
+        "marketers"
       ],
       "type": "tool",
       "level": "advanced",
@@ -2176,7 +2158,7 @@
       "publisher": "Lightricks",
       "audience": [
         "engineers",
-        "video"
+        "marketers"
       ],
       "type": "tool",
       "level": "advanced",
@@ -2197,7 +2179,7 @@
       "url": "https://github.com/Lightricks/ComfyUI-LTXVideo",
       "publisher": "Lightricks",
       "audience": [
-        "video",
+        "marketers",
         "engineers"
       ],
       "type": "tool",
@@ -2220,7 +2202,7 @@
       "publisher": "Meta",
       "audience": [
         "engineers",
-        "video"
+        "marketers"
       ],
       "type": "tool",
       "level": "advanced",
@@ -2242,7 +2224,7 @@
       "publisher": "ByteDance",
       "audience": [
         "engineers",
-        "video"
+        "marketers"
       ],
       "type": "tool",
       "level": "advanced",
@@ -2263,7 +2245,7 @@
       "url": "https://github.com/hkchengrex/MMAudio",
       "publisher": "MMAudio project",
       "audience": [
-        "video",
+        "marketers",
         "engineers"
       ],
       "type": "tool",
@@ -2285,7 +2267,7 @@
       "url": "https://github.com/ACE-Music/ACE-Step-1.5",
       "publisher": "ACE Music",
       "audience": [
-        "video",
+        "marketers",
         "engineers"
       ],
       "type": "tool",
@@ -2308,7 +2290,7 @@
       "publisher": "VBench project",
       "audience": [
         "engineers",
-        "video"
+        "marketers"
       ],
       "type": "benchmark",
       "level": "advanced",
@@ -2330,7 +2312,7 @@
       "publisher": "FFmpeg",
       "audience": [
         "engineers",
-        "video"
+        "marketers"
       ],
       "type": "docs",
       "level": "advanced",
@@ -2352,7 +2334,7 @@
       "publisher": "Content Authenticity Initiative",
       "audience": [
         "engineers",
-        "video"
+        "marketers"
       ],
       "type": "tool",
       "level": "advanced",
@@ -2600,8 +2582,7 @@
       "url": "https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking",
       "publisher": "Federal Trade Commission",
       "audience": [
-        "marketers",
-        "video"
+        "marketers"
       ],
       "type": "guide",
       "level": "beginner",
@@ -2846,7 +2827,7 @@
       "url": "https://curiousrefuge.com/start-here",
       "publisher": "Curious Refuge",
       "audience": [
-        "video"
+        "marketers"
       ],
       "type": "course",
       "level": "beginner",
@@ -2866,7 +2847,7 @@
       "url": "https://higgsfield.ai/blog/cinema-studio-4.0-full-tutorial",
       "publisher": "Higgsfield",
       "audience": [
-        "video"
+        "marketers"
       ],
       "type": "guide",
       "level": "beginner",
@@ -2886,7 +2867,7 @@
       "url": "https://helpx.adobe.com/firefly/web/work-with-audio-and-video/work-with-audio/generate-music-for-videos.html",
       "publisher": "Adobe",
       "audience": [
-        "video"
+        "marketers"
       ],
       "type": "docs",
       "level": "beginner",
@@ -2906,7 +2887,7 @@
       "url": "https://www.youtube.com/channel/UC9Ryt3XOGYBoAJVsBHNGDzA",
       "publisher": "Theoretically Media",
       "audience": [
-        "video"
+        "marketers"
       ],
       "type": "guide",
       "level": "beginner",
@@ -2926,7 +2907,7 @@
       "url": "https://lumalabs.ai/ray",
       "publisher": "Luma AI",
       "audience": [
-        "video"
+        "marketers"
       ],
       "type": "tool",
       "level": "intermediate",
@@ -2947,7 +2928,7 @@
       "url": "https://www.martini.film/podcast",
       "publisher": "Martini",
       "audience": [
-        "video"
+        "marketers"
       ],
       "type": "podcast",
       "level": "intermediate",
@@ -2967,7 +2948,7 @@
       "url": "https://www.heyeddie.ai/roughcut",
       "publisher": "Eddie AI",
       "audience": [
-        "video"
+        "marketers"
       ],
       "type": "podcast",
       "level": "intermediate",
@@ -2988,7 +2969,7 @@
       "publisher": "MiniMax",
       "audience": [
         "engineers",
-        "video"
+        "marketers"
       ],
       "type": "tool",
       "level": "advanced",

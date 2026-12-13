@@ -43,7 +43,7 @@ test("the 3 pages draw the library, an empty search, a filtered role, a roadmap 
   const base = await startPreview(t);
   const { resources } = data("resources.json");
   const [search, nothing, filtered, roadmap, briefs, both] = await Promise.all([
-    "/?q=agent", "/?q=zzqx-no-such-thing", "/?aud=marketers&level=beginner", "/roadmaps.html?role=video&level=advanced", "/reports.html", "/?q=prompt&type=guide",
+    "/?q=agent", "/?q=zzqx-no-such-thing", "/?aud=marketers&level=beginner", "/roadmaps.html?role=marketers&level=advanced", "/reports.html", "/?q=prompt&type=guide",
   ].map((p) => dumpDom(`${base}${p}`)));
 
   // Library search: every word must appear in the resource's text, 24 cards a page.
@@ -73,10 +73,10 @@ test("the 3 pages draw the library, an empty search, a filtered role, a roadmap 
   assert.match(filtered, /<button[^>]*data-aud="marketers"[^>]*aria-pressed="true"|<button[^>]*aria-pressed="true"[^>]*data-aud="marketers"/);
 
   // Roadmap: the role's 3 levels, the asked level open.
-  const video = data("roadmaps.json").roles.find((r) => r.id === "video");
+  const mkt = data("roadmaps.json").roles.find((r) => r.id === "marketers");
   const levels = [...roadmap.matchAll(/<details class="card level" data-level="(\w+)"( open="")?/g)].map((m) => [m[1], !!m[2]]);
-  assert.deepEqual(levels, video.levels.map((l) => [l.level, l.level === "advanced"]));
-  assert.equal((roadmap.match(/<ol class="steps">/g) || []).length, video.levels.length);
+  assert.deepEqual(levels, mkt.levels.map((l) => [l.level, l.level === "advanced"]));
+  assert.equal((roadmap.match(/<ol class="steps">/g) || []).length, mkt.levels.length);
   // Each tick box is named by its step number, and each step's toggle has a closed and an open label.
   assert.match(roadmap, /class="sr">Step 1 done</);
   assert.match(roadmap, /class="caret"><span class="closed">How ▾<\/span><span class="opened">Hide ▴<\/span>/);

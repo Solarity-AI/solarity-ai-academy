@@ -24,7 +24,6 @@
   --navy-deep: #0D1120;
   --eng: #48CAE4;         /* Azure */
   --mkt: #BAE6FD;         /* Ice */
-  --vid: #A3B8F0;         /* Periwinkle */
   --all: #C3D3E6;         /* Mist */
   --hover-fill: rgba(0, 119, 182, 0.16);  /* Cerulean tint: hover fills */
   --press-fill: rgba(0, 119, 182, 0.28);  /* Cerulean tint: pressed fills */
@@ -165,10 +164,11 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
 }
 .tabs button:hover { color: var(--text); border-color: var(--line-hover); }
 .tabs button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-/* Phone: role tabs in a 2 x 2 grid, each on 1 line */
+/* Phone: the 2 roles side by side, the library's All on its own row above them; a long role name may take 2 lines, never clipped */
 @media (max-width: 420px) {
   .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: var(--space-2) 0 var(--space-1); }
-  .tabs button { font-size: 14px; padding: 8px; justify-content: center; text-align: center; white-space: nowrap; }
+  .tabs button { font-size: 14px; line-height: 1.25; padding: 8px; justify-content: center; text-align: center; white-space: normal; }
+  .tabs button[data-aud="all"] { grid-column: 1 / -1; }
 }
 
 .guide { margin: 0 0 var(--space-3); color: var(--muted); font-size: 15px; }
@@ -272,7 +272,6 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
 .chip { font-size: 13px; font-weight: 600; letter-spacing: 0.02em; padding: 4px 10px; border-radius: 999px; background: transparent; color: var(--muted); border: 1px solid var(--line); }
 .chip.engineers { color: var(--eng); }
 .chip.marketers { color: var(--mkt); }
-.chip.video { color: var(--vid); }
 .chip.everyone { color: var(--all); }
 .chip.free { color: var(--mkt); }
 .chip.new { color: var(--sunlight); border-color: rgba(255, 209, 102, 0.5); }

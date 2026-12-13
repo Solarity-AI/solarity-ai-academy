@@ -3,10 +3,10 @@
 // Shared scoring, link check and entry building for the daily run and the backfill.
 import { CFG, say, color, openai, outputText, record, normUrl, worstCase, budgetLeft, sleep } from "./lib.mjs";
 
-export const AUDIENCE_TEXT = "software engineers, marketers (incl. marketing engineers) and AI video creators";
+export const AUDIENCE_TEXT = "software engineers and marketing engineers (marketing, content and AI video)";
 /** The only allowed values (scripts/validate.mjs and the scoring schema use these); a scored item with any other value is dropped, not stored. */
 export const ALLOWED = {
-  audience: ["engineers", "marketers", "video", "everyone"],
+  audience: ["engineers", "marketers", "everyone"],
   type: ["guide", "course", "docs", "tool", "benchmark", "newsletter", "podcast"],
   level: ["beginner", "intermediate", "advanced"],
   pricing: ["free", "freemium", "paid"],

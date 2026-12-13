@@ -63,16 +63,13 @@ Write a Markdown report, at most 900 words, exactly in this structure:
 ## Software engineers
 3–5 bullets: **Name** (link): what it is, 1 practical way to use it.
 
-## Marketers
-3–5 bullets, same format.
-
-## AI video creators
-3–5 bullets, same format.
+## Marketing engineers
+3–5 bullets, same format, covering marketing, content and AI video.
 
 ## Try this today
 3 concrete, copyable tips or prompts (1 per role).
 
-Then, after the report, a fenced code block tagged json holding an array of the 10–20 best resource links you cited: [{"url": "...", "title": "...", "audience": ["engineers"|"marketers"|"video"], "why": "1 sentence"}]. Only links you opened and verified exist.`;
+Then, after the report, a fenced code block tagged json holding an array of the 10–20 best resource links you cited: [{"url": "...", "title": "...", "audience": ["engineers"|"marketers"], "why": "1 sentence"}]. Only links you opened and verified exist.`;
   say("🔎", `deep report: submitting (${CFG.model}, effort ${DEEP.effort}, window ${DEEP.window}, worst case $${reserve.toFixed(2)})`);
   const { resp, window } = await runBackgroundOrCancel(
     { model: CFG.model, input, reasoning: { effort: DEEP.effort }, tools: [{ type: "web_search" }], max_tool_calls: DEEP.maxToolCalls, max_output_tokens: DEEP.maxOutputTokens, metadata: { project: "solarity-ai-academy", step: "deep-report", date: DATE } },
