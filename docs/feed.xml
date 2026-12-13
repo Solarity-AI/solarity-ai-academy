@@ -13,6 +13,206 @@
     <language>en</language>
     <lastBuildDate>Wed, 09 Dec 2026 12:00:00 GMT</lastBuildDate>
     <item>
+      <title>About AI Max Experiments</title>
+      <link>https://support.google.com/google-ads/answer/16450159</link>
+      <guid isPermaLink="false">about-ai-max-experiments</guid>
+      <pubDate>Sat, 12 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <description>Compare a test campaign with a control instead of treating conversions attributed to AI Max as proof of incremental lift. — Official guidance on using Google Ads experiments to assess AI Max&apos;s impact on campaign performance.</description>
+    </item>
+    <item>
+      <title>Draft-First WordPress Publishing with AI Agents</title>
+      <link>https://slatehq.com/blog/automate-wordpress-publishing-ai-agents</link>
+      <guid isPermaLink="false">draft-first-wordpress-publishing-with-ai-agents</guid>
+      <pubDate>Sat, 12 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <category>engineers</category>
+      <description>Automate draft entry while keeping the decision to publish with an editor. — A WordPress publishing guide that maps agent-generated content to draft fields and includes human approval before publication.</description>
+    </item>
+    <item>
+      <title>How to Make an AI Short Film in Venice Studio</title>
+      <link>https://www.reddit.com/r/VeniceAI/comments/1yj5jod/how_to_make_an_ai_short_film_in_the_new_venice/</link>
+      <guid isPermaLink="false">how-to-make-an-ai-short-film-in-venice-studio</guid>
+      <pubDate>Sat, 12 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <description>Follow one production from visual references to the final edit, using previews to check shots before committing to them. — A worked short-film example connecting reference sheets and preview shots with editing and sound in a Venice Studio workflow.</description>
+    </item>
+    <item>
+      <title>Four AI Video Models Tested on the Same Product</title>
+      <link>https://voyager.so/blog/best-ai-product-video-generator</link>
+      <guid isPermaLink="false">four-ai-video-models-tested-on-the-same-product</guid>
+      <pubDate>Fri, 11 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <description>Watch for handling errors across frames before choosing a model for your own product test; one product is not a universal ranking. — A single-product comparison with playable clips showing how four video models handle the product in motion.</description>
+    </item>
+    <item>
+      <title>FreeHand</title>
+      <link>https://github.com/microsoft/FreeHand</link>
+      <guid isPermaLink="false">freehand</guid>
+      <pubDate>Fri, 11 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Compare it with your existing harness on the same tasks to test whether workflow constraints help your chosen model. — Minimal Python agent harness built around one Bash tool and a short prompt rather than preset workflows.</description>
+    </item>
+    <item>
+      <title>GPT-6.3 Astra vs. Claude Fable 5.2: Intelligence and Cost per Task</title>
+      <link>https://artificialanalysis.ai/articles/gpt-6-3-astra-new-number-two-intelligence</link>
+      <guid isPermaLink="false">gpt-6-3-astra-vs-claude-fable-5-2-intelligence-and-cost-per-</guid>
+      <pubDate>Fri, 11 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <category>marketers</category>
+      <description>Use the cost gap to decide whether Astra merits a trial, then compare both models on tasks from your own workload. — Model comparison reporting a one-point intelligence gap and roughly fourfold lower cost per task for Astra.</description>
+    </item>
+    <item>
+      <title>LLM-as-a-Judge: Evaluating AI Agent Conversations</title>
+      <link>https://elevenlabs.io/blog/llm-as-a-judge</link>
+      <guid isPermaLink="false">llm-as-a-judge-evaluating-ai-agent-conversations</guid>
+      <pubDate>Fri, 11 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Score a sample of conversations with both humans and a model, then use disagreements to revise the rubric before scaling up. — A guide to writing conversation-scoring rubrics, comparing model judgments with human reviews and iterating on agent QA.</description>
+    </item>
+    <item>
+      <title>Make Your First Wan Image-to-Video Clip in ComfyUI</title>
+      <link>https://omidsaffari.com/blog/comfyui-image-to-video</link>
+      <guid isPermaLink="false">make-your-first-wan-image-to-video-clip-in-comfyui</guid>
+      <pubDate>Fri, 11 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <description>Get from a still image to a rendered clip and distinguish a missing model from a GPU memory problem if the run fails. — A first-render walkthrough for Wan image-to-video generation, with troubleshooting for missing models and memory errors.</description>
+    </item>
+    <item>
+      <title>Query SQLite with GraphQL and Datasette Agent</title>
+      <link>https://simonwillison.net/2026/Dec/11/adding-graphql-support-to-datasette/</link>
+      <guid isPermaLink="false">query-sqlite-with-graphql-and-datasette-agent</guid>
+      <pubDate>Fri, 11 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <category>marketers</category>
+      <description>Point Datasette at a SQLite dataset, expose its GraphQL endpoint and use the agent to assemble a query against your data. — Guide to exposing SQLite data through the datasette-graphql plugin and assembling queries with Datasette Agent.</description>
+    </item>
+    <item>
+      <title>Resume Interrupted Workflows in Claude Code 2.1.345</title>
+      <link>https://github.com/anthropics/claude-code/releases/tag/v2.1.345</link>
+      <guid isPermaLink="false">resume-interrupted-workflows-in-claude-code-2-1-345</guid>
+      <pubDate>Fri, 11 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Recover an interrupted coding session without rerunning completed steps. — Official version-specific release notes documenting how to resume interrupted Claude Code work.</description>
+    </item>
+    <item>
+      <title>Seven ComfyUI Background Removers Tested on a Wine Glass</title>
+      <link>https://www.reddit.com/r/StableDiffusion/comments/1yi2iym/i_cut_out_a_wine_glass_with_7_background_removers/</link>
+      <guid isPermaLink="false">seven-comfyui-background-removers-tested-on-a-wine-glass</guid>
+      <pubDate>Fri, 11 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <description>Inspect the glass edges and transparency to shortlist removers for similarly difficult product cutouts. — A visual comparison of seven background removers on a subject with fine edges and transparent surfaces.</description>
+    </item>
+    <item>
+      <title>Test Three Ad Hooks with One AI Presenter</title>
+      <link>https://voyager.so/blog/ai-ugc-ads</link>
+      <guid isPermaLink="false">test-three-ad-hooks-with-one-ai-presenter</guid>
+      <pubDate>Fri, 11 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <description>Vary the opening while holding the presenter constant, making the hooks easier to compare. — A voice-first workflow for producing three ad openings with the same AI presenter.</description>
+    </item>
+    <item>
+      <title>Two-Reference Character Animation in ComfyUI</title>
+      <link>https://www.reddit.com/r/StableDiffusion/comments/1yijknu/keeping_a_face_recognizable_from_image_edit_to/</link>
+      <guid isPermaLink="false">two-reference-character-animation-in-comfyui</guid>
+      <pubDate>Fri, 11 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <description>Reproduce the setup as a baseline for testing whether a face stays recognizable from image edit to animation. — A local character-animation example documenting its reference inputs, settings, hardware and limitations.</description>
+    </item>
+    <item>
+      <title>About the Search Insights Report</title>
+      <link>https://support.google.com/google-ads/answer/18986070?hl=en</link>
+      <guid isPermaLink="false">about-the-search-insights-report</guid>
+      <pubDate>Thu, 10 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <description>Trace a query through its ad to its destination and spot where the message stops matching search intent. — Guide to reading search queries alongside ad copy and landing pages, including destinations selected by AI.</description>
+    </item>
+    <item>
+      <title>Analyze Data and Build Apps with Local LLMs in Datasette</title>
+      <link>https://simonwillison.net/2026/Dec/9/running-local-llms/</link>
+      <guid isPermaLink="false">analyze-data-and-build-apps-with-local-llms-in-datasette</guid>
+      <pubDate>Thu, 10 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <category>marketers</category>
+      <description>Follow a working setup to query your own data with a local model instead of sending prompts to a hosted API. — Video walkthrough connecting a local model such as Qwen to Datasette Agent through llama.cpp for data analysis and custom apps.</description>
+    </item>
+    <item>
+      <title>Create and Edit Office Files in the GitHub Copilot App</title>
+      <link>https://blog.github.com/changelog/2026-12-09-create-and-edit-word-excel-and-powerpoint-files-in-the-github-copilot-app/</link>
+      <guid isPermaLink="false">create-and-edit-office-files-in-the-github-copilot-app</guid>
+      <pubDate>Thu, 10 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <category>engineers</category>
+      <description>Check license eligibility before planning a shared launch brief or presentation around Copilot edits. — Explains collaboration on Word, Excel and PowerPoint files in Copilot and identifies the license needed for AI edits.</description>
+    </item>
+    <item>
+      <title>Filter Copilot Code Review Comments by Severity</title>
+      <link>https://blog.github.com/changelog/2026-12-09-filter-comments-by-severity-in-copilot-code-review-ga/</link>
+      <guid isPermaLink="false">filter-copilot-code-review-comments-by-severity</guid>
+      <pubDate>Thu, 10 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Find the admin setting that hides lower-severity comments so reviewers can focus on higher-priority feedback. — Official instructions for administrators configuring severity filters on Copilot review comments.</description>
+    </item>
+    <item>
+      <title>FLUX 3.1 Video: Working with Multiple References</title>
+      <link>https://bfl.ai/blog/flux-3-1-video</link>
+      <guid isPermaLink="false">flux-3-1-video-working-with-multiple-references</guid>
+      <pubDate>Thu, 10 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <description>Separate what should stay recognizable from what should move when preparing references for a shot. — Worked examples showing how different references can supply a subject&apos;s identity, the setting and motion for a video.</description>
+    </item>
+    <item>
+      <title>Image Generation in GitHub Copilot</title>
+      <link>https://blog.github.com/changelog/2026-12-10-image-generation-in-copilot-ga/</link>
+      <guid isPermaLink="false">image-generation-in-github-copilot</guid>
+      <pubDate>Thu, 10 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <category>engineers</category>
+      <description>Create and refine a project asset in place, with billing details available before you iterate. — Official overview of generating and revising images within a project and how usage is billed.</description>
+    </item>
+    <item>
+      <title>Magi 2 Reference-to-Video Playground</title>
+      <link>https://fal.ai/models/sand-ai/magi-2/reference-to-video</link>
+      <guid isPermaLink="false">magi-2-reference-to-video-playground</guid>
+      <pubDate>Thu, 10 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <description>Price a short test and try your reference before committing to a longer render. — Interactive Magi 2 playground with reference controls and visible pricing for a short render.</description>
+    </item>
+    <item>
+      <title>OpenCode 2.5: One Connection per Remote MCP Server</title>
+      <link>https://opencode.ai/changelog/v2.5.0</link>
+      <guid isPermaLink="false">opencode-2-5-one-connection-per-remote-mcp-server</guid>
+      <pubDate>Thu, 10 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Check whether pooling explains a connection change and disable it for just the affected server if needed. — Release notes explaining remote MCP connection pooling and the per-server opt-out.</description>
+    </item>
+    <item>
+      <title>OpenFilm</title>
+      <link>https://github.com/openfilm/openfilm</link>
+      <guid isPermaLink="false">openfilm</guid>
+      <pubDate>Thu, 10 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <category>engineers</category>
+      <description>Use a coding agent for a first cut, then edit the result rather than regenerating it for every change. — Open-source video tool that connects coding agents to video creation and provides editors for revising their output.</description>
+    </item>
+    <item>
+      <title>Pamba API and MCP Changelog</title>
+      <link>https://pamba.app/changelog/api</link>
+      <guid isPermaLink="false">pamba-api-and-mcp-changelog</guid>
+      <pubDate>Thu, 10 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <category>engineers</category>
+      <description>Check input requirements, resolution assumptions and cost before updating a HappyWan rendering workflow. — Dated API and MCP changes covering HappyWan frame inputs, default resolution and pricing.</description>
+    </item>
+    <item>
+      <title>Programmatic Tool Calling in GitHub Copilot</title>
+      <link>https://blog.github.com/changelog/2026-12-10-programmatic-tool-calling-in-github-copilot/</link>
+      <guid isPermaLink="false">programmatic-tool-calling-in-github-copilot</guid>
+      <pubDate>Thu, 10 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Enable the feature and check which operations still require permission before using it in a workflow. — Official changelog entry with the opt-in command for programmatic tool calls and the permissions that still apply.</description>
+    </item>
+    <item>
       <title>ACE-Step 1.5</title>
       <link>https://github.com/ACE-Music/ACE-Step-1.5</link>
       <guid isPermaLink="false">ace-step-1-5</guid>
@@ -226,206 +426,6 @@
       <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
       <category>engineers</category>
       <description>The reference you keep open while setting up an AI coding agent for a real repo. — Official docs for Claude Code: install, settings, hooks, MCP servers, subagents, skills and CI use.</description>
-    </item>
-    <item>
-      <title>Codex CLI 0.175.0 Release Notes</title>
-      <link>https://github.com/openai/codex/releases/tag/rust-v0.175.0</link>
-      <guid isPermaLink="false">codex-cli-0-175-0-release-notes</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Check existing scripts for removed commands before upgrading, and identify where cloud scripting fits. — Official release notes covering cloud scripting and CLI commands removed in version 0.175.0.</description>
-    </item>
-    <item>
-      <title>ComfyUI documentation</title>
-      <link>https://docs.comfy.org/</link>
-      <guid isPermaLink="false">comfyui-docs</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <category>engineers</category>
-      <description>Full control and repeatable pipelines with open models, no per-clip fees. — Docs for ComfyUI, the node-based app for running open image and video models locally or in the cloud.</description>
-    </item>
-    <item>
-      <title>ComfyUI Workflow Hub</title>
-      <link>https://comfy.org/hub/workflows/</link>
-      <guid isPermaLink="false">comfyui-workflow-hub</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <category>engineers</category>
-      <description>Start from a working graph and identify its model dependencies before changing nodes for your footage. — A collection of inspectable workflow graphs for tasks including animation, motion transfer and outpainting.</description>
-    </item>
-    <item>
-      <title>ComfyUI-LTXVideo Nodes and Example Workflows</title>
-      <link>https://github.com/Lightricks/ComfyUI-LTXVideo</link>
-      <guid isPermaLink="false">comfyui-ltxvideo-nodes-and-example-workflows</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <category>engineers</category>
-      <description>Supply pose, depth, edges or tracks to specify blocking that is hard to describe in words. — ComfyUI integration for LTX video generation with example workflows and visual control inputs.</description>
-    </item>
-    <item>
-      <title>Content Taxonomy</title>
-      <link>https://iabtechlab.com/standards/content-taxonomy/</link>
-      <guid isPermaLink="false">content-taxonomy</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <category>engineers</category>
-      <description>Map a content classifier’s output to shared category IDs so buyers and publishers can interpret placement rules consistently. — A standardized category vocabulary for describing content in the advertising ecosystem.</description>
-    </item>
-    <item>
-      <title>Create a Video Experiment</title>
-      <link>https://support.google.com/google-ads/answer/10436762</link>
-      <guid isPermaLink="false">create-a-video-experiment</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <description>Test an AI-generated cut against the control without also changing the audience or bidding settings. — Setup guidance for comparing video campaign variants in Google Ads.</description>
-    </item>
-    <item>
-      <title>Create Videos from Text, Ingredients and Frames</title>
-      <link>https://support.google.com/flow/answer/16353334?hl=en</link>
-      <guid isPermaLink="false">create-videos-from-text-ingredients-and-frames</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <description>Use a reference when appearance matters and frame inputs when the shot needs a particular starting or ending composition. — Flow instructions for generating clips using text, reference assets or frames.</description>
-    </item>
-    <item>
-      <title>Creating Multi-Character Dialogues with Act-Two</title>
-      <link>https://help.runwayml.com/hc/en-us/articles/41748090660499-Creating-Multi-Character-Dialogues-with-Act-Two</link>
-      <guid isPermaLink="false">creating-multi-character-dialogues-with-act-two</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <description>Direct each speaker separately, then composite both performances into the same shot. — A worked method for building one dialogue scene from separate Act-Two performances and a shared moving background.</description>
-    </item>
-    <item>
-      <title>CS146S: The Modern Software Developer</title>
-      <link>https://themodernsoftware.dev/</link>
-      <guid isPermaLink="false">cs146s-the-modern-software-developer</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Use a published assignment to practice an agent-assisted workflow; the recommendation does not depend on a Fall 2026 edition. — A software engineering course on AI-assisted development across planning, implementation, testing, and review.</description>
-    </item>
-    <item>
-      <title>DaVinci Resolve Training</title>
-      <link>https://www.blackmagicdesign.com/products/davinciresolve/training</link>
-      <guid isPermaLink="false">davinci-resolve-training</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <description>Practice matching adjacent shots and mixing dialogue over music before applying those skills to generated footage. — Official editing, color and audio lessons with downloadable footage and project files.</description>
-    </item>
-    <item>
-      <title>DeepLearning.AI courses</title>
-      <link>https://www.deeplearning.ai/courses</link>
-      <guid isPermaLink="false">deeplearning-ai-short-courses</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <category>everyone</category>
-      <description>Short, focused lessons you can finish in a lunch break. — One-hour courses, often made with the AI labs, on agents, RAG, evals, MCP and prompting.</description>
-    </item>
-    <item>
-      <title>Demystifying Evals for AI Agents</title>
-      <link>https://www.anthropic.com/research/demystifying-evals-for-ai-agents</link>
-      <guid isPermaLink="false">demystifying-evals-for-ai-agents</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Choose a metric that distinguishes succeeding once in several attempts from succeeding reliably on every attempt. — A guide to agent evaluation design, including graders, repeated trials, and the interpretation of success rates.</description>
-    </item>
-    <item>
-      <title>Directing Shots in Cinema Studio 4.0</title>
-      <link>https://higgsfield.ai/blog/cinema-studio-4.0-full-tutorial</link>
-      <guid isPermaLink="false">directing-shots-in-cinema-studio-4-0</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <description>Hold the scene constant while testing whether a lens or camera change delivers the look you want. — A Cinema Studio walkthrough comparing aperture, lighting and camera movement on the same scene.</description>
-    </item>
-    <item>
-      <title>Disclosing Altered or Synthetic Content on YouTube</title>
-      <link>https://support.google.com/youtube/answer/14328491?hl=en</link>
-      <guid isPermaLink="false">disclosing-altered-or-synthetic-content-on-youtube</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <description>Check the platform&apos;s examples before deciding whether a particular upload needs disclosure. — YouTube&apos;s upload guidance and examples for disclosing altered or synthetic content.</description>
-    </item>
-    <item>
-      <title>Document-Level Access Control in Azure AI Search</title>
-      <link>https://learn.microsoft.com/en-us/azure/search/search-document-level-access-overview</link>
-      <guid isPermaLink="false">document-level-access-control-in-azure-ai-search</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Choose a retrieval-time access check so restricted documents are excluded before passages enter a model prompt. — An overview of document-level authorization options for search applications built on Azure AI Search.</description>
-    </item>
-    <item>
-      <title>DSPy</title>
-      <link>https://github.com/stanfordnlp/dspy</link>
-      <guid isPermaLink="false">dspy</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Use labeled examples and a metric to test whether optimized instructions outperform your hand-tuned baseline. — An open-source Python framework for composing model calls and optimizing LLM programs against a task metric.</description>
-    </item>
-    <item>
-      <title>Earshot: On-device speech to text</title>
-      <link>https://simonwillison.net/2026/Dec/8/earshot/</link>
-      <guid isPermaLink="false">earshot-on-device-speech-to-text</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <category>engineers</category>
-      <description>Transcribe interview or voice-over audio without uploading the recording to a cloud service. — An introduction linking to Earshot, a speech-to-text tool that keeps transcription on the device.</description>
-    </item>
-    <item>
-      <title>Edit Like a Doc</title>
-      <link>https://help.descript.com/getting-started/edit-like-a-doc</link>
-      <guid isPermaLink="false">edit-like-a-doc</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <description>Restructure a spoken answer sentence by sentence without locating each cut on a waveform. — Introduces transcript-based editing, where deleting or moving words also edits the corresponding media.</description>
-    </item>
-    <item>
-      <title>Effective context engineering for AI agents</title>
-      <link>https://www.anthropic.com/research/effective-context-engineering-for-ai-agents</link>
-      <guid isPermaLink="false">anthropic-context-engineering</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Most agent failures are context failures; this is the playbook for fixing them. — How to decide what goes into a model&apos;s context window: system prompts, tools, examples, memory and long-running task strategies.</description>
-    </item>
-    <item>
-      <title>Elephant Goldfish Model</title>
-      <link>https://github.com/google/elephant-goldfish-model</link>
-      <guid isPermaLink="false">elephant-goldfish-model</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Try agent-assisted review on a proposed design before committing engineering time to implementation. — Google’s open-source plugin for using agents in software design and review.</description>
-    </item>
-    <item>
-      <title>ElevenLabs documentation</title>
-      <link>https://elevenlabs.io/docs/overview/intro</link>
-      <guid isPermaLink="false">elevenlabs-docs</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <category>engineers</category>
-      <description>The voice layer for videos, ads and voice agents, usable from UI or API. — Docs for AI voiceover, voice cloning, dubbing, sound effects and conversational voice agents.</description>
-    </item>
-    <item>
-      <title>Email Marketing Benchmarks by Industry</title>
-      <link>https://www.klaviyo.com/products/email-marketing/benchmarks</link>
-      <guid isPermaLink="false">email-marketing-benchmarks-by-industry</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <description>Compare like with like: a welcome flow is a poor baseline for judging the click rate of a one-off promotion. — Industry benchmarks for email campaigns and automated flows on Klaviyo.</description>
-    </item>
-    <item>
-      <title>Evaluate a RAG System with Ragas</title>
-      <link>https://docs.ragas.io/en/stable/tutorials/rag/</link>
-      <guid isPermaLink="false">evaluate-a-rag-system-with-ragas</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Run the same cases before and after a retrieval change to find regressions that a few spot checks would miss. — A walkthrough for evaluating a retrieval-augmented system with sample questions and repeatable measurements.</description>
-    </item>
-    <item>
-      <title>FFmpeg Audio and Video Filters Reference</title>
-      <link>https://ffmpeg.org/ffmpeg-filters.html</link>
-      <guid isPermaLink="false">ffmpeg-audio-and-video-filters-reference</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <category>marketers</category>
-      <description>Turn repetitive finishing adjustments into a reusable filter graph for batches of generated clips. — The official filter reference for scripted audio and video processing, including loudness, frame rate and concatenation.</description>
     </item>
   </channel>
 </rss>
