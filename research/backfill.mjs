@@ -4,7 +4,7 @@
 // One-time backfill: 1 deep-research pass per role finds the best evergreen + current AI resources for that role,
 // then scoring (keep 8+), link check, and a saved shortlist. A separate --apply step adds the shortlist to the
 // latest library, so it can run after other merges.
-//   node research/backfill.mjs [--budget 30] [--roles engineers,marketers,video]   → research/backfill-<date>.json
+//   node research/backfill.mjs [--budget 30] [--roles engineers,marketers]   → research/backfill-<date>.json
 //   node research/backfill.mjs --apply research/backfill-<date>.json             → docs/data/resources.json
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -17,7 +17,7 @@ if (argv.includes("--help") || argv.includes("-h")) {
   console.log(`One-time backfill: 1 deep-research pass per role, scoring and a link check → a saved shortlist.
 
 Usage:
-  node research/backfill.mjs [--budget 30] [--roles engineers,marketers,video]
+  node research/backfill.mjs [--budget 30] [--roles engineers,marketers]
       spends OpenAI credit up to --budget USD (default 30); writes research/backfill-<date>.json
   node research/backfill.mjs --apply research/backfill-<date>.json
       free: adds the shortlist to docs/data/resources.json and republishes the feed and README
@@ -52,10 +52,9 @@ if (argv.includes("--apply")) {
 CFG.dailyBudgetUsd = Number(opt("--budget", 30));
 const ROLES = {
   engineers: "software engineers who want to use AI to build better software faster (coding agents, LLM APIs, agents, MCP, evals, RAG, prompting, model choice, AI security)",
-  marketers: "marketers and marketing engineers (AI for content, SEO and AI search, ads and creative testing, analytics, automation with APIs and agents, brand-safe workflows)",
-  video: "AI video creators (text/image-to-video models, prompting for video, consistent characters, editing, voice, music, lip sync, open-source pipelines like ComfyUI)",
+  marketers: "marketing engineers (AI for content, SEO and AI search, ads and creative testing, analytics, AI video: text/image-to-video models, consistent characters, editing, voice, music, lip sync, ComfyUI pipelines; automation with APIs and agents, brand-safe workflows)",
 };
-const roles = opt("--roles", "engineers,marketers,video").split(",");
+const roles = opt("--roles", "engineers,marketers").split(",");
 const DEEP = { effort: "high", maxToolCalls: 60, maxOutputTokens: 60000, worstInputTokens: 300000, window: "soonest" };
 
 const lib = JSON.parse(readFileSync(LIB, "utf8"));

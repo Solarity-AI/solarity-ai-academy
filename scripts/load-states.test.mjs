@@ -156,7 +156,7 @@ test("roadmaps: picking a role while they load or after they failed throws no er
   const p = await openPage(t);
   await p.go("/roadmaps.html", [[ROADMAPS, "hold"]], "document.readyState === 'complete'");
   await p.waitFor(() => p.held.length > 0, "roadmaps request held");
-  await p.value('document.querySelector("#tabs button[data-role=video]").click()');
+  await p.value('document.querySelector("#tabs button[data-role=engineers]").click()');
   await p.wait(100);
   assert.deepEqual(p.errors, [], "a tab click while loading");
   await p.release();
@@ -167,14 +167,14 @@ test("roadmaps: picking a role while they load or after they failed throws no er
   assert.match(await p.value('document.getElementById("levels").textContent'), /The roadmaps didn't load\./, "the error panel stays");
 });
 
-test("roadmaps: a failed load shows the error panel, and Try again loads them (loading → error → loading → ready)", { skip }, async (t) => {
+test("roadmaps: a failed load shows the error panel, and Try again loads them (loading → error → loading → ready); an old AI video creators link opens Marketing engineers", { skip }, async (t) => {
   const p = await openPage(t);
   await p.go("/roadmaps.html?role=video", [[ROADMAPS, "fail"]], '/The roadmaps didn/.test(document.getElementById("levels").textContent)');
   assert.equal(await p.value('document.getElementById("levels").getAttribute("aria-busy")'), null);
   p.setRules([]);
   await p.value('document.querySelector("#levels .state-btn").click()');
   await p.until('document.querySelectorAll("details.level").length === 3', "roadmaps shown after Try again");
-  assert.equal(await p.value('document.querySelector("#tabs button[aria-pressed=true]")?.dataset.role'), "video");
+  assert.equal(await p.value('document.querySelector("#tabs button[aria-pressed=true]")?.dataset.role'), "marketers");
 });
 
 test("briefs: a failed list shows the error panel, and Try again loads it (loading → error → loading → ready)", { skip }, async (t) => {

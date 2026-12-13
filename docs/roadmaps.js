@@ -17,13 +17,13 @@
   const p = new URLSearchParams(location.search);
   const remembered = S.load(ROLE_KEY, null);
   // An unknown role falls back to the first one in render(); an unknown level opens Beginner.
-  let role = p.get("role") || (remembered && remembered !== "all" ? remembered : "engineers");
+  let role = S.role(p.get("role") || (remembered && remembered !== "all" ? remembered : "engineers"));
   let open = S.pick(p.get("level") || "beginner", Object.keys(FOR_WHO), "beginner");
   const askedLevel = p.has("level");
   let data, byId;
   // Saved ticks; blocked storage or a damaged value starts with none instead of breaking the page.
   const saved = S.load(DONE_KEY, [], true);
-  let done = new Set(Array.isArray(saved) ? saved : []);
+  let done = new Set(S.mergedSteps(Array.isArray(saved) ? saved : []));
 
   const stepKey = (lvl, i) => `${role}/${lvl}/${i}`;
   // A level's card by its level name, found without building a CSS selector from page data.

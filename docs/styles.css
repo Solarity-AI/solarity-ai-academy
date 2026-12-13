@@ -24,7 +24,6 @@
   --navy-deep: #0D1120;
   --eng: #48CAE4;         /* Azure */
   --mkt: #BAE6FD;         /* Ice */
-  --vid: #A3B8F0;         /* Periwinkle */
   --all: #C3D3E6;         /* Mist */
   --hover-fill: rgba(0, 119, 182, 0.16);  /* Cerulean tint: hover fills */
   --press-fill: rgba(0, 119, 182, 0.28);  /* Cerulean tint: pressed fills */
@@ -272,7 +271,6 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
 .chip { font-size: 13px; font-weight: 600; letter-spacing: 0.02em; padding: 4px 10px; border-radius: 999px; background: transparent; color: var(--muted); border: 1px solid var(--line); }
 .chip.engineers { color: var(--eng); }
 .chip.marketers { color: var(--mkt); }
-.chip.video { color: var(--vid); }
 .chip.everyone { color: var(--all); }
 .chip.free { color: var(--mkt); }
 .chip.new { color: var(--sunlight); border-color: rgba(255, 209, 102, 0.5); }

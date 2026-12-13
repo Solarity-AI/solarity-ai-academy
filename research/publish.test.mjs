@@ -36,7 +36,7 @@ test("on a made-up library: the feed keeps the newest 50, escapes XML, and the R
   const { mkdtempSync, writeFileSync } = await import("node:fs");
   const { tmpdir } = await import("node:os");
   const dir = mkdtempSync(join(tmpdir(), "academy-publish-"));
-  const roles = ["engineers", "marketers", "video"];
+  const roles = ["engineers", "marketers"];
   const day = (i) => `2026-${String(1 + Math.floor(i / 28)).padStart(2, "0")}-${String(1 + (i % 28)).padStart(2, "0")}`;
   const resources = Array.from({ length: 55 }, (_, i) => ({ id: `r${i}`, title: `Resource ${String(i).padStart(2, "0")}`, url: `https://example.com/${i}`, audience: [roles[i % 3]], why: `Why ${i}.`, summary: `What ${i}.`, added: day(i) }));
   resources.push({ id: "tricky", title: `Tools & <Tricks> "for" everyone's | table`, url: "https://example.com/a_(b)", audience: ["everyone"], why: "R&D <fast>", summary: "x", added: "2026-12-31" });
@@ -57,7 +57,7 @@ test("on a made-up library: the feed keeps the newest 50, escapes XML, and the R
   assert.match(readme, /Intro\.\n\n<!-- LIBRARY:START -->\n## Newest resources\n\n56 resources in the library · updated 2026-12-31/, "the block goes in before Suggest a resource");
   assert.match(readme, /<!-- LIBRARY:END -->\n\n## Suggest a resource/);
   const sections = readme.split("### ").slice(1);
-  assert.equal(sections.length, 3);
+  assert.equal(sections.length, 2, "1 section per role: Software engineers and Marketing engineers");
   for (const s of sections) {
     assert.equal(s.match(/^\| \[/gm).length, 10, s.split("\n")[0]);
     assert.ok(s.includes(String.raw`| [Tools & \<Tricks\> "for" everyone's \| table](https://example.com/a_%28b%29) | R&D \<fast\> | 2026-12-31 |`), "an everyone resource is in every role's list, escaped");
