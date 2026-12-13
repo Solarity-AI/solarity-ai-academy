@@ -2,13 +2,13 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>Solarity AI Academy</title>
-    <link>https://solarity-ai.github.io/solarity-ai-academy/</link>
-    <atom:link href="https://solarity-ai.github.io/solarity-ai-academy/feed.xml" rel="self" type="application/rss+xml"/>
+    <link>https://academy.solarityai.com/</link>
+    <atom:link href="https://academy.solarityai.com/feed.xml" rel="self" type="application/rss+xml"/>
     <description>The most practical AI resources for software engineers and marketing engineers.</description>
     <image>
-      <url>https://solarity-ai.github.io/solarity-ai-academy/assets/brand/solarity-sun-mark-on-navy-192.png</url>
+      <url>https://academy.solarityai.com/assets/brand/solarity-sun-mark-on-navy-192.png</url>
       <title>Solarity AI Academy</title>
-      <link>https://solarity-ai.github.io/solarity-ai-academy/</link>
+      <link>https://academy.solarityai.com/</link>
     </image>
     <language>en</language>
     <lastBuildDate>Wed, 09 Dec 2026 12:00:00 GMT</lastBuildDate>

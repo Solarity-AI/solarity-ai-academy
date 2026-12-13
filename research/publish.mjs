@@ -8,7 +8,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ROOT, writeAtomic } from "./lib.mjs";
 
-const SITE = "https://solarity-ai.github.io/solarity-ai-academy/";
+const SITE = "https://academy.solarityai.com/";
 const AUD = { engineers: "Software engineers", marketers: "Marketing engineers" };
 const x = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[ch]);
 // Model-written text goes into the README's Markdown table: escape what could end a cell or a link, or start markup.

@@ -6,11 +6,11 @@
 
 A library of guides, courses, tools and benchmarks for using AI well, focused on **software engineers** and **marketing engineers**. Every entry is curated, summarized and tagged with why it matters.
 
-🌐 **Browse the library:** https://solarity-ai.github.io/solarity-ai-academy/
+🌐 **Browse the library:** https://academy.solarityai.com/
 
-🧭 **Roadmaps** for each role and level: https://solarity-ai.github.io/solarity-ai-academy/roadmaps.html
+🧭 **Roadmaps** for each role and level: https://academy.solarityai.com/roadmaps.html
 
-📰 **AI Daily Brief:** https://solarity-ai.github.io/solarity-ai-academy/reports.html (RSS: https://solarity-ai.github.io/solarity-ai-academy/briefs.xml)
+📰 **AI Daily Brief:** https://academy.solarityai.com/reports.html (RSS: https://academy.solarityai.com/briefs.xml)
 
 ## What's inside
 
@@ -24,7 +24,7 @@ Each resource has: title, link, publisher, audience, type, level, price, a 1-lin
 <!-- LIBRARY:START -->
 ## Newest resources
 
-144 resources in the library · updated 2026-12-09 · [browse all](https://solarity-ai.github.io/solarity-ai-academy/) · [RSS](https://solarity-ai.github.io/solarity-ai-academy/feed.xml)
+144 resources in the library · updated 2026-12-09 · [browse all](https://academy.solarityai.com/) · [RSS](https://academy.solarityai.com/feed.xml)
 
 ### Software engineers
 
