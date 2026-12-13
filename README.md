@@ -2,6 +2,10 @@
 
 # Solarity AI Academy
 
+<!-- solarity-loc:start -->
+![~4,800 lines of code](.github/badges/lines-of-code.svg)
+<!-- solarity-loc:end -->
+
 **The most practical AI resources, curated for people who ship.** A free resource by [Solarity AI](https://solarityai.com/).
 
 A library of guides, courses, tools and benchmarks for using AI well, focused on **software engineers** and **marketing engineers**. Every entry is curated, summarized and tagged with why it matters.
