@@ -28,37 +28,37 @@ Each resource has: title, link, publisher, audience, type, level, price, a 1-lin
 <!-- LIBRARY:START -->
 ## Newest resources
 
-168 resources in the library · updated 2026-12-09 · [browse all](https://academy.solarityai.com/) · [RSS](https://academy.solarityai.com/feed.xml)
+183 resources in the library · updated 2026-12-15 · [browse all](https://academy.solarityai.com/) · [RSS](https://academy.solarityai.com/feed.xml)
 
 ### Software engineers
 
 | Resource | Why it matters | Added |
 | --- | --- | --- |
-| [Draft-First WordPress Publishing with AI Agents](https://slatehq.com/blog/automate-wordpress-publishing-ai-agents) | Automate draft entry while keeping the decision to publish with an editor. | 2026-12-12 |
-| [FreeHand](https://github.com/microsoft/FreeHand) | Compare it with your existing harness on the same tasks to test whether workflow constraints help your chosen model. | 2026-12-11 |
-| [GPT-6.3 Astra vs. Claude Fable 5.2: Intelligence and Cost per Task](https://artificialanalysis.ai/articles/gpt-6-3-astra-new-number-two-intelligence) | Use the cost gap to decide whether Astra merits a trial, then compare both models on tasks from your own workload. | 2026-12-11 |
-| [LLM-as-a-Judge: Evaluating AI Agent Conversations](https://elevenlabs.io/blog/llm-as-a-judge) | Score a sample of conversations with both humans and a model, then use disagreements to revise the rubric before scaling up. | 2026-12-11 |
-| [Query SQLite with GraphQL and Datasette Agent](https://simonwillison.net/2026/Dec/11/adding-graphql-support-to-datasette/) | Point Datasette at a SQLite dataset, expose its GraphQL endpoint and use the agent to assemble a query against your data. | 2026-12-11 |
-| [Resume Interrupted Workflows in Claude Code 2.1.345](https://github.com/anthropics/claude-code/releases/tag/v2.1.345) | Recover an interrupted coding session without rerunning completed steps. | 2026-12-11 |
-| [Analyze Data and Build Apps with Local LLMs in Datasette](https://simonwillison.net/2026/Dec/9/running-local-llms/) | Follow a working setup to query your own data with a local model instead of sending prompts to a hosted API. | 2026-12-10 |
-| [Create and Edit Office Files in the GitHub Copilot App](https://blog.github.com/changelog/2026-12-09-create-and-edit-word-excel-and-powerpoint-files-in-the-github-copilot-app/) | Check license eligibility before planning a shared launch brief or presentation around Copilot edits. | 2026-12-10 |
-| [Filter Copilot Code Review Comments by Severity](https://blog.github.com/changelog/2026-12-09-filter-comments-by-severity-in-copilot-code-review-ga/) | Find the admin setting that hides lower-severity comments so reviewers can focus on higher-priority feedback. | 2026-12-10 |
-| [Image Generation in GitHub Copilot](https://blog.github.com/changelog/2026-12-10-image-generation-in-copilot-ga/) | Create and refine a project asset in place, with billing details available before you iterate. | 2026-12-10 |
+| [Call Center Metrics for Human and AI Agents](https://elevenlabs.io/blog/call-center-metrics) | Pair automated resolution with satisfaction and escalation metrics so fewer handoffs are not mistaken for better service. | 2026-12-15 |
+| [Connect an n8n Agent to WhatsApp](https://docs.n8n.io/build/build-and-manage-agents/whatsapp/set-up-the-whatsapp-channel) | Follow the connection steps to make an existing agent reachable through your business number. | 2026-12-15 |
+| [DeepSeek V4.1 Flash 1214 Model Weights](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) | Evaluate this specific checkpoint on your own workload rather than relying on release-day comparisons. | 2026-12-15 |
+| [Goal-Based Agent Improvement With ElevenAgents Architect](https://elevenlabs.io/blog/new-in-elevenagents-architect) | Use actual conversations to identify changes worth testing against a specific campaign or service goal. | 2026-12-15 |
+| [LangChain 1.7.0 Output Redaction Fix](https://github.com/langchain-ai/langchain/releases/tag/langchain==1.7.0) | Check your pinned version against the fixed release before testing redaction in your application. | 2026-12-15 |
+| [LangChain Output Redaction and Streaming Limits](https://github.com/langchain-ai/langchain/pull/41580) | Use the remaining gaps to choose regression tests instead of assuming the upgrade covers every output path. | 2026-12-15 |
+| [LLM Memory Calculator](https://sebastianraschka.com/llm-architecture-gallery/memory-calculator/) | Estimate memory needs before committing GPU time, then check the estimate against measured usage. | 2026-12-15 |
+| [Qwen Code 0.30.0 Hook Controls](https://github.com/QwenLM/qwen-code/releases/tag/v0.30.0) | Isolate a misbehaving hook before changing the rest of your coding-agent setup. | 2026-12-15 |
+| [Record Browser Demos With shot-scraper video](https://simonwillison.net/2026/Dec/13/shot-scraper-video/) | Turn an agent’s browser walkthrough into a repeatable product demo instead of recording each take manually. | 2026-12-15 |
+| [Skydive: Guide ChatGPT on Your Mac](https://openai.com/index/meet-skydive) | Try a repetitive desktop task and intervene when the agent needs context or takes a wrong turn. | 2026-12-15 |
 
 ### Marketing engineers
 
 | Resource | Why it matters | Added |
 | --- | --- | --- |
+| [Brand-Agent Prelaunch Checklist](https://pickedbyrobots.com/blog/chatgpt-ask-brand-ad-business-agent-checklist-playbook-cpg/) | Turn feed checks into a repeatable approval step before spending money on ads. | 2026-12-15 |
+| [Call Center Metrics for Human and AI Agents](https://elevenlabs.io/blog/call-center-metrics) | Pair automated resolution with satisfaction and escalation metrics so fewer handoffs are not mistaken for better service. | 2026-12-15 |
+| [Connect an n8n Agent to WhatsApp](https://docs.n8n.io/build/build-and-manage-agents/whatsapp/set-up-the-whatsapp-channel) | Follow the connection steps to make an existing agent reachable through your business number. | 2026-12-15 |
+| [Eleven Dubbing v2.5 for Songs and Video](https://elevenlabs.io/blog/eleven-dubbing-v2-5) | Test a localized clip against the original for vocal likeness, timing and musical phrasing before dubbing a campaign. | 2026-12-15 |
+| [Goal-Based Agent Improvement With ElevenAgents Architect](https://elevenlabs.io/blog/new-in-elevenagents-architect) | Use actual conversations to identify changes worth testing against a specific campaign or service goal. | 2026-12-15 |
+| [Record Browser Demos With shot-scraper video](https://simonwillison.net/2026/Dec/13/shot-scraper-video/) | Turn an agent’s browser walkthrough into a repeatable product demo instead of recording each take manually. | 2026-12-15 |
+| [Setting Up Your Business on ChatGPT](https://help.openai.com/en/articles/20001635-setting-up-your-business-on-chatgpt) | Check eligibility first, then use the testing and launch controls before making the business experience public. | 2026-12-15 |
+| [Skydive: Guide ChatGPT on Your Mac](https://openai.com/index/meet-skydive) | Try a repetitive desktop task and intervene when the agent needs context or takes a wrong turn. | 2026-12-15 |
+| [Use MiniMax H3 with the Runway API](https://dev.runwayml.com/learn/minimax-h3-api) | Adapt a sample request and estimate the cost of a shot before scaling up to a batch. | 2026-12-15 |
 | [About AI Max Experiments](https://support.google.com/google-ads/answer/16450159) | Compare a test campaign with a control instead of treating conversions attributed to AI Max as proof of incremental lift. | 2026-12-12 |
-| [Draft-First WordPress Publishing with AI Agents](https://slatehq.com/blog/automate-wordpress-publishing-ai-agents) | Automate draft entry while keeping the decision to publish with an editor. | 2026-12-12 |
-| [How to Make an AI Short Film in Venice Studio](https://www.reddit.com/r/VeniceAI/comments/1yj5jod/how_to_make_an_ai_short_film_in_the_new_venice/) | Follow one production from visual references to the final edit, using previews to check shots before committing to them. | 2026-12-12 |
-| [Four AI Video Models Tested on the Same Product](https://voyager.so/blog/best-ai-product-video-generator) | Watch for handling errors across frames before choosing a model for your own product test; one product is not a universal ranking. | 2026-12-11 |
-| [GPT-6.3 Astra vs. Claude Fable 5.2: Intelligence and Cost per Task](https://artificialanalysis.ai/articles/gpt-6-3-astra-new-number-two-intelligence) | Use the cost gap to decide whether Astra merits a trial, then compare both models on tasks from your own workload. | 2026-12-11 |
-| [Make Your First Wan Image-to-Video Clip in ComfyUI](https://omidsaffari.com/blog/comfyui-image-to-video) | Get from a still image to a rendered clip and distinguish a missing model from a GPU memory problem if the run fails. | 2026-12-11 |
-| [Query SQLite with GraphQL and Datasette Agent](https://simonwillison.net/2026/Dec/11/adding-graphql-support-to-datasette/) | Point Datasette at a SQLite dataset, expose its GraphQL endpoint and use the agent to assemble a query against your data. | 2026-12-11 |
-| [Seven ComfyUI Background Removers Tested on a Wine Glass](https://www.reddit.com/r/StableDiffusion/comments/1yi2iym/i_cut_out_a_wine_glass_with_7_background_removers/) | Inspect the glass edges and transparency to shortlist removers for similarly difficult product cutouts. | 2026-12-11 |
-| [Test Three Ad Hooks with One AI Presenter](https://voyager.so/blog/ai-ugc-ads) | Vary the opening while holding the presenter constant, making the hooks easier to compare. | 2026-12-11 |
-| [Two-Reference Character Animation in ComfyUI](https://www.reddit.com/r/StableDiffusion/comments/1yijknu/keeping_a_face_recognizable_from_image_edit_to/) | Reproduce the setup as a baseline for testing whether a face stays recognizable from image edit to animation. | 2026-12-11 |
 <!-- LIBRARY:END -->
 
 ## Suggest a resource

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-09",
+  "updated": "2026-12-15",
   "resources": [
     {
       "id": "anthropic-building-effective-agents",
@@ -3494,6 +3494,328 @@
         "short-films"
       ],
       "added": "2026-12-12",
+      "score": 8
+    },
+    {
+      "id": "test-and-tune-code-review",
+      "title": "Test and Tune Code Review",
+      "url": "https://code.claude.com/docs/en/eval-builder",
+      "publisher": "Anthropic",
+      "audience": [
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Claude Code documentation for evaluating reviews by comparing bugs caught with unnecessary comments.",
+      "why": "Choose review settings that catch defects without making teammates sift through low-value comments.",
+      "tags": [
+        "claude-code",
+        "code-review",
+        "evaluation"
+      ],
+      "added": "2026-12-15",
+      "score": 10
+    },
+    {
+      "id": "record-browser-demos-with-shot-scraper-video",
+      "title": "Record Browser Demos With shot-scraper video",
+      "url": "https://simonwillison.net/2026/Dec/13/shot-scraper-video/",
+      "publisher": "Simon Willison",
+      "audience": [
+        "engineers",
+        "marketers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Shows how to describe browser actions in YAML and record them as video with the shot-scraper CLI.",
+      "why": "Turn an agent’s browser walkthrough into a repeatable product demo instead of recording each take manually.",
+      "tags": [
+        "browser-automation",
+        "demo-video",
+        "coding-agents"
+      ],
+      "added": "2026-12-15",
+      "score": 9
+    },
+    {
+      "id": "connect-an-n8n-agent-to-whatsapp",
+      "title": "Connect an n8n Agent to WhatsApp",
+      "url": "https://docs.n8n.io/build/build-and-manage-agents/whatsapp/set-up-the-whatsapp-channel",
+      "publisher": "n8n",
+      "audience": [
+        "marketers",
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Setup walkthrough for connecting a business WhatsApp number to a published n8n agent.",
+      "why": "Follow the connection steps to make an existing agent reachable through your business number.",
+      "tags": [
+        "n8n",
+        "whatsapp",
+        "agent-deployment"
+      ],
+      "added": "2026-12-15",
+      "score": 9
+    },
+    {
+      "id": "setting-up-your-business-on-chatgpt",
+      "title": "Setting Up Your Business on ChatGPT",
+      "url": "https://help.openai.com/en/articles/20001635-setting-up-your-business-on-chatgpt",
+      "publisher": "OpenAI",
+      "audience": [
+        "marketers"
+      ],
+      "type": "docs",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "Official setup guide covering business eligibility, verification, testing and launch controls on ChatGPT.",
+      "why": "Check eligibility first, then use the testing and launch controls before making the business experience public.",
+      "tags": [
+        "chatgpt",
+        "business-verification",
+        "launch-checklist"
+      ],
+      "added": "2026-12-15",
+      "score": 9
+    },
+    {
+      "id": "use-minimax-h3-with-the-runway-api",
+      "title": "Use MiniMax H3 with the Runway API",
+      "url": "https://dev.runwayml.com/learn/minimax-h3-api",
+      "publisher": "Runway",
+      "audience": [
+        "engineers",
+        "marketers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "API tutorial pairing MiniMax H3 request examples with per-second generation costs and reference-input charges.",
+      "why": "Adapt a sample request and estimate the cost of a shot before scaling up to a batch.",
+      "tags": [
+        "minimax-h3",
+        "runway-api",
+        "ai-video",
+        "cost-estimation"
+      ],
+      "added": "2026-12-15",
+      "score": 9
+    },
+    {
+      "id": "skydive-guide-chatgpt-on-your-mac",
+      "title": "Skydive: Guide ChatGPT on Your Mac",
+      "url": "https://openai.com/index/meet-skydive",
+      "publisher": "OpenAI",
+      "audience": [
+        "engineers",
+        "marketers"
+      ],
+      "type": "tool",
+      "level": "beginner",
+      "pricing": "freemium",
+      "summary": "A Mac computer-use tool that takes typed or spoken instructions while you watch and guide its work.",
+      "why": "Try a repetitive desktop task and intervene when the agent needs context or takes a wrong turn.",
+      "tags": [
+        "computer-use",
+        "macos",
+        "workflow-automation"
+      ],
+      "added": "2026-12-15",
+      "score": 8
+    },
+    {
+      "id": "eleven-dubbing-v2-5-for-songs-and-video",
+      "title": "Eleven Dubbing v2.5 for Songs and Video",
+      "url": "https://elevenlabs.io/blog/eleven-dubbing-v2-5",
+      "publisher": "ElevenLabs",
+      "audience": [
+        "marketers"
+      ],
+      "type": "tool",
+      "level": "beginner",
+      "pricing": "freemium",
+      "summary": "Dubbing model for localizing spoken and sung performances across more than 90 languages.",
+      "why": "Test a localized clip against the original for vocal likeness, timing and musical phrasing before dubbing a campaign.",
+      "tags": [
+        "ai-dubbing",
+        "video-localization",
+        "voice-ai"
+      ],
+      "added": "2026-12-15",
+      "score": 8
+    },
+    {
+      "id": "call-center-metrics-for-human-and-ai-agents",
+      "title": "Call Center Metrics for Human and AI Agents",
+      "url": "https://elevenlabs.io/blog/call-center-metrics",
+      "publisher": "ElevenLabs",
+      "audience": [
+        "engineers",
+        "marketers"
+      ],
+      "type": "guide",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "Guide to service level, customer satisfaction, automated resolution and escalation metrics for contact centers.",
+      "why": "Pair automated resolution with satisfaction and escalation metrics so fewer handoffs are not mistaken for better service.",
+      "tags": [
+        "voice-agents",
+        "customer-experience",
+        "agent-evaluation"
+      ],
+      "added": "2026-12-15",
+      "score": 8
+    },
+    {
+      "id": "goal-based-agent-improvement-with-elevenagents-architect",
+      "title": "Goal-Based Agent Improvement With ElevenAgents Architect",
+      "url": "https://elevenlabs.io/blog/new-in-elevenagents-architect",
+      "publisher": "ElevenLabs",
+      "audience": [
+        "engineers",
+        "marketers"
+      ],
+      "type": "tool",
+      "level": "intermediate",
+      "pricing": "freemium",
+      "summary": "Architect analyzes conversations against a goal and proposes changes to agents, routines and campaigns.",
+      "why": "Use actual conversations to identify changes worth testing against a specific campaign or service goal.",
+      "tags": [
+        "voice-agents",
+        "conversation-analytics",
+        "campaign-optimization"
+      ],
+      "added": "2026-12-15",
+      "score": 8
+    },
+    {
+      "id": "llm-memory-calculator",
+      "title": "LLM Memory Calculator",
+      "url": "https://sebastianraschka.com/llm-architecture-gallery/memory-calculator/",
+      "publisher": "Sebastian Raschka",
+      "audience": [
+        "engineers"
+      ],
+      "type": "tool",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "An LLM memory estimation tool in the LLM Architecture Gallery.",
+      "why": "Estimate memory needs before committing GPU time, then check the estimate against measured usage.",
+      "tags": [
+        "llm-memory",
+        "gpu-planning",
+        "model-sizing"
+      ],
+      "added": "2026-12-15",
+      "score": 8
+    },
+    {
+      "id": "deepseek-v4-1-flash-1214-model-weights",
+      "title": "DeepSeek V4.1 Flash 1214 Model Weights",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "publisher": "DeepSeek",
+      "audience": [
+        "engineers"
+      ],
+      "type": "tool",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "DeepSeek's Hugging Face repository for the V4.1 Flash 1214 model weights.",
+      "why": "Evaluate this specific checkpoint on your own workload rather than relying on release-day comparisons.",
+      "tags": [
+        "model-weights",
+        "deepseek",
+        "model-evaluation"
+      ],
+      "added": "2026-12-15",
+      "score": 8
+    },
+    {
+      "id": "langchain-1-7-0-output-redaction-fix",
+      "title": "LangChain 1.7.0 Output Redaction Fix",
+      "url": "https://github.com/langchain-ai/langchain/releases/tag/langchain==1.7.0",
+      "publisher": "LangChain",
+      "audience": [
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Official release record identifying the version containing the output-redaction fix.",
+      "why": "Check your pinned version against the fixed release before testing redaction in your application.",
+      "tags": [
+        "langchain",
+        "output-redaction",
+        "dependency-management"
+      ],
+      "added": "2026-12-15",
+      "score": 8
+    },
+    {
+      "id": "langchain-output-redaction-and-streaming-limits",
+      "title": "LangChain Output Redaction and Streaming Limits",
+      "url": "https://github.com/langchain-ai/langchain/pull/41580",
+      "publisher": "LangChain",
+      "audience": [
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "Patch discussion documenting the streaming trade-off and gaps that remain after the redaction change.",
+      "why": "Use the remaining gaps to choose regression tests instead of assuming the upgrade covers every output path.",
+      "tags": [
+        "langchain",
+        "output-redaction",
+        "streaming"
+      ],
+      "added": "2026-12-15",
+      "score": 8
+    },
+    {
+      "id": "qwen-code-0-30-0-hook-controls",
+      "title": "Qwen Code 0.30.0 Hook Controls",
+      "url": "https://github.com/QwenLM/qwen-code/releases/tag/v0.30.0",
+      "publisher": "Qwen",
+      "audience": [
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Official release notes listing controls for diagnosing and disabling Qwen Code hooks.",
+      "why": "Isolate a misbehaving hook before changing the rest of your coding-agent setup.",
+      "tags": [
+        "qwen-code",
+        "hooks",
+        "debugging"
+      ],
+      "added": "2026-12-15",
+      "score": 8
+    },
+    {
+      "id": "brand-agent-prelaunch-checklist",
+      "title": "Brand-Agent Prelaunch Checklist",
+      "url": "https://pickedbyrobots.com/blog/chatgpt-ask-brand-ad-business-agent-checklist-playbook-cpg/",
+      "publisher": "Picked by Robots",
+      "audience": [
+        "marketers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "A pre-ad QA checklist focused on the product feed behind a brand agent.",
+      "why": "Turn feed checks into a repeatable approval step before spending money on ads.",
+      "tags": [
+        "product-feeds",
+        "brand-agents",
+        "prelaunch-qa"
+      ],
+      "added": "2026-12-15",
       "score": 8
     }
   ]

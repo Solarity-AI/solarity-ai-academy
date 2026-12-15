@@ -11,7 +11,133 @@
       <link>https://academy.solarityai.com/</link>
     </image>
     <language>en</language>
-    <lastBuildDate>Wed, 09 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 15 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Brand-Agent Prelaunch Checklist</title>
+      <link>https://pickedbyrobots.com/blog/chatgpt-ask-brand-ad-business-agent-checklist-playbook-cpg/</link>
+      <guid isPermaLink="false">brand-agent-prelaunch-checklist</guid>
+      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <description>Turn feed checks into a repeatable approval step before spending money on ads. — A pre-ad QA checklist focused on the product feed behind a brand agent.</description>
+    </item>
+    <item>
+      <title>Call Center Metrics for Human and AI Agents</title>
+      <link>https://elevenlabs.io/blog/call-center-metrics</link>
+      <guid isPermaLink="false">call-center-metrics-for-human-and-ai-agents</guid>
+      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <category>marketers</category>
+      <description>Pair automated resolution with satisfaction and escalation metrics so fewer handoffs are not mistaken for better service. — Guide to service level, customer satisfaction, automated resolution and escalation metrics for contact centers.</description>
+    </item>
+    <item>
+      <title>Connect an n8n Agent to WhatsApp</title>
+      <link>https://docs.n8n.io/build/build-and-manage-agents/whatsapp/set-up-the-whatsapp-channel</link>
+      <guid isPermaLink="false">connect-an-n8n-agent-to-whatsapp</guid>
+      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <category>engineers</category>
+      <description>Follow the connection steps to make an existing agent reachable through your business number. — Setup walkthrough for connecting a business WhatsApp number to a published n8n agent.</description>
+    </item>
+    <item>
+      <title>DeepSeek V4.1 Flash 1214 Model Weights</title>
+      <link>https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214</link>
+      <guid isPermaLink="false">deepseek-v4-1-flash-1214-model-weights</guid>
+      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Evaluate this specific checkpoint on your own workload rather than relying on release-day comparisons. — DeepSeek&apos;s Hugging Face repository for the V4.1 Flash 1214 model weights.</description>
+    </item>
+    <item>
+      <title>Eleven Dubbing v2.5 for Songs and Video</title>
+      <link>https://elevenlabs.io/blog/eleven-dubbing-v2-5</link>
+      <guid isPermaLink="false">eleven-dubbing-v2-5-for-songs-and-video</guid>
+      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <description>Test a localized clip against the original for vocal likeness, timing and musical phrasing before dubbing a campaign. — Dubbing model for localizing spoken and sung performances across more than 90 languages.</description>
+    </item>
+    <item>
+      <title>Goal-Based Agent Improvement With ElevenAgents Architect</title>
+      <link>https://elevenlabs.io/blog/new-in-elevenagents-architect</link>
+      <guid isPermaLink="false">goal-based-agent-improvement-with-elevenagents-architect</guid>
+      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <category>marketers</category>
+      <description>Use actual conversations to identify changes worth testing against a specific campaign or service goal. — Architect analyzes conversations against a goal and proposes changes to agents, routines and campaigns.</description>
+    </item>
+    <item>
+      <title>LangChain 1.7.0 Output Redaction Fix</title>
+      <link>https://github.com/langchain-ai/langchain/releases/tag/langchain==1.7.0</link>
+      <guid isPermaLink="false">langchain-1-7-0-output-redaction-fix</guid>
+      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Check your pinned version against the fixed release before testing redaction in your application. — Official release record identifying the version containing the output-redaction fix.</description>
+    </item>
+    <item>
+      <title>LangChain Output Redaction and Streaming Limits</title>
+      <link>https://github.com/langchain-ai/langchain/pull/41580</link>
+      <guid isPermaLink="false">langchain-output-redaction-and-streaming-limits</guid>
+      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Use the remaining gaps to choose regression tests instead of assuming the upgrade covers every output path. — Patch discussion documenting the streaming trade-off and gaps that remain after the redaction change.</description>
+    </item>
+    <item>
+      <title>LLM Memory Calculator</title>
+      <link>https://sebastianraschka.com/llm-architecture-gallery/memory-calculator/</link>
+      <guid isPermaLink="false">llm-memory-calculator</guid>
+      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Estimate memory needs before committing GPU time, then check the estimate against measured usage. — An LLM memory estimation tool in the LLM Architecture Gallery.</description>
+    </item>
+    <item>
+      <title>Qwen Code 0.30.0 Hook Controls</title>
+      <link>https://github.com/QwenLM/qwen-code/releases/tag/v0.30.0</link>
+      <guid isPermaLink="false">qwen-code-0-30-0-hook-controls</guid>
+      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Isolate a misbehaving hook before changing the rest of your coding-agent setup. — Official release notes listing controls for diagnosing and disabling Qwen Code hooks.</description>
+    </item>
+    <item>
+      <title>Record Browser Demos With shot-scraper video</title>
+      <link>https://simonwillison.net/2026/Dec/13/shot-scraper-video/</link>
+      <guid isPermaLink="false">record-browser-demos-with-shot-scraper-video</guid>
+      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <category>marketers</category>
+      <description>Turn an agent’s browser walkthrough into a repeatable product demo instead of recording each take manually. — Shows how to describe browser actions in YAML and record them as video with the shot-scraper CLI.</description>
+    </item>
+    <item>
+      <title>Setting Up Your Business on ChatGPT</title>
+      <link>https://help.openai.com/en/articles/20001635-setting-up-your-business-on-chatgpt</link>
+      <guid isPermaLink="false">setting-up-your-business-on-chatgpt</guid>
+      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <description>Check eligibility first, then use the testing and launch controls before making the business experience public. — Official setup guide covering business eligibility, verification, testing and launch controls on ChatGPT.</description>
+    </item>
+    <item>
+      <title>Skydive: Guide ChatGPT on Your Mac</title>
+      <link>https://openai.com/index/meet-skydive</link>
+      <guid isPermaLink="false">skydive-guide-chatgpt-on-your-mac</guid>
+      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <category>marketers</category>
+      <description>Try a repetitive desktop task and intervene when the agent needs context or takes a wrong turn. — A Mac computer-use tool that takes typed or spoken instructions while you watch and guide its work.</description>
+    </item>
+    <item>
+      <title>Test and Tune Code Review</title>
+      <link>https://code.claude.com/docs/en/eval-builder</link>
+      <guid isPermaLink="false">test-and-tune-code-review</guid>
+      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Choose review settings that catch defects without making teammates sift through low-value comments. — Claude Code documentation for evaluating reviews by comparing bugs caught with unnecessary comments.</description>
+    </item>
+    <item>
+      <title>Use MiniMax H3 with the Runway API</title>
+      <link>https://dev.runwayml.com/learn/minimax-h3-api</link>
+      <guid isPermaLink="false">use-minimax-h3-with-the-runway-api</guid>
+      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <category>marketers</category>
+      <description>Adapt a sample request and estimate the cost of a shot before scaling up to a batch. — API tutorial pairing MiniMax H3 request examples with per-second generation costs and reference-input charges.</description>
+    </item>
     <item>
       <title>About AI Max Experiments</title>
       <link>https://support.google.com/google-ads/answer/16450159</link>
@@ -302,130 +428,6 @@
       <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
       <category>engineers</category>
       <description>Build a working chat UI and render tool results without inventing a client-server message format. — A Next.js walkthrough connecting a model-backed route to a streaming React chat interface.</description>
-    </item>
-    <item>
-      <title>AI That Works</title>
-      <link>https://boundaryml.com/podcast</link>
-      <guid isPermaLink="false">ai-that-works</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Follow a testing session to turn an observed model mistake into a check you can rerun. — A live engineering series that works through problems in AI application design, context, and testing.</description>
-    </item>
-    <item>
-      <title>Aider LLM leaderboards</title>
-      <link>https://aider.chat/docs/leaderboards/</link>
-      <guid isPermaLink="false">aider-leaderboards</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Pick a coding model by both quality and cost per task. — Coding benchmark scores and costs for many models on real code-editing tasks.</description>
-    </item>
-    <item>
-      <title>An Alt Decision Tree</title>
-      <link>https://www.w3.org/WAI/tutorials/images/decision-tree/</link>
-      <guid isPermaLink="false">an-alt-decision-tree</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <category>engineers</category>
-      <description>Catch a common AI alt-text mistake: describing a linked image’s appearance when the reader needs its destination. — A decision tree for choosing text alternatives based on an image’s purpose in context.</description>
-    </item>
-    <item>
-      <title>Answer Engine Optimization</title>
-      <link>https://ahrefs.com/academy/aeo-course</link>
-      <guid isPermaLink="false">answer-engine-optimization</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <description>Compare mentions for buyer questions and identify a specific information gap before commissioning new content. — A course on researching brand visibility in AI-generated answers.</description>
-    </item>
-    <item>
-      <title>Anthropic courses (GitHub)</title>
-      <link>https://github.com/anthropics/courses</link>
-      <guid isPermaLink="false">anthropic-courses</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <category>everyone</category>
-      <description>Hands-on exercises you can run in an afternoon, from first API call to tool use. — Free notebook courses on the API, prompt engineering, real-world prompting, prompt evaluations and tool use.</description>
-    </item>
-    <item>
-      <title>Artificial Analysis Model Leaderboard</title>
-      <link>https://artificialanalysis.ai/leaderboards/models</link>
-      <guid isPermaLink="false">artificial-analysis-model-leaderboard</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Rule out models that miss your latency or budget constraints before spending time on workload-specific tests. — A comparative leaderboard covering model capability, price, and response speed.</description>
-    </item>
-    <item>
-      <title>Best Practices for Creating Agent Skills</title>
-      <link>https://agentskills.io/skill-creation/best-practices</link>
-      <guid isPermaLink="false">best-practices-for-creating-agent-skills</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Turn one trusted team procedure into a skill without loading its entire reference manual into every session. — Guidance on packaging reusable agent instructions and separating core steps from supporting material.</description>
-    </item>
-    <item>
-      <title>Best Practices for GitHub Copilot</title>
-      <link>https://docs.github.com/en/copilot/get-started/best-practices</link>
-      <guid isPermaLink="false">best-practices-for-github-copilot</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Try both modes on a real change and check the suggestion against the surrounding code before accepting it. — GitHub’s guide to choosing between inline suggestions and chat, supplying relevant context, and reviewing generated code.</description>
-    </item>
-    <item>
-      <title>Brand Validation in GenStudio</title>
-      <link>https://experienceleague.adobe.com/en/docs/genstudio-for-performance-marketing/user-guide/guidelines/brand-validation</link>
-      <guid isPermaLink="false">brand-validation-in-genstudio</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <description>Use the failed guideline to request a specific correction instead of telling the creator a variant feels off-brand. — Documentation for checking generated marketing assets against brand guidelines in GenStudio.</description>
-    </item>
-    <item>
-      <title>Building effective agents</title>
-      <link>https://www.anthropic.com/research/building-effective-agents</link>
-      <guid isPermaLink="false">anthropic-building-effective-agents</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Start simple and add agent autonomy only where it pays off; the patterns map directly to production code. — When to use simple workflows versus autonomous agents, with the core patterns: prompt chaining, routing, parallelization, orchestrator-workers and evaluator loops.</description>
-    </item>
-    <item>
-      <title>C2PA Command-Line Tool</title>
-      <link>https://github.com/contentauth/c2patool</link>
-      <guid isPermaLink="false">c2pa-command-line-tool</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <category>marketers</category>
-      <description>Read the manifest from the delivered file to check whether the signed provenance record survived handoff. — A command-line utility for adding signed provenance manifests to supported media and inspecting Content Credentials.</description>
-    </item>
-    <item>
-      <title>C2PA Rust SDK</title>
-      <link>https://github.com/contentauth/c2pa-rs</link>
-      <guid isPermaLink="false">c2pa-rust-sdk</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <category>marketers</category>
-      <description>Verify signed provenance at delivery while distinguishing integrity of the record from truth of the depicted claim. — A Rust SDK for creating, reading and validating C2PA provenance manifests in media assets.</description>
-    </item>
-    <item>
-      <title>Canva Magic Studio</title>
-      <link>https://www.canva.com/magic/</link>
-      <guid isPermaLink="false">canva-magic-studio</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <description>Turns one campaign asset into many sizes and languages in minutes. — AI features inside Canva for generating, resizing, editing and translating designs and short videos.</description>
-    </item>
-    <item>
-      <title>Claude Code best practices</title>
-      <link>https://code.claude.com/docs/en/best-practices</link>
-      <guid isPermaLink="false">claude-code-best-practices</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Concrete habits that turn an AI coding agent from a toy into a daily driver. — Practical workflows for coding with Claude Code: CLAUDE.md files, explore-plan-code-commit, test-driven loops and running parallel sessions.</description>
-    </item>
-    <item>
-      <title>Claude Code documentation</title>
-      <link>https://code.claude.com/docs/en/overview</link>
-      <guid isPermaLink="false">claude-code-docs</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>The reference you keep open while setting up an AI coding agent for a real repo. — Official docs for Claude Code: install, settings, hooks, MCP servers, subagents, skills and CI use.</description>
     </item>
   </channel>
 </rss>
