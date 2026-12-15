@@ -62,6 +62,7 @@ These are written by scripts; a hand edit is overwritten or corrupts the record.
 - Brand: write the name as **Solarity AI**; follow `DESIGN.md` for colors, type and the sun mark.
 - Every page has a Content-Security-Policy meta tag (scripts, styles, fonts and data from the site only). Don't add inline scripts, `style="..."` or `on...=` attributes (set styles through `element.style`); after editing the `<style>` block in `404.html`, put its new hash in that page's `style-src` (`scripts/security.test.mjs` prints it).
 - Page templates pass every data value through `esc()`, and library links through `S.href()` (https only). The research scripts store a scored item only under the collected candidate's own https URL (`accepted()` in `research/score.mjs`).
+- Data pages: a page whose list or table can grow past about 20 items ships with every data operation that fits its data: search, filters, sorting, grouping, paging or "show more", a count ("12 of 340"), bulk actions and filter state kept in the address; check this whenever such a page is built or changed.
 
 ## Ship
 
