@@ -139,6 +139,14 @@
       <description>Adapt a sample request and estimate the cost of a shot before scaling up to a batch. — API tutorial pairing MiniMax H3 request examples with per-second generation costs and reference-input charges.</description>
     </item>
     <item>
+      <title>Flat Lay AI Product Photography</title>
+      <link>https://aivideobootcamp.com/blog/flat-lay-ai-product-photography/</link>
+      <guid isPermaLink="false">flat-lay-ai-product-photography</guid>
+      <pubDate>Sun, 13 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <description>Use the worked example to choose props for one product and turn the resulting image into ad creative. — A tutorial following a flat lay product image from prop selection to a finished ad.</description>
+    </item>
+    <item>
       <title>About AI Max Experiments</title>
       <link>https://support.google.com/google-ads/answer/16450159</link>
       <guid isPermaLink="false">about-ai-max-experiments</guid>
@@ -420,14 +428,6 @@
       <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
       <category>marketers</category>
       <description>Find cited pages and related queries while keeping citation counts distinct from visits or conversions. — Reporting guidance for citations of site content in Microsoft AI experiences.</description>
-    </item>
-    <item>
-      <title>AI SDK Quickstart for the Next.js App Router</title>
-      <link>https://ai-sdk.dev/docs/getting-started/nextjs-app-router</link>
-      <guid isPermaLink="false">ai-sdk-quickstart-for-the-next-js-app-router</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Build a working chat UI and render tool results without inventing a client-server message format. — A Next.js walkthrough connecting a model-backed route to a streaming React chat interface.</description>
     </item>
   </channel>
 </rss>

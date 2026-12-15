@@ -28,7 +28,7 @@ Each resource has: title, link, publisher, audience, type, level, price, a 1-lin
 <!-- LIBRARY:START -->
 ## Newest resources
 
-183 resources in the library · updated 2026-12-15 · [browse all](https://academy.solarityai.com/) · [RSS](https://academy.solarityai.com/feed.xml)
+184 resources in the library · updated 2026-12-15 · [browse all](https://academy.solarityai.com/) · [RSS](https://academy.solarityai.com/feed.xml)
 
 ### Software engineers
 
@@ -58,7 +58,7 @@ Each resource has: title, link, publisher, audience, type, level, price, a 1-lin
 | [Setting Up Your Business on ChatGPT](https://help.openai.com/en/articles/20001635-setting-up-your-business-on-chatgpt) | Check eligibility first, then use the testing and launch controls before making the business experience public. | 2026-12-15 |
 | [Skydive: Guide ChatGPT on Your Mac](https://openai.com/index/meet-skydive) | Try a repetitive desktop task and intervene when the agent needs context or takes a wrong turn. | 2026-12-15 |
 | [Use MiniMax H3 with the Runway API](https://dev.runwayml.com/learn/minimax-h3-api) | Adapt a sample request and estimate the cost of a shot before scaling up to a batch. | 2026-12-15 |
-| [About AI Max Experiments](https://support.google.com/google-ads/answer/16450159) | Compare a test campaign with a control instead of treating conversions attributed to AI Max as proof of incremental lift. | 2026-12-12 |
+| [Flat Lay AI Product Photography](https://aivideobootcamp.com/blog/flat-lay-ai-product-photography/) | Use the worked example to choose props for one product and turn the resulting image into ad creative. | 2026-12-13 |
 <!-- LIBRARY:END -->
 
 ## Suggest a resource

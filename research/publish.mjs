@@ -20,10 +20,15 @@ export const mdUrl = (u) => String(u).replace(/[()<>\s]/g, (ch) => `%${ch.charCo
 const longDate = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 // Markdown to 1 line of plain text: link text kept, code marks, emphasis and extra spaces dropped.
 const plain = (s) => String(s).replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[`*_]/g, "").replace(/\s+/g, " ").trim();
-/** A brief's feed summary: the bold lead of each pick in its first section ("Top 3 today"), then how many resources it added. */
+/** A brief's feed summary: the bold lead (or opening sentence) of each pick in its 1st section ("Top 3 today"), then how many resources it added. */
 export function briefSummary(markdown, added) {
   const first = String(markdown ?? "").replace(/\r\n/g, "\n").split(/^## /m)[1] ?? "";
-  const leads = [...first.matchAll(/^- \*\*(.+?)\*\*/gm)].map((m) => plain(m[1])).filter(Boolean);
+  const leads = [...first.matchAll(/^- (.+)$/gm)].map((m) => {
+    const bold = m[1].match(/^\*\*(.+?)\*\*/);
+    if (bold) return plain(bold[1]);
+    const text = plain(m[1]);
+    return text.match(/^.+?[.!?](?=\s|$)/)?.[0] ?? text;
+  }).filter(Boolean);
   return [...leads, `${added} resource${added === 1 ? "" : "s"} added to the library.`].join(" ");
 }
 

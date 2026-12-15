@@ -71,7 +71,8 @@ async function openPage(t) {
   };
   const setRules = (r) => { rules = r; };
   const release = async () => { for (const requestId of held.splice(0)) await on("Fetch.continueRequest", { requestId }); };
-  return { value, until, wait, waitFor, go, setRules, release, held, requests, errors };
+  const failHeld = async () => { for (const requestId of held.splice(0)) await on("Fetch.failRequest", { requestId, errorReason: "Failed" }); };
+  return { value, until, wait, waitFor, go, setRules, release, failHeld, held, requests, errors };
 }
 
 const LIB = /\/data\/resources\.json/;
@@ -194,22 +195,27 @@ test("a brief's text: a failed load shows Try again in the brief, reopening trie
   await p.go("/reports.html", [[BRIEF_TEXT, "fail"]], `/This brief didn't load/.test(${prose}?.textContent ?? "")`);
   const tries = () => p.requests.filter((u) => BRIEF_TEXT.test(u)).length;
   assert.equal(tries(), 1);
-  // Closing and opening the brief tries again (idle → loading after an error).
-  await p.value('(() => { const d = document.querySelector("#list details[open]"); d.dataset.mark = "1"; d.open = false; })()');
-  await p.wait(100);
+  // Closing and opening the brief tries again (error → loading → error) and clears the old error while it loads.
+  await p.value('new Promise((ok) => { const d = document.querySelector("#list details[open]"); d.dataset.mark = "1"; d.addEventListener("toggle", () => ok(), { once: true }); d.open = false; })');
+  p.setRules([[BRIEF_TEXT, "hold"]]);
   await p.value('document.querySelector("#list details[data-mark]").open = true');
-  await p.until(`/This brief didn't load/.test(document.querySelector("#list details[data-mark] .prose").textContent)`, "second failure shown");
+  await p.waitFor(() => tries() === 2 && p.held.length > 0, "2nd brief request held");
+  assert.equal(await p.value('document.querySelector("#list details[data-mark]").dataset.brief'), "loading");
+  assert.equal(await p.value('document.querySelector("#list details[data-mark] .prose").textContent'), "Loading…");
+  assert.equal(await p.value('document.querySelector("#list details[data-mark] .prose").getAttribute("aria-busy")'), "true");
+  await p.failHeld();
+  await p.until('document.querySelector("#list details[data-mark]").dataset.brief === "error" && /This brief didn\'t load/.test(document.querySelector("#list details[data-mark] .prose").textContent)', "2nd failure shown");
   assert.equal(tries(), 2);
-  // Try again in the brief loads it.
+  // Try again in the brief loads it (error → loading → ready).
   p.setRules([]);
   await p.value('document.querySelector("#list details[data-mark] .prose .state-btn").click()');
   await p.until('!!document.querySelector("#list details[data-mark] .prose .permalink")', "brief text shown");
+  assert.equal(await p.value('document.querySelector("#list details[data-mark]").dataset.brief'), "ready");
   assert.equal(tries(), 3);
   // A loaded brief closed and opened again is not fetched again.
-  await p.value('document.querySelector("#list details[data-mark]").open = false');
-  await p.wait(100);
-  await p.value('document.querySelector("#list details[data-mark]").open = true');
-  await p.wait(300);
+  await p.value('new Promise((ok) => { const d = document.querySelector("#list details[data-mark]"); d.addEventListener("toggle", () => ok(), { once: true }); d.open = false; })');
+  await p.value('new Promise((ok) => { const d = document.querySelector("#list details[data-mark]"); d.addEventListener("toggle", () => ok(), { once: true }); d.open = true; })');
+  await p.wait(200);
   assert.equal(tries(), 3);
   assert.deepEqual(p.errors, []);
 });

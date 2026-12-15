@@ -88,13 +88,14 @@
           if (!d.open) return;
           const was = d.dataset.brief || "idle";
           if (S.move(d, "brief", S.BRIEF, "open") === was) return;
-          // Busy while it loads: also keeps the footer below the fold until the text arrives (styles.css, no layout shift).
-          d.querySelector(".prose").setAttribute("aria-busy", "true");
+          // Clear any old error panel and mark busy while it loads (styles.css keeps the footer below the fold, no layout shift).
+          const prose = d.querySelector(".prose");
+          prose.textContent = "Loading…";
+          prose.setAttribute("aria-busy", "true");
           // The library loads beside the brief, not after it, so the "In the library" links show with the text.
           const lib = library();
           lib.catch(() => { /* the brief still reads fine without library links */ });
-          S.getText(d.dataset.file).finally(() => d.querySelector(".prose").removeAttribute("aria-busy")).then((t) => {
-            const prose = d.querySelector(".prose");
+          S.getText(d.dataset.file).finally(() => prose.removeAttribute("aria-busy")).then((t) => {
             prose.innerHTML = S.md(t.replace(/^\uFEFF?# .*\r?\n/, ""));
             // The brief's end: sharing first, as a button that copies the address; "Back to top" a quiet link after it (#235).
             prose.insertAdjacentHTML("beforeend", `<p class="to-top" aria-live="polite"><a class="permalink" href="${esc(S.briefLink(d.dataset.date))}">Link to this brief</a><a class="top-link" href="#">\u2191 Back to top</a></p>`);
@@ -105,8 +106,7 @@
             .catch(() => {
               // In the error state, Try again (or closing and opening the brief) fetches it again.
               S.move(d, "brief", S.BRIEF, "fail");
-              const prose = d.querySelector(".prose");
-              S.failPanel(prose, "This brief didn't load.", () => { prose.textContent = "Loading…"; openBrief(d); });
+              S.failPanel(prose, "This brief didn't load.", () => openBrief(d));
             });
         };
         document.querySelectorAll("#list details").forEach(openBrief);

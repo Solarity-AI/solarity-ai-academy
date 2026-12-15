@@ -101,3 +101,26 @@ test("the briefs feed has 1 item per brief, newest first, each linking to that b
   assert.match(page, /<link rel="alternate" type="application\/rss\+xml" title="[^"]+" href="briefs\.xml">/);
   assert.equal(briefSummary("", 0), "0 resources added to the library.");
 });
+
+test("briefSummary falls back to the opening sentence when Top 3 bullets have no bold lead, and every real feed item carries a headline", () => {
+  const md = [
+    "# AI Daily Brief: 2026-12-15",
+    "",
+    "## Top 3 today",
+    "",
+    "- [Tool 1.7.0](https://example.com/1) shipped with **safe** output. Extra sentence.",
+    "- [Tool 2.1.3](https://example.com/2) added `/eval`. More detail.",
+    "",
+    "## Software engineers",
+    "",
+    "- **Ignored.**",
+  ].join("\n");
+  assert.equal(
+    briefSummary(md, 2),
+    "Tool 1.7.0 shipped with safe output. Tool 2.1.3 added /eval. 2 resources added to the library.",
+  );
+  const real = readFileSync(join(ROOT, "docs", "briefs.xml"), "utf8");
+  for (const [, desc] of real.matchAll(/<item>[\s\S]*?<description>([^<]+)<\/description>/g)) {
+    assert.doesNotMatch(desc, /^\d+ resources? added to the library\.$/, `briefs.xml item missing Top 3 summary: ${desc}`);
+  }
+});
