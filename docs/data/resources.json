@@ -3497,6 +3497,27 @@
       "score": 8
     },
     {
+      "id": "flat-lay-ai-product-photography",
+      "title": "Flat Lay AI Product Photography",
+      "url": "https://aivideobootcamp.com/blog/flat-lay-ai-product-photography/",
+      "publisher": "AI Video Bootcamp",
+      "audience": [
+        "marketers"
+      ],
+      "type": "guide",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "A tutorial following a flat lay product image from prop selection to a finished ad.",
+      "why": "Use the worked example to choose props for one product and turn the resulting image into ad creative.",
+      "tags": [
+        "product-photography",
+        "image-generation",
+        "ad-creative"
+      ],
+      "added": "2026-12-13",
+      "score": 8
+    },
+    {
       "id": "test-and-tune-code-review",
       "title": "Test and Tune Code Review",
       "url": "https://code.claude.com/docs/en/eval-builder",

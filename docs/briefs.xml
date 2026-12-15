@@ -17,7 +17,14 @@
       <link>https://academy.solarityai.com/reports.html?date=2026-12-15</link>
       <guid isPermaLink="true">https://academy.solarityai.com/reports.html?date=2026-12-15</guid>
       <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
-      <description>15 resources added to the library.</description>
+      <description>LangChain 1.7.0 shipped December 15 with a privacy fix: when output redaction is enabled, the agent now removes sensitive text before sending its reply or saving a checkpoint. Claude Code 2.1.347 added /eval-builder on December 14. n8n added Teams, WhatsApp Business, and API channels on December 14. 15 resources added to the library.</description>
+    </item>
+    <item>
+      <title>AI Daily Brief: Sunday, December 13, 2026</title>
+      <link>https://academy.solarityai.com/reports.html?date=2026-12-13</link>
+      <guid isPermaLink="true">https://academy.solarityai.com/reports.html?date=2026-12-13</guid>
+      <pubDate>Sun, 13 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Test the rewrite before you trust the speedup. Give a local model one job, not the whole repository. Choose an image prompt by inspecting its output. 2 resources added to the library.</description>
     </item>
     <item>
       <title>AI Daily Brief: Saturday, December 12, 2026</title>
