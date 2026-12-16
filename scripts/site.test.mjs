@@ -620,3 +620,11 @@ test("TC-326 DevTools connect rejects pending calls immediately when the socket 
   assert.match(pages, /p\.on\("error"/, "dumpDom must handle spawn errors instead of hanging 60 s");
   assert.match(pages, /mapLimit/, "pages.test.mjs must bound simultaneous dumpDom Chrome launches");
 });
+
+test("TC-356 styles.css defines every CSS custom property it references", () => {
+  const sheet = src("styles.css");
+  const defined = new Set([...sheet.matchAll(/(--[a-z0-9-]+)\s*:/gi)].map((m) => m[1]));
+  const used = [...sheet.matchAll(/var\(\s*(--[a-z0-9-]+)/gi)].map((m) => m[1]);
+  const undef = [...new Set(used.filter((v) => !defined.has(v)))];
+  assert.deepEqual(undef, [], "every var(--...) in styles.css must reference a defined token");
+});
