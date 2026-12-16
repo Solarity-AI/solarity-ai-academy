@@ -12,9 +12,11 @@ const SERVE = join(dirname(fileURLToPath(import.meta.url)), "serve.mjs");
 export async function spawnPreview(port = 0) {
   const server = spawn(process.execPath, [SERVE, "--port", String(port)], { stdio: ["ignore", "pipe", "pipe"] });
   let out = "";
+  let err = "";
   const bound = await new Promise((ok, fail) => {
     server.stdout.on("data", (d) => { out += d; const m = out.match(/Serving docs\/ at http:\/\/localhost:(\d+)\//); if (m) ok(Number(m[1])); });
-    server.on("exit", (code) => fail(new Error(`the preview exited (${code}) before it started: ${out}`)));
+    server.stderr.on("data", (d) => { err += d; });
+    server.on("exit", (code) => fail(new Error(`the preview exited (${code}) before it started: ${err.trim() || out.trim()}`)));
   });
   return { base: `http://localhost:${bound}`, stop: () => server.kill() };
 }

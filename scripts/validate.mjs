@@ -5,7 +5,7 @@
 // Usage: node scripts/validate.mjs [resources.json] [roadmaps.json] [reports.json]   (exit 1 on any problem; defaults to docs/data/)
 import { readFileSync } from "node:fs";
 // The allowed values live once, beside the scoring that must produce them.
-import { ALLOWED } from "../research/score.mjs";
+import { ALLOWED, isHttps } from "../research/score.mjs";
 
 const argv = process.argv.slice(2);
 if (argv.includes("--help") || argv.includes("-h")) {
@@ -16,11 +16,12 @@ if (argv.includes("--help") || argv.includes("-h")) {
 }
 const flags = argv.filter((a) => a.startsWith("-"));
 if (flags.length) {
-  console.error(`[31m❌ unknown flag ${flags.join(", ")}: nothing was checked. See node scripts/validate.mjs --help[0m`);
+  console.error(`\x1b[31m❌ unknown flag ${flags.join(", ")}: nothing was checked. See node scripts/validate.mjs --help\x1b[0m`);
   process.exit(1);
 }
 const [file = new URL("../docs/data/resources.json", import.meta.url), roadmapsFile = new URL("../docs/data/roadmaps.json", import.meta.url), reportsFile = new URL("../docs/data/reports.json", import.meta.url)] = argv;
 const REQUIRED = ["id", "title", "url", "publisher", "audience", "type", "level", "pricing", "summary", "why", "tags", "added"];
+const isDate = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(`${s}T00:00:00Z`)) && new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s;
 
 const errors = [];
 let data;
@@ -30,10 +31,12 @@ try {
   console.error(`\x1b[31m❌ Cannot parse resources.json: ${e.message}\x1b[0m`);
   process.exit(1);
 }
-if (!/^\d{4}-\d{2}-\d{2}$/.test(data.updated ?? "")) errors.push(`"updated" must be YYYY-MM-DD`);
+if (!isDate(data.updated)) errors.push(`"updated" must be YYYY-MM-DD`);
 const ids = new Set();
 const urls = new Set();
-for (const [i, r] of (data.resources ?? []).entries()) {
+if (!Array.isArray(data.resources)) {
+  errors.push(`"resources" must be a list`);
+} else for (const [i, r] of data.resources.entries()) {
   const at = `#${i} ${r.id ?? "(no id)"}`;
   for (const k of REQUIRED) if (r[k] === undefined || r[k] === "" || (Array.isArray(r[k]) && !r[k].length)) errors.push(`${at}: missing ${k}`);
   if (r.id && !/^[a-z0-9-]+$/.test(r.id)) errors.push(`${at}: id must be kebab-case`);
@@ -41,13 +44,14 @@ for (const [i, r] of (data.resources ?? []).entries()) {
   ids.add(r.id);
   const u = String(r.url ?? "").replace(/\/$/, "").toLowerCase();
   if (!/^https:\/\//.test(r.url ?? "")) errors.push(`${at}: url must start with https://`);
+  else if (!isHttps(r.url)) errors.push(`${at}: url is not a valid https address`);
   if (urls.has(u)) errors.push(`${at}: duplicate url`);
   urls.add(u);
   // The pages call .map and .join on these, so text instead of a list would break the whole library page.
   for (const k of ["audience", "tags"]) if (r[k] !== undefined && (!Array.isArray(r[k]) || r[k].some((x) => typeof x !== "string"))) errors.push(`${at}: ${k} must be a list of text values`);
   for (const a of Array.isArray(r.audience) ? r.audience : []) if (!ALLOWED.audience.includes(a)) errors.push(`${at}: bad audience "${a}": use ${ALLOWED.audience.join(", ")}`);
   for (const k of ["type", "level", "pricing"]) if (r[k] && !ALLOWED[k].includes(r[k])) errors.push(`${at}: bad ${k} "${r[k]}": use ${ALLOWED[k].join(", ")}`);
-  if (r.added && !/^\d{4}-\d{2}-\d{2}$/.test(r.added)) errors.push(`${at}: added must be YYYY-MM-DD`);
+  if (r.added && !isDate(r.added)) errors.push(`${at}: added must be YYYY-MM-DD`);
   if ((r.summary ?? "").length > 240) errors.push(`${at}: summary over 240 characters`);
   if ((r.why ?? "").length > 160) errors.push(`${at}: why over 160 characters`);
 }
@@ -55,14 +59,23 @@ for (const [i, r] of (data.resources ?? []).entries()) {
 // Roadmaps: every linked resource id must exist in the library.
 try {
   const rm = JSON.parse(readFileSync(roadmapsFile, "utf8"));
-  // Role ids and levels go into the pages' links and attributes, so they must be plain words.
-  for (const role of rm.roles) {
-    if (!/^[a-z0-9-]+$/.test(role.id ?? "")) errors.push(`roadmap role "${role.id}": id must be kebab-case`);
-    for (const l of role.levels) if (!ALLOWED.level.includes(l.level)) errors.push(`roadmap ${role.id}: bad level "${l.level}": use ${ALLOWED.level.join(", ")}`);
-  }
-  for (const role of rm.roles) for (const l of role.levels) for (const s of l.steps) {
-    for (const k of ["title", "do", "check"]) if (!s[k]) errors.push(`roadmap ${role.id}/${l.level}: step missing ${k}`);
-    for (const id of s.resources) if (!ids.has(id)) errors.push(`roadmap ${role.id}/${l.level} "${s.title}": unknown resource id ${id}`);
+  if (!Array.isArray(rm.roles)) {
+    errors.push(`roadmaps.json: "roles" must be a list`);
+  } else {
+    // Role ids and levels go into the pages' links and attributes, so they must be plain words.
+    for (const role of rm.roles) {
+      if (!/^[a-z0-9-]+$/.test(role.id ?? "")) errors.push(`roadmap role "${role.id}": id must be kebab-case`);
+      if (!Array.isArray(role.levels)) { errors.push(`roadmap ${role.id}: "levels" must be a list`); continue; }
+      for (const l of role.levels) {
+        if (!ALLOWED.level.includes(l.level)) errors.push(`roadmap ${role.id}: bad level "${l.level}": use ${ALLOWED.level.join(", ")}`);
+        if (!Array.isArray(l.steps)) { errors.push(`roadmap ${role.id}/${l.level}: "steps" must be a list`); continue; }
+        for (const s of l.steps) {
+          for (const k of ["title", "do", "check"]) if (!s[k]) errors.push(`roadmap ${role.id}/${l.level}: step missing ${k}`);
+          if (!Array.isArray(s.resources)) { errors.push(`roadmap ${role.id}/${l.level} "${s.title}": "resources" must be a list`); continue; }
+          for (const id of s.resources) if (!ids.has(id)) errors.push(`roadmap ${role.id}/${l.level} "${s.title}": unknown resource id ${id}`);
+        }
+      }
+    }
   }
 } catch (e) {
   errors.push(`roadmaps.json: ${e.message}`);
@@ -71,15 +84,19 @@ try {
 // Daily briefs index: the briefs page fetches each file, so it must be a brief under reports/, never another address.
 try {
   const { reports = [] } = JSON.parse(readFileSync(reportsFile, "utf8"));
-  const reportDates = new Set();
-  for (const r of reports) {
-    const at = `reports.json ${r.date ?? "(no date)"}`;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(r.date ?? "")) errors.push(`${at}: date must be YYYY-MM-DD`);
-    else if (reportDates.has(r.date)) errors.push(`${at}: duplicate date`);
-    else reportDates.add(r.date);
-    if (r.file !== `reports/${r.date}.md`) errors.push(`${at}: file must be reports/<date>.md`);
-    if (!Number.isInteger(r.added) || r.added < 0) errors.push(`${at}: added must be a whole number`);
-    if (typeof r.deep !== "boolean") errors.push(`${at}: deep must be true or false`);
+  if (!Array.isArray(reports)) {
+    errors.push(`reports.json: "reports" must be a list`);
+  } else {
+    const reportDates = new Set();
+    for (const r of reports) {
+      const at = `reports.json ${r.date ?? "(no date)"}`;
+      if (!isDate(r.date)) errors.push(`${at}: date must be YYYY-MM-DD`);
+      else if (reportDates.has(r.date)) errors.push(`${at}: duplicate date`);
+      else reportDates.add(r.date);
+      if (r.file !== `reports/${r.date}.md`) errors.push(`${at}: file must be reports/<date>.md`);
+      if (!Number.isInteger(r.added) || r.added < 0) errors.push(`${at}: added must be a whole number`);
+      if (typeof r.deep !== "boolean") errors.push(`${at}: deep must be true or false`);
+    }
   }
 } catch (e) {
   if (e.code !== "ENOENT") errors.push(`reports.json: ${e.message}`);

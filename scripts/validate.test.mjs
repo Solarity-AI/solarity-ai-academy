@@ -88,3 +88,30 @@ test("TC-277 briefs index: duplicate dates fail validation", () => {
   assert.equal(r.status, 1);
   assert.match(r.stderr, /duplicate date/);
 });
+
+test("TC-306 validator rejects impossible calendar dates, malformed https URLs and non-array fields, and has no raw ESC bytes", () => {
+  assert.equal((readFileSync(join(ROOT, "scripts", "validate.mjs"), "utf8").match(/\x1b/g) || []).length, 0, "no raw ESC bytes in validate.mjs source");
+  const badDates = check(({ lib, rep }) => {
+    lib.updated = "2026-02-30";
+    lib.resources[0].added = "2026-13-45";
+    lib.resources[1].url = "https://example.com/has space";
+    rep.reports[0].date = "2026-04-31";
+    rep.reports[0].file = "reports/2026-04-31.md";
+  }, "bad-dates-and-url");
+  assert.equal(badDates.status, 1);
+  assert.match(badDates.stderr, /"updated" must be YYYY-MM-DD/);
+  assert.match(badDates.stderr, /added must be YYYY-MM-DD/);
+  assert.match(badDates.stderr, /url is not a valid https address/);
+  assert.match(badDates.stderr, /date must be YYYY-MM-DD/);
+
+  const nonArrays = check((f) => {
+    f.lib.resources = "not-a-list";
+    f.rm.roles = "not-a-list";
+    f.rep.reports = "not-a-list";
+  }, "non-arrays");
+  assert.equal(nonArrays.status, 1);
+  assert.match(nonArrays.stderr, /"resources" must be a list/);
+  assert.match(nonArrays.stderr, /"roles" must be a list/);
+  assert.match(nonArrays.stderr, /"reports" must be a list/);
+  assert.doesNotMatch(nonArrays.stderr, /TypeError/);
+});

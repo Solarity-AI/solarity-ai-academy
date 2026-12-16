@@ -157,7 +157,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
     console.error("❌ No Edge or Chrome found. Set BROWSER=<path to the browser>.");
     process.exit(1);
   }
-  const answers = (url) => fetch(url).then((res) => res.ok || Promise.reject(new Error(`HTTP ${res.status}`)));
+  const answers = (url) => fetch(url, { signal: AbortSignal.timeout(5000) }).then((res) => res.ok || Promise.reject(new Error(`HTTP ${res.status}`)));
   let base = process.env.BASE || "http://localhost:8770/";
   let preview;
   try {

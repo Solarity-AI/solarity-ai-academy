@@ -90,6 +90,34 @@ test("the preview takes any free port with --port 0, and a busy port stops it wi
   assert.match(second.stderr, new RegExp(`port ${port} is busy: stop what is using it, or use another port: npm run serve -- --port ${port + 1}`));
 });
 
+test("TC-306 preview server serves woff2/jpeg MIME types, rejects unknown flags and bad ports, and spawnPreview surfaces stderr", async (t) => {
+  const base = await startPreview(t);
+  const font = await fetch(`${base}/assets/fonts/manrope-latin-variable.woff2`);
+  assert.equal(font.status, 200);
+  assert.equal(font.headers.get("content-type"), "font/woff2");
+  const og = await fetch(`${base}/assets/brand/solarity-ai-og-default.jpg`);
+  assert.equal(og.status, 200);
+  assert.equal(og.headers.get("content-type"), "image/jpeg");
+
+  const badCases = [
+    [["--prot", "8771"], {}, /unknown flag --prot/i],
+    [["--port"], {}, /missing value for --port/i],
+    [["--port", "abc"], {}, /invalid port/i],
+    [["--port", "-1"], {}, /invalid port/i],
+    [["--port", "70000"], {}, /invalid port/i],
+    [[], { PORT: "abc" }, /invalid port/i],
+  ];
+  for (const [args, envOver, pattern] of badCases) {
+    const r = spawnSync(process.execPath, [join(ROOT, "scripts", "serve.mjs"), ...args], { encoding: "utf8", env: { ...process.env, ...envOver }, timeout: 5000 });
+    assert.equal(r.status, 1, `serve.mjs ${args.join(" ")} must exit 1`);
+    assert.match(r.stderr, pattern, `serve.mjs ${args.join(" ")} stderr: ${r.stderr}`);
+  }
+
+  const { spawnPreview } = await import("./preview-server.mjs");
+  await assert.rejects(spawnPreview(-1), /invalid port/i, "spawnPreview surfaces serve.mjs stderr on startup failure");
+  assert.match(readFileSync(join(ROOT, "scripts", "shots.mjs"), "utf8"), /AbortSignal\.timeout\(/, "shots.mjs bounds its preview reachability probe");
+});
+
 test("TC-108 a mistyped flag stops the research scripts before they spend or write", () => {
   // No API key reachable (empty key, empty profile folder), so even a regression can't spend credit.
   const home = mkdtempSync(join(tmpdir(), "academy-nokey-"));
