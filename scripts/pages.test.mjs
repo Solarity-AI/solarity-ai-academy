@@ -452,3 +452,17 @@ test("TC-296 daily brief renders single-asterisk italics and bold links cleanly 
   assert.equal(rendered.rawStars, false, "no literal asterisks remain around italicized words");
   assert.equal(rendered.boldLink, "Filmworkbench", "bold markdown link renders as <strong><a>");
 });
+
+test("TC-316 404 page footer stays below navigation without overlapping on short and landscape viewports", { skip }, async (t) => {
+  const { value, go } = await openPage(t);
+  for (const [w, h] of [[360, 640], [780, 360], [360, 780], [1536, 960], [2560, 1440]]) {
+    await go("/404.html", w, h, '!!document.querySelector("footer")');
+    const m = await value(`(() => {
+      const f = document.querySelector("footer").getBoundingClientRect();
+      const nav = document.querySelector("nav").getBoundingClientRect();
+      return { overflowX: document.documentElement.scrollWidth - innerWidth, navBottom: nav.bottom, footerTop: f.top };
+    })()`);
+    assert.equal(m.overflowX, 0, `404 at ${w}x${h} has horizontal overflow`);
+    assert.ok(m.footerTop >= m.navBottom + 8, `404 at ${w}x${h}: footer top (${Math.round(m.footerTop)}) overlaps nav bottom (${Math.round(m.navBottom)})`);
+  }
+});
