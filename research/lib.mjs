@@ -7,10 +7,20 @@ import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+/** Parses a USD budget value, rejecting NaN, Infinity, blank text or negative numbers so a typo never bypasses the cap. */
+export function parseBudget(raw, fallback) {
+  if (raw === undefined || raw === null || raw === "") return fallback;
+  const trimmed = String(raw).trim();
+  if (!trimmed) throw new Error(`invalid budget "${raw}": must be a finite non-negative number`);
+  const n = Number(trimmed);
+  if (!Number.isFinite(n) || n < 0) throw new Error(`invalid budget "${raw}": must be a finite non-negative number`);
+  return n;
+}
+
 export const CFG = {
   model: process.env.OPENAI_MODEL || "gpt-6.2-astra",
-  // Hard daily cap in USD across every OpenAI call of one run (owner rule: $5 per day).
-  dailyBudgetUsd: Number(process.env.DAILY_BUDGET_USD || 5),
+  // Hard daily cap in USD across every OpenAI call of one run (owner rule: $5 per day). Invalid values fail closed (NaN → budgetLeft() = -Infinity).
+  dailyBudgetUsd: (() => { try { return parseBudget(process.env.DAILY_BUDGET_USD, 5); } catch { return NaN; } })(),
   // Prices per 1M tokens for the model above (same table as the owner's deep-research runner, checked 2026-11-25).
   price: { in: 8, cached: 0.4, out: 40, searchPerCall: 0.01 },
   discount: { soonest: 1, "2h": 0.7, "8h": 0.6 },
@@ -49,12 +59,25 @@ export function normUrl(u) {
   }
 }
 
+/** Valued flags given without a following value (or followed immediately by another flag), so scripts fail fast instead of reading undefined. */
+export function missingFlagValues(argv, valued = []) {
+  const missing = [];
+  for (let i = 0; i < argv.length; i++) {
+    if (!valued.includes(argv[i])) continue;
+    const next = argv[i + 1];
+    if (next === undefined || /^--?[a-z]/i.test(next)) missing.push(argv[i]);
+    else i++;
+  }
+  return missing;
+}
+
 /** Flags a script doesn't know (`valued` ones take the next word), so a typo stops it before it spends credit or writes files. */
 export function unknownFlags(argv, flags, valued = []) {
   const bad = [];
   for (let i = 0; i < argv.length; i++) {
-    if (valued.includes(argv[i])) i++;
-    else if (!flags.includes(argv[i])) bad.push(argv[i]);
+    if (valued.includes(argv[i])) {
+      if (argv[i + 1] !== undefined && !/^--?[a-z]/i.test(argv[i + 1])) i++;
+    } else if (!flags.includes(argv[i])) bad.push(argv[i]);
   }
   return bad;
 }
@@ -72,7 +95,8 @@ let spentUsd = 0;
 let heldUsd = 0;
 const ledger = [];
 export const spent = () => spentUsd;
-export const budgetLeft = () => CFG.dailyBudgetUsd - spentUsd - heldUsd;
+// Fail closed: a non-finite or negative budget leaves -Infinity so every `reserve > budgetLeft()` guard stops spending.
+export const budgetLeft = () => (Number.isFinite(CFG.dailyBudgetUsd) && CFG.dailyBudgetUsd >= 0 ? CFG.dailyBudgetUsd - spentUsd - heldUsd : -Infinity);
 
 /** Worst-case cost of a call before sending it, so the run never passes the daily cap. */
 export function worstCase({ inputTokens, maxOutputTokens, maxSearches = 0, window = "soonest" }) {

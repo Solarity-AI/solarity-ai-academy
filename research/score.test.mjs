@@ -79,3 +79,14 @@ test("security: hostile model output still gives library entries the validator a
   const r = spawnSync(process.execPath, [join(ROOT, "scripts", "validate.mjs"), join(dir, "resources.json")], { encoding: "utf8" });
   assert.equal(r.status, 0, r.stderr);
 });
+
+test("TC-301 clip normalizes whitespace without collapsing to bare ellipsis and toEntry trims text and deduplicates tags", async () => {
+  const { clip } = await import("./score.mjs");
+  assert.equal(clip("   " + "a".repeat(30), 10), "a".repeat(9) + "…");
+  assert.equal(clip("  hello\n  world  ", 40), "hello world");
+  const e = toEntry(item({ title: "  Clean Title \n", summary: "  One\ntwo. ", why: "  Helps fast. ", tags: ["AI Agents", "ai-agents", "MCP", "mcp", "evals"] }), new Set(), "2026-12-16");
+  assert.equal(e.title, "Clean Title");
+  assert.equal(e.summary, "One two.");
+  assert.equal(e.why, "Helps fast.");
+  assert.deepEqual(e.tags, ["ai-agents", "mcp", "evals"]);
+});

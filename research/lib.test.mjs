@@ -68,3 +68,23 @@ test("the cost ledger gets 1 header and 1 priced row per call, appended, never r
   assert.equal(lines.at(-1), `2026-12-11,score,resp_1,m-1,2h,1000,400,500,1,${k.usd.toFixed(4)}`);
   for (const l of lines) assert.equal(l.split(",").length, 10, l);
 });
+
+test("TC-301 budgetLeft fails closed on NaN, Infinity or negative budget, and parseBudget / missingFlagValues reject bad inputs", async (t) => {
+  const { CFG, budgetLeft, parseBudget, missingFlagValues } = await import("./lib.mjs");
+  const orig = CFG.dailyBudgetUsd;
+  t.after(() => { CFG.dailyBudgetUsd = orig; });
+  for (const bad of [NaN, Infinity, -Infinity, -5]) {
+    CFG.dailyBudgetUsd = bad;
+    assert.ok(0.01 > budgetLeft(), `budgetLeft() must fail closed for ${bad}, got ${budgetLeft()}`);
+  }
+  assert.equal(typeof parseBudget, "function", "lib.mjs exports parseBudget");
+  assert.equal(parseBudget(undefined, 5), 5);
+  assert.equal(parseBudget("0", 5), 0);
+  assert.equal(parseBudget("12.5", 5), 12.5);
+  for (const bad of ["five", "Infinity", "-1", "   ", "NaN"]) {
+    assert.throws(() => parseBudget(bad, 5), /invalid budget/i, `parseBudget rejects ${JSON.stringify(bad)}`);
+  }
+  assert.deepEqual(missingFlagValues(["--apply"], ["--apply", "--budget"]), ["--apply"]);
+  assert.deepEqual(missingFlagValues(["--budget", "--roles", "engineers"], ["--budget", "--roles"]), ["--budget"]);
+  assert.deepEqual(missingFlagValues(["--budget", "-5"], ["--budget"]), []);
+});

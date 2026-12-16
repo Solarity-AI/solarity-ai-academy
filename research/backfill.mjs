@@ -8,7 +8,7 @@
 //   node research/backfill.mjs --apply research/backfill-<date>.json             → docs/data/resources.json
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ROOT, CFG, say, color as c, today, normUrl, unknownFlags, writeAtomic, runBackgroundOrCancel, outputText, record, budgetLeft, spent, worstCase, writeLedgerCsv, ledgerRows } from "./lib.mjs";
+import { ROOT, CFG, say, color as c, today, normUrl, unknownFlags, missingFlagValues, parseBudget, writeAtomic, runBackgroundOrCancel, outputText, record, budgetLeft, spent, worstCase, writeLedgerCsv, ledgerRows } from "./lib.mjs";
 import { scoreBatch, alive, toEntry, accepted } from "./score.mjs";
 import { publish } from "./publish.mjs";
 
@@ -24,7 +24,13 @@ Usage:
   node research/backfill.mjs --help`);
   process.exit(0);
 }
-const unknown = unknownFlags(argv, ["--help", "-h"], ["--budget", "--roles", "--apply"]);
+const VALUED = ["--budget", "--roles", "--apply"];
+const missing = missingFlagValues(argv, VALUED);
+if (missing.length) {
+  console.error(c.r(`❌ missing value for ${missing.join(", ")}: nothing was run. See node research/backfill.mjs --help`));
+  process.exit(1);
+}
+const unknown = unknownFlags(argv, ["--help", "-h"], VALUED);
 if (unknown.length) {
   console.error(c.r(`❌ unknown flag ${unknown.join(", ")}: nothing was run. See node research/backfill.mjs --help`));
   process.exit(1);
@@ -49,12 +55,22 @@ if (argv.includes("--apply")) {
   process.exit(0);
 }
 
-CFG.dailyBudgetUsd = Number(opt("--budget", 30));
+try {
+  CFG.dailyBudgetUsd = parseBudget(opt("--budget", 30), 30);
+} catch (e) {
+  console.error(c.r(`❌ --budget: ${e.message}: nothing was run.`));
+  process.exit(1);
+}
 const ROLES = {
   engineers: "software engineers who want to use AI to build better software faster (coding agents, LLM APIs, agents, MCP, evals, RAG, prompting, model choice, AI security)",
   marketers: "marketing engineers (AI for content, SEO and AI search, ads and creative testing, analytics, AI video: text/image-to-video models, consistent characters, editing, voice, music, lip sync, ComfyUI pipelines; automation with APIs and agents, brand-safe workflows)",
 };
-const roles = opt("--roles", "engineers,marketers").split(",");
+const roles = [...new Set(opt("--roles", "engineers,marketers").split(",").map((r) => r.trim()).filter(Boolean))];
+const badRoles = roles.filter((r) => !(r in ROLES));
+if (!roles.length || badRoles.length) {
+  console.error(c.r(`❌ unknown role ${badRoles.join(", ") || "(empty)"}: use ${Object.keys(ROLES).join(", ")}. Nothing was run.`));
+  process.exit(1);
+}
 const DEEP = { effort: "high", maxToolCalls: 60, maxOutputTokens: 60000, worstInputTokens: 300000, window: "soonest" };
 
 const lib = JSON.parse(readFileSync(LIB, "utf8"));
