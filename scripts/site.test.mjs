@@ -628,3 +628,11 @@ test("TC-356 styles.css defines every CSS custom property it references", () => 
   const undef = [...new Set(used.filter((v) => !defined.has(v)))];
   assert.deepEqual(undef, [], "every var(--...) in styles.css must reference a defined token");
 });
+
+test("TC-362 S.md renders fenced code blocks as escaped pre/code without running Markdown rules inside and renders underscore italics while preserving snake_case", () => {
+  const fenced = S.md("Intro.\n\n```json\n# not heading\n- **not bold**\n<script>x</script>\n```\n\nUse _focused_ prompts with creative_id and [_linked_](https://example.com/foo_bar).");
+  assert.match(fenced, /<pre><code># not heading\n- \*\*not bold\*\*\n&lt;script&gt;x&lt;\/script&gt;<\/code><\/pre>/, "fenced block renders escaped inside <pre><code>");
+  assert.doesNotMatch(fenced, /```|<h2>|<li>|<strong>|<script>/, "code fence lines are never parsed as Markdown or raw HTML");
+  assert.match(fenced, /Use <em>focused<\/em> prompts with creative_id/, "underscore italics render while snake_case stays literal");
+  assert.match(fenced, /<a href="https:\/\/example\.com\/foo_bar"[^>]*><em>linked<\/em><\/a>/, "underscore italic inside link label renders while URL underscore stays intact");
+});

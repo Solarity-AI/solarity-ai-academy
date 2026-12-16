@@ -16,13 +16,15 @@
 
   // "In this brief": a brief with 3 or more headings gets a contents list, each heading an id to jump to.
   function addContents(d, prose) {
-    const heads = [...prose.querySelectorAll("h2, h3")];
+    const heads = [...prose.querySelectorAll("h2, h3, h4")];
     if (heads.length <= 2) return;
+    // Indent only headings nested deeper than the brief's top section level (Markdown ## renders as h3).
+    const top = Math.min(...heads.map((h) => Number(h.tagName[1])));
     heads.forEach((h, k) => { h.id = `${d.dataset.file.replace(/\W+/g, "-")}-${k}`; });
     const nav = document.createElement("nav");
     nav.className = "toc";
     nav.setAttribute("aria-label", "In this brief");
-    nav.innerHTML = `<p>In this brief</p><ol>${heads.map((h) => `<li class="${esc(h.tagName.toLowerCase())}"><a href="#${esc(h.id)}">${esc(h.textContent)}</a></li>`).join("")}</ol>`;
+    nav.innerHTML = `<p>In this brief</p><ol>${heads.map((h) => `<li class="${Number(h.tagName[1]) > top ? "sub" : "top"}"><a href="#${esc(h.id)}">${esc(h.textContent)}</a></li>`).join("")}</ol>`;
     const body = document.createElement("div");
     body.className = "brief-body";
     prose.before(body);
