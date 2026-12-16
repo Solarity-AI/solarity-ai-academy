@@ -54,6 +54,20 @@ test("alive does not retry a real 404, and gives up after 2 drops", async () => 
   assert.equal(calls, 2);
 });
 
+test("TC-311 alive retries transient 5xx responses and cancels response bodies before returning", async () => {
+  let calls = 0;
+  let cancelled = 0;
+  const makeResp = (status) => ({ status, body: { cancel: async () => { cancelled++; } } });
+  globalThis.fetch = async () => (calls++ === 0 ? makeResp(503) : makeResp(200));
+  assert.equal(await alive("https://example.com/flaky", { waitMs: 0 }), true);
+  assert.equal(calls, 2, "503 triggers a retry");
+  assert.equal(cancelled, 2, "response bodies are cancelled to avoid leaking sockets");
+  calls = 0;
+  globalThis.fetch = async () => { calls++; return makeResp(502); };
+  assert.equal(await alive("https://example.com/down", { waitMs: 0 }), false);
+  assert.equal(calls, 2, "gives up after 2 consecutive 5xx answers");
+});
+
 test("runBackground falls back to the soonest window when a discount window is refused, and says which it used", async () => {
   process.env.OPENAI_API_KEY = "test-key-not-real"; // fetch is stubbed: never the real key
   const sent = [];
