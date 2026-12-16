@@ -88,3 +88,8 @@ test("TC-301 budgetLeft fails closed on NaN, Infinity or negative budget, and pa
   assert.deepEqual(missingFlagValues(["--budget", "--roles", "engineers"], ["--budget", "--roles"]), ["--budget"]);
   assert.deepEqual(missingFlagValues(["--budget", "-5"], ["--budget"]), []);
 });
+
+test("TC-321 costOf clamps uncached input tokens so cached > input never produces negative USD", () => {
+  const k = costOf({ usage: { input_tokens: 100, input_tokens_details: { cached_tokens: 500 }, output_tokens: 0 } });
+  assert.ok(k.usd >= 0, `costOf must never be negative, got ${k.usd}`);
+});

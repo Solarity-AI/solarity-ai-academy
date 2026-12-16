@@ -111,7 +111,8 @@ export function costOf(resp, window = "soonest") {
   const output = u.output_tokens || 0;
   const searches = (resp.output || []).filter((i) => i.type === "web_search_call").length;
   const p = CFG.price;
-  const usd = (((input - cached) * p.in + cached * p.cached + output * p.out) / 1e6) * (CFG.discount[window] ?? 1) + searches * p.searchPerCall;
+  const uncached = Math.max(0, input - cached);
+  const usd = ((uncached * p.in + cached * p.cached + output * p.out) / 1e6) * (CFG.discount[window] ?? 1) + searches * p.searchPerCall;
   return { input, cached, output, searches, usd };
 }
 

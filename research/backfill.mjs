@@ -7,11 +7,32 @@
 //   node research/backfill.mjs [--budget 30] [--roles engineers,marketers]   → research/backfill-<date>.json
 //   node research/backfill.mjs --apply research/backfill-<date>.json             → docs/data/resources.json
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { ROOT, CFG, say, color as c, today, normUrl, unknownFlags, missingFlagValues, parseBudget, writeAtomic, runBackgroundOrCancel, outputText, record, budgetLeft, spent, worstCase, writeLedgerCsv, ledgerRows } from "./lib.mjs";
 import { scoreBatch, alive, toEntry, accepted } from "./score.mjs";
 import { publish } from "./publish.mjs";
 
+/** Parses a backfill deep-research reply's last JSON array, dropping malformed entries instead of losing valid paid items. */
+export function parseBackfillList(text, role) {
+  const raw = String(text ?? "");
+  const fenced = [...raw.matchAll(/```json\s*([\s\S]*?)```/g)].at(-1)?.[1];
+  const candidate = fenced ?? raw.match(/(\[[\s\S]*\])/)?.[1];
+  if (!candidate) return null;
+  let parsed;
+  try { parsed = JSON.parse(candidate); } catch { return null; }
+  if (!Array.isArray(parsed)) return null;
+  const str = (v) => (typeof v === "string" ? v : "");
+  return parsed.filter((x) => x && typeof x.url === "string").map((x) => ({
+    url: x.url,
+    title: str(x.title),
+    source: `backfill/${role}`,
+    signal: 1000,
+    text: `${str(x.why)} (level: ${str(x.level)}; role: ${role})`,
+  }));
+}
+
+async function main() {
 const argv = process.argv.slice(2);
 if (argv.includes("--help") || argv.includes("-h")) {
   console.log(`One-time backfill: 1 deep-research pass per role, scoring and a link check → a saved shortlist.
@@ -41,12 +62,27 @@ const LIB = join(ROOT, "docs", "data", "resources.json");
 
 if (argv.includes("--apply")) {
   const file = opt("--apply");
-  const { kept } = JSON.parse(readFileSync(file, "utf8"));
+  let shortlist;
+  try {
+    shortlist = JSON.parse(readFileSync(file, "utf8"));
+  } catch (e) {
+    console.error(c.r(`❌ cannot read shortlist "${file}": ${e.message}. Nothing was written.`));
+    process.exit(1);
+  }
+  if (!Array.isArray(shortlist?.kept)) {
+    console.error(c.r(`❌ shortlist "${file}" has no kept list. Nothing was written.`));
+    process.exit(1);
+  }
+  const { kept } = shortlist;
   const lib = JSON.parse(readFileSync(LIB, "utf8"));
   const known = new Set(lib.resources.map((r) => normUrl(r.url)));
   const ids = new Set(lib.resources.map((r) => r.id));
   // The saved shortlist is a file anyone could edit: only https links with valid fields are added.
   const add = accepted(kept, kept, 8).filter((r) => !known.has(normUrl(r.url)) && (known.add(normUrl(r.url)), true)).map((r) => toEntry(r, ids, DATE));
+  if (!add.length) {
+    say("ℹ", `applied 0 of ${kept.length} (all already in the library) · library unchanged at ${lib.resources.length}`);
+    process.exit(0);
+  }
   lib.resources.push(...add);
   lib.updated = DATE;
   writeAtomic(LIB, JSON.stringify(lib, null, 2) + "\n");
@@ -100,13 +136,12 @@ Output ONLY one fenced code block tagged json with an array of objects: {"url": 
   }
   const k = record(`backfill-${role}`, resp, window);
   say(resp.status === "completed" ? "✅" : "⚠", `${role}: ${resp.status} · ${k.searches} searches · $${k.usd.toFixed(2)}`);
-  const m = outputText(resp).match(/```json\s*([\s\S]*?)```/) || outputText(resp).match(/(\[[\s\S]*\])/);
-  try {
-    return JSON.parse(m[1]).map((x) => ({ url: x.url, title: x.title, source: `backfill/${role}`, signal: 1000, text: `${x.why} (level: ${x.level}; role: ${role})` }));
-  } catch {
+  const parsed = parseBackfillList(outputText(resp), role);
+  if (!parsed) {
     say("⚠", c.y(`${role}: could not parse the JSON list`));
     return [];
   }
+  return parsed;
 }
 
 // Deep passes run in parallel; each reserves its worst case up front so together they stay under the budget.
@@ -148,3 +183,8 @@ saveCheckpoint({ kept });
 if (ledgerRows().length > ledgerSaved) writeLedgerCsv(DATE, undefined, ledgerSaved);
 say("✅", `${kept.length} kept (8+/10, link alive) → ${out}`);
 say("💰", `spent $${spent().toFixed(2)} of $${CFG.dailyBudgetUsd}`);
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+  await main();
+}

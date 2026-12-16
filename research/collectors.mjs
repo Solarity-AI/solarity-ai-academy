@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT, getJson, getText } from "./lib.mjs";
 
-const day = (sec) => new Date(sec * 1000).toISOString().slice(0, 10);
+const day = (sec) => (Number.isFinite(sec) ? new Date(sec * 1000).toISOString().slice(0, 10) : "");
 const ENTITY = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
 /** Feed text as written: XML entities decoded, so `?a=1&amp;b=2` is stored as the real address `?a=1&b=2`. */
 export const xmlText = (s) => s.replace(/&(?:#x([0-9a-f]+)|#(\d+)|(amp|lt|gt|quot|apos));/gi, (m, hex, dec, name) => {
@@ -45,9 +45,9 @@ export async function hn({ since, warn }) {
   const queries = ["AI", "LLM", "agent", "Claude", "OpenAI", "Gemini", "prompt", "AI video", "MCP"];
   return eachQuery(queries, async (q) => {
     const d = await getJson(`https://hn.algolia.com/api/v1/search?tags=story&hitsPerPage=30&query=${encodeURIComponent(q)}&numericFilters=created_at_i>${since},points>60`);
-    return (d.hits || []).map((h) => {
+    return (d.hits || []).filter((h) => h && (h.url || h.objectID)).map((h) => {
       const url = h.url || `https://news.ycombinator.com/item?id=${h.objectID}`;
-      return { url, title: h.title, source: "hn", signal: h.points || 0, text: `${h.num_comments || 0} comments on Hacker News`, published: day(h.created_at_i) };
+      return { url, title: h.title || "", source: "hn", signal: h.points || 0, text: `${h.num_comments || 0} comments on Hacker News`, published: day(h.created_at_i) };
     });
     // 3 at a time: HN's 9 queries one by one were the whole collect step's wait (Algolia allows 10,000 an hour).
     // Reddit and GitHub stay 1 at a time: both rate-limit bursts.
@@ -60,9 +60,10 @@ export async function reddit({ since, warn }) {
     const d = await getJson(`https://www.reddit.com/r/${s}/top.json?t=day&limit=20`);
     const out = [];
     for (const { data: p } of d.data?.children || []) {
-      if (p.created_utc < since || p.stickied) continue;
-      const url = p.is_self ? `https://www.reddit.com${p.permalink}` : p.url;
-      out.push({ url, title: p.title, source: `reddit/${s}`, signal: p.score || 0, text: (p.selftext || "").slice(0, 400), published: day(p.created_utc) });
+      if (!p || p.created_utc < since || p.stickied) continue;
+      const url = p.is_self ? (p.permalink ? `https://www.reddit.com${p.permalink}` : "") : p.url;
+      if (!url) continue;
+      out.push({ url, title: p.title || "", source: `reddit/${s}`, signal: p.score || 0, text: (p.selftext || "").slice(0, 400), published: day(p.created_utc) });
     }
     return out;
   }, warn);
@@ -122,7 +123,7 @@ export async function rss({ since, warn = () => {} }) {
     feeds.map(async (f) => {
       let xml;
       try { xml = await getText(f.url); } catch (e) { warn(`${f.name}: ${String(e?.message ?? e).slice(0, 80)}`); return; }
-      const items = xml.match(/<(item|entry)[\s\S]*?<\/\1>/g) || [];
+      const items = xml.match(/<(item|entry)\b[\s\S]*?<\/\1>/g) || [];
       for (const it of items.slice(0, 15)) {
         const pick = (re) => xmlText((it.match(re)?.[1] || "").replace(/<!\[CDATA\[|\]\]>/g, "")).trim();
         // Atom: the entry's page is its rel="alternate" link (or a link with no rel), never "replies", "self" or "edit".

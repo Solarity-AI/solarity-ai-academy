@@ -197,3 +197,29 @@ test("TC-301 collectors skip malformed items safely and rss parses CDATA links/d
     ["https://example.org/sq", "Single Quote"],
   ]);
 });
+
+test("TC-321 collectors handle missing HN/Reddit timestamps or IDs without crashing and rss matches item/entry word boundary", async () => {
+  net = stubFetch([[/hn\.algolia\.com/, (url) => json({ hits: new URL(url).searchParams.get("query") === "AI" ? [
+    { title: "No id or url", points: 70 },
+    { objectID: "99", url: "https://example.com/no-ts", title: "Missing ts", points: 90 },
+  ] : [] })]]);
+  const h = await hn({ since });
+  assert.deepEqual(h.map((x) => [x.url, x.published]), [["https://example.com/no-ts", ""]]);
+  net.restore();
+
+  net = stubFetch([
+    [/reddit\.com\/r\/LocalLLaMA\//, () => json({ data: { children: [
+      { data: { title: "Bad self", is_self: true, created_utc: after, score: 10 } },
+      { data: { title: "No ts", is_self: false, url: "https://example.com/r-nots", score: 15 } },
+    ] } })],
+    [/reddit\.com/, () => json({})],
+  ]);
+  const rd = await reddit({ since });
+  assert.deepEqual(rd.map((x) => [x.url, x.published]), [["https://example.com/r-nots", ""]]);
+  net.restore();
+
+  const wrappedRss = `<?xml version="1.0"?><rss><channel><items><item><title>Inside items</title><link>https://example.com/in-items</link><pubDate>Wed, 09 Dec 2026 10:00:00 GMT</pubDate></item></items></channel></rss>`;
+  net = stubFetch([[(u) => u === feeds[0].url, () => text(wrappedRss)], [() => true, () => text("gone", 404)]]);
+  const r = await rss({ since });
+  assert.deepEqual(r.map((x) => [x.url, x.title]), [["https://example.com/in-items", "Inside items"]]);
+});

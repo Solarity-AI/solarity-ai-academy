@@ -152,6 +152,22 @@ test("TC-301 research scripts reject invalid budgets, missing flag values and un
   }
 });
 
+test("TC-321 backfill --apply fails cleanly on missing or malformed shortlist files", () => {
+  const home = mkdtempSync(join(tmpdir(), "academy-apply-"));
+  const env = { ...process.env, OPENAI_API_KEY: "", USERPROFILE: home, HOME: home };
+  const missing = spawnSync(process.execPath, [join(ROOT, "research", "backfill.mjs"), "--apply", join(home, "missing.json")], { encoding: "utf8", env, timeout: 10000 });
+  assert.equal(missing.status, 1);
+  assert.match(missing.stderr, /cannot read shortlist/i);
+  assert.doesNotMatch(missing.stderr, /at readFileSync/);
+
+  const badFile = join(home, "bad.json");
+  writeFileSync(badFile, JSON.stringify({ stage: "incomplete" }));
+  const bad = spawnSync(process.execPath, [join(ROOT, "research", "backfill.mjs"), "--apply", badFile], { encoding: "utf8", env, timeout: 10000 });
+  assert.equal(bad.status, 1);
+  assert.match(bad.stderr, /kept list/i);
+  assert.doesNotMatch(bad.stderr, /TypeError/);
+});
+
 test("TC-93 the whole 44 px tick target ticks the step (the browser check is the QA case's steps)", () => {
   assert.match(src("roadmaps.js"), /target\.querySelector\("input"\)\.click\(\)/, "a tap on the target, outside the box, clicks the box");
   assert.match(src("styles.css"), /\.done-box input \{ width: 24px; height: 24px;/, "the box itself is at least 24 px (WCAG 2.5.8)");
