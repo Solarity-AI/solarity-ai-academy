@@ -106,15 +106,18 @@ jobs:
         run: |
           day=$(TZ=America/Chicago date +%F)
           branch="bot/daily-$day-$RUN_ID"
+          msg="content: daily research $day (+$ADDED resources, \$$COST)"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$branch"
-          git commit -m "content: daily research $day (+$ADDED resources, \$$COST)"
+          # publish already ran npm run check above; [skip ci] on the temporary branch commit prevents a 0-job
+          # failing Check run after immediate merge + --delete-branch. The squash subject on main omits [skip ci].
+          git commit -m "$msg [skip ci]"
           git push origin "$branch"
           gh pr create --base main --head "$branch" \
             --title "Daily research $day: +$ADDED resources" \
             --body "Automated daily research run. \`npm run check\` passed. Cost \$$COST of the \$$BUDGET daily budget. Run: $RUN_URL"
-          gh pr merge "$branch" --squash --delete-branch
+          gh pr merge "$branch" --squash --delete-branch --subject "$msg" --body "Automated daily research run. Cost \$$COST of the \$$BUDGET daily budget. Run: $RUN_URL"
           gh api -X POST "repos/$REPO/pages/builds" >/dev/null || echo "Pages rebuild request skipped."
 
   # A failed night opens (or comments on) 1 issue, so a missing brief is never silent again
