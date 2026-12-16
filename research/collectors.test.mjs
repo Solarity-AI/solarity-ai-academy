@@ -223,3 +223,10 @@ test("TC-321 collectors handle missing HN/Reddit timestamps or IDs without crash
   const r = await rss({ since });
   assert.deepEqual(r.map((x) => [x.url, x.title]), [["https://example.com/in-items", "Inside items"]]);
 });
+
+test("TC-366 rss parses attributed link tags and dc:date timestamps cleanly", async () => {
+  const dcRss = `<?xml version="1.0"?><rss xmlns:dc="http://purl.org/dc/elements/1.1/"><channel><item><title>DC Item</title><link xml:lang="en">https://example.com/dc-post</link><dc:date>2026-12-09T11:00:00Z</dc:date><description>Summary.</description></item></channel></rss>`;
+  net = stubFetch([[(u) => u === feeds[0].url, () => text(dcRss)], [() => true, () => text("gone", 404)]]);
+  const r = await rss({ since });
+  assert.deepEqual(r.map((x) => [x.url, x.published]), [["https://example.com/dc-post", "2026-12-09"]]);
+});

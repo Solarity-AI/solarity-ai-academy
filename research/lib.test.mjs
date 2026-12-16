@@ -93,3 +93,7 @@ test("TC-321 costOf clamps uncached input tokens so cached > input never produce
   const k = costOf({ usage: { input_tokens: 100, input_tokens_details: { cached_tokens: 500 }, output_tokens: 0 } });
   assert.ok(k.usd >= 0, `costOf must never be negative, got ${k.usd}`);
 });
+
+test("TC-366 normUrl sorts query parameters so reordered params dedupe to the same URL", () => {
+  assert.equal(normUrl("https://example.com/watch?t=10&v=abc"), normUrl("https://example.com/watch?v=abc&t=10"));
+});

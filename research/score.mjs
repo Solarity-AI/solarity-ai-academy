@@ -141,20 +141,23 @@ export async function scoreBatch(batch, { date, effort = "low", maxOutputTokens 
 /** Per-source caps on new candidates sent to scoring, highest signal first. */
 export const SOURCE_CAPS = { deep: 25, hn: 15, github: 12, papers: 8, rss: 20, reddit: 10, youtube: 10 };
 
-/** New https candidates worth scoring: not in the library (`known` holds normUrl keys), 1 per address, capped per source. */
+/** New https candidates worth scoring: not in the library (`known` holds normUrl keys), 1 per address (paid deep picks beat free duplicates, else 1st wins), capped per source. */
 export function shortlist(cands, known) {
-  const seen = new Set();
-  const bySource = {};
-  for (const x of cands) {
+  const best = new Map();
+  for (const x of Array.isArray(cands) ? cands : []) {
     // https only: the validator rejects any other link, and 1 such link would fail the whole daily job.
-    if (!isHttps(x.url)) continue;
+    if (!x || !isHttps(x.url)) continue;
     const n = normUrl(x.url);
-    if (known.has(n) || seen.has(n)) continue;
-    seen.add(n);
-    const s = x.source.split("/")[0];
+    if (known.has(n)) continue;
+    const prev = best.get(n);
+    if (!prev || (x.source === "deep" && prev.source !== "deep")) best.set(n, x);
+  }
+  const bySource = {};
+  for (const x of best.values()) {
+    const s = String(x.source || "other").split("/")[0];
     (bySource[s] ||= []).push(x);
   }
-  return Object.entries(bySource).flatMap(([s, xs]) => xs.sort((a, b) => b.signal - a.signal).slice(0, SOURCE_CAPS[s] ?? 10));
+  return Object.entries(bySource).flatMap(([s, xs]) => xs.sort((a, b) => (Number(b.signal) || 0) - (Number(a.signal) || 0)).slice(0, SOURCE_CAPS[s] ?? 10));
 }
 
 /**

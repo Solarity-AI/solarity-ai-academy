@@ -10,7 +10,7 @@ import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ROOT, CFG, say, color as c, today, normUrl, unknownFlags, missingFlagValues, parseBudget, writeAtomic, runBackgroundOrCancel, outputText, record, budgetLeft, spent, worstCase, writeLedgerCsv, ledgerRows } from "./lib.mjs";
-import { scoreBatch, alive, toEntry, accepted } from "./score.mjs";
+import { scoreBatch, alive, toEntry, accepted, isHttps } from "./score.mjs";
 import { publish } from "./publish.mjs";
 
 /** Parses a backfill deep-research reply's last JSON array, dropping malformed entries instead of losing valid paid items. */
@@ -157,7 +157,7 @@ for (const role of roles) {
 }
 const cands = (await Promise.all(lists)).flat();
 const seen = new Set();
-const fresh = cands.filter((x) => x.url && /^https:\/\//.test(x.url) && !known.has(normUrl(x.url)) && !seen.has(normUrl(x.url)) && seen.add(normUrl(x.url)));
+const fresh = cands.filter((x) => isHttps(x?.url) && !known.has(normUrl(x.url)) && !seen.has(normUrl(x.url)) && seen.add(normUrl(x.url)));
 say("📥", `${cands.length} found · ${fresh.length} new after dedupe`);
 
 // The deep passes are the costly part: save their lists and cost rows now, so a crash or Ctrl+C during scoring or the

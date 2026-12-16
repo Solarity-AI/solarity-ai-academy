@@ -52,6 +52,7 @@ export function normUrl(u) {
     const x = new URL(u.trim());
     x.hash = "";
     for (const k of [...x.searchParams.keys()]) if (/^(utm_|ref$|ref_src$|source$|fbclid$|gclid$)/i.test(k)) x.searchParams.delete(k);
+    x.searchParams.sort();
     const host = x.hostname.toLowerCase().replace(/^www\./, "");
     return `${host}${x.pathname.replace(/\/+$/, "")}${x.search}`.toLowerCase();
   } catch {

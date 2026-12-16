@@ -260,3 +260,24 @@ test("TC-336 mergeDailyReport matches standalone HR lines, and run.mjs skips zer
   assert.match(runSrc, /if\s*\(!DRY\s*&&\s*\(deep\s*\|\|\s*added\.length\)\)/, "run.mjs skips writing resources.json/publish on zero-change runs");
   assert.doesNotMatch(runSrc, /3 concrete, copyable tips or prompts \(1 per role\)/, "run.mjs prompt no longer references 3 roles");
 });
+
+test("TC-366 shortlist prefers highest-signal/deep duplicate over earlier low-signal collector copy and backfill pre-filters with isHttps", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const { ROOT } = await import("./lib.mjs");
+  const cands = [
+    ...Array.from({ length: 24 }, (_, i) => ({ url: `https://example.com/rss-${i}`, source: "rss/blog", signal: 100 - i })),
+    { url: "https://example.com/shared-pick", source: "rss/blog", signal: 40 },
+    null,
+    { url: "https://example.com/no-source", signal: 50 },
+    { url: "https://example.com/shared-pick?utm_source=deep", source: "deep", signal: 1000 },
+  ];
+  const out = shortlist(cands, new Set());
+  const shared = out.find((x) => x.url.startsWith("https://example.com/shared-pick"));
+  assert.ok(shared, "paid deep-research pick must not be shadowed and dropped by an earlier low-signal RSS duplicate");
+  assert.equal(shared.source, "deep", "highest-signal deep copy wins deduplication");
+  assert.ok(out.some((x) => x.url === "https://example.com/no-source"), "entry without source is handled safely");
+
+  const backfillSrc = readFileSync(join(ROOT, "research", "backfill.mjs"), "utf8");
+  assert.match(backfillSrc, /isHttps\(x\??\.url\)/, "backfill.mjs pre-filters candidates with isHttps before paying for scoring");
+});
