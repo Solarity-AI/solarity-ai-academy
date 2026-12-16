@@ -11,7 +11,55 @@
       <link>https://academy.solarityai.com/</link>
     </image>
     <language>en</language>
-    <lastBuildDate>Tue, 15 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 16 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Google Antigravity Changelog</title>
+      <link>https://antigravity.google/docs/changelog/</link>
+      <guid isPermaLink="false">google-antigravity-changelog</guid>
+      <pubDate>Wed, 16 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Check your installed version against disk-write fixes before spending time debugging local storage activity. — Official version-by-version notes on Antigravity changes, including fixes for background disk writes.</description>
+    </item>
+    <item>
+      <title>How to Create Effective Prompts with Lyria</title>
+      <link>https://deepmind.google/models/lyria/prompt-guide/</link>
+      <guid isPermaLink="false">how-to-create-effective-prompts-with-lyria</guid>
+      <pubDate>Wed, 16 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <description>Translate a vague soundtrack brief into directions about mood, instrumentation and tempo for a campaign video. — An official guide to describing the music you want Lyria to generate.</description>
+    </item>
+    <item>
+      <title>How to Use AI for SEO Without Hallucinations</title>
+      <link>https://searchengineland.com/guide/how-to-use-ai-for-seo</link>
+      <guid isPermaLink="false">how-to-use-ai-for-seo-without-hallucinations</guid>
+      <pubDate>Wed, 16 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <description>Give the model actual customer language and search evidence rather than asking it to invent audience needs. — A guide to building AI-assisted SEO briefs from interviews and first-party search data.</description>
+    </item>
+    <item>
+      <title>PixVerse Text-to-Video API Reference</title>
+      <link>https://docs.platform.pixverse.ai/text-to-video-generation-13016634e0</link>
+      <guid isPermaLink="false">pixverse-text-to-video-api-reference</guid>
+      <pubDate>Wed, 16 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Validate video settings before submitting a generation request or exposing those options in your app. — Official API reference for text-to-video generation, including V7 duration, resolution and aspect-ratio options.</description>
+    </item>
+    <item>
+      <title>PixVerse V7 Creative Guide</title>
+      <link>https://app.pixverse.ai/guide/pixverse-v7</link>
+      <guid isPermaLink="false">pixverse-v7-creative-guide</guid>
+      <pubDate>Wed, 16 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <description>Turn a product image and a shot list into a first video draft with explicit visual direction. — An official creative guide to directing V7 video generation with reference images and shot cues.</description>
+    </item>
+    <item>
+      <title>Run Datasette Agent Code in a Sprites Sandbox</title>
+      <link>https://simonwillison.net/2026/Dec/15/datasette-agent-sandbox-sprites/</link>
+      <guid isPermaLink="false">run-datasette-agent-code-in-a-sprites-sandbox</guid>
+      <pubDate>Wed, 16 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Try a separate execution environment for agent-written code before letting an agent run code on the Datasette host. — An alpha Datasette Agent plugin that runs code in a Fly Sprites sandbox, with a video demo of the integration.</description>
+    </item>
     <item>
       <title>Brand-Agent Prelaunch Checklist</title>
       <link>https://pickedbyrobots.com/blog/chatgpt-ask-brand-ad-business-agent-checklist-playbook-cpg/</link>
@@ -378,58 +426,6 @@
       <pubDate>Thu, 10 Dec 2026 12:00:00 GMT</pubDate>
       <category>marketers</category>
       <description>Price a short test and try your reference before committing to a longer render. — Interactive Magi 2 playground with reference controls and visible pricing for a short render.</description>
-    </item>
-    <item>
-      <title>OpenCode 2.5: One Connection per Remote MCP Server</title>
-      <link>https://opencode.ai/changelog/v2.5.0</link>
-      <guid isPermaLink="false">opencode-2-5-one-connection-per-remote-mcp-server</guid>
-      <pubDate>Thu, 10 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Check whether pooling explains a connection change and disable it for just the affected server if needed. — Release notes explaining remote MCP connection pooling and the per-server opt-out.</description>
-    </item>
-    <item>
-      <title>OpenFilm</title>
-      <link>https://github.com/openfilm/openfilm</link>
-      <guid isPermaLink="false">openfilm</guid>
-      <pubDate>Thu, 10 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <category>engineers</category>
-      <description>Use a coding agent for a first cut, then edit the result rather than regenerating it for every change. — Open-source video tool that connects coding agents to video creation and provides editors for revising their output.</description>
-    </item>
-    <item>
-      <title>Pamba API and MCP Changelog</title>
-      <link>https://pamba.app/changelog/api</link>
-      <guid isPermaLink="false">pamba-api-and-mcp-changelog</guid>
-      <pubDate>Thu, 10 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <category>engineers</category>
-      <description>Check input requirements, resolution assumptions and cost before updating a HappyWan rendering workflow. — Dated API and MCP changes covering HappyWan frame inputs, default resolution and pricing.</description>
-    </item>
-    <item>
-      <title>Programmatic Tool Calling in GitHub Copilot</title>
-      <link>https://blog.github.com/changelog/2026-12-10-programmatic-tool-calling-in-github-copilot/</link>
-      <guid isPermaLink="false">programmatic-tool-calling-in-github-copilot</guid>
-      <pubDate>Thu, 10 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Enable the feature and check which operations still require permission before using it in a workflow. — Official changelog entry with the opt-in command for programmatic tool calls and the permissions that still apply.</description>
-    </item>
-    <item>
-      <title>ACE-Step 1.5</title>
-      <link>https://github.com/ACE-Music/ACE-Step-1.5</link>
-      <guid isPermaLink="false">ace-step-1-5</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <category>engineers</category>
-      <description>Replace a passage that misses a scene change without discarding the parts of the cue that already fit. — Local music generation and selective regeneration for revising sections of a cue.</description>
-    </item>
-    <item>
-      <title>Advanced Queries for the GA4 BigQuery Export</title>
-      <link>https://developers.google.com/analytics/bigquery/advanced-queries</link>
-      <guid isPermaLink="false">advanced-queries-for-the-ga4-bigquery-export</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <category>marketers</category>
-      <description>Adapt the product-pair query to identify cross-sell candidates from observed purchases rather than generated suggestions. — Worked SQL examples for analyzing event and ecommerce data in GA4 BigQuery exports.</description>
     </item>
   </channel>
 </rss>
