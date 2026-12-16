@@ -38,6 +38,8 @@ test("the pages load without moving: layout shift under 0.1 at 1536 and 2560 px,
   const on = (method, params) => cdp.send(method, params, sessionId);
   await on("Page.enable");
   await on("Network.enable");
+  // Disable cache once in-memory so every load fetches fresh over the throttled link without 10 disk-cache flushes.
+  await on("Network.setCacheDisabled", { cacheDisabled: true });
   await on("Page.bringToFront"); // a background tab draws no frames, so it would record no shifts
   await on("Network.emulateNetworkConditions", { offline: false, latency: 40, downloadThroughput: 10e6 / 8, uploadThroughput: 10e6 / 8 });
   await on("Page.addScriptToEvaluateOnNewDocument", { source: SHIFTS });
@@ -46,7 +48,6 @@ test("the pages load without moving: layout shift under 0.1 at 1536 and 2560 px,
   for (const [, width, height] of VIEWS) {
     await on("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
     for (const [path, ready, ticks] of PAGES) {
-      await on("Network.clearBrowserCache");
       const seed = ticks && await on("Page.addScriptToEvaluateOnNewDocument", { source: `localStorage.setItem("academy.roadmap.done", ${JSON.stringify(ticks)})` });
       await on("Page.navigate", { url: `${base}/solarity-ai-academy${path}` });
       if (seed) await on("Page.removeScriptToEvaluateOnNewDocument", { identifier: seed.identifier });

@@ -579,3 +579,44 @@ test("custom domain: docs/CNAME is academy.solarityai.com and nothing in docs/ l
   for (const page of ["index.html", "roadmaps.html", "reports.html"])
     assert.match(readFileSync(join(ROOT, "docs", page), "utf8"), /<link rel="canonical" href="https:\/\/academy\.solarityai\.com\//, `${page} canonical`);
 });
+
+test("TC-326 DevTools connect rejects pending calls immediately when the socket closes, layout-shift disables cache once without clearBrowserCache, and pages test bounds Chrome concurrency", async () => {
+  const { createServer } = await import("node:http");
+  const { createHash } = await import("node:crypto");
+  const { connect } = await import("./shots.mjs");
+  const server = createServer();
+  const sockets = new Set();
+  server.on("upgrade", (req, sock) => {
+    sockets.add(sock);
+    sock.on("close", () => sockets.delete(sock));
+    const key = req.headers["sec-websocket-key"];
+    const accept = createHash("sha1").update(`${key}258EAFA5-E914-47DA-95CA-C5AB0DC85B11`).digest("base64");
+    sock.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`);
+    setTimeout(() => sock.destroy(), 40);
+  });
+  await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
+  try {
+    const cdp = await connect(`ws://127.0.0.1:${server.address().port}/devtools/browser/test`);
+    const call = cdp.send("Page.enable");
+    let raceTimer;
+    const raced = await Promise.race([
+      call.then(() => "resolved", (e) => `rejected:${e.message}`),
+      new Promise((ok) => { raceTimer = setTimeout(() => ok("hung"), 1500); }),
+    ]).finally(() => clearTimeout(raceTimer));
+    cdp.close();
+    assert.match(raced, /^rejected:Page\.enable:.*(closed|errored)/i, `pending CDP call must reject immediately on socket drop, got: ${raced}`);
+    // Calling send after close also rejects immediately rather than hanging until timeout.
+    await assert.rejects(cdp.send("Page.enable"), /not open|closed/i);
+  } finally {
+    for (const s of sockets) s.destroy();
+    server.close();
+  }
+
+  const layout = readFileSync(join(ROOT, "scripts", "layout-shift.test.mjs"), "utf8");
+  assert.match(layout, /Network\.setCacheDisabled/, "layout-shift test must disable cache once via Network.setCacheDisabled");
+  assert.doesNotMatch(layout, /Network\.clearBrowserCache/, "layout-shift test must not stall on per-load Network.clearBrowserCache");
+
+  const pages = readFileSync(join(ROOT, "scripts", "pages.test.mjs"), "utf8");
+  assert.match(pages, /p\.on\("error"/, "dumpDom must handle spawn errors instead of hanging 60 s");
+  assert.match(pages, /mapLimit/, "pages.test.mjs must bound simultaneous dumpDom Chrome launches");
+});
