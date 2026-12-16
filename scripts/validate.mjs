@@ -3,8 +3,11 @@
 // SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 // Validates docs/data/resources.json (required fields, allowed values, unique ids and URLs), roadmaps.json and reports.json.
 // Usage: node scripts/validate.mjs [resources.json] [roadmaps.json] [reports.json]   (exit 1 on any problem; defaults to docs/data/)
-import { readFileSync } from "node:fs";
-// The allowed values live once, beside the scoring that must produce them.
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+// The allowed values and URL normalization live once, beside the research engine that writes them.
+import { normUrl } from "../research/lib.mjs";
 import { ALLOWED, isHttps } from "../research/score.mjs";
 
 const argv = process.argv.slice(2);
@@ -42,7 +45,7 @@ if (!Array.isArray(data.resources)) {
   if (r.id && !/^[a-z0-9-]+$/.test(r.id)) errors.push(`${at}: id must be kebab-case`);
   if (ids.has(r.id)) errors.push(`${at}: duplicate id`);
   ids.add(r.id);
-  const u = String(r.url ?? "").replace(/\/$/, "").toLowerCase();
+  const u = normUrl(String(r.url ?? ""));
   if (!/^https:\/\//.test(r.url ?? "")) errors.push(`${at}: url must start with https://`);
   else if (!isHttps(r.url)) errors.push(`${at}: url is not a valid https address`);
   if (urls.has(u)) errors.push(`${at}: duplicate url`);
@@ -87,6 +90,9 @@ try {
   if (!Array.isArray(reports)) {
     errors.push(`reports.json: "reports" must be a list`);
   } else {
+    const reportsPath = reportsFile instanceof URL ? fileURLToPath(reportsFile) : reportsFile;
+    const docsDir = dirname(dirname(reportsPath));
+    const hasReportsDir = existsSync(join(docsDir, "reports"));
     const reportDates = new Set();
     for (const r of reports) {
       const at = `reports.json ${r.date ?? "(no date)"}`;
@@ -94,6 +100,7 @@ try {
       else if (reportDates.has(r.date)) errors.push(`${at}: duplicate date`);
       else reportDates.add(r.date);
       if (r.file !== `reports/${r.date}.md`) errors.push(`${at}: file must be reports/<date>.md`);
+      else if (hasReportsDir && !existsSync(join(docsDir, r.file))) errors.push(`${at}: missing file ${r.file}`);
       if (!Number.isInteger(r.added) || r.added < 0) errors.push(`${at}: added must be a whole number`);
       if (typeof r.deep !== "boolean") errors.push(`${at}: deep must be true or false`);
     }

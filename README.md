@@ -74,7 +74,7 @@ npm run check               # fails until the line above has run
 
 ```mermaid
 flowchart LR
-  A[Daily 04:00 Dallas<br/>GitHub Actions] --> B[OpenAI deep-research brief<br/>+ Hacker News · Reddit · GitHub · papers · YouTube · RSS]
+  A[Daily 01:17/02:17 Dallas<br/>GitHub Actions] --> B[OpenAI deep-research brief<br/>+ Hacker News · Reddit · GitHub · papers · YouTube · RSS]
   B --> C[Dedupe vs library]
   C --> D[OpenAI scores each item<br/>keeps 8+/10, max 15]
   D --> E[Link check]
@@ -86,7 +86,7 @@ flowchart LR
 | --- | --- |
 | Website (library, roadmaps, daily briefs) | `docs/` (GitHub Pages, no build step) |
 | Library data | `docs/data/resources.json` |
-| 9 roadmaps (3 roles × 3 levels) | `docs/data/roadmaps.json` |
+| 6 roadmaps (2 roles × 3 levels) | `docs/data/roadmaps.json` |
 | Daily briefs | `docs/reports/` + `docs/data/reports.json` |
 | RSS feeds (new resources, daily briefs) | `docs/feed.xml`, `docs/briefs.xml` (written by `research/publish.mjs`) |
 | Research engine | `research/run.mjs` (collectors, scoring, publish) |

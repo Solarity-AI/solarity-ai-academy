@@ -115,3 +115,37 @@ test("TC-306 validator rejects impossible calendar dates, malformed https URLs a
   assert.match(nonArrays.stderr, /"reports" must be a list/);
   assert.doesNotMatch(nonArrays.stderr, /TypeError/);
 });
+
+test("TC-311 validator catches normalized duplicate URLs and missing brief markdown files, and docs match 2 roles and cron", async () => {
+  const { mkdirSync } = await import("node:fs");
+  // 1. Normalized duplicate URL (www + tracking param + fragment) fails validation.
+  const dupNorm = check(({ lib, rm }) => {
+    const linked = new Set(rm.roles.flatMap((role) => role.levels.flatMap((l) => l.steps.flatMap((s) => s.resources))));
+    const [a, b] = lib.resources.filter((r) => !linked.has(r.id));
+    const u = new URL(a.url);
+    const host = u.hostname.startsWith("www.") ? u.hostname.slice(4) : `www.${u.hostname}`;
+    b.url = `https://${host}${u.pathname}?utm_source=openai#top`;
+  }, "dup-norm-url");
+  assert.equal(dupNorm.status, 1);
+  assert.match(dupNorm.stderr, /duplicate url/);
+
+  // 2. Missing brief markdown file when a sibling reports/ directory exists fails validation.
+  const docs = mkdtempSync(join(tmpdir(), "academy-validate-reports-"));
+  mkdirSync(join(docs, "data"));
+  mkdirSync(join(docs, "reports"));
+  writeFileSync(join(docs, "data", "reports.json"), JSON.stringify({ reports: [{ date: "2026-12-16", file: "reports/2026-12-16.md", added: 1, deep: true }] }));
+  const missingMd = spawnSync(process.execPath, [
+    join(ROOT, "scripts", "validate.mjs"),
+    join(ROOT, "docs", "data", "resources.json"),
+    join(ROOT, "docs", "data", "roadmaps.json"),
+    join(docs, "data", "reports.json"),
+  ], { encoding: "utf8" });
+  assert.equal(missingMd.status, 1);
+  assert.match(missingMd.stderr, /missing file reports\/2026-12-16\.md/);
+
+  // 3. Docs match 2 roles (6 roadmaps) and current daily schedule.
+  for (const doc of ["README.md", "AGENTS.md", "PLAN.md"]) {
+    const text = readFileSync(join(ROOT, doc), "utf8");
+    assert.doesNotMatch(text, /9 roadmaps|3 roles|Daily 04:00 Dallas/, `${doc} still carries stale 3-role or 04:00 copy`);
+  }
+});
