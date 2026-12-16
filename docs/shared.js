@@ -20,6 +20,7 @@
       try {
         const x = new URL(u);
         for (const k of [...x.searchParams.keys()]) if (/^(utm_|ref$|ref_src$|source$|fbclid$|gclid$)/i.test(k)) x.searchParams.delete(k);
+        x.searchParams.sort();
         return `${x.hostname.replace(/^www\./, "").toLowerCase()}${x.pathname.replace(/\/+$/, "")}${x.search}`;
       } catch {
         return String(u);

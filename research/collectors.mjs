@@ -131,8 +131,8 @@ export async function rss({ since, warn = () => {} }) {
           rel: tag.match(/\brel=(["'])([^"']*)\1/)?.[2] ?? "alternate",
           href: tag.match(/\bhref=(["'])([^"']+)\1/)?.[2],
         })).find((l) => l.rel === "alternate" && l.href);
-        const link = pick(/<link>([\s\S]*?)<\/link>/) || xmlText(atom?.href ?? "");
-        const date = new Date(pick(/<(?:pubDate|published|updated)>([\s\S]*?)<\/(?:pubDate|published|updated)>/));
+        const link = pick(/<link(?:\s[^>]*[^/])?>([\s\S]*?)<\/link>/) || xmlText(atom?.href ?? "");
+        const date = new Date(pick(/<(?:pubDate|published|updated|dc:date)(?:\s[^>]*)?>([\s\S]*?)<\/(?:pubDate|published|updated|dc:date)>/i));
         if (!link || isNaN(date) || date.getTime() / 1000 < since) continue;
         const title = pick(/<title[^>]*>([\s\S]*?)<\/title>/).replace(/<[^>]+>/g, "");
         const text = pick(/<(?:description|summary)[^>]*>([\s\S]*?)<\/(?:description|summary)>/).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 400);
