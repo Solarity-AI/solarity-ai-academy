@@ -202,10 +202,10 @@
      * so 2 open tabs never overwrite each other's ticks. `current` is this page's list, used when storage can't be read.
      * Returns the new list and whether it was saved.
      */
-    toggleSaved(key, item, on, current) {
+    toggleSaved(key, item, on, current, normalize = (xs) => xs) {
       const S = globalThis.AcademyShared;
       const stored = S.load(key, null, true);
-      const list = new Set(Array.isArray(stored) ? stored : current);
+      const list = new Set(normalize(Array.isArray(stored) ? stored : current));
       if (on) list.add(item);
       else list.delete(item);
       const items = [...list];

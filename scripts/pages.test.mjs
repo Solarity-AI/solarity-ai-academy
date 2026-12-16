@@ -337,6 +337,58 @@ test("TC-286 library trims URL search whitespace, opens filtered-out ?open links
   assert.equal(multi.col4AtTop, true, "column 4 at the top of row 1 is filled instead of left empty");
 });
 
+test("TC-291 roadmaps untick legacy video steps, sync cross-tab ticks, and dedupe Opened marks under blocked storage", { skip }, async (t) => {
+  const { on, value, go, settle } = await openPage(t);
+  // 1. Legacy video/* ticks can be unticked and persist cleanly across reload.
+  const seed = await on("Page.addScriptToEvaluateOnNewDocument", {
+    source: 'if (!sessionStorage.getItem("seeded")) { sessionStorage.setItem("seeded", "1"); localStorage.setItem("academy.roadmap.done", JSON.stringify(["video/beginner/0", "video/beginner/1"])); }',
+  });
+  await go("/roadmaps.html?role=marketers&level=beginner", 1536, 960, '!!document.querySelector("details.level[data-level=beginner][open]")');
+  await on("Page.removeScriptToEvaluateOnNewDocument", { identifier: seed.identifier });
+  const beforeUntick = await value(`({ count: document.querySelector("details.level[data-level=beginner] .count").textContent, step5: document.querySelector('input[data-key="marketers/beginner/4"]').checked })`);
+  assert.equal(beforeUntick.step5, true, "migrated video/beginner/0 renders as marketers/beginner/4 checked");
+  await value(`document.querySelector('input[data-key="marketers/beginner/4"]').click()`);
+  const afterUntick = await value(`({ count: document.querySelector("details.level[data-level=beginner] .count").textContent, stored: JSON.parse(localStorage.getItem("academy.roadmap.done")) })`);
+  assert.match(afterUntick.count, /^1 of /, "unticking 1 of 2 migrated steps leaves 1 done, not 0");
+  assert.deepEqual(afterUntick.stored, ["marketers/beginner/5"], "legacy key removed and remaining tick normalized");
+
+  // 2. Cross-tab tick sync: another tab saves marketers/beginner/0; ticking marketers/beginner/1 updates both checkboxes and count.
+  await value(`localStorage.setItem("academy.roadmap.done", JSON.stringify(["marketers/beginner/5", "marketers/beginner/0"]))`);
+  await value(`document.querySelector('input[data-key="marketers/beginner/1"]').click()`);
+  const synced = await value(`({
+    count: document.querySelector("details.level[data-level=beginner] .count").textContent,
+    step1Checked: document.querySelector('input[data-key="marketers/beginner/0"]').checked,
+    step1Done: document.querySelector('input[data-key="marketers/beginner/0"]').closest(".step").classList.contains("is-done"),
+    step2Checked: document.querySelector('input[data-key="marketers/beginner/1"]').checked,
+  })`);
+  assert.match(synced.count, /^3 of /, "count reflects all 3 merged ticks");
+  assert.deepEqual({ s1: synced.step1Checked, s1d: synced.step1Done, s2: synced.step2Checked }, { s1: true, s1d: true, s2: true }, "cross-tab ticked checkbox syncs visually");
+
+  // 3. Blocked storage: clicking a step resource twice never duplicates the Opened badge and survives role tab switches.
+  const deny = await on("Page.addScriptToEvaluateOnNewDocument", {
+    source: 'Object.defineProperty(window, "localStorage", { get() { throw new Error("SecurityError"); }, configurable: true });',
+  });
+  await go("/roadmaps.html?role=engineers&level=beginner", 1536, 960, '!!document.querySelector("a.use-link")');
+  await on("Page.removeScriptToEvaluateOnNewDocument", { identifier: deny.identifier });
+  const badges = await value(`(() => {
+    const a = document.querySelector("a.use-link");
+    const id = a.dataset.id;
+    const stop = (e) => e.preventDefault();
+    a.addEventListener("click", stop);
+    a.click();
+    a.click();
+    a.removeEventListener("click", stop);
+    return { id, count: a.parentElement.querySelectorAll(".use-seen").length };
+  })()`);
+  assert.equal(badges.count, 1, "blocked storage never inserts duplicate Opened badges");
+  await value(`document.querySelector('#tabs button[data-role="marketers"]').click()`);
+  await settle();
+  await value(`document.querySelector('#tabs button[data-role="engineers"]').click()`);
+  await settle();
+  const kept = await value(`!!document.querySelector('a.use-link[data-id="${badges.id}"]')?.parentElement.querySelector(".use-seen")`);
+  assert.equal(kept, true, "Opened mark stays in memory across tab switches when storage is blocked");
+});
+
 test("a brief ends with Link to this brief as an outlined 44 px button that copies the address, and Back to top as a quiet link", { skip }, async (t) => {
   const { base, on, value, go, settle } = await openPage(t);
   const { reports } = data("reports.json");
