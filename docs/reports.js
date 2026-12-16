@@ -85,7 +85,7 @@
         };
         const openBrief = (d) => {
           // Only an idle brief, or one whose text failed, starts loading; a loading or loaded brief stays as it is.
-          if (!d.open) return;
+          if (!d?.matches?.("details.level") || !d.open) return;
           const was = d.dataset.brief || "idle";
           if (S.move(d, "brief", S.BRIEF, "open") === was) return;
           // Clear any old error panel and mark busy while it loads (styles.css keeps the footer below the fold, no layout shift).

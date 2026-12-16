@@ -4,9 +4,9 @@
 // and docs/briefs.xml (RSS 2.0, newest 30 daily briefs) from docs/data/reports.json and the briefs in docs/reports/.
 // `--check` writes nothing and exits 1 when any of the 3 is out of date (part of `npm run check`).
 import { existsSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ROOT, writeAtomic } from "./lib.mjs";
+import { ROOT, unknownFlags, writeAtomic } from "./lib.mjs";
 
 const SITE = "https://academy.solarityai.com/";
 const AUD = { engineers: "Software engineers", marketers: "Marketing engineers" };
@@ -18,12 +18,16 @@ export const mdUrl = (u) => String(u).replace(/[()<>\s]/g, (ch) => `%${ch.charCo
 
 /** A brief's date as its page shows it: "Wednesday, December 9, 2026". */
 const longDate = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
-// Markdown to 1 line of plain text: link text kept, code marks, emphasis and extra spaces dropped.
-const plain = (s) => String(s).replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[`*_]/g, "").replace(/\s+/g, " ").trim();
+// Markdown to 1 line of plain text: link text kept (including balanced-paren URLs), code/emphasis marks dropped without eating snake_case underscores.
+const plain = (s) => String(s)
+  .replace(/\[([^\]]*)\]\((?:[^()\s]+|\([^()\s]*\))*\)/g, "$1")
+  .replace(/[`*]/g, "")
+  .replace(/(^|\s)_([^_\n]+)_($|[\s.,;:!?])/g, "$1$2$3")
+  .replace(/\s+/g, " ").trim();
 /** A brief's feed summary: the bold lead (or opening sentence) of each pick in its 1st section ("Top 3 today"), then how many resources it added. */
 export function briefSummary(markdown, added) {
   const first = String(markdown ?? "").replace(/\r\n/g, "\n").split(/^## /m)[1] ?? "";
-  const leads = [...first.matchAll(/^- (.+)$/gm)].map((m) => {
+  const leads = [...first.matchAll(/^\s*(?:[-*]|\d+\.)\s+(.+)$/gm)].map((m) => {
     const bold = m[1].match(/^\*\*(.+?)\*\*/);
     if (bold) return plain(bold[1]);
     const text = plain(m[1]);
@@ -118,7 +122,7 @@ ${items}
   return stale;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
   const args = process.argv.slice(2);
   if (args.includes("--help") || args.includes("-h")) {
     console.log([
@@ -127,14 +131,20 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       "             and docs/briefs.xml from docs/data/reports.json and the briefs in docs/reports/",
       "  --check    write nothing; exit 1 if any of the 3 is out of date",
     ].join("\n"));
-  } else if (args.includes("--check")) {
-    const stale = publish({ write: false }).map((file) => file.slice(ROOT.length + 1).replace(/\\/g, "/"));
-    if (stale.length) {
-      console.error(`❌ out of date: ${stale.join(", ")}. Run: node research/publish.mjs`);
-      process.exitCode = 1;
-    } else console.log("✅ feed.xml, briefs.xml and README library section are up to date");
   } else {
-    publish();
-    console.log("✅ feed.xml, briefs.xml and README library section updated");
+    const unknown = unknownFlags(args, ["--help", "-h", "--check"]);
+    if (unknown.length) {
+      console.error(`❌ unknown flag ${unknown.join(", ")}: nothing was written. See node research/publish.mjs --help`);
+      process.exitCode = 1;
+    } else if (args.includes("--check")) {
+      const stale = publish({ write: false }).map((file) => file.slice(ROOT.length + 1).replace(/\\/g, "/"));
+      if (stale.length) {
+        console.error(`❌ out of date: ${stale.join(", ")}. Run: node research/publish.mjs`);
+        process.exitCode = 1;
+      } else console.log("✅ feed.xml, briefs.xml and README library section are up to date");
+    } else {
+      publish();
+      console.log("✅ feed.xml, briefs.xml and README library section updated");
+    }
   }
 }
