@@ -475,7 +475,7 @@ main:has(.skel, [aria-busy="true"]) { min-height: 100vh; }
 /* The step to do next is marked and its How is open */
 .step.is-next > details > .step-head { background: var(--surface-2); box-shadow: inset 3px 0 0 var(--link); }
 .next-tag { display: inline-block; margin-right: 8px; padding: 2px 8px; border-radius: 999px; background: var(--accent); color: var(--accent-ink);
-  font-family: var(--font-body, inherit); font-size: 13px; font-weight: 700; vertical-align: 2px; }
+  font-family: var(--font); font-size: 13px; font-weight: 700; vertical-align: 2px; }
 /* The inline "Saved" note after each tick */
 .saved { position: absolute; right: 8px; bottom: 0; font-size: 14px; line-height: 16px; font-weight: 700; color: var(--label); white-space: nowrap; }
 @media (max-width: 420px) {
@@ -572,10 +572,9 @@ main:has(.skel, [aria-busy="true"]) { min-height: 100vh; }
   .brief-body .toc a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--line-hover);
     border-radius: 999px; white-space: nowrap; color: var(--link); text-decoration: none; font-size: 15px; }
 }
-/* The section chips line up with the brief text under them (the brief's own side padding) */
-@media (max-width: 640px) { .brief-body .toc { padding-inline: var(--space-2) 0; } }
-/* Phone: 1 scrolling row of section chips; the last chip in view fades out over 72 px at the right edge, so the row reads as "more" */
+/* Phone: section chips line up with the brief text under them (16 px padding from 420 px down), fading out over 72 px at the right edge */
 @media (max-width: 420px) {
+  .brief-body .toc { padding-inline: var(--space-2) 0; }
   .brief-body .toc ol { padding-right: 48px; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 72px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 72px), transparent); }
   .brief-body .toc a { padding: 0 12px; font-size: 14px; }
 }

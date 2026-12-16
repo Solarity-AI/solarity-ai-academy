@@ -555,3 +555,20 @@ test("TC-331 Show more preserves open cards, shared banner and 2560 px packing, 
   })`);
   assert.deepEqual(level, { interOpen: true, begOpen: false, nextStepOpen: true }, "opening a collapsed level expands its Next step");
 });
+
+test("TC-356 brief TOC aligns with brief prose across 360 and 480 px viewports and roadmap Next pill uses Manrope UI font", { skip }, async (t) => {
+  const { value, go } = await openPage(t);
+  for (const [w, h] of [[360, 780], [480, 840]]) {
+    await go("/reports.html", w, h, 'document.querySelector("#list details[open]")?.dataset.brief === "ready"');
+    const align = await value(`(() => {
+      const toc = document.querySelector(".toc p")?.getBoundingClientRect();
+      const prose = document.querySelector(".detail.prose h2, .detail.prose h3")?.getBoundingClientRect();
+      return { tocLeft: toc?.left ?? null, proseLeft: prose?.left ?? null };
+    })()`);
+    assert.ok(align.tocLeft !== null && align.proseLeft !== null, `brief TOC and prose rendered at ${w} px`);
+    assert.ok(Math.abs(align.tocLeft - align.proseLeft) <= 1, `at ${w} px brief TOC left (${Math.round(align.tocLeft)}) must match prose left (${Math.round(align.proseLeft)})`);
+  }
+  await go("/roadmaps.html?role=engineers&level=beginner", 1536, 960, '!!document.querySelector(".next-tag")');
+  const font = await value('getComputedStyle(document.querySelector(".next-tag")).fontFamily');
+  assert.match(font, /Manrope/i, `Next pill must use UI sans-serif Manrope, got: ${font}`);
+});
