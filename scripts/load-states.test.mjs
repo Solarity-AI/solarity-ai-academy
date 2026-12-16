@@ -40,7 +40,14 @@ async function openPage(t) {
     const rule = rules.find(([re]) => re.test(request.url));
     if (rule?.[1] === "hold") held.push(requestId);
     else if (rule?.[1] === "fail") on("Fetch.failRequest", { requestId, errorReason: "Failed" }).catch(() => {});
-    else on("Fetch.continueRequest", { requestId }).catch(() => {});
+    else if (typeof rule?.[1] === "string" && rule[1].startsWith("{")) {
+      on("Fetch.fulfillRequest", {
+        requestId,
+        responseCode: 200,
+        responseHeaders: [{ name: "content-type", value: "application/json; charset=utf-8" }],
+        body: Buffer.from(rule[1]).toString("base64"),
+      }).catch(() => {});
+    } else on("Fetch.continueRequest", { requestId }).catch(() => {});
   });
   await on("Page.enable");
   await on("Runtime.enable");
@@ -283,4 +290,21 @@ test("each page keeps its load state in 1 attribute: data-load on the list, data
   assert.equal(await attr("#list", "load"), "ready");
   await p.go("/reports.html", [], 'document.querySelector("#list details[open]")?.dataset.brief === "ready"');
   assert.equal(await attr("#list details:not([open])", "brief"), null, "a closed brief never loaded stays idle");
+});
+
+test("TC-331 an empty library shows empty-catalog copy without blaming filters or rendering an empty actions row", { skip }, async (t) => {
+  const p = await openPage(t);
+  await p.go("/", [[LIB, JSON.stringify({ updated: "2026-12-16", resources: [] })]], 'document.getElementById("list").dataset.load === "ready"');
+  const empty = await p.value(`({
+    hidden: document.getElementById("empty").hidden,
+    text: document.getElementById("empty").textContent,
+    hasActions: !!document.querySelector("#empty .empty-actions"),
+    hasSuggest: !!document.querySelector("#empty .empty-more a"),
+  })`);
+  assert.equal(empty.hidden, false);
+  assert.match(empty.text, /No resources in the library yet\./);
+  assert.doesNotMatch(empty.text, /match these filters/i);
+  assert.equal(empty.hasActions, false, "no empty actions container rendered");
+  assert.equal(empty.hasSuggest, true, "Suggest it link offered for empty library");
+  assert.deepEqual(p.errors, []);
 });
