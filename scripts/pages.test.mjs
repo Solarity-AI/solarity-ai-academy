@@ -586,3 +586,27 @@ test("TC-362 desktop brief TOC links align flush with In this brief heading with
     assert.ok(Math.abs(m.linkLeft - m.headingLeft) <= 1, `at ${w} px TOC link left (${Math.round(m.linkLeft)}) must align flush with In this brief heading (${Math.round(m.headingLeft)})`);
   }
 });
+
+test("TC-374 keyboard focus lands on a visible target after Next level, Clear filters, empty-state recovery, and guide preset clicks", { skip }, async (t) => {
+  const { value, go, settle } = await openPage(t);
+  // 1. Roadmaps: Next level focuses the newly opened level's summary.
+  await go("/roadmaps.html?role=engineers&level=beginner", 1536, 960, '!!document.querySelector("button[data-next]")');
+  await value('const b = document.querySelector("button[data-next]"); b.focus(); b.click();');
+  await settle();
+  assert.equal(await value('document.activeElement === document.querySelector("details.level[data-level=intermediate] > summary")'), true, "Next level moves focus to the opened level summary");
+
+  // 2. Library: Clear filters moves focus to #q instead of dropping to body.
+  await go("/?aud=engineers", 1536, 960, '!document.getElementById("reset").hidden');
+  await value('const b = document.getElementById("reset"); b.focus(); b.click();');
+  assert.equal(await value('document.activeElement === document.getElementById("q")'), true, "Clear filters focuses search input #q");
+
+  // 3. Library: empty-state typo recovery moves focus off hidden #empty onto the 1st card summary.
+  await go("/?q=promt", 1536, 960, '!!document.querySelector("[data-empty=fix-q]")');
+  await value('const b = document.querySelector("[data-empty=fix-q]"); b.focus(); b.click();');
+  assert.equal(await value('document.activeElement === document.querySelector("#list details.card > summary") && document.activeElement.offsetParent !== null'), true, "empty-state fix-q focuses the 1st matching card summary");
+
+  // 4. Library: guide preset moves focus off removed button onto the 1st matching card summary.
+  await go("/?aud=engineers", 1536, 960, '!!document.querySelector("[data-preset=start]")');
+  await value('const b = document.querySelector("[data-preset=start]"); b.focus(); b.click();');
+  assert.equal(await value('document.activeElement === document.querySelector("#list details.card > summary")'), true, "guide preset focuses the 1st matching card summary");
+});

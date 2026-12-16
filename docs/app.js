@@ -367,9 +367,12 @@
     if (globalThis.matchMedia?.("(pointer: coarse)").matches) els.q.blur();
   });
   for (const k of ["type", "level", "pricing", "sort"]) els[k].addEventListener("change", () => update({ [k]: els[k].value }));
-  $("reset").addEventListener("click", reset);
+  const focusFirstResult = () => ($("list").querySelector("details.card > summary") || els.q).focus({ preventScroll: true });
+  $("reset").addEventListener("click", () => { reset(); els.q.focus({ preventScroll: true }); });
   $("guide").addEventListener("click", (e) => {
-    if (e.target.closest("button[data-preset]")) update({ level: "beginner", pricing: "free" });
+    if (!e.target.closest("button[data-preset]")) return;
+    update({ level: "beginner", pricing: "free" });
+    focusFirstResult();
   });
   $("empty").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-empty]");
@@ -379,6 +382,7 @@
     if (a === "reset" || a === "keep-q") update(NO_FILTERS);
     else if (a === "clear-q") update({ q: "" });
     else if (a === "fix-q") update({ q: b.dataset.q });
+    focusFirstResult();
   });
   // Append the next page without replacing existing cards, so open cards, Shared resource banner and monitor packing survive.
   $("more").addEventListener("click", () => {
@@ -404,7 +408,10 @@
     const chips = a.closest("details.card").querySelector(".chips");
     if (chips && !chips.querySelector(".seen")) chips.insertAdjacentHTML("beforeend", '<span class="chip seen">Opened</span>');
   });
-  $("fresh").addEventListener("click", () => update({ fresh: !state.fresh }));
+  $("fresh").addEventListener("click", () => {
+    update({ fresh: !state.fresh });
+    if ($("fresh").hidden) els.q.focus({ preventScroll: true });
+  });
   // An open card takes a full row (2 columns on monitors); keep it in view after the grid reflows. The card a shared link
   // opened is already scrolled to the top by openFromAddress(); a "nearest" scroll here would pull it back down (#235).
   $("list").addEventListener("toggle", (e) => {

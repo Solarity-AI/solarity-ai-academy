@@ -167,7 +167,9 @@
     open = nx.dataset.next;
     save();
     render();
-    levelCard(open)?.scrollIntoView({ behavior: S.scrollBehavior(), block: "start" });
+    const nextCard = levelCard(open);
+    nextCard?.scrollIntoView({ behavior: S.scrollBehavior(), block: "start" });
+    nextCard?.querySelector("summary")?.focus({ preventScroll: true });
   });
   document.addEventListener("click", (e) => {
     const b = e.target.closest(".resume-btn");
