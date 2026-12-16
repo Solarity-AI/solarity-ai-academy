@@ -181,7 +181,12 @@ export async function alive(url, { tries = 2, waitMs = 1500 } = {}) {
 }
 
 export const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "resource";
-export const clip = (s, n) => (s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : s);
+export const clip = (s, n) => {
+  const t = String(s ?? "").trim().replace(/\s+/g, " ");
+  if (t.length <= n) return t;
+  const cut = t.slice(0, n - 1);
+  return (cut.replace(/\s+\S*$/, "") || cut) + "…";
+};
 
 /** Builds a library entry from a scored item; reserves a unique id in `ids`. */
 export function toEntry(r, ids, date) {
@@ -191,7 +196,7 @@ export function toEntry(r, ids, date) {
   return {
     id, title: clip(r.title, 120), url: r.url, publisher: clip((typeof r.publisher === "string" && r.publisher.trim()) || new URL(r.url).hostname, 60),
     audience: r.audience.length ? [...new Set(r.audience)] : ["everyone"], type: r.type, level: r.level, pricing: r.pricing,
-    summary: clip(r.summary, 240), why: clip(r.why, 160), tags: r.tags.slice(0, 4).map(slug), added: date, score: r.score,
+    summary: clip(r.summary, 240), why: clip(r.why, 160), tags: [...new Set(r.tags.map(slug))].slice(0, 4), added: date, score: r.score,
   };
 }
 

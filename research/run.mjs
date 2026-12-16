@@ -7,7 +7,7 @@
 // Flags: --no-ai (collect and report counts only), --skip-deep (no deep-research report), --dry (write nothing).
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { ROOT, CFG, say, color as c, today, normUrl, apiKey, unknownFlags, writeAtomic, openai, runBackgroundOrCancel, outputText, record, budgetLeft, spent, worstCase, writeLedgerCsv, ledgerRows } from "./lib.mjs";
+import { ROOT, CFG, say, color as c, today, normUrl, apiKey, unknownFlags, parseBudget, writeAtomic, openai, runBackgroundOrCancel, outputText, record, budgetLeft, spent, worstCase, writeLedgerCsv, ledgerRows } from "./lib.mjs";
 import { ALL } from "./collectors.mjs";
 import { publish } from "./publish.mjs";
 import { AUDIENCE_TEXT, alive, toEntry, accepted, parseDeepReport, shortlist, scoreWithinBudget, mergeDailyReport } from "./score.mjs";
@@ -30,6 +30,12 @@ Env: OPENAI_API_KEY (or the local key file), DAILY_BUDGET_USD, OPENAI_MODEL, DEE
 const unknown = unknownFlags([...args], ["--help", "-h", "--skip-deep", "--no-ai", "--dry"]);
 if (unknown.length) {
   console.error(c.r(`❌ unknown flag ${unknown.join(", ")}: nothing was run. See node research/run.mjs --help`));
+  process.exit(1);
+}
+try {
+  CFG.dailyBudgetUsd = parseBudget(process.env.DAILY_BUDGET_USD, 5);
+} catch (e) {
+  console.error(c.r(`❌ DAILY_BUDGET_USD: ${e.message}: nothing was run.`));
   process.exit(1);
 }
 const DRY = args.has("--dry");

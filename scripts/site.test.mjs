@@ -101,6 +101,29 @@ test("TC-108 a mistyped flag stops the research scripts before they spend or wri
   }
 });
 
+test("TC-301 research scripts reject invalid budgets, missing flag values and unknown roles before doing work", () => {
+  const home = mkdtempSync(join(tmpdir(), "academy-nokey-budget-"));
+  const baseEnv = { ...process.env, OPENAI_API_KEY: "", USERPROFILE: home, HOME: home };
+  for (const badBudget of ["five", "Infinity", "-1"]) {
+    const r = spawnSync(process.execPath, [join(ROOT, "research", "run.mjs"), "--no-ai", "--dry"], { encoding: "utf8", env: { ...baseEnv, DAILY_BUDGET_USD: badBudget }, timeout: 10000 });
+    assert.equal(r.status, 1, `run.mjs with DAILY_BUDGET_USD=${badBudget} must exit 1`);
+    assert.match(r.stderr, /invalid budget|DAILY_BUDGET_USD/i);
+  }
+  const cases = [
+    [["--budget", "abc"], /invalid budget/i],
+    [["--budget", "-1"], /invalid budget/i],
+    [["--budget", "Infinity"], /invalid budget/i],
+    [["--budget"], /missing value for --budget/i],
+    [["--apply"], /missing value for --apply/i],
+    [["--roles", "video"], /unknown role video/i],
+  ];
+  for (const [flags, pattern] of cases) {
+    const r = spawnSync(process.execPath, [join(ROOT, "research", "backfill.mjs"), ...flags], { encoding: "utf8", env: baseEnv, timeout: 10000 });
+    assert.equal(r.status, 1, `backfill.mjs ${flags.join(" ")} must exit 1`);
+    assert.match(r.stderr, pattern, `backfill.mjs ${flags.join(" ")} stderr: ${r.stderr}`);
+  }
+});
+
 test("TC-93 the whole 44 px tick target ticks the step (the browser check is the QA case's steps)", () => {
   assert.match(src("roadmaps.js"), /target\.querySelector\("input"\)\.click\(\)/, "a tap on the target, outside the box, clicks the box");
   assert.match(src("styles.css"), /\.done-box input \{ width: 24px; height: 24px;/, "the box itself is at least 24 px (WCAG 2.5.8)");

@@ -75,18 +75,25 @@ export async function github({ since, warn }) {
   const headers = process.env.GITHUB_TOKEN ? { authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {};
   return eachQuery(["llm", "ai-agents", "mcp", "generative-ai", "ai-video"], async (topic) => {
     const d = await getJson(`https://api.github.com/search/repositories?q=topic:${topic}+created:>${from}+stars:>1000&sort=stars&order=desc&per_page=10`, headers);
-    return (d.items || []).map((r) => ({ url: r.html_url, title: `${r.full_name}: ${r.description || ""}`.slice(0, 200), source: "github", signal: r.stargazers_count, text: `${r.stargazers_count} stars, created ${r.created_at.slice(0, 10)}, owner ${r.owner.type} ${r.owner.login}, ${r.language || "n/a"}`, published: r.created_at.slice(0, 10) }));
+    return (d.items || []).filter((r) => r?.html_url && r?.created_at).map((r) => ({
+      url: r.html_url,
+      title: `${r.full_name || ""}: ${r.description || ""}`.slice(0, 200),
+      source: "github",
+      signal: r.stargazers_count || 0,
+      text: `${r.stargazers_count || 0} stars, created ${String(r.created_at).slice(0, 10)}, owner ${r.owner?.type || "Unknown"} ${r.owner?.login || "unknown"}, ${r.language || "n/a"}`,
+      published: String(r.created_at).slice(0, 10),
+    }));
   }, warn);
 }
 
 export async function papers() {
   const d = await getJson("https://huggingface.co/api/daily_papers?limit=30");
-  return (Array.isArray(d) ? d : []).map((p) => ({
-    url: `https://huggingface.co/papers/${p.paper?.id}`,
-    title: p.paper?.title || p.title,
+  return (Array.isArray(d) ? d : []).filter((p) => p?.paper?.id).map((p) => ({
+    url: `https://huggingface.co/papers/${p.paper.id}`,
+    title: p.paper.title || p.title || "",
     source: "papers",
-    signal: p.paper?.upvotes || 0,
-    text: (p.paper?.summary || "").slice(0, 500),
+    signal: p.paper.upvotes || 0,
+    text: (p.paper.summary || "").slice(0, 500),
     published: (p.publishedAt || "").slice(0, 10),
   }));
 }
@@ -97,7 +104,14 @@ export async function youtube({ since, warn }) {
   const after = new Date((since - 2 * 86400) * 1000).toISOString();
   return eachQuery(["AI video tutorial", "Claude Code tutorial", "AI marketing workflow", "AI agents tutorial"], async (q) => {
     const d = await getJson(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&order=viewCount&maxResults=10&publishedAfter=${after}&q=${encodeURIComponent(q)}&key=${key}`);
-    return (d.items || []).map((v) => ({ url: `https://www.youtube.com/watch?v=${v.id.videoId}`, title: v.snippet.title, source: "youtube", signal: 0, text: v.snippet.description.slice(0, 300), published: v.snippet.publishedAt.slice(0, 10) }));
+    return (d.items || []).filter((v) => v?.id?.videoId && v?.snippet).map((v) => ({
+      url: `https://www.youtube.com/watch?v=${v.id.videoId}`,
+      title: v.snippet.title || "",
+      source: "youtube",
+      signal: 0,
+      text: (v.snippet.description || "").slice(0, 300),
+      published: (v.snippet.publishedAt || "").slice(0, 10),
+    }));
   }, warn);
 }
 
@@ -112,9 +126,12 @@ export async function rss({ since, warn = () => {} }) {
       for (const it of items.slice(0, 15)) {
         const pick = (re) => xmlText((it.match(re)?.[1] || "").replace(/<!\[CDATA\[|\]\]>/g, "")).trim();
         // Atom: the entry's page is its rel="alternate" link (or a link with no rel), never "replies", "self" or "edit".
-        const atom = [...it.matchAll(/<link\b[^>]*>/g)].map(([tag]) => ({ rel: tag.match(/\brel="([^"]*)"/)?.[1] ?? "alternate", href: tag.match(/\bhref="([^"]+)"/)?.[1] })).find((l) => l.rel === "alternate" && l.href);
-        const link = pick(/<link>([^<]+)<\/link>/) || xmlText(atom?.href ?? "");
-        const date = new Date(pick(/<(?:pubDate|published|updated)>([^<]+)</));
+        const atom = [...it.matchAll(/<link\b[^>]*>/g)].map(([tag]) => ({
+          rel: tag.match(/\brel=(["'])([^"']*)\1/)?.[2] ?? "alternate",
+          href: tag.match(/\bhref=(["'])([^"']+)\1/)?.[2],
+        })).find((l) => l.rel === "alternate" && l.href);
+        const link = pick(/<link>([\s\S]*?)<\/link>/) || xmlText(atom?.href ?? "");
+        const date = new Date(pick(/<(?:pubDate|published|updated)>([\s\S]*?)<\/(?:pubDate|published|updated)>/));
         if (!link || isNaN(date) || date.getTime() / 1000 < since) continue;
         const title = pick(/<title[^>]*>([\s\S]*?)<\/title>/).replace(/<[^>]+>/g, "");
         const text = pick(/<(?:description|summary)[^>]*>([\s\S]*?)<\/(?:description|summary)>/).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 400);

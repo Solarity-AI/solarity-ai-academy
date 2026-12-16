@@ -142,3 +142,58 @@ test("eachQuery: N queries at a time, results and warnings in the queries' order
   }
   await assert.rejects(eachQuery(["x", "y"], async (q) => { throw new Error(`fail ${q}`); }, () => {}, 2), /fail y/, "every query failed: the last query's error, as before");
 });
+
+test("TC-301 collectors skip malformed items safely and rss parses CDATA links/dates and single-quoted Atom attributes", async () => {
+  // 1. papers skips entries without paper.id instead of emitting /papers/undefined.
+  net = stubFetch([[/huggingface\.co\/api\/daily_papers/, () => json([
+    { title: "Missing id", paper: {} },
+    { paper: { id: "2612.00002", title: "Good paper", upvotes: 3, summary: "Ok" }, publishedAt: "2026-12-09T08:00:00Z" },
+  ])]]);
+  assert.deepEqual((await papers()).map((x) => x.url), ["https://huggingface.co/papers/2612.00002"]);
+  net.restore();
+
+  // 2. github tolerates missing owner/created_at and skips items without html_url.
+  net = stubFetch([
+    [/api\.github\.com\/search\/repositories\?q=topic:llm\+/, () => json({ items: [
+      { full_name: "no/url" },
+      { html_url: "https://github.com/a/b", full_name: "a/b", stargazers_count: 1500, created_at: "2026-11-05T00:00:00Z" },
+    ] })],
+    [/api\.github\.com/, () => json({ items: [] })],
+  ]);
+  const gh = await github({ since });
+  assert.equal(gh.length, 1);
+  assert.equal(gh[0].url, "https://github.com/a/b");
+  net.restore();
+
+  // 3. youtube tolerates missing snippet.description and skips items without videoId.
+  const prevKey = process.env.YOUTUBE_API_KEY;
+  process.env.YOUTUBE_API_KEY = "test-yt-key";
+  try {
+    net = stubFetch([
+      [/googleapis\.com\/youtube\/v3\/search/, (u) => json({ items: u.includes("Claude") ? [
+        { id: {}, snippet: { title: "Channel" } },
+        { id: { videoId: "vid123" }, snippet: { title: "Good video", publishedAt: "2026-12-09T10:00:00Z" } },
+      ] : [] })],
+    ]);
+    const yt = await youtube({ since });
+    assert.deepEqual(yt, [{ url: "https://www.youtube.com/watch?v=vid123", title: "Good video", source: "youtube", signal: 0, text: "", published: "2026-12-09" }]);
+  } finally {
+    net.restore();
+    if (prevKey === undefined) delete process.env.YOUTUBE_API_KEY;
+    else process.env.YOUTUBE_API_KEY = prevKey;
+  }
+
+  // 4. rss parses CDATA link/pubDate and single-quoted Atom attributes.
+  const cdataRss = `<?xml version="1.0"?><rss><channel><item><title>CDATA item</title><link><![CDATA[https://example.com/cdata?a=1&b=2]]></link><pubDate><![CDATA[Wed, 09 Dec 2026 10:00:00 GMT]]></pubDate></item></channel></rss>`;
+  const sqAtom = `<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Single Quote</title><link rel='alternate' href='https://example.org/sq'/><published>2026-12-09T11:00:00Z</published></entry></feed>`;
+  net = stubFetch([
+    [(u) => u === feeds[0].url, () => text(cdataRss)],
+    [(u) => u === feeds[1].url, () => text(sqAtom)],
+    [() => true, () => text("gone", 404)],
+  ]);
+  const r = await rss({ since });
+  assert.deepEqual(r.map((x) => [x.url, x.title]), [
+    ["https://example.com/cdata?a=1&b=2", "CDATA item"],
+    ["https://example.org/sq", "Single Quote"],
+  ]);
+});
