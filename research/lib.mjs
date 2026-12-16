@@ -237,8 +237,8 @@ async function get(url, headers = {}) {
   for (let attempt = 1; ; attempt++) {
     try {
       const res = await fetch(url, { headers: { "user-agent": UA, ...headers }, signal: AbortSignal.timeout(20000) });
-      if (res.status >= 500 && attempt < 2) throw new Error(`HTTP ${res.status}`);
-      if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status} ${logUrl(url)}`), { final: true });
+      if (res.status >= 500 && attempt < 2) { res.body?.cancel?.().catch(() => {}); throw new Error(`HTTP ${res.status}`); }
+      if (!res.ok) { res.body?.cancel?.().catch(() => {}); throw Object.assign(new Error(`HTTP ${res.status} ${logUrl(url)}`), { final: true }); }
       return res;
     } catch (e) {
       if (e.final || attempt >= 2) throw e;

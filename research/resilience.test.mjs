@@ -68,6 +68,30 @@ test("TC-311 alive retries transient 5xx responses and cancels response bodies b
   assert.equal(calls, 2, "gives up after 2 consecutive 5xx answers");
 });
 
+test("TC-336 getText cancels response bodies on 5xx retries and final HTTP errors", async () => {
+  const { getText } = await import("./lib.mjs");
+  let cancelled = 0;
+  let calls = 0;
+  const makeResp = (status, bodyText = "") => ({
+    ok: status >= 200 && status < 300,
+    status,
+    text: async () => bodyText,
+    body: { cancel: async () => { cancelled++; } },
+  });
+  // Direct 404 cancels body immediately with no retry delay.
+  globalThis.fetch = async () => { calls++; return makeResp(404, "not found"); };
+  await assert.rejects(getText("https://example.com/missing"), /HTTP 404/);
+  assert.equal(calls, 1);
+  assert.equal(cancelled, 1, "404 response body must be cancelled before throwing");
+  // Final 503 also cancels body.
+  calls = 0;
+  cancelled = 0;
+  globalThis.fetch = async () => { calls++; return makeResp(503, "busy"); };
+  await assert.rejects(getText("https://example.com/down"), /HTTP 503/);
+  assert.equal(calls, 2);
+  assert.equal(cancelled, 2, "both 503 response bodies must be cancelled");
+});
+
 test("runBackground falls back to the soonest window when a discount window is refused, and says which it used", async () => {
   process.env.OPENAI_API_KEY = "test-key-not-real"; // fetch is stubbed: never the real key
   const sent = [];

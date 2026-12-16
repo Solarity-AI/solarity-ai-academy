@@ -221,3 +221,42 @@ test("TC-321 parseDeepReport keeps earlier json code examples, scoreBatch prefer
     { url: "https://example.com/good", title: "Good", source: "backfill/engineers", signal: 1000, text: "Useful (level: beginner; role: engineers)" },
   ]);
 });
+
+test("TC-336 mergeDailyReport matches standalone HR lines, and run.mjs skips zero-change writes, escapes Added today links, dedupes known URLs, and uses 2-role prompt", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const { ROOT } = await import("./lib.mjs");
+  // 1. Existing fallback with inline "---" before the standalone horizontal rule.
+  const existing = "# AI Daily Brief: 2026-12-16\n\nNo report (pass `---` to test).\n\n---\n\n**Run stats:** 10 candidates · 1 added.\n";
+  const merged = mergeDailyReport({
+    reports: [{ date: "2026-12-16", file: "reports/2026-12-16.md", added: 1, costUsd: 0.1, deep: false }],
+    existingMarkdown: existing,
+    date: "2026-12-16",
+    deepMarkdown: "# AI Daily Brief: 2026-12-16\n\n## Top 3 today\n\n- **Shipped.**",
+    stats: "\n\n---\n\n**Run stats:** 20 candidates · 2 added.\n",
+    added: 2,
+    costUsd: 0.5,
+  });
+  const earlier = merged.markdown.split("## Earlier update")[1] || "";
+  assert.doesNotMatch(earlier, /pass `---` to test/, "inline --- must not split Earlier update prematurely");
+  assert.match(earlier, /\*\*Run stats:\*\* 10 candidates · 1 added\./);
+
+  // 2. run.mjs exports formatRunStats safely without executing main, escapes Markdown links, guards zero-change writes, and uses 2 roles.
+  const { formatRunStats } = await import("./run.mjs");
+  assert.equal(typeof formatRunStats, "function", "run.mjs exports formatRunStats without running CLI on import");
+  const stats = formatRunStats({
+    allCount: 5,
+    sourceCount: 2,
+    shortCount: 3,
+    added: [{ title: "Guide [v2]", url: "https://example.com/a_(b)", audience: ["engineers"], why: "Useful." }],
+    model: "test-model",
+    spentUsd: 0.25,
+    budgetUsd: 5,
+  });
+  assert.match(stats, /- \[Guide \\\[v2\\\]\]\(https:\/\/example\.com\/a_%28b%29\)/, "Added today escapes brackets in titles and parens in URLs");
+
+  const runSrc = readFileSync(join(ROOT, "research", "run.mjs"), "utf8");
+  assert.match(runSrc, /if\s*\(known\.has\(normUrl\(r\.url\)\)\)\s*continue;/, "run.mjs skips already-known URLs before link check");
+  assert.match(runSrc, /if\s*\(!DRY\s*&&\s*\(deep\s*\|\|\s*added\.length\)\)/, "run.mjs skips writing resources.json/publish on zero-change runs");
+  assert.doesNotMatch(runSrc, /3 concrete, copyable tips or prompts \(1 per role\)/, "run.mjs prompt no longer references 3 roles");
+});

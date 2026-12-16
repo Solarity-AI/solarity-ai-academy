@@ -10,7 +10,7 @@ import { ROOT, unknownFlags, writeAtomic } from "./lib.mjs";
 
 const SITE = "https://academy.solarityai.com/";
 const AUD = { engineers: "Software engineers", marketers: "Marketing engineers" };
-const x = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[ch]);
+const x = (s) => String(s).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[ch]);
 // Model-written text goes into the README's Markdown table: escape what could end a cell or a link, or start markup.
 export const md = (s) => String(s).replace(/[\\`*_[\]<>|]/g, "\\$&").replace(/\s+/g, " ");
 // A link target that can't end the Markdown link early: brackets, angle brackets and spaces percent-encoded.
@@ -111,8 +111,8 @@ ${items}
   const block = `<!-- LIBRARY:START -->\n## Newest resources\n\n${lib.resources.length} resources in the library · updated ${lib.updated} · [browse all](${SITE}) · [RSS](${SITE}feed.xml)\n\n${sections}\n<!-- LIBRARY:END -->`;
   const readme = readFileSync(readmeFile, "utf8").replace(/\r\n/g, "\n");
   const next = /<!-- LIBRARY:START -->[\s\S]*<!-- LIBRARY:END -->/.test(readme)
-    ? readme.replace(/<!-- LIBRARY:START -->[\s\S]*<!-- LIBRARY:END -->/, block)
-    : readme.replace("## Suggest a resource", `${block}\n\n## Suggest a resource`);
+    ? readme.replace(/<!-- LIBRARY:START -->[\s\S]*<!-- LIBRARY:END -->/, () => block)
+    : readme.replace("## Suggest a resource", () => `${block}\n\n## Suggest a resource`);
   // Compared without carriage returns, so a Windows checkout with CRLF line endings is not reported as stale.
   const same = (file, text) => existsSync(file) && readFileSync(file, "utf8").replace(/\r\n/g, "\n") === text;
   const reports = existsSync(reportsFile) ? JSON.parse(readFileSync(reportsFile, "utf8")).reports ?? [] : [];

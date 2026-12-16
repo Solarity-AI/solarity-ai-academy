@@ -144,3 +144,46 @@ test("TC-296 briefSummary parses * and numbered bullets, keeps snake_case and pa
   assert.match(bad.stderr, /unknown flag --chekc/);
   assert.deepEqual(mtimes(), before, "unknown flag leaves feed and README untouched");
 });
+
+test("TC-336 publish preserves literal $&, $$ and $' in README and strips illegal XML 1.0 control characters from feeds", async () => {
+  const { mkdtempSync, mkdirSync, writeFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const dir = mkdtempSync(join(tmpdir(), "academy-publish-336-"));
+  mkdirSync(join(dir, "data"));
+  mkdirSync(join(dir, "reports"));
+  const f = {
+    libFile: join(dir, "resources.json"),
+    feedFile: join(dir, "feed.xml"),
+    readmeFile: join(dir, "README.md"),
+    reportsFile: join(dir, "data", "reports.json"),
+    briefsFile: join(dir, "briefs.xml"),
+  };
+  writeFileSync(f.libFile, JSON.stringify({
+    updated: "2026-12-16",
+    resources: [{
+      id: "dollar-ctrl",
+      title: "Save $$ with $& and $' tokens\x00\x07",
+      url: "https://example.com/dollar",
+      audience: ["everyone"],
+      why: "Keep $& literal\x0B\x1F.",
+      summary: "No control\x08 bytes.",
+      added: "2026-12-16",
+    }],
+  }));
+  writeFileSync(f.reportsFile, JSON.stringify({ reports: [{ date: "2026-12-16", file: "reports/2026-12-16.md", added: 1, costUsd: 0.5, deep: true }] }));
+  writeFileSync(join(dir, "reports", "2026-12-16.md"), "# AI Daily Brief: 2026-12-16\n\n## Top 3 today\n\n- **Clean\x0C feed\x00.** Details.\n");
+  writeFileSync(f.readmeFile, "# Academy\n\nIntro.\n\n## Suggest a resource\n\nOpen an issue.\n");
+
+  // Run twice: 1st inserts before "## Suggest a resource", 2nd replaces <!-- LIBRARY:START -->...<!-- LIBRARY:END -->.
+  publish(f);
+  publish(f);
+  const readme = readFileSync(f.readmeFile, "utf8");
+  assert.match(readme, /Save \$\$ with \$& and \$' tokens/, "README keeps literal $$, $&, $' without JS replacement expansion");
+  assert.doesNotMatch(readme, /## Suggest a resource[\s\S]*## Suggest a resource/, "no duplicated heading from $& expansion");
+  assert.equal((readme.match(/<!-- LIBRARY:START -->/g) || []).length, 1, "exactly 1 LIBRARY:START marker after 2nd publish");
+  assert.deepEqual(publish({ ...f, write: false }), [], "README and feeds stay up to date after publish");
+
+  const illegalXml = /[\x00-\x08\x0B\x0C\x0E-\x1F]/;
+  assert.equal(illegalXml.test(readFileSync(f.feedFile, "utf8")), false, "feed.xml contains no illegal XML 1.0 control characters");
+  assert.equal(illegalXml.test(readFileSync(f.briefsFile, "utf8")), false, "briefs.xml contains no illegal XML 1.0 control characters");
+});
