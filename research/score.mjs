@@ -223,7 +223,8 @@ export function mergeDailyReport({ reports = [], existingMarkdown = "", date, de
   if (!hasPrev) {
     markdown = (deepMarkdown || fallback) + stats;
   } else if (deepMarkdown && !prev?.deep) {
-    const tail = existingMarkdown.includes("---") ? existingMarkdown.slice(existingMarkdown.indexOf("---") + 3).trim() : existingMarkdown.trim();
+    const hr = existingMarkdown.match(/\r?\n---+[ \t]*\r?\n/);
+    const tail = hr ? existingMarkdown.slice(hr.index + hr[0].length).trim() : existingMarkdown.trim();
     markdown = `${deepMarkdown}${stats}\n---\n\n## Earlier update\n\n${tail}\n`;
   } else {
     const body = deepMarkdown ? deepMarkdown.replace(/^\uFEFF?# .*\r?\n+/, "").replace(/^## /gm, "### ").trim() : "";

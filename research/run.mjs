@@ -6,12 +6,20 @@
 // Hard cap: every OpenAI call is priced at its worst case first; the run never passes CFG.dailyBudgetUsd.
 // Flags: --no-ai (collect and report counts only), --skip-deep (no deep-research report), --dry (write nothing).
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { ROOT, CFG, say, color as c, today, normUrl, apiKey, unknownFlags, parseBudget, writeAtomic, openai, runBackgroundOrCancel, outputText, record, budgetLeft, spent, worstCase, writeLedgerCsv, ledgerRows } from "./lib.mjs";
 import { ALL } from "./collectors.mjs";
-import { publish } from "./publish.mjs";
+import { publish, md, mdUrl } from "./publish.mjs";
 import { AUDIENCE_TEXT, alive, toEntry, accepted, parseDeepReport, shortlist, scoreWithinBudget, mergeDailyReport } from "./score.mjs";
 
+/** Formats the brief's Run stats + Added today footer with escaped Markdown links. */
+export function formatRunStats({ allCount, sourceCount, shortCount, added, model, spentUsd, budgetUsd }) {
+  const bullets = added.map((r) => `- [${md(r.title)}](${mdUrl(r.url)}) (${r.audience.join(", ")}): ${r.why}`).join("\n") || "- Nothing new was added to the library today.";
+  return `\n\n---\n\n**Run stats:** ${allCount} candidates from ${sourceCount} sources · ${shortCount} new · ${added.length} added to the library · model ${model} · cost $${spentUsd.toFixed(2)} of $${budgetUsd} daily budget.\n\n**Added today:**\n\n${bullets}\n`;
+}
+
+async function main() {
 const args = new Set(process.argv.slice(2));
 if (args.has("--help") || args.has("-h")) {
   console.log(`Daily research run: collectors + OpenAI deep research and scoring → new library entries, brief, feed.
@@ -73,7 +81,7 @@ Write a Markdown report, at most 900 words, exactly in this structure:
 3–5 bullets, same format, covering marketing, content and AI video.
 
 ## Try this today
-3 concrete, copyable tips or prompts (1 per role).
+2–3 concrete, copyable tips or prompts (covering software engineers and marketing engineers — marketing, content and AI video).
 
 Then, after the report, a fenced code block tagged json holding an array of the 10–20 best resource links you cited: [{"url": "...", "title": "...", "audience": ["engineers"|"marketers"], "why": "1 sentence"}]. Only links you opened and verified exist.`;
   say("🔎", `deep report: submitting (${CFG.model}, effort ${DEEP.effort}, window ${DEEP.window}, worst case $${reserve.toFixed(2)})`);
@@ -128,13 +136,14 @@ const added = [];
 const ids = new Set(lib.resources.map((r) => r.id));
 for (const r of kept) {
   if (added.length >= MAX_NEW) break;
+  if (known.has(normUrl(r.url))) continue;
   if (!(await alive(r.url))) { say("⚠", c.y(`dead link dropped: ${r.url}`)); continue; }
   known.add(normUrl(r.url));
   added.push(toEntry(r, ids, DATE));
 }
 say(added.length ? "✅" : "ℹ", `${added.length} new resources (of ${kept.length} scored ${MIN_SCORE}+)`);
 
-if (!DRY) {
+if (!DRY && (deep || added.length)) {
   if (added.length) { lib.resources.push(...added); }
   lib.updated = DATE;
   writeAtomic(LIB, JSON.stringify(lib, null, 2) + "\n");
@@ -143,25 +152,36 @@ if (!DRY) {
   mkdirSync(repDir, { recursive: true });
   const indexFile = join(ROOT, "docs", "data", "reports.json");
   const index = existsSync(indexFile) ? JSON.parse(readFileSync(indexFile, "utf8")) : { reports: [] };
-  const stats = `\n\n---\n\n**Run stats:** ${all.length} candidates from ${Object.keys(counts).length} sources · ${short.length} new · ${added.length} added to the library · model ${CFG.model} · cost $${spent().toFixed(2)} of $${CFG.dailyBudgetUsd} daily budget.\n\n**Added today:**\n\n${added.map((r) => `- [${r.title}](${r.url}) (${r.audience.join(", ")}): ${r.why}`).join("\n") || "- Nothing new was added to the library today."}\n`;
-  if (deep || added.length) {
-    const repFile = join(repDir, `${DATE}.md`);
-    const existingMarkdown = existsSync(repFile) ? readFileSync(repFile, "utf8") : "";
-    const merged = mergeDailyReport({
-      reports: index.reports,
-      existingMarkdown,
-      date: DATE,
-      deepMarkdown: deep?.markdown || null,
-      stats,
-      added: added.length,
-      costUsd: Number(spent().toFixed(2)),
-    });
-    writeAtomic(repFile, merged.markdown);
-    index.reports = merged.reports;
-    writeAtomic(indexFile, JSON.stringify(index, null, 2) + "\n");
-  }
-  if (ledgerRows().length) writeLedgerCsv(DATE);
+  const stats = formatRunStats({
+    allCount: all.length,
+    sourceCount: Object.keys(counts).length,
+    shortCount: short.length,
+    added,
+    model: CFG.model,
+    spentUsd: spent(),
+    budgetUsd: CFG.dailyBudgetUsd,
+  });
+  const repFile = join(repDir, `${DATE}.md`);
+  const existingMarkdown = existsSync(repFile) ? readFileSync(repFile, "utf8") : "";
+  const merged = mergeDailyReport({
+    reports: index.reports,
+    existingMarkdown,
+    date: DATE,
+    deepMarkdown: deep?.markdown || null,
+    stats,
+    added: added.length,
+    costUsd: Number(spent().toFixed(2)),
+  });
+  writeAtomic(repFile, merged.markdown);
+  index.reports = merged.reports;
+  writeAtomic(indexFile, JSON.stringify(index, null, 2) + "\n");
   publish();
 }
+if (!DRY && ledgerRows().length) writeLedgerCsv(DATE);
 say("💰", `spent $${spent().toFixed(2)} of $${CFG.dailyBudgetUsd}`);
 if (process.env.GITHUB_OUTPUT) writeFileSync(process.env.GITHUB_OUTPUT, `date=${DATE}\nadded=${added.length}\ncost=${spent().toFixed(2)}\n`, { flag: "a" });
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+  await main();
+}
