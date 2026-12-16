@@ -184,3 +184,40 @@ test("TC-277 mergeDailyReport preserves earlier same-day briefs and accumulates 
   assert.match(promoted.markdown, /Second headline/);
   assert.match(promoted.markdown, /https:\/\/example\.com\/1/);
 });
+
+test("TC-321 parseDeepReport keeps earlier json code examples, scoreBatch prefers fenced JSON over prose braces, and parseBackfillList drops bad entries", async () => {
+  // 1. Brief with an example ```json block in Try this today + trailing cited links block.
+  const twoBlocks = [
+    "# AI Daily Brief: 2026-12-16",
+    "",
+    "## Try this today",
+    "",
+    "```json",
+    '{"mode": "eval"}',
+    "```",
+    "",
+    "```json",
+    JSON.stringify([{ url: "https://example.com/cited", title: "Cited", audience: ["engineers"], why: "Real pick." }]),
+    "```",
+  ].join("\n");
+  const parsed = parseDeepReport(twoBlocks, "2026-12-16");
+  assert.equal(parsed.problem, null);
+  assert.match(parsed.markdown, /\{"mode": "eval"\}/, "example json block inside the brief stays intact");
+  assert.deepEqual(parsed.links.map((l) => l.url), ["https://example.com/cited"]);
+
+  // 2. scoreBatch schema-free fallback with braces in prose before fenced JSON.
+  const resp = scored([]);
+  resp.output[0].content[0].text = 'Here are the {scored} items:\n```json\n{"items":[{"url":"https://example.com/a","keep":true,"score":9}]}\n```';
+  net = stubFetch([[/api\.openai\.com\/v1\/responses$/, () => json(resp)]]);
+  const items = await scoreBatch(batch, { date: "2026-12-16" });
+  assert.deepEqual(items, [{ url: "https://example.com/a", keep: true, score: 9 }]);
+  net.restore();
+
+  // 3. parseBackfillList tolerates mixed/null items without throwing away valid paid results.
+  const { parseBackfillList } = await import("./backfill.mjs");
+  assert.equal(typeof parseBackfillList, "function", "backfill.mjs exports parseBackfillList");
+  const backText = 'Notes:\n```json\n{"ignored": true}\n```\n```json\n[null, {"title":"no url"}, {"url":"https://example.com/good","title":"Good","level":"beginner","why":"Useful"}]\n```';
+  assert.deepEqual(parseBackfillList(backText, "engineers"), [
+    { url: "https://example.com/good", title: "Good", source: "backfill/engineers", signal: 1000, text: "Useful (level: beginner; role: engineers)" },
+  ]);
+});

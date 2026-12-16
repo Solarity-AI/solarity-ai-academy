@@ -37,7 +37,7 @@ export function accepted(items, candidates, minScore = 8) {
   for (const r of Array.isArray(items) ? items : []) {
     const c = r && typeof r.url === "string" ? byUrl.get(normUrl(r.url)) : null;
     const score = Number(r?.score);
-    if (!c || r.keep !== true || !(score >= minScore) || !validFields(r)) continue;
+    if (!c || r.keep !== true || !Number.isFinite(score) || score < minScore || score > 10 || !validFields(r)) continue;
     const tags = textTags(r);
     if (!tags.length) continue; // the validator rejects an entry with no tags
     const key = normUrl(c.url);
@@ -51,11 +51,14 @@ export function accepted(items, candidates, minScore = 8) {
  * but a list of objects with a text url is dropped with a note, never a crash after the report is already paid for.
  */
 export function parseDeepReport(text, date) {
-  const markdown = text.replace(/```json[\s\S]*?```/, "").trim();
-  const m = text.match(/```json\s*([\s\S]*?)```/);
-  if (!m) return { markdown, links: [], problem: "no json link block, so no links added from it" };
+  const raw = String(text ?? "");
+  const blocks = [...raw.matchAll(/```json\s*([\s\S]*?)```/g)];
+  const last = blocks.at(-1);
+  if (!last) return { markdown: raw.trim(), links: [], problem: "no json link block, so no links added from it" };
+  // Remove only the final cited-links block so an earlier example ```json snippet inside the brief stays intact.
+  const markdown = (raw.slice(0, last.index) + raw.slice(last.index + last[0].length)).trim();
   let list;
-  try { list = JSON.parse(m[1]); } catch (e) { return { markdown, links: [], problem: `the link list is not valid JSON (${e.message}), so no links added from it` }; }
+  try { list = JSON.parse(last[1]); } catch (e) { return { markdown, links: [], problem: `the link list is not valid JSON (${e.message}), so no links added from it` }; }
   if (!Array.isArray(list)) return { markdown, links: [], problem: "the link list is not a JSON array, so no links added from it" };
   const str = (v) => (typeof v === "string" ? v : "");
   const links = list.filter((l) => l && typeof l.url === "string").map((l) => {
@@ -128,7 +131,9 @@ export async function scoreBatch(batch, { date, effort = "low", maxOutputTokens 
   try { resp = await send(body(true)); }
   catch (e) { if (e.status !== 400) throw e; resp = await send(body(false)); }
   const k = record(step, resp, "soonest");
-  const json = JSON.parse(outputText(resp).match(/\{[\s\S]*\}/)?.[0] || "{}");
+  const raw = outputText(resp);
+  const fenced = [...raw.matchAll(/```(?:json)?\s*(\{[\s\S]*?\})\s*```/gi)].at(-1)?.[1];
+  const json = JSON.parse(fenced ?? raw.match(/\{[\s\S]*\}/)?.[0] ?? "{}");
   say("🧮", `scored ${batch.length} · $${k.usd.toFixed(3)}`);
   return Array.isArray(json.items) ? json.items : [];
 }

@@ -90,3 +90,11 @@ test("TC-301 clip normalizes whitespace without collapsing to bare ellipsis and 
   assert.equal(e.why, "Helps fast.");
   assert.deepEqual(e.tags, ["ai-agents", "mcp", "evals"]);
 });
+
+test("TC-321 accepted rejects scores above 10 or Infinity", async () => {
+  const { accepted } = await import("./score.mjs");
+  const cands = [{ url: "https://example.com/a" }];
+  assert.equal(accepted([item({ keep: true, url: "https://example.com/a", score: 11 })], cands).length, 0);
+  assert.equal(accepted([item({ keep: true, url: "https://example.com/a", score: Infinity })], cands).length, 0);
+  assert.equal(accepted([item({ keep: true, url: "https://example.com/a", score: 10 })], cands).length, 1);
+});
