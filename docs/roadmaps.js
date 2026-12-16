@@ -147,6 +147,11 @@
       open = d.dataset.level;
       // One level open at a time, so the current level is always clear.
       for (const o of document.querySelectorAll("details.level[open]")) if (o !== d) o.open = false;
+      // Keep the Next step open when expanding a level directly, matching initial load and Next level.
+      if (!d.querySelector(".step > details[open]")) {
+        const nextDetails = d.querySelector(".step.is-next > details");
+        if (nextDetails) nextDetails.open = true;
+      }
     } else if (open === d.dataset.level) open = "";
     save();
   }, true);
@@ -191,7 +196,7 @@
     // Saved from the latest saved list (with legacy video/* keys normalized), so another tab's ticks survive and migrated steps can be unticked.
     const { items, saved } = S.toggleSaved(DONE_KEY, box.dataset.key, box.checked, [...done], S.mergedSteps);
     done = new Set(items);
-    const currentRole = data.roles.find((x) => x.id === role);
+    const currentRole = data.roles.find((x) => x.id === role) || data.roles[0];
     const card = box.closest("details.level");
     for (const lvCard of $("levels").querySelectorAll("details.level")) {
       const lv = currentRole.levels.find((x) => x.level === lvCard.dataset.level);

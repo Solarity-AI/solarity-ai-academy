@@ -19,6 +19,7 @@
   const els = { q: $("q"), type: $("type"), level: $("level"), pricing: $("pricing"), sort: $("sort") };
   const choices = (el) => [...el.options].map((o) => o.value);
   let all = [];
+  let lastHits = [];
   let state = readState();
   let shown = PAGE;
 
@@ -107,19 +108,23 @@
   const filtered = () => state.aud !== "all" || state.fresh || state.type || state.level || state.pricing;
   const NO_FILTERS = { aud: "all", fresh: false, type: "", level: "", pricing: "" };
 
+  // "24 of 60 shown" while paging, "12 shown" when all fit, "No matches" for none; the library total only when it differs.
+  function updateCount(total) {
+    const showing = !total ? "No matches" : total > shown ? `${shown} of ${total} shown` : `${total} shown`;
+    $("count").textContent = total === all.length ? showing : `${showing} · ${all.length} in the library`;
+    $("more").hidden = total <= shown;
+  }
+
   function render() {
     const hits = sorted(all.filter((r) => matches(r)));
+    lastHits = hits;
     $("list").innerHTML = hits.slice(0, shown).map(card).join("");
     pack();
     resized?.disconnect();
     for (const li of $("list").children) resized?.observe(li);
-    // "24 of 60 shown" while paging, "12 shown" when all fit, "No matches" for none; the library total only when it differs.
-    const total = hits.length;
-    const showing = !total ? "No matches" : total > shown ? `${shown} of ${total} shown` : `${total} shown`;
-    $("count").textContent = total === all.length ? showing : `${showing} · ${all.length} in the library`;
+    updateCount(hits.length);
     $("empty").hidden = hits.length > 0;
     if (!hits.length) renderEmpty();
-    $("more").hidden = hits.length <= shown;
     const active = filtered() || state.q || state.sort !== "new";
     const fresh = all.filter(isNew).length;
     $("fresh").hidden = !fresh && !state.fresh;
@@ -150,6 +155,10 @@
   // A smart empty state: say what matched nothing, and offer the next best way on.
   const SUGGEST = "https://github.com/Solarity-AI/solarity-ai-academy/issues/new?template=suggest-resource.yml";
   function renderEmpty() {
+    if (!all.length) {
+      $("empty").innerHTML = `<p class="empty-what"><strong>No resources in the library yet.</strong></p><p class="empty-more">Know one that belongs here? <a href="${SUGGEST}">Suggest it</a>.</p>`;
+      return;
+    }
     const isFiltered = filtered();
     const qHits = state.q ? all.filter((r) => matches(r, true)).length : 0;
     const parts = [];
@@ -170,7 +179,7 @@
     const tail = state.q && !qHits
       ? `<p class="empty-more">Not here yet? <a href="${SUGGEST}">Suggest it</a>, <span class="keep">or follow a roadmap:</span></p><p class="empty-roads"><a href="roadmaps.html?role=engineers">Software engineers</a><a href="roadmaps.html?role=marketers">Marketing engineers</a></p>`
       : "";
-    $("empty").innerHTML = `${parts.join("")}<p class="empty-actions">${acts.join("")}</p>${tail}`;
+    $("empty").innerHTML = `${parts.join("")}${acts.length ? `<p class="empty-actions">${acts.join("")}</p>` : ""}${tail}`;
   }
 
   const ROLES = { engineers: "software engineer", marketers: "marketing engineer" };
@@ -224,6 +233,8 @@
   // "Back to all resources": the whole library from the top, with ?open= and every filter gone. The saved role stays
   // (update() would clear it), and focus goes to the All tab, since the link itself is redrawn away.
   function showAll() {
+    clearTimeout(t);
+    t = null;
     state = { ...state, ...NO_FILTERS, q: "", sort: "new" };
     shown = PAGE;
     writeState();
@@ -318,10 +329,15 @@
   const resized = globalThis.ResizeObserver && new ResizeObserver(() => requestAnimationFrame(pack));
   MONITOR?.addEventListener?.("change", pack);
 
-  let t;
+  let t = null;
   function update(patch) {
     touched = true;
-    if ("q" in patch) clearTimeout(t);
+    if (t) {
+      clearTimeout(t);
+      t = null;
+      // Flush pending search input before another control redraws, so typing then clicking a tab never erases the query.
+      if (!("q" in patch)) patch = { ...patch, q: els.q.value.trim() };
+    }
     if (patch.aud) S.store(ROLE_KEY, patch.aud === "all" ? null : patch.aud);
     state = { ...state, ...patch };
     shown = PAGE;
@@ -338,11 +354,15 @@
     const b = e.target.closest("button[data-aud]");
     if (b) update({ aud: b.dataset.aud });
   });
-  els.q.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => update({ q: els.q.value.trim() }), 150); });
+  els.q.addEventListener("input", () => {
+    clearTimeout(t);
+    t = setTimeout(() => { t = null; update({ q: els.q.value.trim() }); }, 150);
+  });
   // Enter searches at once; on a touch screen it also closes the keyboard, so the results it covered come into view.
   els.q.addEventListener("keydown", (e) => {
     if (e.key !== "Enter" || e.isComposing) return;
     clearTimeout(t);
+    t = null;
     update({ q: els.q.value.trim() });
     if (globalThis.matchMedia?.("(pointer: coarse)").matches) els.q.blur();
   });
@@ -360,7 +380,20 @@
     else if (a === "clear-q") update({ q: "" });
     else if (a === "fix-q") update({ q: b.dataset.q });
   });
-  $("more").addEventListener("click", () => { shown += PAGE; render(); });
+  // Append the next page without replacing existing cards, so open cards, Shared resource banner and monitor packing survive.
+  $("more").addEventListener("click", () => {
+    const prev = shown;
+    shown += PAGE;
+    const next = lastHits.slice(prev, shown);
+    if (!next.length) { updateCount(lastHits.length); return; }
+    const list = $("list");
+    const first = list.children.length;
+    list.insertAdjacentHTML("beforeend", next.map(card).join(""));
+    for (let i = first; i < list.children.length; i++) resized?.observe(list.children[i]);
+    pack();
+    updateCount(lastHits.length);
+    list.children[first]?.querySelector("summary")?.focus({ preventScroll: true });
+  });
   // Opening a resource (Open or Open resource) marks its card Opened, here and on the next visit.
   $("list").addEventListener("click", (e) => {
     if (e.target.closest("#back-all") && !(e.ctrlKey || e.metaKey || e.shiftKey)) { e.preventDefault(); showAll(); return; }

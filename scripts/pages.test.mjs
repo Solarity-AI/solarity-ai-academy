@@ -479,3 +479,79 @@ test("TC-316 404 page footer stays below navigation without overlapping on short
     assert.ok(m.footerTop >= m.navBottom + 8, `404 at ${w}x${h}: footer top (${Math.round(m.footerTop)}) overlaps nav bottom (${Math.round(m.navBottom)})`);
   }
 });
+
+test("TC-331 Show more preserves open cards, shared banner and 2560 px packing, quick tab clicks keep typed search, and opening a roadmap level expands Next step", { skip }, async (t) => {
+  const { value, go, settle } = await openPage(t);
+  const { resources } = data("resources.json");
+  const order = byDefaultOrder(resources);
+
+  // 1. Show more preserves an open shared card, its Shared resource banner, and moves focus to the 1st appended card.
+  await go(`/?open=${encodeURIComponent(order[0].id)}`, 1536, 960, '!!document.getElementById("shared-context")');
+  await value('document.getElementById("more").click()');
+  await settle();
+  const afterMore = await value(`(() => {
+    const cards = [...document.querySelectorAll("#list details.card")];
+    return {
+      total: cards.length,
+      firstOpen: cards[0]?.open && cards[0]?.dataset.id,
+      sharedBanner: !!document.getElementById("shared-context"),
+      focusedIs25th: document.activeElement === cards[24]?.querySelector("summary"),
+      count: document.getElementById("count").textContent,
+    };
+  })()`);
+  assert.equal(afterMore.total, Math.min(48, resources.length), "Show more appends 24 cards");
+  assert.equal(afterMore.firstOpen, order[0].id, "Show more keeps the open card open");
+  assert.equal(afterMore.sharedBanner, true, "Show more preserves the Shared resource banner");
+  assert.equal(afterMore.focusedIs25th, true, "Show more focuses the first newly appended card summary");
+  assert.match(afterMore.count, /^48 of /, "count updates after Show more");
+
+  // 2. On a 2560 px monitor with an open card, Show more repacks all 48 cards with zero overlap.
+  await go("/", 2560, 1440, '!!document.querySelector("#list details.card")');
+  await value('document.querySelector("#list details.card summary").click()');
+  await settle();
+  await value('document.getElementById("more").click()');
+  await settle();
+  const packedMore = await value(`(() => {
+    const L = document.getElementById("list").getBoundingClientRect();
+    const boxes = [...document.querySelectorAll("#list > li")].map((li, i) => {
+      const r = li.getBoundingClientRect();
+      return { i, open: li.querySelector(".card").open, left: r.left - L.left, right: r.right - L.left, top: r.top - L.top, bottom: r.bottom - L.top, h: r.height };
+    });
+    const overlaps = [];
+    for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i], b = boxes[j];
+      if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) overlaps.push([i, j]);
+    }
+    return { count: boxes.length, firstOpen: boxes[0]?.open, packed: document.getElementById("list").classList.contains("packed"), minH: Math.min(...boxes.map((b) => b.h)), overlaps };
+  })()`);
+  assert.equal(packedMore.count, Math.min(48, resources.length));
+  assert.equal(packedMore.firstOpen, true, "open card stays open on 2560 px Show more");
+  assert.equal(packedMore.packed, true, "2560 px grid stays packed");
+  assert.ok(packedMore.minH > 40, `newly appended cards keep full height (min ${Math.round(packedMore.minH)} px)`);
+  assert.deepEqual(packedMore.overlaps, [], "no cards overlap after Show more in packed 2560 px layout");
+
+  // 3. Typing in #q and clicking a role tab within the 150 ms debounce preserves the typed search text.
+  await go("/", 1536, 960, '!!document.querySelector("#list details.card")');
+  await value(`(() => {
+    const q = document.getElementById("q");
+    q.value = "agent";
+    q.dispatchEvent(new Event("input"));
+    document.querySelector("#tabs button[data-aud=engineers]").click();
+  })()`);
+  await value("new Promise((ok) => setTimeout(ok, 250))");
+  const quick = await value(`({ qVal: document.getElementById("q").value, search: location.search })`);
+  assert.equal(quick.qVal, "agent", "quick tab click does not wipe typed search text");
+  assert.match(quick.search, /aud=engineers/, "role filter applied");
+  assert.match(quick.search, /q=agent/, "typed search flushed into URL");
+
+  // 4. Roadmaps: clicking a collapsed level card expands its Next step automatically.
+  await go("/roadmaps.html?role=engineers&level=beginner", 1536, 960, '!!document.querySelector("details.level[data-level=beginner][open]")');
+  await value('document.querySelector("details.level[data-level=intermediate] > summary").click()');
+  await settle();
+  const level = await value(`({
+    interOpen: document.querySelector("details.level[data-level=intermediate]").open,
+    begOpen: document.querySelector("details.level[data-level=beginner]").open,
+    nextStepOpen: !!document.querySelector("details.level[data-level=intermediate] .step.is-next > details[open]"),
+  })`);
+  assert.deepEqual(level, { interOpen: true, begOpen: false, nextStepOpen: true }, "opening a collapsed level expands its Next step");
+});
