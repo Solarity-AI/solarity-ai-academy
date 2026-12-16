@@ -82,3 +82,9 @@ test("briefs index: a deep flag that is not true or false fails", () => {
   assert.equal(r.status, 1);
   assert.match(r.stderr, /deep must be true or false/);
 });
+
+test("TC-277 briefs index: duplicate dates fail validation", () => {
+  const r = check(({ rep }) => { rep.reports.push({ ...rep.reports[0] }); }, "dup-brief");
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /duplicate date/);
+});

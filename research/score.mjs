@@ -194,3 +194,34 @@ export function toEntry(r, ids, date) {
     summary: clip(r.summary, 240), why: clip(r.why, 160), tags: r.tags.slice(0, 4).map(slug), added: date, score: r.score,
   };
 }
+
+/**
+ * Merges a daily run's brief and index row for `date` without overwriting an earlier run from the same date.
+ * Accumulates `added` and `costUsd`, keeps `deep: true` once earned, keeps the first deep brief at the top so
+ * RSS summaries stay stable, and appends a 2nd same-day run under `## Later update` (demoting its `## ` headings).
+ */
+export function mergeDailyReport({ reports = [], existingMarkdown = "", date, deepMarkdown = null, stats = "", added = 0, costUsd = 0 }) {
+  const prev = reports.find((r) => r.date === date) || null;
+  const fallback = `# AI Daily Brief: ${date}\n\nNo research report today (skipped, over the daily budget, or OpenAI did not answer).`;
+  const hasPrev = Boolean(existingMarkdown && existingMarkdown.trim());
+  let markdown;
+  if (!hasPrev) {
+    markdown = (deepMarkdown || fallback) + stats;
+  } else if (deepMarkdown && !prev?.deep) {
+    const tail = existingMarkdown.includes("---") ? existingMarkdown.slice(existingMarkdown.indexOf("---") + 3).trim() : existingMarkdown.trim();
+    markdown = `${deepMarkdown}${stats}\n---\n\n## Earlier update\n\n${tail}\n`;
+  } else {
+    const body = deepMarkdown ? deepMarkdown.replace(/^\uFEFF?# .*\r?\n+/, "").replace(/^## /gm, "### ").trim() : "";
+    const update = body ? `${body}${stats}` : stats.replace(/^\s*---\s*/, "");
+    markdown = `${existingMarkdown.trimEnd()}\n\n---\n\n## Later update\n\n${update.trimStart()}`;
+  }
+  const entry = {
+    date,
+    file: `reports/${date}.md`,
+    added: (prev?.added ?? 0) + added,
+    costUsd: Number(((prev?.costUsd ?? 0) + costUsd).toFixed(2)),
+    deep: Boolean(prev?.deep || deepMarkdown),
+  };
+  const nextReports = [entry, ...reports.filter((r) => r.date !== date)].sort((a, b) => b.date.localeCompare(a.date));
+  return { markdown, reports: nextReports, entry };
+}

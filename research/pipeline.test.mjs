@@ -5,7 +5,7 @@
 import { test, afterEach, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { CFG, spent, record } from "./lib.mjs";
-import { parseDeepReport, shortlist, scoreWithinBudget, scoreBatch, SOURCE_CAPS } from "./score.mjs";
+import { parseDeepReport, shortlist, scoreWithinBudget, scoreBatch, SOURCE_CAPS, mergeDailyReport } from "./score.mjs";
 import { stubFetch, json } from "./fetch-stub.mjs";
 
 process.env.OPENAI_API_KEY = "test-key-not-real"; // never the real key: every request below hits the stub
@@ -119,4 +119,68 @@ test("scoreBatch: an answer with no JSON or with items that are not a list score
     assert.deepEqual(await scoreBatch(batch, { date: "2026-12-10" }), [], text);
     net.restore();
   }
+});
+
+test("TC-277 mergeDailyReport preserves earlier same-day briefs and accumulates added counts and cost", () => {
+  const firstStats = "\n\n---\n\n**Run stats:** 100 candidates · 15 added.\n\n**Added today:**\n\n- [First](https://example.com/1) (engineers): Good.\n";
+  const secondStats = "\n\n---\n\n**Run stats:** 80 candidates · 8 added.\n\n**Added today:**\n\n- [Second](https://example.com/2) (marketers): Also good.\n";
+  const firstDeep = "# AI Daily Brief: 2026-12-15\n\n## Top 3 today\n\n- **First headline.** Details.";
+  const secondDeep = "# AI Daily Brief: 2026-12-15\n\n## Top 3 today\n\n- **Second headline.** Details.";
+
+  // 1st run on a fresh date.
+  const r1 = mergeDailyReport({
+    reports: [{ date: "2026-12-13", file: "reports/2026-12-13.md", added: 2, costUsd: 0.56, deep: true }],
+    existingMarkdown: "",
+    date: "2026-12-15",
+    deepMarkdown: firstDeep,
+    stats: firstStats,
+    added: 15,
+    costUsd: 0.82,
+  });
+  assert.equal(r1.reports.length, 2);
+  assert.deepEqual(r1.reports[0], { date: "2026-12-15", file: "reports/2026-12-15.md", added: 15, costUsd: 0.82, deep: true });
+  assert.equal(r1.markdown, firstDeep + firstStats);
+
+  // 2nd run on the same date with a 2nd deep brief: accumulates added + cost and appends Later update without losing 1st brief.
+  const r2 = mergeDailyReport({
+    reports: r1.reports,
+    existingMarkdown: r1.markdown,
+    date: "2026-12-15",
+    deepMarkdown: secondDeep,
+    stats: secondStats,
+    added: 8,
+    costUsd: 0.65,
+  });
+  assert.equal(r2.reports.length, 2, "no duplicate date in reports.json");
+  assert.deepEqual(r2.reports[0], { date: "2026-12-15", file: "reports/2026-12-15.md", added: 23, costUsd: 1.47, deep: true });
+  assert.ok(r2.markdown.startsWith("# AI Daily Brief: 2026-12-15\n\n## Top 3 today\n\n- **First headline.**"), "1st brief stays at the top so RSS summary stays stable");
+  assert.match(r2.markdown, /## Later update[\s\S]*### Top 3 today[\s\S]*Second headline/);
+  assert.match(r2.markdown, /https:\/\/example\.com\/1/);
+  assert.match(r2.markdown, /https:\/\/example\.com\/2/);
+
+  // 2nd run on the same date WITHOUT a deep brief never overwrites an existing deep brief with the fallback message.
+  const r3 = mergeDailyReport({
+    reports: r1.reports,
+    existingMarkdown: r1.markdown,
+    date: "2026-12-15",
+    deepMarkdown: null,
+    stats: secondStats,
+    added: 3,
+    costUsd: 0.12,
+  });
+  assert.deepEqual(r3.reports[0], { date: "2026-12-15", file: "reports/2026-12-15.md", added: 18, costUsd: 0.94, deep: true });
+  assert.doesNotMatch(r3.markdown, /No research report today/);
+  assert.match(r3.markdown, /First headline/);
+  assert.match(r3.markdown, /## Later update/);
+  assert.match(r3.markdown, /https:\/\/example\.com\/2/);
+
+  // A later deep brief replaces an earlier non-deep fallback while preserving accumulated added + cost.
+  const fallback = mergeDailyReport({ reports: [], existingMarkdown: "", date: "2026-12-16", deepMarkdown: null, stats: firstStats, added: 4, costUsd: 0.2 });
+  assert.equal(fallback.reports[0].deep, false);
+  assert.match(fallback.markdown, /No research report today/);
+  const promoted = mergeDailyReport({ reports: fallback.reports, existingMarkdown: fallback.markdown, date: "2026-12-16", deepMarkdown: secondDeep, stats: secondStats, added: 5, costUsd: 0.5 });
+  assert.deepEqual(promoted.reports[0], { date: "2026-12-16", file: "reports/2026-12-16.md", added: 9, costUsd: 0.7, deep: true });
+  assert.doesNotMatch(promoted.markdown, /No research report today/);
+  assert.match(promoted.markdown, /Second headline/);
+  assert.match(promoted.markdown, /https:\/\/example\.com\/1/);
 });
