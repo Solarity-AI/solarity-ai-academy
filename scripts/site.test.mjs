@@ -204,6 +204,52 @@ test("follow-up #189: a brief link to a library resource gets an In the library 
   assert.equal(made[0].textContent, "In the library");
 });
 
+test("TC-296 sameUrl strips tracking params, linkLibrary links multiple resources per bullet, and md handles code/italics/paren URLs", () => {
+  // 1. Tracking parameters stripped while meaningful query params stay.
+  assert.equal(S.sameUrl("https://fal.ai/changelog?utm_source=openai&utm_medium=referral"), "fal.ai/changelog");
+  assert.equal(S.sameUrl("https://example.com/p?ref=hn&fbclid=1&gclid=2&id=7"), "example.com/p?id=7");
+  assert.equal(S.sameUrl("https://fal.ai/changelog?utm_source=openai"), S.sameUrl("https://fal.ai/changelog"));
+
+  // 2. Two distinct library resources in 1 <li> both get "In the library", while duplicate links to the same resource get 1.
+  const appended = [];
+  const li = {
+    querySelector: () => (appended.length ? appended[0] : null),
+    querySelectorAll: () => appended,
+    append: (...nodes) => appended.push(...nodes.filter((x) => typeof x !== "string")),
+  };
+  const makeLink = (href) => ({ getAttribute: () => href, closest: (sel) => (sel === "li" ? li : null) });
+  const root = {
+    querySelectorAll: () => [
+      makeLink("https://example.com/a?utm_source=openai"),
+      makeLink("https://www.example.com/a/"),
+      makeLink("https://example.com/b"),
+    ],
+    ownerDocument: {
+      createElement: () => {
+        const attrs = {};
+        return { setAttribute(k, v) { attrs[k] = v; this[k] = v; }, getAttribute(k) { return attrs[k] ?? null; } };
+      },
+    },
+  };
+  const added = S.linkLibrary(root, [
+    { id: "res-a", title: "Res A", url: "https://example.com/a" },
+    { id: "res-b", title: "Res B", url: "https://example.com/b" },
+  ]);
+  assert.equal(added, 2, "both distinct library resources in 1 bullet get an In the library link");
+  assert.deepEqual(appended.map((x) => x.href), ["./?q=Res%20A&open=res-a", "./?q=Res%20B&open=res-b"]);
+
+  // 3. Markdown protects inline code spans, supports balanced parens in URLs, and renders *italic* without corrupting bold links or math.
+  const html = S.md([
+    "- Keep `[raw](https://a.com) **raw** *raw*` literal in code.",
+    "- Read ([Wiki](https://en.wikipedia.org/wiki/Prompt_(AI))) and **[BoldLink](https://example.com/x)**.",
+    "- Watch the product *in use*, not 2 * 3 * 4.",
+  ].join("\n"));
+  assert.match(html, /<code>\[raw\]\(https:\/\/a\.com\) \*\*raw\*\* \*raw\*<\/code>/, "inline code is not parsed as links or emphasis");
+  assert.match(html, /\(<a href="https:\/\/en\.wikipedia\.org\/wiki\/Prompt_\(AI\)" target="_blank" rel="noopener">Wiki<\/a>\)/, "balanced parens in URL stay intact inside outer parens");
+  assert.match(html, /<strong><a href="https:\/\/example\.com\/x" target="_blank" rel="noopener">BoldLink<\/a><\/strong>/, "bold link still renders cleanly");
+  assert.match(html, /Watch the product <em>in use<\/em>, not 2 \* 3 \* 4\./, "single *italic* renders as <em> while spaced math stays literal");
+});
+
 test("follow-up #189: same-day resources sort by score, a brief link opens its card, the 404 page can search", () => {
   assert.match(src("app.js"), /b\.added\.localeCompare\(a\.added\) \|\| \(b\.score \?\? 0\) - \(a\.score \?\? 0\)/);
   assert.match(src("app.js"), /const OPEN_ID = new URLSearchParams\(location\.search\)\.get\("open"\)/);

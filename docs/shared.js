@@ -15,10 +15,11 @@
         return "#";
       }
     },
-    /** The same address however it is written: no www., no trailing slash, no #part, lower-case host. */
+    /** The same address however it is written: no www., no tracking params, no trailing slash, no #part, lower-case host. */
     sameUrl(u) {
       try {
         const x = new URL(u);
+        for (const k of [...x.searchParams.keys()]) if (/^(utm_|ref$|ref_src$|source$|fbclid$|gclid$)/i.test(k)) x.searchParams.delete(k);
         return `${x.hostname.replace(/^www\./, "").toLowerCase()}${x.pathname.replace(/\/+$/, "")}${x.search}`;
       } catch {
         return String(u);
@@ -40,17 +41,27 @@
       const at = Math.max(0, reports.findIndex((r) => r.date === date));
       return { at, shown: Math.min(Math.ceil((at + 1) / page) * page, reports.length) };
     },
-    /** Adds an "In the library" link after every brief link whose address is a library resource. */
+    /** Adds an "In the library" link after every brief link whose address is a library resource (once per resource per bullet). */
     linkLibrary(root, resources) {
       const byUrl = new Map(resources.map((r) => [globalThis.AcademyShared.sameUrl(r.url), r]));
+      const seenInLi = new WeakMap();
       let n = 0;
       for (const a of root.querySelectorAll('a[href^="https://"]')) {
         const r = byUrl.get(globalThis.AcademyShared.sameUrl(a.getAttribute("href")));
         if (!r) continue;
         const li = a.closest?.("li");
-        if (li?.querySelector(".in-lib")) continue;
+        if (li) {
+          let ids = seenInLi.get(li);
+          if (!ids) {
+            ids = new Set([...(li.querySelectorAll?.(".in-lib[data-id]") || [])].map((el) => el.getAttribute("data-id")));
+            seenInLi.set(li, ids);
+          }
+          if (ids.has(r.id)) continue;
+          ids.add(r.id);
+        }
         const lib = root.ownerDocument.createElement("a");
         lib.className = "in-lib";
+        lib.setAttribute("data-id", r.id);
         lib.href = `./?q=${encodeURIComponent(r.title)}&open=${encodeURIComponent(r.id)}`;
         lib.textContent = "In the library";
         lib.setAttribute("aria-label", `${r.title} in the library`);
@@ -155,12 +166,22 @@
       const hits = resources.filter((r) => S.searchHit(r, nq)).length;
       return hits ? { q: nq, hits } : null;
     },
-    /** Minimal, safe Markdown for the briefs: escape first, then headings, lists, bold, code, links (https only), rules, paragraphs. */
+    /** Minimal, safe Markdown for the briefs: escape first, protect code and links (https only, balanced parens), then bold, italic, headings, lists, rules, paragraphs. */
     md(src) {
-      const inline = (s) => globalThis.AcademyShared.esc(s)
-        .replace(/`([^`]+)`/g, "<code>$1</code>")
-        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-        .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+      const inline = (s) => {
+        const codes = [];
+        const links = [];
+        const emph = (t) => t
+          .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+          .replace(/(^|[^*])\*([^\s*](?:[^*\n]*[^\s*])?)\*(?!\*)/g, "$1<em>$2</em>");
+        const safe = globalThis.AcademyShared.esc(s).replace(/\x00/g, "")
+          .replace(/`([^`]+)`/g, (_, c) => `\x00C${codes.push(`<code>${c}</code>`) - 1}\x00`)
+          .replace(/\[([^\]]+)\]\((https:\/\/(?:[^\s()]+|\([^\s()]*\))+)\)/g, (_, label, url) =>
+            `\x00L${links.push(`<a href="${url}" target="_blank" rel="noopener">${emph(label)}</a>`) - 1}\x00`);
+        return emph(safe)
+          .replace(/\x00L(\d+)\x00/g, (_, i) => links[Number(i)])
+          .replace(/\x00C(\d+)\x00/g, (_, i) => codes[Number(i)]);
+      };
       const out = [];
       let list = null;
       const close = () => { if (list) { out.push(`</${list}>`); list = null; } };

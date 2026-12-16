@@ -124,3 +124,23 @@ test("briefSummary falls back to the opening sentence when Top 3 bullets have no
     assert.doesNotMatch(desc, /^\d+ resources? added to the library\.$/, `briefs.xml item missing Top 3 summary: ${desc}`);
   }
 });
+
+test("TC-296 briefSummary parses * and numbered bullets, keeps snake_case and paren URLs clean, and publish.mjs rejects unknown flags", () => {
+  const md = [
+    "# AI Daily Brief: 2026-12-16",
+    "",
+    "## Top 3 today",
+    "",
+    "* **Use `creative_id` with [Wiki](https://en.wikipedia.org/wiki/Prompt_(AI)).** More text.",
+    "1. **Numbered *pick* shipped.** Details.",
+  ].join("\n");
+  assert.equal(
+    briefSummary(md, 2),
+    "Use creative_id with Wiki. Numbered pick shipped. 2 resources added to the library.",
+  );
+  const before = mtimes();
+  const bad = spawnSync(process.execPath, [join(ROOT, "research", "publish.mjs"), "--chekc"], { encoding: "utf8" });
+  assert.equal(bad.status, 1, "unknown flag must exit 1 without rewriting feeds");
+  assert.match(bad.stderr, /unknown flag --chekc/);
+  assert.deepEqual(mtimes(), before, "unknown flag leaves feed and README untouched");
+});

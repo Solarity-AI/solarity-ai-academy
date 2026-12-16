@@ -436,3 +436,19 @@ test("a brief ends with Link to this brief as an outlined 44 px button that copi
   await on("Page.removeScriptToEvaluateOnNewDocument", { identifier });
   assert.equal(await value("location.search"), `?date=${reports[0].date}`, "with no clipboard the link opens the brief's address");
 });
+
+test("TC-296 daily brief renders single-asterisk italics and bold links cleanly in the browser", { skip }, async (t) => {
+  const { value, go } = await openPage(t);
+  await go("/reports.html?date=2026-12-11", 1536, 960, 'document.querySelector("#brief-2026-12-11")?.dataset.brief === "ready"');
+  const rendered = await value(`(() => {
+    const prose = document.querySelector("#brief-2026-12-11 .prose");
+    return {
+      ems: [...prose.querySelectorAll("em")].map((e) => e.textContent),
+      rawStars: /\\*in use\\*|\\*between\\*/.test(prose.textContent),
+      boldLink: prose.querySelector('strong > a[href="https://github.com/Mithoslol/Filmworkbench"]')?.textContent ?? null,
+    };
+  })()`);
+  assert.deepEqual(rendered.ems, ["in use", "between"], "live brief renders *in use* and *between* as <em>");
+  assert.equal(rendered.rawStars, false, "no literal asterisks remain around italicized words");
+  assert.equal(rendered.boldLink, "Filmworkbench", "bold markdown link renders as <strong><a>");
+});
