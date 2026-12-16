@@ -68,11 +68,23 @@ export async function connect(url) {
     } else for (const l of listeners) l(m);
   };
   await within(new Promise((ok, fail) => { ws.onopen = ok; ws.onerror = () => fail(new Error("could not connect to the browser's DevTools")); }), "connecting to DevTools");
-  const send = (method, params = {}, sessionId) => within(new Promise((ok, fail) => {
-    pending.set(++id, { ok, fail, method });
-    ws.send(JSON.stringify({ id, method, params, sessionId }));
-  }), method);
-  return { send, listen: (l) => listeners.add(l), close: () => ws.close() };
+  let closed = false;
+  const failAll = (reason) => {
+    closed = true;
+    for (const { fail, method } of pending.values()) fail(new Error(`${method}: ${reason}`));
+    pending.clear();
+  };
+  ws.onclose = () => failAll("DevTools connection closed");
+  ws.onerror = () => failAll("DevTools connection errored");
+  const send = (method, params = {}, sessionId) => {
+    if (closed || ws.readyState !== WebSocket.OPEN) return Promise.reject(new Error(`${method}: DevTools connection is not open`));
+    const reqId = ++id;
+    return within(new Promise((ok, fail) => {
+      pending.set(reqId, { ok, fail, method });
+      try { ws.send(JSON.stringify({ id: reqId, method, params, sessionId })); } catch (err) { pending.delete(reqId); fail(err); }
+    }), method).finally(() => pending.delete(reqId));
+  };
+  return { send, listen: (l) => listeners.add(l), close: () => { closed = true; ws.close(); } };
 }
 
 /** Shoots each page at each view; returns 1 result per shot. A shot whose page lays out at another width is not saved. */
@@ -82,45 +94,48 @@ export async function shoot({ browser, base, out, pages = PAGES, views = VIEWS, 
   const results = [];
   try {
     const cdp = await connect(ws);
-    const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
-    const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
-    const on = (method, params) => cdp.send(method, params, sessionId);
-    await on("Page.enable");
-    await on("Page.setLifecycleEventsEnabled", { enabled: true });
-    await on("Emulation.setScrollbarsHidden", { hidden: true });
-    // Each navigation has its own loader id: wait for that load's network-idle event, never an earlier page's.
-    const idle = new Set();
-    let wake = () => {};
-    cdp.listen((m) => {
-      if (m.sessionId === sessionId && m.method === "Page.lifecycleEvent" && m.params.name === "networkIdle") { idle.add(m.params.loaderId); wake(); }
-    });
-    for (const page of pages) {
-      for (const [view, width, height] of views) {
-        const file = join(out, `${page.replace(/[^a-z0-9]+/gi, "-").replace(/-html$/, "")}-${view}.png`);
-        rmSync(file, { force: true }); // never leave an older shot behind under a failed one's name
-        const result = { page, view, width, height, file, ok: false };
-        try {
-          // A phone is a mobile viewport: the page's viewport tag decides its layout width, as on a real phone.
-          await on("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: view === "phone" });
-          const nav = await on("Page.navigate", { url: new URL(page, base).href });
-          if (nav.errorText) throw new Error(nav.errorText);
-          await within(new Promise((ok) => { wake = () => idle.has(nav.loaderId) && ok(); wake(); }), "loading the page");
-          const { result: r } = await on("Runtime.evaluate", { expression: "document.fonts.ready.then(() => innerWidth)", awaitPromise: true, returnByValue: true });
-          result.laidOut = r.value;
-          if (r.value !== width) throw new Error(`laid out at ${r.value} px, not ${width} px, so the shot would not show the ${width} px design (a page without a viewport tag does this on phones). Nothing saved.`);
-          const { data } = await on("Page.captureScreenshot", { format: "png" });
-          writeFileSync(file, Buffer.from(data, "base64"));
-          result.ok = true;
-          log(`✅ ${view.padEnd(7)} ${width}×${height}  ${file}`);
-        } catch (e) {
-          result.error = e.message;
-          log(`❌ ${view.padEnd(7)} ${width}×${height}  ${page}: ${e.message}`);
+    try {
+      const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
+      const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
+      const on = (method, params) => cdp.send(method, params, sessionId);
+      await on("Page.enable");
+      await on("Page.setLifecycleEventsEnabled", { enabled: true });
+      await on("Emulation.setScrollbarsHidden", { hidden: true });
+      // Each navigation has its own loader id: wait for that load's network-idle event, never an earlier page's.
+      const idle = new Set();
+      let wake = () => {};
+      cdp.listen((m) => {
+        if (m.sessionId === sessionId && m.method === "Page.lifecycleEvent" && m.params.name === "networkIdle") { idle.add(m.params.loaderId); wake(); }
+      });
+      for (const page of pages) {
+        for (const [view, width, height] of views) {
+          const file = join(out, `${page.replace(/[^a-z0-9]+/gi, "-").replace(/-html$/, "")}-${view}.png`);
+          rmSync(file, { force: true }); // never leave an older shot behind under a failed one's name
+          const result = { page, view, width, height, file, ok: false };
+          try {
+            // A phone is a mobile viewport: the page's viewport tag decides its layout width, as on a real phone.
+            await on("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: view === "phone" });
+            const nav = await on("Page.navigate", { url: new URL(page, base).href });
+            if (nav.errorText) throw new Error(nav.errorText);
+            await within(new Promise((ok) => { wake = () => idle.has(nav.loaderId) && ok(); wake(); }), "loading the page");
+            const { result: r } = await on("Runtime.evaluate", { expression: "document.fonts.ready.then(() => innerWidth)", awaitPromise: true, returnByValue: true });
+            result.laidOut = r.value;
+            if (r.value !== width) throw new Error(`laid out at ${r.value} px, not ${width} px, so the shot would not show the ${width} px design (a page without a viewport tag does this on phones). Nothing saved.`);
+            const { data } = await on("Page.captureScreenshot", { format: "png" });
+            writeFileSync(file, Buffer.from(data, "base64"));
+            result.ok = true;
+            log(`✅ ${view.padEnd(7)} ${width}×${height}  ${file}`);
+          } catch (e) {
+            result.error = e.message;
+            log(`❌ ${view.padEnd(7)} ${width}×${height}  ${page}: ${e.message}`);
+          }
+          results.push(result);
         }
-        results.push(result);
       }
+      await cdp.send("Browser.close").catch(() => {});
+    } finally {
+      cdp.close();
     }
-    await cdp.send("Browser.close").catch(() => {});
-    cdp.close();
   } finally {
     await end();
   }

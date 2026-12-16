@@ -26,6 +26,7 @@ function dumpDom(url) {
     let out = "";
     p.stdout.on("data", (d) => { out += d; });
     const timer = setTimeout(() => { p.kill(); fail(new Error(`${url}: no page after 60 s`)); }, 60000);
+    p.on("error", (err) => { clearTimeout(timer); fail(err); });
     p.on("close", () => {
       clearTimeout(timer);
       // Each browser profile is about 7 MB: remove this run's own temp profile (a locked file just leaves it to the OS).
@@ -33,6 +34,18 @@ function dumpDom(url) {
       out.includes("</html>") ? ok(out) : fail(new Error(`${url}: the browser printed no page`));
     });
   });
+}
+/** Bounds parallel headless Chrome launches so sibling test files don't starve DevTools I/O. */
+async function mapLimit(items, limit, fn) {
+  const out = new Array(items.length);
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (next < items.length) {
+      const i = next++;
+      out[i] = await fn(items[i], i);
+    }
+  }));
+  return out;
 }
 const hidden = (dom, id) => new RegExp(`id="${id}"[^>]*\\shidden[\\s>=]`).test(dom) || new RegExp(`\\shidden[^>]*id="${id}"`).test(dom);
 const cards = (dom) => (dom.match(/<details class="card" data-id="/g) || []).length;
@@ -42,9 +55,9 @@ const countLine = (n, total) => `${!n ? "No matches" : n > 24 ? `24 of ${n} show
 test("the 3 pages draw the library, an empty search, a filtered role, a roadmap and the briefs", { skip: browser ? false : "no Edge or Chrome installed (set BROWSER=<path>)" }, async (t) => {
   const base = await startPreview(t);
   const { resources } = data("resources.json");
-  const [search, nothing, filtered, roadmap, briefs, both] = await Promise.all([
+  const [search, nothing, filtered, roadmap, briefs, both] = await mapLimit([
     "/?q=agent", "/?q=zzqx-no-such-thing", "/?aud=marketers&level=beginner", "/roadmaps.html?role=marketers&level=advanced", "/reports.html", "/?q=prompt&type=guide",
-  ].map((p) => dumpDom(`${base}${p}`)));
+  ], 3, (p) => dumpDom(`${base}${p}`));
 
   // Library search: every word must appear in the resource's text, 24 cards a page.
   const words = (r) => [r.title, r.publisher, r.summary, r.why, r.tags.join(" ")].join(" ").toLowerCase();
