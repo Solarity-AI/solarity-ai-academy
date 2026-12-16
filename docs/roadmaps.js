@@ -83,7 +83,7 @@
       return `
       <details class="card level" data-level="${esc(l.level)}" ${l.level === open ? "open" : ""}>
         <summary>
-          <p class="pub">${esc(cap(l.level))} · ${esc(l.time)} · <span class="count">${pr.n} of ${pr.total} steps done</span></p>
+          <p class="pub"><span>${esc(cap(l.level))} · ${esc(l.time)}</span><span class="count">${pr.n} of ${pr.total} steps done</span></p>
           <h2>${esc(l.goal)}</h2>
           <p class="for-who">${esc(FOR_WHO[l.level] || "")}</p>
           <p class="one"><strong>You'll have:</strong> ${esc(l.outcome)}</p>

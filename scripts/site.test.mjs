@@ -357,7 +357,8 @@ test("design pass: roadmap steps stay 1 ordered column, and an open step's rows 
 test("design pass: a short last row of library cards stays left-aligned on the column lines, and an open card spans 2 on monitors", () => {
   const s = css();
   assert.doesNotMatch(s, /:last-child \{ grid-column: \d+ \/ span/, "no card is moved off the column lines to centre a short last row");
-  assert.match(s, /\.cards \{ grid-template-columns: repeat\(auto-fill, minmax\(420px, 1fr\)\); align-items: start; \}/, "monitor cards keep their own height");
+  assert.match(s, /\.cards \{ grid-template-columns: repeat\(auto-fill, minmax\(390px, 1fr\)\); \}/, "monitor cards use a 4-column grid that stretches closed rows evenly");
+  assert.match(s, /\.cards:has\(> li > \.card\[open\]\) \{ align-items: start; \}/, "when a card opens on a monitor, cards switch to natural heights for packing");
   assert.match(s, /\.cards > li:has\(> \.card\[open\]\) \{ grid-column: span 2; \}/, "an open card spans 2 cards on monitors, never the full row");
 });
 

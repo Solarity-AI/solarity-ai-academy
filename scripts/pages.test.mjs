@@ -268,6 +268,36 @@ test("on a 2560 px monitor an open card spans exactly 2 columns and the cards be
   }
 });
 
+// #253: monitor (2560 px) roadmaps alignment with header, library hero span without right void, and even closed card rows.
+test("TC-281 monitor layout aligns roadmaps with its header and eliminates library hero void and uneven closed card rows", { skip }, async (t) => {
+  const { value, go } = await openPage(t);
+  await go("/roadmaps.html", 2560, 1440, '!!document.querySelector("#levels details.level")');
+  const rm = await value(`(() => {
+    const r = (s) => { const b = document.querySelector(s).getBoundingClientRect(); return { left: b.left, right: b.right, width: b.width }; };
+    return { header: r(".hero > .wrap"), heroBody: r(".hero-body"), main: r("main.wrap"), foot: r(".foot > .wrap") };
+  })()`);
+  assert.ok(Math.abs(rm.header.left - rm.main.left) <= 2, `roadmaps header left (${Math.round(rm.header.left)}) aligns with main (${Math.round(rm.main.left)})`);
+  assert.ok(Math.abs(rm.header.right - rm.main.right) <= 2, `roadmaps header right (${Math.round(rm.header.right)}) aligns with main (${Math.round(rm.main.right)})`);
+  assert.ok(Math.abs(rm.heroBody.left - rm.main.left) <= 2 && Math.abs(rm.foot.left - rm.main.left) <= 2, "roadmaps hero and footer align with main");
+  assert.ok(Math.abs(rm.main.left - (2560 - rm.main.right)) <= 2, "roadmaps column stays centered on 2560 px monitor");
+
+  await go("/", 2560, 1440, '!!document.querySelector("#list details.card")');
+  const lib = await value(`(() => {
+    const r = (s) => { const b = document.querySelector(s).getBoundingClientRect(); return { left: b.left, right: b.right, width: b.width }; };
+    const cards = [...document.querySelectorAll("#list > li")].slice(0, 8).map((li) => {
+      const b = li.getBoundingClientRect();
+      return { top: Math.round(b.top), height: Math.round(b.height) };
+    });
+    return { wrap: r(".hero > .wrap"), heroBody: r(".hero-body"), mark: r(".hero-mark"), cards };
+  })()`);
+  assert.ok(Math.abs(lib.heroBody.right - lib.wrap.right) <= 2, `library hero spans the shell without right dead void (hero right ${Math.round(lib.heroBody.right)} vs shell ${Math.round(lib.wrap.right)})`);
+  assert.ok(lib.wrap.right - lib.mark.right <= 40, `hero sun mark anchors near right rail (gap ${Math.round(lib.wrap.right - lib.mark.right)} px)`);
+  for (const row of [lib.cards.slice(0, 4), lib.cards.slice(4, 8)]) {
+    const hs = row.map((c) => c.height);
+    assert.ok(Math.max(...hs) - Math.min(...hs) <= 2, `closed 4-column row has uniform card heights, got ${hs.join(", ")}`);
+  }
+});
+
 test("a brief ends with Link to this brief as an outlined 44 px button that copies the address, and Back to top as a quiet link", { skip }, async (t) => {
   const { base, on, value, go, settle } = await openPage(t);
   const { reports } = data("reports.json");
