@@ -512,8 +512,10 @@ main:has(.skel, [aria-busy="true"]) { min-height: 100vh; }
 .prose p { margin: 0 0 16px; }
 .prose ul, .prose ol { padding-left: 24px; }
 .prose li { margin: 12px 0; }
-/* Names in bold instead of boxes */
+/* Names in bold instead of boxes; fenced code blocks keep monospace and scroll horizontally on phones */
 .prose code { font-family: inherit; font-weight: 700; color: var(--text); font-size: 1em; }
+.prose pre { margin: 0 0 16px; padding: var(--space-2); border: 1px solid var(--line); border-radius: 10px; background: var(--bg); overflow-x: auto; max-width: 100%; }
+.prose pre code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 400; font-size: 0.9em; white-space: pre; }
 .prose hr { border: 0; border-top: 1px solid var(--line); margin: var(--space-3) 0; }
 .reading .prose { font-size: 18px; }
 @media (min-width: 1900px) { .reading .prose { font-size: 20px; } }
@@ -557,7 +559,7 @@ main:has(.skel, [aria-busy="true"]) { min-height: 100vh; }
   .toc { display: block; position: sticky; top: var(--space-3); align-self: start; padding: var(--space-2) 0 var(--space-2) var(--space-3); }
   .toc p { margin: 0 0 var(--space-1); font-size: 14px; font-weight: 700; color: var(--label); }
   .toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-  .toc li.h3 { padding-left: var(--space-2); }
+  .toc li.sub { padding-left: var(--space-2); }
   .toc a { display: block; padding: 4px 0; color: var(--muted); text-decoration: none; font-size: 15px; }
   .toc a:hover { color: var(--text); }
 }
@@ -568,7 +570,7 @@ main:has(.skel, [aria-busy="true"]) { min-height: 100vh; }
   .brief-body .toc ol { list-style: none; margin: 0; padding: 0 24px 0 0; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
     -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
   .brief-body .toc ol::-webkit-scrollbar { display: none; }
-  .brief-body .toc li, .brief-body .toc li.h3 { flex: none; padding-left: 0; }
+  .brief-body .toc li, .brief-body .toc li.sub { flex: none; padding-left: 0; }
   .brief-body .toc a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--line-hover);
     border-radius: 999px; white-space: nowrap; color: var(--link); text-decoration: none; font-size: 15px; }
 }

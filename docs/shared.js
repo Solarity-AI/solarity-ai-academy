@@ -173,7 +173,8 @@
         const links = [];
         const emph = (t) => t
           .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-          .replace(/(^|[^*])\*([^\s*](?:[^*\n]*[^\s*])?)\*(?!\*)/g, "$1<em>$2</em>");
+          .replace(/(^|[^*])\*([^\s*](?:[^*\n]*[^\s*])?)\*(?!\*)/g, "$1<em>$2</em>")
+          .replace(/(^|[\s(>])_([^\s_](?:[^_\n]*[^\s_])?)_(?=$|[\s.,;:!?)<])/g, "$1<em>$2</em>");
         const safe = globalThis.AcademyShared.esc(s).replace(/\x00/g, "")
           .replace(/`([^`]+)`/g, (_, c) => `\x00C${codes.push(`<code>${c}</code>`) - 1}\x00`)
           .replace(/\[([^\]]+)\]\((https:\/\/(?:[^\s()]+|\([^\s()]*\))+)\)/g, (_, label, url) =>
@@ -184,8 +185,16 @@
       };
       const out = [];
       let list = null;
+      let fence = null;
       const close = () => { if (list) { out.push(`</${list}>`); list = null; } };
-      for (const line of src.split(/\r?\n/)) {
+      const flushFence = () => { if (!fence) return; out.push(`<pre><code>${globalThis.AcademyShared.esc(fence.join("\n"))}</code></pre>`); fence = null; };
+      for (const line of String(src ?? "").split(/\r?\n/)) {
+        if (/^\s*```/.test(line)) {
+          if (fence) flushFence();
+          else { close(); fence = []; }
+          continue;
+        }
+        if (fence) { fence.push(line); continue; }
         let m;
         if (!line.trim()) { close(); continue; }
         if ((m = line.match(/^(#{1,4})\s+(.*)/))) { close(); const n = Math.min(m[1].length + 1, 4); out.push(`<h${n}>${inline(m[2])}</h${n}>`); continue; }
@@ -195,6 +204,7 @@
         close();
         out.push(`<p>${inline(line)}</p>`);
       }
+      flushFence();
       close();
       return out.join("\n");
     },

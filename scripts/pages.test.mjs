@@ -572,3 +572,17 @@ test("TC-356 brief TOC aligns with brief prose across 360 and 480 px viewports a
   const font = await value('getComputedStyle(document.querySelector(".next-tag")).fontFamily');
   assert.match(font, /Manrope/i, `Next pill must use UI sans-serif Manrope, got: ${font}`);
 });
+
+test("TC-362 desktop brief TOC links align flush with In this brief heading without false h3 indentation", { skip }, async (t) => {
+  const { value, go } = await openPage(t);
+  for (const [w, h] of [[1536, 960], [2560, 1440]]) {
+    await go("/reports.html", w, h, 'document.querySelector("#list details[open]")?.dataset.brief === "ready"');
+    const m = await value(`(() => {
+      const heading = document.querySelector(".toc p")?.getBoundingClientRect();
+      const firstLink = document.querySelector(".toc ol > li > a")?.getBoundingClientRect();
+      return { headingLeft: heading?.left ?? null, linkLeft: firstLink?.left ?? null };
+    })()`);
+    assert.ok(m.headingLeft !== null && m.linkLeft !== null, `desktop TOC rendered at ${w} px`);
+    assert.ok(Math.abs(m.linkLeft - m.headingLeft) <= 1, `at ${w} px TOC link left (${Math.round(m.linkLeft)}) must align flush with In this brief heading (${Math.round(m.headingLeft)})`);
+  }
+});
