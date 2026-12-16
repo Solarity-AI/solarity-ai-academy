@@ -1,14 +1,15 @@
 name: Daily research
 
-# 10:00 UTC = 04:00 Dallas in winter (05:00 in summer). The deep-research report uses the discounted
-# 2-hour window, so the new brief and resources are live by about 06:00 Dallas.
+# 07:17 UTC = 01:17 Dallas in winter (02:17 in summer): off the :00 peak and early enough in the
+# America/Chicago day that GitHub Actions schedule delays stay on the intended date (#267). The
+# deep-research report uses the discounted 2-hour window, so the brief is live early in the morning.
 #
 # 2 jobs, so the step that reads untrusted web text never holds a write token:
 #   research: read-only token + API keys; runs the research and uploads the changes as a patch.
 #   publish:  write token, no API keys; applies the patch, runs `npm run check`, then opens and merges the PR.
 on:
   schedule:
-    - cron: "0 10 * * *"
+    - cron: "17 7 * * *"
   workflow_dispatch:
 
 permissions: {}
@@ -24,6 +25,7 @@ jobs:
     permissions:
       contents: read
     outputs:
+      date: ${{ steps.run.outputs.date }}
       added: ${{ steps.run.outputs.added }}
       cost: ${{ steps.run.outputs.cost }}
       changed: ${{ steps.patch.outputs.changed }}
@@ -97,6 +99,7 @@ jobs:
       - name: Open and merge the daily pull request
         env:
           GH_TOKEN: ${{ github.token }}
+          DAY: ${{ needs.research.outputs.date }}
           ADDED: ${{ needs.research.outputs.added }}
           COST: ${{ needs.research.outputs.cost }}
           BUDGET: ${{ vars.DAILY_BUDGET_USD || '5' }}
@@ -104,7 +107,7 @@ jobs:
           RUN_ID: ${{ github.run_id }}
           REPO: ${{ github.repository }}
         run: |
-          day=$(TZ=America/Chicago date +%F)
+          day="${DAY:-$(TZ=America/Chicago date +%F)}"
           branch="bot/daily-$day-$RUN_ID"
           msg="content: daily research $day (+$ADDED resources, \$$COST)"
           git config user.name "github-actions[bot]"

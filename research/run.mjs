@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { ROOT, CFG, say, color as c, today, normUrl, apiKey, unknownFlags, writeAtomic, openai, runBackgroundOrCancel, outputText, record, budgetLeft, spent, worstCase, writeLedgerCsv, ledgerRows } from "./lib.mjs";
 import { ALL } from "./collectors.mjs";
 import { publish } from "./publish.mjs";
-import { AUDIENCE_TEXT, alive, toEntry, accepted, parseDeepReport, shortlist, scoreWithinBudget } from "./score.mjs";
+import { AUDIENCE_TEXT, alive, toEntry, accepted, parseDeepReport, shortlist, scoreWithinBudget, mergeDailyReport } from "./score.mjs";
 
 const args = new Set(process.argv.slice(2));
 if (args.has("--help") || args.has("-h")) {
@@ -138,14 +138,24 @@ if (!DRY) {
   const indexFile = join(ROOT, "docs", "data", "reports.json");
   const index = existsSync(indexFile) ? JSON.parse(readFileSync(indexFile, "utf8")) : { reports: [] };
   const stats = `\n\n---\n\n**Run stats:** ${all.length} candidates from ${Object.keys(counts).length} sources · ${short.length} new · ${added.length} added to the library · model ${CFG.model} · cost $${spent().toFixed(2)} of $${CFG.dailyBudgetUsd} daily budget.\n\n**Added today:**\n\n${added.map((r) => `- [${r.title}](${r.url}) (${r.audience.join(", ")}): ${r.why}`).join("\n") || "- Nothing new was added to the library today."}\n`;
-  const md = (deep?.markdown || `# AI Daily Brief: ${DATE}\n\nNo research report today (skipped, over the daily budget, or OpenAI did not answer).`) + stats;
   if (deep || added.length) {
-    writeAtomic(join(repDir, `${DATE}.md`), md);
-    index.reports = [{ date: DATE, file: `reports/${DATE}.md`, added: added.length, costUsd: Number(spent().toFixed(2)), deep: !!deep }, ...index.reports.filter((r) => r.date !== DATE)];
+    const repFile = join(repDir, `${DATE}.md`);
+    const existingMarkdown = existsSync(repFile) ? readFileSync(repFile, "utf8") : "";
+    const merged = mergeDailyReport({
+      reports: index.reports,
+      existingMarkdown,
+      date: DATE,
+      deepMarkdown: deep?.markdown || null,
+      stats,
+      added: added.length,
+      costUsd: Number(spent().toFixed(2)),
+    });
+    writeAtomic(repFile, merged.markdown);
+    index.reports = merged.reports;
     writeAtomic(indexFile, JSON.stringify(index, null, 2) + "\n");
   }
   if (ledgerRows().length) writeLedgerCsv(DATE);
   publish();
 }
 say("💰", `spent $${spent().toFixed(2)} of $${CFG.dailyBudgetUsd}`);
-if (process.env.GITHUB_OUTPUT) writeFileSync(process.env.GITHUB_OUTPUT, `added=${added.length}\ncost=${spent().toFixed(2)}\n`, { flag: "a" });
+if (process.env.GITHUB_OUTPUT) writeFileSync(process.env.GITHUB_OUTPUT, `date=${DATE}\nadded=${added.length}\ncost=${spent().toFixed(2)}\n`, { flag: "a" });

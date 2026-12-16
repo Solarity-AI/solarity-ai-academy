@@ -102,7 +102,7 @@ Flags: `node research/run.mjs --help`.
 
 ### Workflows
 
-- `daily-research.yml`: cron `0 10 * * *` (04:00 Dallas in winter) + `workflow_dispatch`. Job `research` runs `node research/run.mjs` and uploads `git diff --binary` as an artifact. Job `publish` applies it, runs `npm run check`, commits `content: daily research <date> (+N resources, $cost)` on `bot/daily-<date>-<run id>`, `gh pr create`, `gh pr merge --squash --delete-branch`, and requests a Pages build.
+- `daily-research.yml`: cron `17 7 * * *` (01:17 Dallas in winter, 02:17 in summer) + `workflow_dispatch`. Job `research` runs `node research/run.mjs` and uploads `git diff --binary` as an artifact. Job `publish` applies it, runs `npm run check`, commits `content: daily research <date> (+N resources, $cost)` on `bot/daily-<date>-<run id>`, `gh pr create`, `gh pr merge --squash --delete-branch`, and requests a Pages build.
 - `check.yml`: `npm run check` on pull requests (paths above).
 
 ### Verify

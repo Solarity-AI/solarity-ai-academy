@@ -71,9 +71,12 @@ try {
 // Daily briefs index: the briefs page fetches each file, so it must be a brief under reports/, never another address.
 try {
   const { reports = [] } = JSON.parse(readFileSync(reportsFile, "utf8"));
+  const reportDates = new Set();
   for (const r of reports) {
     const at = `reports.json ${r.date ?? "(no date)"}`;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(r.date ?? "")) errors.push(`${at}: date must be YYYY-MM-DD`);
+    else if (reportDates.has(r.date)) errors.push(`${at}: duplicate date`);
+    else reportDates.add(r.date);
     if (r.file !== `reports/${r.date}.md`) errors.push(`${at}: file must be reports/<date>.md`);
     if (!Number.isInteger(r.added) || r.added < 0) errors.push(`${at}: added must be a whole number`);
     if (typeof r.deep !== "boolean") errors.push(`${at}: deep must be true or false`);
