@@ -149,3 +149,52 @@ test("TC-311 validator catches normalized duplicate URLs and missing brief markd
     assert.doesNotMatch(text, /9 roadmaps|3 roles|Daily 04:00 Dallas/, `${doc} still carries stale 3-role or 04:00 copy`);
   }
 });
+
+test("TC-359 validator handles null/non-object entries cleanly, rejects non-string or blank text, and catches duplicate roadmap roles or levels", () => {
+  // 1. Null and primitive array entries never crash with uncaught TypeError.
+  const nulls = check(({ lib, rm, rep }) => {
+    lib.resources.push(null, "bad");
+    rm.roles.push(null);
+    rm.roles[0].levels.push(null);
+    rm.roles[0].levels[0].steps.push(null);
+    rep.reports.push(null);
+  }, "null-entries");
+  assert.equal(nulls.status, 1);
+  assert.doesNotMatch(nulls.stderr, /TypeError/);
+  assert.match(nulls.stderr, /resource must be an object/);
+  assert.match(nulls.stderr, /role must be an object/);
+  assert.match(nulls.stderr, /level must be an object/);
+  assert.match(nulls.stderr, /step must be an object/);
+  assert.match(nulls.stderr, /report entry must be an object/);
+
+  // 2. Non-object JSON roots fail cleanly without TypeError.
+  const nullRoots = check((f) => { f.lib = "null"; f.rm = "[]"; f.rep = "null"; }, "null-roots");
+  assert.equal(nullRoots.status, 1);
+  assert.doesNotMatch(nullRoots.stderr, /TypeError/);
+  assert.match(nullRoots.stderr, /resources\.json must be an object/);
+
+  // 3. Non-string and whitespace-only text fields fail validation.
+  const badText = check(({ lib, rm }) => {
+    lib.resources[0].title = 42;
+    lib.resources[1].summary = ["not-text"];
+    lib.resources[2].why = "   ";
+    rm.roles[0].levels[0].steps[0].do = "   ";
+  }, "bad-text");
+  assert.equal(badText.status, 1);
+  assert.match(badText.stderr, /title must be text/);
+  assert.match(badText.stderr, /summary must be text/);
+  assert.match(badText.stderr, /missing why/);
+  assert.match(badText.stderr, /step missing do/);
+
+  // 4. Duplicate roadmap role IDs, duplicate levels per role, and empty steps/resources arrays fail validation.
+  const dupRoadmaps = check(({ rm }) => {
+    rm.roles.push({ ...rm.roles[0], levels: [{ ...rm.roles[0].levels[0], steps: [] }] });
+    rm.roles[0].levels.push({ ...rm.roles[0].levels[0] });
+    rm.roles[1].levels[0].steps[0].resources = [];
+  }, "dup-roadmaps");
+  assert.equal(dupRoadmaps.status, 1);
+  assert.match(dupRoadmaps.stderr, /duplicate role id/);
+  assert.match(dupRoadmaps.stderr, /duplicate level/);
+  assert.match(dupRoadmaps.stderr, /"steps" must not be empty/);
+  assert.match(dupRoadmaps.stderr, /"resources" must not be empty/);
+});

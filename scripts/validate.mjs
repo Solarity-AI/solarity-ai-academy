@@ -24,6 +24,8 @@ if (flags.length) {
 }
 const [file = new URL("../docs/data/resources.json", import.meta.url), roadmapsFile = new URL("../docs/data/roadmaps.json", import.meta.url), reportsFile = new URL("../docs/data/reports.json", import.meta.url)] = argv;
 const REQUIRED = ["id", "title", "url", "publisher", "audience", "type", "level", "pricing", "summary", "why", "tags", "added"];
+const TEXT_FIELDS = ["id", "title", "url", "publisher", "type", "level", "pricing", "summary", "why", "added"];
+const isObj = (v) => Boolean(v) && typeof v === "object" && !Array.isArray(v);
 const isDate = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(`${s}T00:00:00Z`)) && new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s;
 
 const errors = [];
@@ -34,47 +36,73 @@ try {
   console.error(`\x1b[31m❌ Cannot parse resources.json: ${e.message}\x1b[0m`);
   process.exit(1);
 }
-if (!isDate(data.updated)) errors.push(`"updated" must be YYYY-MM-DD`);
 const ids = new Set();
 const urls = new Set();
-if (!Array.isArray(data.resources)) {
-  errors.push(`"resources" must be a list`);
-} else for (const [i, r] of data.resources.entries()) {
-  const at = `#${i} ${r.id ?? "(no id)"}`;
-  for (const k of REQUIRED) if (r[k] === undefined || r[k] === "" || (Array.isArray(r[k]) && !r[k].length)) errors.push(`${at}: missing ${k}`);
-  if (r.id && !/^[a-z0-9-]+$/.test(r.id)) errors.push(`${at}: id must be kebab-case`);
-  if (ids.has(r.id)) errors.push(`${at}: duplicate id`);
-  ids.add(r.id);
-  const u = normUrl(String(r.url ?? ""));
-  if (!/^https:\/\//.test(r.url ?? "")) errors.push(`${at}: url must start with https://`);
-  else if (!isHttps(r.url)) errors.push(`${at}: url is not a valid https address`);
-  if (urls.has(u)) errors.push(`${at}: duplicate url`);
-  urls.add(u);
-  // The pages call .map and .join on these, so text instead of a list would break the whole library page.
-  for (const k of ["audience", "tags"]) if (r[k] !== undefined && (!Array.isArray(r[k]) || r[k].some((x) => typeof x !== "string"))) errors.push(`${at}: ${k} must be a list of text values`);
-  for (const a of Array.isArray(r.audience) ? r.audience : []) if (!ALLOWED.audience.includes(a)) errors.push(`${at}: bad audience "${a}": use ${ALLOWED.audience.join(", ")}`);
-  for (const k of ["type", "level", "pricing"]) if (r[k] && !ALLOWED[k].includes(r[k])) errors.push(`${at}: bad ${k} "${r[k]}": use ${ALLOWED[k].join(", ")}`);
-  if (r.added && !isDate(r.added)) errors.push(`${at}: added must be YYYY-MM-DD`);
-  if ((r.summary ?? "").length > 240) errors.push(`${at}: summary over 240 characters`);
-  if ((r.why ?? "").length > 160) errors.push(`${at}: why over 160 characters`);
+if (!isObj(data)) {
+  errors.push(`resources.json must be an object`);
+} else {
+  if (!isDate(data.updated)) errors.push(`"updated" must be YYYY-MM-DD`);
+  if (!Array.isArray(data.resources)) {
+    errors.push(`"resources" must be a list`);
+  } else for (const [i, r] of data.resources.entries()) {
+    if (!isObj(r)) { errors.push(`#${i}: resource must be an object`); continue; }
+    const at = `#${i} ${typeof r.id === "string" && r.id ? r.id : "(no id)"}`;
+    for (const k of REQUIRED) {
+      const v = r[k];
+      if (v === undefined || v === null || (typeof v === "string" && !v.trim()) || (Array.isArray(v) && !v.length)) errors.push(`${at}: missing ${k}`);
+    }
+    for (const k of TEXT_FIELDS) if (r[k] !== undefined && r[k] !== null && typeof r[k] !== "string") errors.push(`${at}: ${k} must be text`);
+    if (typeof r.id === "string" && r.id) {
+      if (!/^[a-z0-9-]+$/.test(r.id)) errors.push(`${at}: id must be kebab-case`);
+      if (ids.has(r.id)) errors.push(`${at}: duplicate id`);
+      ids.add(r.id);
+    }
+    if (typeof r.url === "string" && r.url) {
+      const u = normUrl(r.url);
+      if (!/^https:\/\//.test(r.url)) errors.push(`${at}: url must start with https://`);
+      else if (!isHttps(r.url)) errors.push(`${at}: url is not a valid https address`);
+      if (urls.has(u)) errors.push(`${at}: duplicate url`);
+      urls.add(u);
+    }
+    // The pages call .map and .join on these, so text instead of a list would break the whole library page.
+    for (const k of ["audience", "tags"]) if (r[k] !== undefined && (!Array.isArray(r[k]) || r[k].some((x) => typeof x !== "string"))) errors.push(`${at}: ${k} must be a list of text values`);
+    for (const a of Array.isArray(r.audience) ? r.audience : []) if (!ALLOWED.audience.includes(a)) errors.push(`${at}: bad audience "${a}": use ${ALLOWED.audience.join(", ")}`);
+    for (const k of ["type", "level", "pricing"]) if (typeof r[k] === "string" && r[k] && !ALLOWED[k].includes(r[k])) errors.push(`${at}: bad ${k} "${r[k]}": use ${ALLOWED[k].join(", ")}`);
+    if (typeof r.added === "string" && r.added && !isDate(r.added)) errors.push(`${at}: added must be YYYY-MM-DD`);
+    if (typeof r.summary === "string" && r.summary.length > 240) errors.push(`${at}: summary over 240 characters`);
+    if (typeof r.why === "string" && r.why.length > 160) errors.push(`${at}: why over 160 characters`);
+  }
 }
 
 // Roadmaps: every linked resource id must exist in the library.
 try {
   const rm = JSON.parse(readFileSync(roadmapsFile, "utf8"));
-  if (!Array.isArray(rm.roles)) {
+  if (!isObj(rm)) {
+    errors.push(`roadmaps.json must be an object`);
+  } else if (!Array.isArray(rm.roles)) {
     errors.push(`roadmaps.json: "roles" must be a list`);
   } else {
     // Role ids and levels go into the pages' links and attributes, so they must be plain words.
+    const roleIds = new Set();
     for (const role of rm.roles) {
-      if (!/^[a-z0-9-]+$/.test(role.id ?? "")) errors.push(`roadmap role "${role.id}": id must be kebab-case`);
+      if (!isObj(role)) { errors.push(`roadmaps.json: role must be an object`); continue; }
+      if (typeof role.id !== "string" || !/^[a-z0-9-]+$/.test(role.id)) errors.push(`roadmap role "${role.id}": id must be kebab-case`);
+      else if (roleIds.has(role.id)) errors.push(`roadmap role "${role.id}": duplicate role id`);
+      else roleIds.add(role.id);
       if (!Array.isArray(role.levels)) { errors.push(`roadmap ${role.id}: "levels" must be a list`); continue; }
+      const seenLevels = new Set();
       for (const l of role.levels) {
+        if (!isObj(l)) { errors.push(`roadmap ${role.id}: level must be an object`); continue; }
         if (!ALLOWED.level.includes(l.level)) errors.push(`roadmap ${role.id}: bad level "${l.level}": use ${ALLOWED.level.join(", ")}`);
+        else if (seenLevels.has(l.level)) errors.push(`roadmap ${role.id}: duplicate level "${l.level}"`);
+        else seenLevels.add(l.level);
         if (!Array.isArray(l.steps)) { errors.push(`roadmap ${role.id}/${l.level}: "steps" must be a list`); continue; }
+        if (!l.steps.length) errors.push(`roadmap ${role.id}/${l.level}: "steps" must not be empty`);
         for (const s of l.steps) {
-          for (const k of ["title", "do", "check"]) if (!s[k]) errors.push(`roadmap ${role.id}/${l.level}: step missing ${k}`);
+          if (!isObj(s)) { errors.push(`roadmap ${role.id}/${l.level}: step must be an object`); continue; }
+          for (const k of ["title", "do", "check"]) if (typeof s[k] !== "string" || !s[k].trim()) errors.push(`roadmap ${role.id}/${l.level}: step missing ${k}`);
           if (!Array.isArray(s.resources)) { errors.push(`roadmap ${role.id}/${l.level} "${s.title}": "resources" must be a list`); continue; }
+          if (!s.resources.length) errors.push(`roadmap ${role.id}/${l.level} "${s.title}": "resources" must not be empty`);
           for (const id of s.resources) if (!ids.has(id)) errors.push(`roadmap ${role.id}/${l.level} "${s.title}": unknown resource id ${id}`);
         }
       }
@@ -86,23 +114,29 @@ try {
 
 // Daily briefs index: the briefs page fetches each file, so it must be a brief under reports/, never another address.
 try {
-  const { reports = [] } = JSON.parse(readFileSync(reportsFile, "utf8"));
-  if (!Array.isArray(reports)) {
-    errors.push(`reports.json: "reports" must be a list`);
+  const parsed = JSON.parse(readFileSync(reportsFile, "utf8"));
+  if (!isObj(parsed)) {
+    errors.push(`reports.json must be an object`);
   } else {
-    const reportsPath = reportsFile instanceof URL ? fileURLToPath(reportsFile) : reportsFile;
-    const docsDir = dirname(dirname(reportsPath));
-    const hasReportsDir = existsSync(join(docsDir, "reports"));
-    const reportDates = new Set();
-    for (const r of reports) {
-      const at = `reports.json ${r.date ?? "(no date)"}`;
-      if (!isDate(r.date)) errors.push(`${at}: date must be YYYY-MM-DD`);
-      else if (reportDates.has(r.date)) errors.push(`${at}: duplicate date`);
-      else reportDates.add(r.date);
-      if (r.file !== `reports/${r.date}.md`) errors.push(`${at}: file must be reports/<date>.md`);
-      else if (hasReportsDir && !existsSync(join(docsDir, r.file))) errors.push(`${at}: missing file ${r.file}`);
-      if (!Number.isInteger(r.added) || r.added < 0) errors.push(`${at}: added must be a whole number`);
-      if (typeof r.deep !== "boolean") errors.push(`${at}: deep must be true or false`);
+    const { reports = [] } = parsed;
+    if (!Array.isArray(reports)) {
+      errors.push(`reports.json: "reports" must be a list`);
+    } else {
+      const reportsPath = reportsFile instanceof URL ? fileURLToPath(reportsFile) : reportsFile;
+      const docsDir = dirname(dirname(reportsPath));
+      const hasReportsDir = existsSync(join(docsDir, "reports"));
+      const reportDates = new Set();
+      for (const r of reports) {
+        if (!isObj(r)) { errors.push(`reports.json: report entry must be an object`); continue; }
+        const at = `reports.json ${r.date ?? "(no date)"}`;
+        if (!isDate(r.date)) errors.push(`${at}: date must be YYYY-MM-DD`);
+        else if (reportDates.has(r.date)) errors.push(`${at}: duplicate date`);
+        else reportDates.add(r.date);
+        if (r.file !== `reports/${r.date}.md`) errors.push(`${at}: file must be reports/<date>.md`);
+        else if (hasReportsDir && !existsSync(join(docsDir, r.file))) errors.push(`${at}: missing file ${r.file}`);
+        if (!Number.isInteger(r.added) || r.added < 0) errors.push(`${at}: added must be a whole number`);
+        if (typeof r.deep !== "boolean") errors.push(`${at}: deep must be true or false`);
+      }
     }
   }
 } catch (e) {
