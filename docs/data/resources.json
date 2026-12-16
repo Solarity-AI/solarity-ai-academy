@@ -3838,6 +3838,177 @@
       ],
       "added": "2026-12-15",
       "score": 8
+    },
+    {
+      "id": "sandboxing-datasette-agent-code-execution-with-fly-sprites",
+      "title": "Sandboxing Datasette Agent Code Execution with Fly Sprites",
+      "url": "https://simonwillison.net/2026/Dec/15/fly-sprites-datasette-agent/",
+      "publisher": "Simon Willison",
+      "audience": [
+        "engineers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Worked integration showing how Datasette Agent uses Fly Sprites 2.0 to run code in a sandbox rather than in the application process.",
+      "why": "Follow a concrete example of giving an agent code execution without running its generated code directly on the application host.",
+      "tags": [
+        "agent-sandboxing",
+        "datasette",
+        "fly-sprites",
+        "code-execution"
+      ],
+      "added": "2026-12-15",
+      "score": 9
+    },
+    {
+      "id": "connect-google-bigquery-to-ai-studio",
+      "title": "Connect Google BigQuery to AI Studio",
+      "url": "https://docs.treasure.ai/products/ai-studio/connections/google-bigquery",
+      "publisher": "Treasure AI",
+      "audience": [
+        "marketers",
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Setup instructions for connecting BigQuery to AI Studio for read-only campaign analysis.",
+      "why": "Give AI Studio access to analyze campaign data without granting it write access.",
+      "tags": [
+        "bigquery",
+        "marketing-analytics",
+        "read-only-access"
+      ],
+      "added": "2026-12-15",
+      "score": 9
+    },
+    {
+      "id": "get-started-with-generate-content-in-adobe-campaign",
+      "title": "Get Started with Generate Content in Adobe Campaign",
+      "url": "https://experienceleague.adobe.com/en/docs/campaign-web/v8/content/ai-assistant/generative-gs",
+      "publisher": "Adobe",
+      "audience": [
+        "marketers"
+      ],
+      "type": "docs",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "Official getting-started documentation covering access requirements and first steps for generating campaign copy.",
+      "why": "Check that your account has access, then generate a first draft inside Adobe Campaign.",
+      "tags": [
+        "adobe-campaign",
+        "campaign-copy",
+        "content-generation"
+      ],
+      "added": "2026-12-15",
+      "score": 9
+    },
+    {
+      "id": "pixverse-v7-image-to-video-playground",
+      "title": "PixVerse V7 Image-to-Video Playground",
+      "url": "https://fal.ai/models/pixverse/v7/image-to-video",
+      "publisher": "fal",
+      "audience": [
+        "marketers",
+        "engineers"
+      ],
+      "type": "tool",
+      "level": "beginner",
+      "pricing": "paid",
+      "summary": "Interactive image-to-video test form with audio controls and per-second pricing.",
+      "why": "Test a source image and audio settings, then use the displayed rate to estimate the cost of a batch.",
+      "tags": [
+        "image-to-video",
+        "pixverse",
+        "video-production"
+      ],
+      "added": "2026-12-15",
+      "score": 9
+    },
+    {
+      "id": "dragstrip-measuring-gpu-optimization-by-coding-agents",
+      "title": "Dragstrip: Measuring GPU Optimization by Coding Agents",
+      "url": "https://huggingface.co/papers/2612.21036",
+      "publisher": "Hugging Face Papers",
+      "audience": [
+        "engineers"
+      ],
+      "type": "benchmark",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "A 258-task OpenMP-to-CUDA benchmark with a public grader that checks hidden-input correctness and times submissions against a direct CUDA port.",
+      "why": "Compare agents whose ports both pass: the grader shows whether either produces faster GPU code.",
+      "tags": [
+        "coding-agents",
+        "gpu-optimization",
+        "cuda",
+        "benchmarking"
+      ],
+      "added": "2026-12-15",
+      "score": 8
+    },
+    {
+      "id": "chatgpt-release-notes",
+      "title": "ChatGPT Release Notes",
+      "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
+      "publisher": "OpenAI",
+      "audience": [
+        "engineers",
+        "marketers"
+      ],
+      "type": "docs",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "Official running reference for changes to ChatGPT features, availability and usage limits.",
+      "why": "Check dated entries before planning a team workflow around a feature or assuming two tools have separate allowances.",
+      "tags": [
+        "chatgpt",
+        "release-notes",
+        "usage-limits"
+      ],
+      "added": "2026-12-15",
+      "score": 8
+    },
+    {
+      "id": "deepseek-v4-1-flash-api-changes",
+      "title": "DeepSeek V4.1 Flash API Changes",
+      "url": "https://api-docs.deepseek.com/news/news261214/",
+      "publisher": "DeepSeek",
+      "audience": [
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Official release note describing changes affecting existing DeepSeek API integrations.",
+      "why": "Check which changes apply to your integration before testing the new release.",
+      "tags": [
+        "deepseek",
+        "api-integration"
+      ],
+      "added": "2026-12-15",
+      "score": 8
+    },
+    {
+      "id": "qwen-code-0-30-1-saved-tool-outputs-and-diffs",
+      "title": "Qwen Code 0.30.1: Saved Tool Outputs and Diffs",
+      "url": "https://github.com/QwenLM/qwen-code/releases/tag/v0.30.1",
+      "publisher": "Qwen",
+      "audience": [
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Official Qwen Code release notes covering saved tool outputs and diffs.",
+      "why": "Inspect what a tool returned and what code changed when a coding session fails.",
+      "tags": [
+        "coding-agents",
+        "debugging"
+      ],
+      "added": "2026-12-15",
+      "score": 8
     }
   ]
 }
