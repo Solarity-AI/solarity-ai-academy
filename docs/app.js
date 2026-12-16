@@ -31,7 +31,7 @@
     return {
       fresh: p.get("new") === "1",
       aud: S.pick(S.role(p.get("aud") || remembered), roles, "all"),
-      q: p.get("q") || "",
+      q: (p.get("q") || "").trim(),
       type: S.pick(p.get("type") || "", choices(els.type), ""),
       level: S.pick(p.get("level") || "", choices(els.level), ""),
       pricing: S.pick(p.get("pricing") || "", choices(els.pricing), ""),
@@ -188,11 +188,22 @@
   // and brings it into view, also when the card is past the first page of results.
   const OPEN_ID = new URLSearchParams(location.search).get("open"); // read before writeState() rewrites the address
   let landing = null; // the card a shared link opened: its own scroll, not the toggle listener's (#235)
+  let touched = false; // a pick made while the library loads supersedes a shared ?open= link
   function openFromAddress() {
     const id = OPEN_ID;
-    const at = id ? sorted(all.filter((r) => matches(r))).findIndex((r) => r.id === id) : -1;
+    if (!id || touched || !all.some((r) => r.id === id)) return;
+    let at = sorted(all.filter((r) => matches(r))).findIndex((r) => r.id === id);
+    if (at < 0) {
+      // The address's filters, role or search hide this resource (a mismatched role, expired New filter or edited title):
+      // clear them so the shared link still opens the resource it names.
+      state = { ...state, ...NO_FILTERS, q: "" };
+      shown = PAGE;
+      render();
+      history.replaceState(null, "", `?open=${encodeURIComponent(id)}`);
+      at = sorted(all.filter((r) => matches(r))).findIndex((r) => r.id === id);
+    }
     if (at >= shown) { shown = Math.ceil((at + 1) / PAGE) * PAGE; render(); }
-    const d = id && [...document.querySelectorAll("#list details.card")].find((x) => x.dataset.id === id);
+    const d = [...document.querySelectorAll("#list details.card")].find((x) => x.dataset.id === id);
     if (!d) return;
     landing = d;
     d.open = true;
@@ -254,11 +265,13 @@
     // columns are left in its row, as the grid does. After it, each card goes to the shortest column.
     const first = sizes.findIndex(([span]) => span > 1);
     const tops = new Array(cols).fill(0);
+    // Free vertical pockets left above a 2-column open card that bridges uneven columns; a later 1-column card that fits fills them.
+    const pockets = [];
     let c = 0;
     let rowTop = 0;
-    const place = (li, top, col, span, h) => {
+    const place = (li, top, col, span, h, updateTops = true) => {
       li.style.gridArea = `${Math.round(top / unit) + 1} / ${col + 1} / span ${Math.ceil(h / unit)} / span ${span}`;
-      for (let k = col; k < col + span; k++) tops[k] = top + h + gap;
+      if (updateTops) for (let k = col; k < col + span; k++) tops[k] = top + h + gap;
     };
     items.forEach((li, i) => {
       const [span, h] = sizes[i];
@@ -282,6 +295,21 @@
           const t = Math.max(...tops.slice(k, k + span));
           if (t < top) { top = t; col = k; }
         }
+        if (span === 1) {
+          let best = null;
+          for (const p of pockets) {
+            if (p.bottom - p.top >= h - 1 && p.top < top && (!best || p.top < best.top)) best = p;
+          }
+          if (best) {
+            place(li, best.top, best.col, 1, h, false);
+            best.top += h + gap;
+            return;
+          }
+        } else {
+          for (let k = col; k < col + span; k++) {
+            if (top - tops[k] > gap) pockets.push({ col: k, top: tops[k], bottom: top - gap });
+          }
+        }
         place(li, top, col, span, h);
       }
     });
@@ -290,7 +318,10 @@
   const resized = globalThis.ResizeObserver && new ResizeObserver(() => requestAnimationFrame(pack));
   MONITOR?.addEventListener?.("change", pack);
 
+  let t;
   function update(patch) {
+    touched = true;
+    if ("q" in patch) clearTimeout(t);
     if (patch.aud) S.store(ROLE_KEY, patch.aud === "all" ? null : patch.aud);
     state = { ...state, ...patch };
     shown = PAGE;
@@ -307,7 +338,6 @@
     const b = e.target.closest("button[data-aud]");
     if (b) update({ aud: b.dataset.aud });
   });
-  let t;
   els.q.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => update({ q: els.q.value.trim() }), 150); });
   // Enter searches at once; on a touch screen it also closes the keyboard, so the results it covered come into view.
   els.q.addEventListener("keydown", (e) => {
@@ -365,8 +395,8 @@
     $("load-error").hidden = true;
     $("list").innerHTML = skeleton;
     $("list").setAttribute("aria-busy", "true"); // busy from the page's own markup until the library shows (styles.css keeps the footer still)
-    // The guide line needs no data: shown now, so the search and list don't move down when the library arrives.
-    renderGuide();
+    // The tabs, filter controls and guide line need no data: sync them now so URL state shows while loading or on error.
+    renderControls();
     S.getJson("data/resources.json")
       .then((d) => {
         all = d.resources;

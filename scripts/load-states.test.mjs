@@ -142,6 +142,19 @@ test("library: a filter changed after a failed load keeps the error panel, never
   assert.equal((await p.value(LIB_STATE)).count, countLine(resources.filter((r) => r.type === "course").length, resources.length), "Try again shows the filter picked meanwhile");
 });
 
+test("TC-286 library syncs URL tabs, search box, filters and filter count while loading and after a failed load", { skip }, async (t) => {
+  const p = await openPage(t);
+  const CONTROLS = `({ tab: document.querySelector("#tabs button[aria-pressed=true]")?.dataset.aud ?? null,
+    q: document.getElementById("q").value, type: document.getElementById("type").value,
+    filterBtn: document.getElementById("filters-toggle").textContent })`;
+  await p.go("/?aud=marketers&type=course&q=agent", [[LIB, "hold"]], "document.readyState === 'complete'");
+  await p.waitFor(() => p.held.length > 0, "library request held");
+  assert.deepEqual(await p.value(CONTROLS), { tab: "marketers", q: "agent", type: "course", filterBtn: "Filters (1)" }, "controls reflect URL state while loading");
+  await p.failHeld();
+  await p.until('!document.getElementById("load-error").hidden', "library error shown");
+  assert.deepEqual(await p.value(CONTROLS), { tab: "marketers", q: "agent", type: "course", filterBtn: "Filters (1)" }, "controls still reflect URL state after a failed load");
+});
+
 test("roadmaps: a role picked while they load shows once they arrive", { skip }, async (t) => {
   const p = await openPage(t);
   await p.go("/roadmaps.html?role=engineers", [[ROADMAPS, "hold"]], "document.readyState === 'complete'");

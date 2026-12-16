@@ -324,6 +324,15 @@ test("ux pass: a search that finds nothing offers the closest library words, nev
   assert.match(src("app.js"), /data-empty="fix-q"/, "the empty state shows the corrected search as a button");
 });
 
+test("TC-286 didYouMean strips surrounding punctuation from search words and ignores pure punctuation", () => {
+  const lib = [res({ id: "p", title: "Prompt engineering guide", tags: ["prompting"] }), res({ id: "g", title: "Agent loops", tags: ["agents"] })];
+  assert.deepEqual(S.didYouMean("promt,", lib), { q: "prompt", hits: 1 });
+  assert.deepEqual(S.didYouMean('"promt"', lib), { q: "prompt", hits: 1 });
+  assert.deepEqual(S.didYouMean("prompt?", lib), { q: "prompt", hits: 1 });
+  assert.deepEqual(S.didYouMean("agent ???", lib), { q: "agent", hits: 1 });
+  assert.equal(S.didYouMean("???", lib), null);
+});
+
 test("ux pass: opened resources are remembered through the safe storage helpers and shown on cards and steps", () => {
   for (const f of ["app.js", "roadmaps.js"]) assert.match(src(f), /"academy\.opened"/, `${f} shares the opened list`);
   assert.match(src("app.js"), /chip seen">Opened</);
