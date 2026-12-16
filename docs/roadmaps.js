@@ -16,8 +16,9 @@
   };
   const p = new URLSearchParams(location.search);
   const remembered = S.load(ROLE_KEY, null);
-  // An unknown role falls back to the first one in render(); an unknown level opens Beginner.
-  let role = S.role(p.get("role") || (remembered && remembered !== "all" ? remembered : "engineers"));
+  const roles = [...document.querySelectorAll("#tabs button[data-role]")].map((b) => b.dataset.role);
+  // An unknown role falls back to the first tab; an unknown level opens Beginner.
+  let role = S.pick(S.role(p.get("role") || (remembered && remembered !== "all" ? remembered : "engineers")), roles, roles[0] || "engineers");
   let open = S.pick(p.get("level") || "beginner", Object.keys(FOR_WHO), "beginner");
   const askedLevel = p.has("level");
   let data, byId;
@@ -60,23 +61,28 @@
   // A step's resource: its link, then what it is and what it costs, so the learner knows before leaving the page,
   // and a link to its library card (summary, why it matters). "Opened" once this browser opened it.
   const OPENED_KEY = "academy.opened";
-  const openedIds = () => { const v = S.load(OPENED_KEY, [], true); return new Set(Array.isArray(v) ? v : []); };
+  const savedOpened = S.load(OPENED_KEY, [], true);
+  let opened = new Set(Array.isArray(savedOpened) ? savedOpened : []);
   function useItem(id) {
     const x = byId[id];
     if (!x) return "";
     const facts = [x.publisher, cap(x.type), cap(x.pricing)].map(esc).join(" · ");
-    const seen = openedIds().has(id) ? '<span class="use-seen">✓ Opened</span>' : "";
+    const seen = opened.has(id) ? '<span class="use-seen">✓ Opened</span>' : "";
     return `<li><a class="use-link" data-id="${esc(id)}" href="${esc(S.href(x.url))}" target="_blank" rel="noopener">${esc(x.title)} ↗</a>
       <span class="use-facts">${facts}${seen}<a class="in-lib" href="./?q=${esc(encodeURIComponent(x.title))}&amp;open=${esc(encodeURIComponent(id))}" aria-label="${esc(x.title)} in the library">In the library</a></span></li>`;
+  }
+
+  function renderTabs() {
+    for (const b of document.querySelectorAll("#tabs button")) b.setAttribute("aria-pressed", String(b.dataset.role === role));
+    const lib = document.querySelector('.site-nav a[href^="./"]');
+    if (lib) lib.href = `./?aud=${encodeURIComponent(role)}`;
   }
 
   function render() {
     const r = data.roles.find((x) => x.id === role) || data.roles[0];
     role = r.id;
     renderResume(r);
-    for (const b of document.querySelectorAll("#tabs button")) b.setAttribute("aria-pressed", String(b.dataset.role === r.id));
-    const lib = document.querySelector('.site-nav a[href^="./"]');
-    if (lib) lib.href = `./?aud=${encodeURIComponent(r.id)}`;
+    renderTabs();
     $("levels").innerHTML = r.levels.map((l, li) => {
       const pr = progressOf(l);
       const next = r.levels[li + 1];
@@ -127,8 +133,9 @@
     if (!b) return;
     role = b.dataset.role;
     S.store(ROLE_KEY, role);
+    renderTabs();
     // Before the roadmaps are ready (S.LOAD: loading, or error until Try again) the pick is kept and shows when they arrive.
-    if ($("levels").dataset.load !== "ready") return;
+    if ($("levels").dataset.load !== "ready") { save(); return; }
     open = resumeLevel(data.roles.find((x) => x.id === role) || data.roles[0]);
     save();
     render();
@@ -169,31 +176,48 @@
   // Opening a step's resource marks it Opened (the library's cards show the same mark).
   $("levels").addEventListener("click", (e) => {
     const a = e.target.closest("a.use-link");
-    if (!a || openedIds().has(a.dataset.id)) return;
-    S.toggleSaved(OPENED_KEY, a.dataset.id, true, [...openedIds()]);
-    a.parentElement.querySelector(".use-facts .in-lib")?.insertAdjacentHTML("beforebegin", '<span class="use-seen">✓ Opened</span>');
+    const id = a?.dataset.id;
+    if (!id || opened.has(id)) return;
+    opened = new Set(S.toggleSaved(OPENED_KEY, id, true, [...opened]).items);
+    for (const link of $("levels").querySelectorAll("a.use-link")) {
+      if (link.dataset.id === id && !link.parentElement.querySelector(".use-seen")) {
+        link.parentElement.querySelector(".use-facts .in-lib")?.insertAdjacentHTML("beforebegin", '<span class="use-seen">✓ Opened</span>');
+      }
+    }
   });
   $("levels").addEventListener("change", (e) => {
     const box = e.target.closest("input[data-key]");
     if (!box) return;
-    // Saved from the latest saved list, so a 2nd open tab's ticks are kept; `saved` is false when storage refused it.
-    const { items, saved } = S.toggleSaved(DONE_KEY, box.dataset.key, box.checked, [...done]);
+    // Saved from the latest saved list (with legacy video/* keys normalized), so another tab's ticks survive and migrated steps can be unticked.
+    const { items, saved } = S.toggleSaved(DONE_KEY, box.dataset.key, box.checked, [...done], S.mergedSteps);
     done = new Set(items);
-    box.closest(".step").classList.toggle("is-done", box.checked);
+    const currentRole = data.roles.find((x) => x.id === role);
     const card = box.closest("details.level");
-    const l = data.roles.find((x) => x.id === role).levels.find((x) => x.level === card.dataset.level);
+    for (const lvCard of $("levels").querySelectorAll("details.level")) {
+      const lv = currentRole.levels.find((x) => x.level === lvCard.dataset.level);
+      if (!lv) continue;
+      const pLv = progressOf(lv);
+      lvCard.querySelector(".count").textContent = `${pLv.n} of ${pLv.total} steps done`;
+      lvCard.querySelector(".progress span").style.width = `${pLv.pct}%`;
+      lvCard.querySelector(".next-level")?.classList.toggle("ready", pLv.n === pLv.total);
+      const ni = nextStep(lv);
+      lvCard.querySelectorAll(".step").forEach((li, i) => {
+        const input = li.querySelector("input[data-key]");
+        const ticked = done.has(stepKey(lv.level, i));
+        if (input) input.checked = ticked;
+        li.classList.toggle("is-done", ticked);
+        li.classList.toggle("is-next", i === ni);
+        const h = li.querySelector("h3");
+        h.querySelector(".next-tag")?.remove();
+        if (i === ni) {
+          h.insertAdjacentHTML("afterbegin", '<span class="next-tag">Next</span>');
+          if (lvCard === card && box.checked) li.querySelector("details").open = true;
+        }
+      });
+    }
+    const l = currentRole.levels.find((x) => x.level === card.dataset.level);
     const pr = progressOf(l);
-    card.querySelector(".count").textContent = `${pr.n} of ${pr.total} steps done`;
-    card.querySelector(".progress span").style.width = `${pr.pct}%`;
-    card.querySelector(".next-level")?.classList.toggle("ready", pr.n === pr.total);
-    const ni = nextStep(l);
-    card.querySelectorAll(".step").forEach((li, i) => {
-      li.classList.toggle("is-next", i === ni);
-      const h = li.querySelector("h3");
-      h.querySelector(".next-tag")?.remove();
-      if (i === ni) { h.insertAdjacentHTML("afterbegin", '<span class="next-tag">Next</span>'); if (box.checked) li.querySelector("details").open = true; }
-    });
-    renderResume(data.roles.find((x) => x.id === role));
+    renderResume(currentRole);
     const msg = !saved ? `Not saved on this browser · ${pr.n} of ${pr.total} done` : box.checked ? `✓ Saved · ${pr.n} of ${pr.total} done` : `Unticked · ${pr.n} of ${pr.total} done`;
     $("toast").textContent = msg;
     const row = box.closest(".step");
@@ -209,6 +233,7 @@
   // The roadmaps' load state (S.LOAD: idle → loading → ready | error, Try again → loading) lives in #levels' data-load.
   function load() {
     S.move($("levels"), "load", S.LOAD, "load");
+    renderTabs();
     $("levels").innerHTML = '<p class="bar">Loading roadmaps…</p>' + `<div class="skel" aria-hidden="true">${S.skeletonCard}</div>`.repeat(3);
     $("levels").setAttribute("aria-busy", "true");
     Promise.all([S.getJson("data/roadmaps.json"), S.getJson("data/resources.json")])

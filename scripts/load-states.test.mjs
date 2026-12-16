@@ -191,6 +191,21 @@ test("roadmaps: a failed load shows the error panel, and Try again loads them (l
   assert.equal(await p.value('document.querySelector("#tabs button[aria-pressed=true]")?.dataset.role'), "marketers");
 });
 
+test("TC-291 roadmaps sync active role tab aria-pressed and URL immediately while loading and on error", { skip }, async (t) => {
+  const p = await openPage(t);
+  await p.go("/roadmaps.html?role=marketers", [[ROADMAPS, "hold"]], "document.readyState === 'complete'");
+  await p.waitFor(() => p.held.length > 0, "roadmaps request held");
+  assert.equal(await p.value('document.querySelector("#tabs button[aria-pressed=true]")?.dataset.role'), "marketers", "initial tab pressed while loading");
+  await p.value('document.querySelector("#tabs button[data-role=engineers]").click()');
+  assert.equal(await p.value('document.querySelector("#tabs button[aria-pressed=true]")?.dataset.role'), "engineers", "clicked tab updates aria-pressed while loading");
+  assert.match(await p.value("location.search"), /role=engineers/, "URL updates when role tab clicked while loading");
+  await p.failHeld();
+  await p.until('/The roadmaps didn/.test(document.getElementById("levels").textContent)', "error shown");
+  await p.value('document.querySelector("#tabs button[data-role=marketers]").click()');
+  assert.equal(await p.value('document.querySelector("#tabs button[aria-pressed=true]")?.dataset.role'), "marketers", "clicked tab updates aria-pressed after failed load");
+  assert.match(await p.value("location.search"), /role=marketers/, "URL updates when role tab clicked after failed load");
+});
+
 test("briefs: a failed list shows the error panel, and Try again loads it (loading → error → loading → ready)", { skip }, async (t) => {
   const p = await openPage(t);
   await p.go("/reports.html", [[BRIEFS, "fail"]], '/The briefs didn/.test(document.getElementById("list").textContent)');

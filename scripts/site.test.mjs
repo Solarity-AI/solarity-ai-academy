@@ -234,7 +234,15 @@ test("reliability: a tick merges with ticks another tab saved, and blocked stora
   setStorage({ getItem: deny, setItem: deny, removeItem: deny });
   r = S.toggleSaved("academy.roadmap.done", "video/advanced/3", true, ["video/beginner/1"]);
   assert.deepEqual(r, { items: ["video/beginner/1", "video/advanced/3"], saved: false }, "this tab keeps its ticks for the visit");
-  assert.match(src("roadmaps.js"), /S\.toggleSaved\(DONE_KEY, box\.dataset\.key, box\.checked, \[\.\.\.done\]\)/, "roadmaps.js saves ticks only through toggleSaved");
+  assert.match(src("roadmaps.js"), /S\.toggleSaved\(DONE_KEY, box\.dataset\.key, box\.checked, \[\.\.\.done\], S\.mergedSteps\)/, "roadmaps.js saves ticks only through toggleSaved with mergedSteps normalization");
+});
+
+test("TC-291 toggleSaved accepts a normalizer so legacy video/* roadmap ticks can be unticked and stay counted", () => {
+  const box = new Map([["academy.roadmap.done", JSON.stringify(["video/beginner/0", "video/beginner/1"])]]);
+  setStorage({ getItem: (k) => box.get(k) ?? null, setItem: (k, v) => box.set(k, v), removeItem: (k) => box.delete(k) });
+  const unticked = S.toggleSaved("academy.roadmap.done", "marketers/beginner/4", false, [], S.mergedSteps);
+  assert.deepEqual(unticked, { items: ["marketers/beginner/5"], saved: true }, "unticking a migrated video step removes its legacy key");
+  assert.deepEqual(JSON.parse(box.get("academy.roadmap.done")), ["marketers/beginner/5"]);
 });
 
 test("reliability: a brief that fails to load offers Try again, and opening it again tries again", () => {
