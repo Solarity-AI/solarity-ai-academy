@@ -28,12 +28,15 @@ Each resource has: title, link, publisher, audience, type, level, price, a 1-lin
 <!-- LIBRARY:START -->
 ## Newest resources
 
-192 resources in the library · updated 2026-12-15 · [browse all](https://academy.solarityai.com/) · [RSS](https://academy.solarityai.com/feed.xml)
+198 resources in the library · updated 2026-12-16 · [browse all](https://academy.solarityai.com/) · [RSS](https://academy.solarityai.com/feed.xml)
 
 ### Software engineers
 
 | Resource | Why it matters | Added |
 | --- | --- | --- |
+| [Google Antigravity Changelog](https://antigravity.google/docs/changelog/) | Check your installed version against disk-write fixes before spending time debugging local storage activity. | 2026-12-16 |
+| [PixVerse Text-to-Video API Reference](https://docs.platform.pixverse.ai/text-to-video-generation-13016634e0) | Validate video settings before submitting a generation request or exposing those options in your app. | 2026-12-16 |
+| [Run Datasette Agent Code in a Sprites Sandbox](https://simonwillison.net/2026/Dec/15/datasette-agent-sandbox-sprites/) | Try a separate execution environment for agent-written code before letting an agent run code on the Datasette host. | 2026-12-16 |
 | [Call Center Metrics for Human and AI Agents](https://elevenlabs.io/blog/call-center-metrics) | Pair automated resolution with satisfaction and escalation metrics so fewer handoffs are not mistaken for better service. | 2026-12-15 |
 | [ChatGPT Release Notes](https://help.openai.com/en/articles/6825453-chatgpt-release-notes) | Check dated entries before planning a team workflow around a feature or assuming two tools have separate allowances. | 2026-12-15 |
 | [Connect an n8n Agent to WhatsApp](https://docs.n8n.io/build/build-and-manage-agents/whatsapp/set-up-the-whatsapp-channel) | Follow the connection steps to make an existing agent reachable through your business number. | 2026-12-15 |
@@ -41,14 +44,14 @@ Each resource has: title, link, publisher, audience, type, level, price, a 1-lin
 | [DeepSeek V4.1 Flash 1214 Model Weights](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) | Evaluate this specific checkpoint on your own workload rather than relying on release-day comparisons. | 2026-12-15 |
 | [DeepSeek V4.1 Flash API Changes](https://api-docs.deepseek.com/news/news261214/) | Check which changes apply to your integration before testing the new release. | 2026-12-15 |
 | [Dragstrip: Measuring GPU Optimization by Coding Agents](https://huggingface.co/papers/2612.21036) | Compare agents whose ports both pass: the grader shows whether either produces faster GPU code. | 2026-12-15 |
-| [Goal-Based Agent Improvement With ElevenAgents Architect](https://elevenlabs.io/blog/new-in-elevenagents-architect) | Use actual conversations to identify changes worth testing against a specific campaign or service goal. | 2026-12-15 |
-| [LangChain 1.7.0 Output Redaction Fix](https://github.com/langchain-ai/langchain/releases/tag/langchain==1.7.0) | Check your pinned version against the fixed release before testing redaction in your application. | 2026-12-15 |
-| [LangChain Output Redaction and Streaming Limits](https://github.com/langchain-ai/langchain/pull/41580) | Use the remaining gaps to choose regression tests instead of assuming the upgrade covers every output path. | 2026-12-15 |
 
 ### Marketing engineers
 
 | Resource | Why it matters | Added |
 | --- | --- | --- |
+| [How to Create Effective Prompts with Lyria](https://deepmind.google/models/lyria/prompt-guide/) | Translate a vague soundtrack brief into directions about mood, instrumentation and tempo for a campaign video. | 2026-12-16 |
+| [How to Use AI for SEO Without Hallucinations](https://searchengineland.com/guide/how-to-use-ai-for-seo) | Give the model actual customer language and search evidence rather than asking it to invent audience needs. | 2026-12-16 |
+| [PixVerse V7 Creative Guide](https://app.pixverse.ai/guide/pixverse-v7) | Turn a product image and a shot list into a first video draft with explicit visual direction. | 2026-12-16 |
 | [Brand-Agent Prelaunch Checklist](https://pickedbyrobots.com/blog/chatgpt-ask-brand-ad-business-agent-checklist-playbook-cpg/) | Turn feed checks into a repeatable approval step before spending money on ads. | 2026-12-15 |
 | [Call Center Metrics for Human and AI Agents](https://elevenlabs.io/blog/call-center-metrics) | Pair automated resolution with satisfaction and escalation metrics so fewer handoffs are not mistaken for better service. | 2026-12-15 |
 | [ChatGPT Release Notes](https://help.openai.com/en/articles/6825453-chatgpt-release-notes) | Check dated entries before planning a team workflow around a feature or assuming two tools have separate allowances. | 2026-12-15 |
@@ -56,9 +59,6 @@ Each resource has: title, link, publisher, audience, type, level, price, a 1-lin
 | [Connect Google BigQuery to AI Studio](https://docs.treasure.ai/products/ai-studio/connections/google-bigquery) | Give AI Studio access to analyze campaign data without granting it write access. | 2026-12-15 |
 | [Eleven Dubbing v2.5 for Songs and Video](https://elevenlabs.io/blog/eleven-dubbing-v2-5) | Test a localized clip against the original for vocal likeness, timing and musical phrasing before dubbing a campaign. | 2026-12-15 |
 | [Get Started with Generate Content in Adobe Campaign](https://experienceleague.adobe.com/en/docs/campaign-web/v8/content/ai-assistant/generative-gs) | Check that your account has access, then generate a first draft inside Adobe Campaign. | 2026-12-15 |
-| [Goal-Based Agent Improvement With ElevenAgents Architect](https://elevenlabs.io/blog/new-in-elevenagents-architect) | Use actual conversations to identify changes worth testing against a specific campaign or service goal. | 2026-12-15 |
-| [PixVerse V7 Image-to-Video Playground](https://fal.ai/models/pixverse/v7/image-to-video) | Test a source image and audio settings, then use the displayed rate to estimate the cost of a batch. | 2026-12-15 |
-| [Record Browser Demos With shot-scraper video](https://simonwillison.net/2026/Dec/13/shot-scraper-video/) | Turn an agent’s browser walkthrough into a repeatable product demo instead of recording each take manually. | 2026-12-15 |
 <!-- LIBRARY:END -->
 
 ## Suggest a resource

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15",
+  "updated": "2026-12-16",
   "resources": [
     {
       "id": "anthropic-building-effective-agents",
@@ -4008,6 +4008,132 @@
         "debugging"
       ],
       "added": "2026-12-15",
+      "score": 8
+    },
+    {
+      "id": "pixverse-text-to-video-api-reference",
+      "title": "PixVerse Text-to-Video API Reference",
+      "url": "https://docs.platform.pixverse.ai/text-to-video-generation-13016634e0",
+      "publisher": "PixVerse",
+      "audience": [
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Official API reference for text-to-video generation, including V7 duration, resolution and aspect-ratio options.",
+      "why": "Validate video settings before submitting a generation request or exposing those options in your app.",
+      "tags": [
+        "pixverse",
+        "video-api",
+        "text-to-video"
+      ],
+      "added": "2026-12-16",
+      "score": 9
+    },
+    {
+      "id": "pixverse-v7-creative-guide",
+      "title": "PixVerse V7 Creative Guide",
+      "url": "https://app.pixverse.ai/guide/pixverse-v7",
+      "publisher": "PixVerse",
+      "audience": [
+        "marketers"
+      ],
+      "type": "guide",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "An official creative guide to directing V7 video generation with reference images and shot cues.",
+      "why": "Turn a product image and a shot list into a first video draft with explicit visual direction.",
+      "tags": [
+        "pixverse",
+        "ai-video",
+        "product-video"
+      ],
+      "added": "2026-12-16",
+      "score": 9
+    },
+    {
+      "id": "how-to-create-effective-prompts-with-lyria",
+      "title": "How to Create Effective Prompts with Lyria",
+      "url": "https://deepmind.google/models/lyria/prompt-guide/",
+      "publisher": "Google DeepMind",
+      "audience": [
+        "marketers"
+      ],
+      "type": "guide",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "An official guide to describing the music you want Lyria to generate.",
+      "why": "Translate a vague soundtrack brief into directions about mood, instrumentation and tempo for a campaign video.",
+      "tags": [
+        "lyria",
+        "music-generation",
+        "audio-prompting"
+      ],
+      "added": "2026-12-16",
+      "score": 9
+    },
+    {
+      "id": "run-datasette-agent-code-in-a-sprites-sandbox",
+      "title": "Run Datasette Agent Code in a Sprites Sandbox",
+      "url": "https://simonwillison.net/2026/Dec/15/datasette-agent-sandbox-sprites/",
+      "publisher": "Simon Willison",
+      "audience": [
+        "engineers"
+      ],
+      "type": "tool",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "An alpha Datasette Agent plugin that runs code in a Fly Sprites sandbox, with a video demo of the integration.",
+      "why": "Try a separate execution environment for agent-written code before letting an agent run code on the Datasette host.",
+      "tags": [
+        "datasette",
+        "agent-sandboxing",
+        "sprites"
+      ],
+      "added": "2026-12-16",
+      "score": 8
+    },
+    {
+      "id": "google-antigravity-changelog",
+      "title": "Google Antigravity Changelog",
+      "url": "https://antigravity.google/docs/changelog/",
+      "publisher": "Google",
+      "audience": [
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Official version-by-version notes on Antigravity changes, including fixes for background disk writes.",
+      "why": "Check your installed version against disk-write fixes before spending time debugging local storage activity.",
+      "tags": [
+        "antigravity",
+        "release-notes",
+        "troubleshooting"
+      ],
+      "added": "2026-12-16",
+      "score": 8
+    },
+    {
+      "id": "how-to-use-ai-for-seo-without-hallucinations",
+      "title": "How to Use AI for SEO Without Hallucinations",
+      "url": "https://searchengineland.com/guide/how-to-use-ai-for-seo",
+      "publisher": "Search Engine Land",
+      "audience": [
+        "marketers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "A guide to building AI-assisted SEO briefs from interviews and first-party search data.",
+      "why": "Give the model actual customer language and search evidence rather than asking it to invent audience needs.",
+      "tags": [
+        "seo",
+        "content-briefs",
+        "first-party-data"
+      ],
+      "added": "2026-12-16",
       "score": 8
     }
   ]
