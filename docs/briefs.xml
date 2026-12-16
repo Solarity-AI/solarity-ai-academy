@@ -17,7 +17,7 @@
       <link>https://academy.solarityai.com/reports.html?date=2026-12-15</link>
       <guid isPermaLink="true">https://academy.solarityai.com/reports.html?date=2026-12-15</guid>
       <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
-      <description>LangChain 1.7.0 shipped December 15 with a privacy fix: when output redaction is enabled, the agent now removes sensitive text before sending its reply or saving a checkpoint. Claude Code 2.1.347 added /eval-builder on December 14. n8n added Teams, WhatsApp Business, and API channels on December 14. 15 resources added to the library.</description>
+      <description>DeepSeek updated V4.1 Flash without changing its API calls. Treasure AI Studio added read-only BigQuery access on December 14. PixVerse V7 arrived on fal on December 15. 8 resources added to the library.</description>
     </item>
     <item>
       <title>AI Daily Brief: Sunday, December 13, 2026</title>

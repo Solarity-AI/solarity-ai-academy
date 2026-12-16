@@ -30,6 +30,15 @@
       <description>Pair automated resolution with satisfaction and escalation metrics so fewer handoffs are not mistaken for better service. — Guide to service level, customer satisfaction, automated resolution and escalation metrics for contact centers.</description>
     </item>
     <item>
+      <title>ChatGPT Release Notes</title>
+      <link>https://help.openai.com/en/articles/6825453-chatgpt-release-notes</link>
+      <guid isPermaLink="false">chatgpt-release-notes</guid>
+      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <category>marketers</category>
+      <description>Check dated entries before planning a team workflow around a feature or assuming two tools have separate allowances. — Official running reference for changes to ChatGPT features, availability and usage limits.</description>
+    </item>
+    <item>
       <title>Connect an n8n Agent to WhatsApp</title>
       <link>https://docs.n8n.io/build/build-and-manage-agents/whatsapp/set-up-the-whatsapp-channel</link>
       <guid isPermaLink="false">connect-an-n8n-agent-to-whatsapp</guid>
@@ -37,6 +46,15 @@
       <category>marketers</category>
       <category>engineers</category>
       <description>Follow the connection steps to make an existing agent reachable through your business number. — Setup walkthrough for connecting a business WhatsApp number to a published n8n agent.</description>
+    </item>
+    <item>
+      <title>Connect Google BigQuery to AI Studio</title>
+      <link>https://docs.treasure.ai/products/ai-studio/connections/google-bigquery</link>
+      <guid isPermaLink="false">connect-google-bigquery-to-ai-studio</guid>
+      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <category>engineers</category>
+      <description>Give AI Studio access to analyze campaign data without granting it write access. — Setup instructions for connecting BigQuery to AI Studio for read-only campaign analysis.</description>
     </item>
     <item>
       <title>DeepSeek V4.1 Flash 1214 Model Weights</title>
@@ -47,12 +65,36 @@
       <description>Evaluate this specific checkpoint on your own workload rather than relying on release-day comparisons. — DeepSeek&apos;s Hugging Face repository for the V4.1 Flash 1214 model weights.</description>
     </item>
     <item>
+      <title>DeepSeek V4.1 Flash API Changes</title>
+      <link>https://api-docs.deepseek.com/news/news261214/</link>
+      <guid isPermaLink="false">deepseek-v4-1-flash-api-changes</guid>
+      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Check which changes apply to your integration before testing the new release. — Official release note describing changes affecting existing DeepSeek API integrations.</description>
+    </item>
+    <item>
+      <title>Dragstrip: Measuring GPU Optimization by Coding Agents</title>
+      <link>https://huggingface.co/papers/2612.21036</link>
+      <guid isPermaLink="false">dragstrip-measuring-gpu-optimization-by-coding-agents</guid>
+      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Compare agents whose ports both pass: the grader shows whether either produces faster GPU code. — A 258-task OpenMP-to-CUDA benchmark with a public grader that checks hidden-input correctness and times submissions against a direct CUDA port.</description>
+    </item>
+    <item>
       <title>Eleven Dubbing v2.5 for Songs and Video</title>
       <link>https://elevenlabs.io/blog/eleven-dubbing-v2-5</link>
       <guid isPermaLink="false">eleven-dubbing-v2-5-for-songs-and-video</guid>
       <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
       <category>marketers</category>
       <description>Test a localized clip against the original for vocal likeness, timing and musical phrasing before dubbing a campaign. — Dubbing model for localizing spoken and sung performances across more than 90 languages.</description>
+    </item>
+    <item>
+      <title>Get Started with Generate Content in Adobe Campaign</title>
+      <link>https://experienceleague.adobe.com/en/docs/campaign-web/v8/content/ai-assistant/generative-gs</link>
+      <guid isPermaLink="false">get-started-with-generate-content-in-adobe-campaign</guid>
+      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <description>Check that your account has access, then generate a first draft inside Adobe Campaign. — Official getting-started documentation covering access requirements and first steps for generating campaign copy.</description>
     </item>
     <item>
       <title>Goal-Based Agent Improvement With ElevenAgents Architect</title>
@@ -88,12 +130,29 @@
       <description>Estimate memory needs before committing GPU time, then check the estimate against measured usage. — An LLM memory estimation tool in the LLM Architecture Gallery.</description>
     </item>
     <item>
+      <title>PixVerse V7 Image-to-Video Playground</title>
+      <link>https://fal.ai/models/pixverse/v7/image-to-video</link>
+      <guid isPermaLink="false">pixverse-v7-image-to-video-playground</guid>
+      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <category>engineers</category>
+      <description>Test a source image and audio settings, then use the displayed rate to estimate the cost of a batch. — Interactive image-to-video test form with audio controls and per-second pricing.</description>
+    </item>
+    <item>
       <title>Qwen Code 0.30.0 Hook Controls</title>
       <link>https://github.com/QwenLM/qwen-code/releases/tag/v0.30.0</link>
       <guid isPermaLink="false">qwen-code-0-30-0-hook-controls</guid>
       <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
       <category>engineers</category>
       <description>Isolate a misbehaving hook before changing the rest of your coding-agent setup. — Official release notes listing controls for diagnosing and disabling Qwen Code hooks.</description>
+    </item>
+    <item>
+      <title>Qwen Code 0.30.1: Saved Tool Outputs and Diffs</title>
+      <link>https://github.com/QwenLM/qwen-code/releases/tag/v0.30.1</link>
+      <guid isPermaLink="false">qwen-code-0-30-1-saved-tool-outputs-and-diffs</guid>
+      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Inspect what a tool returned and what code changed when a coding session fails. — Official Qwen Code release notes covering saved tool outputs and diffs.</description>
     </item>
     <item>
       <title>Record Browser Demos With shot-scraper video</title>
@@ -103,6 +162,14 @@
       <category>engineers</category>
       <category>marketers</category>
       <description>Turn an agent’s browser walkthrough into a repeatable product demo instead of recording each take manually. — Shows how to describe browser actions in YAML and record them as video with the shot-scraper CLI.</description>
+    </item>
+    <item>
+      <title>Sandboxing Datasette Agent Code Execution with Fly Sprites</title>
+      <link>https://simonwillison.net/2026/Dec/15/fly-sprites-datasette-agent/</link>
+      <guid isPermaLink="false">sandboxing-datasette-agent-code-execution-with-fly-sprites</guid>
+      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Follow a concrete example of giving an agent code execution without running its generated code directly on the application host. — Worked integration showing how Datasette Agent uses Fly Sprites 2.0 to run code in a sandbox rather than in the application process.</description>
     </item>
     <item>
       <title>Setting Up Your Business on ChatGPT</title>
@@ -363,71 +430,6 @@
       <category>engineers</category>
       <category>marketers</category>
       <description>Adapt the product-pair query to identify cross-sell candidates from observed purchases rather than generated suggestions. — Worked SQL examples for analyzing event and ecommerce data in GA4 BigQuery exports.</description>
-    </item>
-    <item>
-      <title>AGENTS.md</title>
-      <link>https://agents.md/</link>
-      <guid isPermaLink="false">agents-md</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>One file that makes every coding agent productive in your repo faster. — A simple open format for giving coding agents a project&apos;s build, test and style instructions in one file.</description>
-    </item>
-    <item>
-      <title>AI Actions in the Content Management API</title>
-      <link>https://www.contentful.com/developers/docs/references/content-management-api/ai-actions/</link>
-      <guid isPermaLink="false">ai-actions-in-the-content-management-api</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <category>marketers</category>
-      <description>Invoke a consistent localization instruction on CMS entries instead of having editors paste each description into chat. — API reference for reusable AI operations on Contentful content.</description>
-    </item>
-    <item>
-      <title>AI Agent Security Cheat Sheet</title>
-      <link>https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html</link>
-      <guid isPermaLink="false">ai-agent-security-cheat-sheet</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Audit one agent’s tools for unnecessary privileges and add an approval gate where a mistaken action would be costly. — A defensive checklist for agent permissions, untrusted inputs, and human approval of consequential actions.</description>
-    </item>
-    <item>
-      <title>AI Engineer Talks and Workshops</title>
-      <link>https://www.youtube.com/@aiDotEngineer</link>
-      <guid isPermaLink="false">ai-engineer-talks-and-workshops</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Choose a workshop matching your stack and compare its context or feedback strategy with your own implementation. — A video library of conference talks and workshops from practitioners building AI systems.</description>
-    </item>
-    <item>
-      <title>AI Filmmaking with Theoretically Media</title>
-      <link>https://www.youtube.com/channel/UC9Ryt3XOGYBoAJVsBHNGDzA</link>
-      <guid isPermaLink="false">ai-filmmaking-with-theoretically-media</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <description>Compare motion and editing controls in a worked example before paying to test a model yourself. — A YouTube channel demonstrating generative video models on individual shots.</description>
-    </item>
-    <item>
-      <title>AI for Marketing</title>
-      <link>https://academy.hubspot.com/courses/AI-for-Marketers</link>
-      <guid isPermaLink="false">ai-for-marketing</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <description>Turn a brief into a prompt, then check the draft against the intended audience and campaign goal. — An introductory course on using AI to draft and evaluate marketing content.</description>
-    </item>
-    <item>
-      <title>AI Hero Newsletter</title>
-      <link>https://www.aihero.dev/newsletter</link>
-      <guid isPermaLink="false">ai-hero-newsletter</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Try a planning or review technique on your next agent-assisted change without replacing your whole development workflow. — A developer newsletter on practical AI engineering and working with coding agents.</description>
-    </item>
-    <item>
-      <title>AI Performance Report</title>
-      <link>https://www.bing.com/webmasters/help/ai-performance-9f8e7d6c</link>
-      <guid isPermaLink="false">ai-performance-report</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <description>Find cited pages and related queries while keeping citation counts distinct from visits or conversions. — Reporting guidance for citations of site content in Microsoft AI experiences.</description>
     </item>
   </channel>
 </rss>

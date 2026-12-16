@@ -28,22 +28,22 @@ Each resource has: title, link, publisher, audience, type, level, price, a 1-lin
 <!-- LIBRARY:START -->
 ## Newest resources
 
-184 resources in the library · updated 2026-12-15 · [browse all](https://academy.solarityai.com/) · [RSS](https://academy.solarityai.com/feed.xml)
+192 resources in the library · updated 2026-12-15 · [browse all](https://academy.solarityai.com/) · [RSS](https://academy.solarityai.com/feed.xml)
 
 ### Software engineers
 
 | Resource | Why it matters | Added |
 | --- | --- | --- |
 | [Call Center Metrics for Human and AI Agents](https://elevenlabs.io/blog/call-center-metrics) | Pair automated resolution with satisfaction and escalation metrics so fewer handoffs are not mistaken for better service. | 2026-12-15 |
+| [ChatGPT Release Notes](https://help.openai.com/en/articles/6825453-chatgpt-release-notes) | Check dated entries before planning a team workflow around a feature or assuming two tools have separate allowances. | 2026-12-15 |
 | [Connect an n8n Agent to WhatsApp](https://docs.n8n.io/build/build-and-manage-agents/whatsapp/set-up-the-whatsapp-channel) | Follow the connection steps to make an existing agent reachable through your business number. | 2026-12-15 |
+| [Connect Google BigQuery to AI Studio](https://docs.treasure.ai/products/ai-studio/connections/google-bigquery) | Give AI Studio access to analyze campaign data without granting it write access. | 2026-12-15 |
 | [DeepSeek V4.1 Flash 1214 Model Weights](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) | Evaluate this specific checkpoint on your own workload rather than relying on release-day comparisons. | 2026-12-15 |
+| [DeepSeek V4.1 Flash API Changes](https://api-docs.deepseek.com/news/news261214/) | Check which changes apply to your integration before testing the new release. | 2026-12-15 |
+| [Dragstrip: Measuring GPU Optimization by Coding Agents](https://huggingface.co/papers/2612.21036) | Compare agents whose ports both pass: the grader shows whether either produces faster GPU code. | 2026-12-15 |
 | [Goal-Based Agent Improvement With ElevenAgents Architect](https://elevenlabs.io/blog/new-in-elevenagents-architect) | Use actual conversations to identify changes worth testing against a specific campaign or service goal. | 2026-12-15 |
 | [LangChain 1.7.0 Output Redaction Fix](https://github.com/langchain-ai/langchain/releases/tag/langchain==1.7.0) | Check your pinned version against the fixed release before testing redaction in your application. | 2026-12-15 |
 | [LangChain Output Redaction and Streaming Limits](https://github.com/langchain-ai/langchain/pull/41580) | Use the remaining gaps to choose regression tests instead of assuming the upgrade covers every output path. | 2026-12-15 |
-| [LLM Memory Calculator](https://sebastianraschka.com/llm-architecture-gallery/memory-calculator/) | Estimate memory needs before committing GPU time, then check the estimate against measured usage. | 2026-12-15 |
-| [Qwen Code 0.30.0 Hook Controls](https://github.com/QwenLM/qwen-code/releases/tag/v0.30.0) | Isolate a misbehaving hook before changing the rest of your coding-agent setup. | 2026-12-15 |
-| [Record Browser Demos With shot-scraper video](https://simonwillison.net/2026/Dec/13/shot-scraper-video/) | Turn an agent’s browser walkthrough into a repeatable product demo instead of recording each take manually. | 2026-12-15 |
-| [Skydive: Guide ChatGPT on Your Mac](https://openai.com/index/meet-skydive) | Try a repetitive desktop task and intervene when the agent needs context or takes a wrong turn. | 2026-12-15 |
 
 ### Marketing engineers
 
@@ -51,14 +51,14 @@ Each resource has: title, link, publisher, audience, type, level, price, a 1-lin
 | --- | --- | --- |
 | [Brand-Agent Prelaunch Checklist](https://pickedbyrobots.com/blog/chatgpt-ask-brand-ad-business-agent-checklist-playbook-cpg/) | Turn feed checks into a repeatable approval step before spending money on ads. | 2026-12-15 |
 | [Call Center Metrics for Human and AI Agents](https://elevenlabs.io/blog/call-center-metrics) | Pair automated resolution with satisfaction and escalation metrics so fewer handoffs are not mistaken for better service. | 2026-12-15 |
+| [ChatGPT Release Notes](https://help.openai.com/en/articles/6825453-chatgpt-release-notes) | Check dated entries before planning a team workflow around a feature or assuming two tools have separate allowances. | 2026-12-15 |
 | [Connect an n8n Agent to WhatsApp](https://docs.n8n.io/build/build-and-manage-agents/whatsapp/set-up-the-whatsapp-channel) | Follow the connection steps to make an existing agent reachable through your business number. | 2026-12-15 |
+| [Connect Google BigQuery to AI Studio](https://docs.treasure.ai/products/ai-studio/connections/google-bigquery) | Give AI Studio access to analyze campaign data without granting it write access. | 2026-12-15 |
 | [Eleven Dubbing v2.5 for Songs and Video](https://elevenlabs.io/blog/eleven-dubbing-v2-5) | Test a localized clip against the original for vocal likeness, timing and musical phrasing before dubbing a campaign. | 2026-12-15 |
+| [Get Started with Generate Content in Adobe Campaign](https://experienceleague.adobe.com/en/docs/campaign-web/v8/content/ai-assistant/generative-gs) | Check that your account has access, then generate a first draft inside Adobe Campaign. | 2026-12-15 |
 | [Goal-Based Agent Improvement With ElevenAgents Architect](https://elevenlabs.io/blog/new-in-elevenagents-architect) | Use actual conversations to identify changes worth testing against a specific campaign or service goal. | 2026-12-15 |
+| [PixVerse V7 Image-to-Video Playground](https://fal.ai/models/pixverse/v7/image-to-video) | Test a source image and audio settings, then use the displayed rate to estimate the cost of a batch. | 2026-12-15 |
 | [Record Browser Demos With shot-scraper video](https://simonwillison.net/2026/Dec/13/shot-scraper-video/) | Turn an agent’s browser walkthrough into a repeatable product demo instead of recording each take manually. | 2026-12-15 |
-| [Setting Up Your Business on ChatGPT](https://help.openai.com/en/articles/20001635-setting-up-your-business-on-chatgpt) | Check eligibility first, then use the testing and launch controls before making the business experience public. | 2026-12-15 |
-| [Skydive: Guide ChatGPT on Your Mac](https://openai.com/index/meet-skydive) | Try a repetitive desktop task and intervene when the agent needs context or takes a wrong turn. | 2026-12-15 |
-| [Use MiniMax H3 with the Runway API](https://dev.runwayml.com/learn/minimax-h3-api) | Adapt a sample request and estimate the cost of a shot before scaling up to a batch. | 2026-12-15 |
-| [Flat Lay AI Product Photography](https://aivideobootcamp.com/blog/flat-lay-ai-product-photography/) | Use the worked example to choose props for one product and turn the resulting image into ad creative. | 2026-12-13 |
 <!-- LIBRARY:END -->
 
 ## Suggest a resource
