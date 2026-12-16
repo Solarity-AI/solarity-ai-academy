@@ -298,6 +298,45 @@ test("TC-281 monitor layout aligns roadmaps with its header and eliminates libra
   }
 });
 
+test("TC-286 library trims URL search whitespace, opens filtered-out ?open links, and fills pockets when 2 cards open on monitors", { skip }, async (t) => {
+  const { value, go, settle } = await openPage(t);
+  const { resources } = data("resources.json");
+  // 1. Whitespace-only ?q= should not show "Clear the search" or keep spaces in the input.
+  await go("/?q=%20%20%20", 1536, 960, '!!document.querySelector("#list details.card")');
+  const blank = await value(`({ q: document.getElementById("q").value, resetHidden: document.getElementById("reset").hidden })`);
+  assert.deepEqual(blank, { q: "", resetHidden: true }, "whitespace-only ?q= is treated as empty");
+
+  // 2. Shared ?open=<id> opens even when URL filters or role would otherwise exclude that resource.
+  const mktOnly = resources.find((r) => r.audience.includes("marketers") && !r.audience.includes("engineers") && !r.audience.includes("everyone"));
+  assert.ok(mktOnly, "at least 1 marketers-only resource exists");
+  await go(`/?aud=engineers&open=${encodeURIComponent(mktOnly.id)}`, 1536, 960, `!!document.querySelector('#list details.card[open][data-id="${mktOnly.id}"]')`);
+  const opened = await value(`({ openId: document.querySelector("#list details.card[open]")?.dataset.id, shared: !!document.getElementById("shared-context"), search: location.search })`);
+  assert.deepEqual(opened, { openId: mktOnly.id, shared: true, search: `?open=${encodeURIComponent(mktOnly.id)}` }, "incompatible filters clear so the shared resource opens");
+
+  // 3. Opening card 0 and card 2 on a 2560 px monitor fills column 4 at top=0 instead of leaving a top-right hole.
+  await go("/", 2560, 1440, '!!document.querySelector("#list details.card")');
+  await value(`document.querySelectorAll("#list details.card summary")[0].click()`);
+  await settle();
+  await value(`document.querySelectorAll("#list details.card summary")[2].click()`);
+  await settle();
+  const multi = await value(`(() => {
+    const L = document.getElementById("list").getBoundingClientRect();
+    const boxes = [...document.querySelectorAll("#list > li")].map((li, i) => {
+      const r = li.getBoundingClientRect();
+      return { i, open: li.querySelector(".card").open, left: r.left - L.left, right: r.right - L.left, top: r.top - L.top, bottom: r.bottom - L.top };
+    });
+    const overlaps = [];
+    for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i], b = boxes[j];
+      if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) overlaps.push([i, j]);
+    }
+    const col4AtTop = boxes.some((b) => b.left > L.width * 0.7 && b.top < 10);
+    return { overlaps, col4AtTop };
+  })()`);
+  assert.deepEqual(multi.overlaps, [], "no 2 cards overlap when 2 cards are open");
+  assert.equal(multi.col4AtTop, true, "column 4 at the top of row 1 is filled instead of left empty");
+});
+
 test("a brief ends with Link to this brief as an outlined 44 px button that copies the address, and Back to top as a quiet link", { skip }, async (t) => {
   const { base, on, value, go, settle } = await openPage(t);
   const { reports } = data("reports.json");

@@ -140,13 +140,17 @@
         for (const f of S.facets(r)) add(f);
       }
       let changed = false;
-      const fixed = words.map((w) => {
-        if (resources.some((r) => S.searchHit(r, w))) return w;
-        const c = S.closestWord(w, vocab);
-        if (c) changed = true;
-        return c || w;
-      });
-      if (!changed) return null;
+      const fixed = [];
+      for (const w of words) {
+        if (resources.some((r) => S.searchHit(r, w))) { fixed.push(w); continue; }
+        const clean = w.replace(/^[^a-z0-9+#]+|[^a-z0-9+#]+$/g, "");
+        if (!clean) { changed = true; continue; }
+        if (clean !== w && resources.some((r) => S.searchHit(r, clean))) { changed = true; fixed.push(clean); continue; }
+        const c = S.closestWord(clean, vocab);
+        if (c) { changed = true; fixed.push(c); }
+        else fixed.push(clean !== w ? clean : w);
+      }
+      if (!changed || !fixed.length) return null;
       const nq = fixed.join(" ");
       const hits = resources.filter((r) => S.searchHit(r, nq)).length;
       return hits ? { q: nq, hits } : null;
