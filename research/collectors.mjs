@@ -13,7 +13,7 @@ const day = (sec) => {
 };
 const ENTITY = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
 /** Feed text as written: XML entities decoded, so `?a=1&amp;b=2` is stored as the real address `?a=1&b=2`. */
-export const xmlText = (s) => s.replace(/&(?:#x([0-9a-f]+)|#(\d+)|(amp|lt|gt|quot|apos));/gi, (m, hex, dec, name) => {
+export const xmlText = (s) => String(s ?? "").replace(/&(?:#x([0-9a-f]+)|#(\d+)|(amp|lt|gt|quot|apos));/gi, (m, hex, dec, name) => {
   const code = hex ? parseInt(hex, 16) : dec ? Number(dec) : null;
   if (code === null) return ENTITY[name.toLowerCase()];
   return code > 0 && code <= 0x10ffff && (code < 0xd800 || code > 0xdfff) && code !== 0xfffe && code !== 0xffff ? String.fromCodePoint(code) : m;

@@ -785,3 +785,12 @@ test("TC-456 S.md enforces CommonMark fence open/close bounds and renders double
   assert.match(doubleTicks, /<code>echo `date` now<\/code>/, "double-backtick inline code keeps literal backticks inside");
   assert.match(doubleTicks, /<code>single<\/code>/, "single-backtick inline code still renders");
 });
+
+test("TC-468 S.briefPage guards page <= 0 and S.cap, S.syncText, S.closestWord tolerate null/undefined cleanly", () => {
+  assert.deepEqual(S.briefPage([], "2026-12-16", 0), { at: 0, shown: 0 });
+  assert.deepEqual(S.briefPage([{ date: "2026-12-16" }], "2026-12-16", 0), { at: 0, shown: 1 });
+  assert.equal(S.cap(null), "");
+  assert.equal(S.cap(undefined), "");
+  assert.equal(S.syncText(null, "agent"), "agent");
+  assert.equal(S.closestWord(null, new Set(["prompt"])), null);
+});

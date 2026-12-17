@@ -98,3 +98,14 @@ test("TC-321 accepted rejects scores above 10 or Infinity", async () => {
   assert.equal(accepted([item({ keep: true, url: "https://example.com/a", score: Infinity })], cands).length, 0);
   assert.equal(accepted([item({ keep: true, url: "https://example.com/a", score: 10 })], cands).length, 1);
 });
+
+test("TC-468 slug, xmlText and clip handle null/undefined and small clip limits without crashing or exceeding limit", async () => {
+  const { clip } = await import("./score.mjs");
+  const { xmlText } = await import("./collectors.mjs");
+  assert.equal(slug(null), "resource");
+  assert.equal(slug(undefined), "resource");
+  assert.equal(xmlText(null), "");
+  assert.equal(xmlText(undefined), "");
+  assert.equal(clip("abcdef", 0), "");
+  assert.equal(clip("abcdef", 1), "…");
+});

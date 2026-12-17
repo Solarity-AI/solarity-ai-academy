@@ -269,3 +269,8 @@ test("TC-463 publish throws clearly when README lacks both LIBRARY markers and S
   writeFileSync(f.readmeFile, "# Academy\n\nNo library markers or suggest section here.\n");
   assert.throws(() => publish({ ...f, write: false }), /LIBRARY:START|Suggest a resource/i, "publish must fail loudly when README has no library anchor");
 });
+
+test("TC-468 mdUrl percent-encodes pipe characters so URLs cannot split README Markdown table cells", async () => {
+  const { mdUrl } = await import("./publish.mjs");
+  assert.equal(mdUrl("https://example.com/search?q=a|b"), "https://example.com/search?q=a%7Cb", "pipe in URL is percent-encoded");
+});
