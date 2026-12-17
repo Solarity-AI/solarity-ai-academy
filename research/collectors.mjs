@@ -6,7 +6,11 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT, getJson, getText } from "./lib.mjs";
 
-const day = (sec) => (Number.isFinite(sec) ? new Date(sec * 1000).toISOString().slice(0, 10) : "");
+const day = (sec) => {
+  if (!Number.isFinite(sec)) return "";
+  const dt = new Date(sec * 1000);
+  return Number.isNaN(dt.getTime()) ? "" : dt.toISOString().slice(0, 10);
+};
 const ENTITY = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
 /** Feed text as written: XML entities decoded, so `?a=1&amp;b=2` is stored as the real address `?a=1&b=2`. */
 export const xmlText = (s) => s.replace(/&(?:#x([0-9a-f]+)|#(\d+)|(amp|lt|gt|quot|apos));/gi, (m, hex, dec, name) => {
@@ -134,9 +138,9 @@ export async function rss({ since, warn = () => {} }) {
           href: tag.match(/\bhref=(["'])([^"']+)\1/)?.[2],
         })).find((l) => l.rel === "alternate" && l.href);
         const link = pick(/<link(?:\s[^>]*[^/])?>([\s\S]*?)<\/link>/) || xmlText(atom?.href ?? "");
-        const date = new Date(pick(/<(?:pubDate|published|updated|dc:date)(?:\s[^>]*)?>([\s\S]*?)<\/(?:pubDate|published|updated|dc:date)>/i));
+        const date = new Date(pick(/<(pubDate|published|updated|dc:date)(?:\s[^>]*)?>([\s\S]*?)<\/\1>/i, 2));
         if (!link || isNaN(date) || date.getTime() / 1000 < since) continue;
-        const title = pick(/<title(?:\s[^>]*)?>([\s\S]*?)<\/title>/).replace(/<[^>]+>/g, "");
+        const title = pick(/<title(?:\s[^>]*)?>([\s\S]*?)<\/title>/).replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
         const text = pick(/<(description|summary)(?:\s[^>]*)?>([\s\S]*?)<\/\1>/, 2).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 400);
         out.push({ url: link, title, source: `rss/${f.name}`, signal: f.weight ?? 50, text, published: date.toISOString().slice(0, 10) });
       }

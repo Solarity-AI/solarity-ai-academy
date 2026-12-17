@@ -118,9 +118,14 @@ ${items}
   }).join("\n\n");
   const block = `<!-- LIBRARY:START -->\n## Newest resources\n\n${lib.resources.length} resources in the library · updated ${lib.updated} · [browse all](${SITE}) · [RSS](${SITE}feed.xml)\n\n${sections}\n<!-- LIBRARY:END -->`;
   const readme = readFileSync(readmeFile, "utf8").replace(/\r\n/g, "\n");
-  const next = /<!-- LIBRARY:START -->[\s\S]*<!-- LIBRARY:END -->/.test(readme)
-    ? readme.replace(/<!-- LIBRARY:START -->[\s\S]*<!-- LIBRARY:END -->/, () => block)
-    : readme.replace("## Suggest a resource", () => `${block}\n\n## Suggest a resource`);
+  let next;
+  if (/<!-- LIBRARY:START -->[\s\S]*<!-- LIBRARY:END -->/.test(readme)) {
+    next = readme.replace(/<!-- LIBRARY:START -->[\s\S]*<!-- LIBRARY:END -->/, () => block);
+  } else if (readme.includes("## Suggest a resource")) {
+    next = readme.replace("## Suggest a resource", () => `${block}\n\n## Suggest a resource`);
+  } else {
+    throw new Error(`README ${readmeFile} is missing both <!-- LIBRARY:START -->...<!-- LIBRARY:END --> and "## Suggest a resource"`);
+  }
   // Compared without carriage returns, so a Windows checkout with CRLF line endings is not reported as stale.
   const same = (file, text) => existsSync(file) && readFileSync(file, "utf8").replace(/\r\n/g, "\n") === text;
   const reports = existsSync(reportsFile) ? JSON.parse(readFileSync(reportsFile, "utf8")).reports ?? [] : [];
