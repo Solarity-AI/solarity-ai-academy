@@ -51,7 +51,14 @@ async function openPage(t) {
     const rule = rules.find(([re]) => re.test(request.url));
     if (rule?.[1] === "hold") held.push(requestId);
     else if (rule?.[1] === "fail") on("Fetch.failRequest", { requestId, errorReason: "Failed" }).catch(() => {});
-    else if (typeof rule?.[1] === "string" && rule[1].startsWith("{")) {
+    else if (rule?.[1] === 404) {
+      on("Fetch.fulfillRequest", {
+        requestId,
+        responseCode: 404,
+        responseHeaders: [{ name: "content-type", value: "text/plain; charset=utf-8" }],
+        body: Buffer.from("Not found").toString("base64"),
+      }).catch(() => {});
+    } else if (typeof rule?.[1] === "string" && rule[1].startsWith("{")) {
       on("Fetch.fulfillRequest", {
         requestId,
         responseCode: 200,
@@ -322,5 +329,104 @@ test("TC-331 an empty library shows empty-catalog copy without blaming filters o
   assert.doesNotMatch(empty.text, /match these filters/i);
   assert.equal(empty.hasActions, false, "no empty actions container rendered");
   assert.equal(empty.hasSuggest, true, "Suggest it link offered for empty library");
+  assert.deepEqual(p.errors, []);
+});
+
+test("TC-493 New this week counts and filters items added within the last 7 days after launch day and hides when none qualify", { skip }, async (t) => {
+  const p = await openPage(t);
+  const day = (offset) => new Date(Date.now() + offset * 864e5).toISOString().slice(0, 10);
+  const mk = (id, added) => ({
+    id,
+    title: `Resource ${id}`,
+    url: `https://example.com/${id}`,
+    publisher: "Example",
+    audience: ["engineers"],
+    type: "guide",
+    level: "beginner",
+    pricing: "free",
+    summary: "Summary.",
+    why: "Why.",
+    tags: ["ai"],
+    added,
+    score: 9,
+  });
+  const withNew = JSON.stringify({
+    updated: day(0),
+    resources: [mk("launch-a", day(-14)), mk("older-b", day(-10)), mk("recent-c", day(-2)), mk("recent-d", day(-1))],
+  });
+  await p.go("/", [[LIB, withNew]], 'document.getElementById("list").dataset.load === "ready"');
+  const beforeClick = await p.value(`({
+    hidden: document.getElementById("fresh").hidden,
+    text: document.getElementById("fresh").textContent,
+    pressed: document.getElementById("fresh").getAttribute("aria-pressed"),
+    cards: document.querySelectorAll("#list details.card").length,
+  })`);
+  assert.deepEqual(beforeClick, { hidden: false, text: "New this week (2)", pressed: "false", cards: 4 });
+
+  await p.value('document.getElementById("fresh").click()');
+  const active = await p.value(`({
+    pressed: document.getElementById("fresh").getAttribute("aria-pressed"),
+    search: location.search,
+    ids: [...document.querySelectorAll("#list details.card")].map((d) => d.dataset.id),
+    resetHidden: document.getElementById("reset").hidden,
+  })`);
+  assert.deepEqual(active, { pressed: "true", search: "?new=1", ids: ["recent-d", "recent-c"], resetHidden: false });
+
+  await p.value('document.getElementById("fresh").click()');
+  const off = await p.value(`({
+    pressed: document.getElementById("fresh").getAttribute("aria-pressed"),
+    search: location.search,
+    cards: document.querySelectorAll("#list details.card").length,
+  })`);
+  assert.deepEqual(off, { pressed: "false", search: "", cards: 4 });
+
+  const launchOnly = JSON.stringify({ updated: day(-14), resources: [mk("launch-a", day(-14)), mk("launch-b", day(-14))] });
+  await p.go("/", [[LIB, launchOnly]], 'document.getElementById("list").dataset.load === "ready"');
+  assert.equal(await p.value('document.getElementById("fresh").hidden'), true, "New this week hides when 0 items qualify after launch day");
+  assert.deepEqual(p.errors, []);
+});
+
+test("TC-494 roadmaps show Try again and recover cleanly when resources.json fails during initial load", { skip }, async (t) => {
+  const p = await openPage(t);
+  await p.go("/roadmaps.html?role=engineers", [[LIB, "fail"]], 'document.getElementById("levels").dataset.load === "error"');
+  const failed = await p.value(`({
+    busy: document.getElementById("levels").getAttribute("aria-busy"),
+    text: document.getElementById("levels").textContent,
+    hasRetry: !!document.querySelector("#levels .state-btn"),
+  })`);
+  assert.equal(failed.busy, null);
+  assert.match(failed.text, /The roadmaps didn't load\./);
+  assert.equal(failed.hasRetry, true);
+
+  p.setRules([]);
+  await p.value('document.querySelector("#levels .state-btn").click()');
+  await p.until('document.getElementById("levels").dataset.load === "ready"', "roadmaps recovered after Try again");
+  assert.equal(await p.value('document.querySelectorAll("details.level").length'), 3);
+  assert.ok((await p.value('document.querySelectorAll("a.use-link").length')) > 0, "step resource links populated after recovery");
+  assert.deepEqual(p.errors, []);
+});
+
+test("TC-495 briefs handle 404 reports.json cleanly and retry failed resources.json on the next brief open", { skip }, async (t) => {
+  const p = await openPage(t);
+  // 1. Missing reports.json (404) renders the empty-briefs message in ready state instead of an error panel.
+  await p.go("/reports.html", [[BRIEFS, 404]], 'document.getElementById("list").dataset.load === "ready"');
+  const empty = await p.value(`({
+    count: document.getElementById("count").textContent,
+    moreHidden: document.getElementById("more").hidden,
+    cards: document.querySelectorAll("#list details").length,
+  })`);
+  assert.match(empty.count, /first brief arrives after the next daily run/i);
+  assert.equal(empty.moreHidden, true);
+  assert.equal(empty.cards, 0);
+  assert.deepEqual(p.errors, []);
+
+  // 2. A failed resources.json never blocks brief 1 from rendering, and resets libraryLoad so brief 2 links to the library.
+  await p.go("/reports.html", [[LIB, "fail"]], 'document.querySelector("#list details[open]")?.dataset.brief === "ready"');
+  assert.equal(await p.value('!!document.querySelector("#list details[open] .prose .permalink")'), true, "brief text renders even when library fetch fails");
+  assert.equal(await p.value('document.querySelectorAll("#list details[open] .in-lib").length'), 0, "no library links when library fetch failed");
+
+  p.setRules([]);
+  await p.value('document.querySelectorAll("#list details")[1].open = true');
+  await p.until('document.querySelectorAll("#list details")[1]?.dataset.brief === "ready" && document.querySelectorAll("#list details")[1].querySelectorAll(".in-lib").length > 0', "2nd brief retries library load and adds In the library links");
   assert.deepEqual(p.errors, []);
 });
