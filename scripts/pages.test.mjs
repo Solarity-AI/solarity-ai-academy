@@ -902,3 +902,174 @@ test("TC-528 library sort=az, sort=level, and search text-hit ranking over facet
   assert.equal(new URLSearchParams(explicitSearchAz.search).get("sort"), "az");
   assert.deepEqual(explicitSearchAz.ids, expectedSearchAz, `explicit sort=az during "${facetQuery}" search preserves A to Z order`);
 });
+
+test("TC-534 404 search form, roadmap completion states, blocked storage toast, and library empty-state recovery work in browser", { skip }, async (t) => {
+  const { on, value, go, until, settle } = await openPage(t);
+  const { resources } = data("resources.json");
+  const roadmaps = data("roadmaps.json");
+  await import("../docs/shared.js");
+  const S = globalThis.AcademyShared;
+
+  // 1. Submitting the 404.html search form navigates to /?q=... and renders matching library cards.
+  await go("/404.html", 1536, 960, '!!document.querySelector("form.find input#q")');
+  await value(`(() => {
+    const q = document.querySelector("form.find input#q");
+    q.value = "prompt";
+    document.querySelector("form.find button[type=submit]").click();
+  })()`);
+  await until('location.pathname === "/" && location.search === "?q=prompt" && document.getElementById("list")?.dataset.load === "ready"', "404 search navigates to library");
+  await settle();
+  const promptHits = resources.filter((r) => S.searchHit(r, "prompt")).length;
+  assert.ok(promptHits > 0);
+  const after404 = await value(`({
+    qVal: document.getElementById("q").value,
+    emptyHidden: document.getElementById("empty").hidden,
+    cards: document.querySelectorAll("#list details.card").length,
+    count: document.getElementById("count").textContent,
+  })`);
+  assert.deepEqual(after404, {
+    qVal: "prompt",
+    emptyHidden: true,
+    cards: Math.min(24, promptHits),
+    count: countLine(promptHits, resources.length),
+  });
+
+  // 2. Roadmaps: ticking every Beginner step marks 100% + .ready, updates #resume to Intermediate, and Advanced links to the filtered library.
+  const engBegCount = roadmaps.roles.find((r) => r.id === "engineers").levels.find((l) => l.level === "beginner").steps.length;
+  await go("/roadmaps.html?role=engineers&level=beginner", 1536, 960, 'document.getElementById("levels").dataset.load === "ready"');
+  const completed = await value(`(() => {
+    const beg = document.querySelector('details.level[data-level="beginner"]');
+    for (const box of beg.querySelectorAll('input[data-key]')) {
+      if (!box.checked) box.click();
+    }
+    const advLink = document.querySelector('details.level[data-level="advanced"] a.next-level');
+    return {
+      count: beg.querySelector(".count").textContent,
+      barWidth: beg.querySelector(".progress span").style.width,
+      nextReady: beg.querySelector("button.next-level").classList.contains("ready"),
+      toast: document.getElementById("toast").textContent,
+      resumeLevel: document.querySelector("#resume .resume-btn")?.dataset.level ?? null,
+      resumeStep: document.querySelector("#resume .resume-btn")?.dataset.step ?? null,
+      advHref: advLink?.getAttribute("href") ?? null,
+    };
+  })()`);
+  assert.deepEqual(completed, {
+    count: `${engBegCount} of ${engBegCount} steps done`,
+    barWidth: "100%",
+    nextReady: true,
+    toast: `✓ Saved · ${engBegCount} of ${engBegCount} done`,
+    resumeLevel: "intermediate",
+    resumeStep: "0",
+    advHref: "./?aud=engineers&level=advanced",
+  });
+
+  // Clicking Advanced's "Explore advanced resources in the library" opens the filtered library.
+  await value('document.querySelector(\'details.level[data-level="advanced"] a.next-level\').click()');
+  await until('location.pathname === "/" && document.getElementById("list")?.dataset.load === "ready"', "Advanced roadmap link opens library");
+  await settle();
+  const advLib = await value(`({
+    aud: new URLSearchParams(location.search).get("aud"),
+    level: new URLSearchParams(location.search).get("level"),
+    levelVal: document.getElementById("level").value,
+    tab: document.querySelector('#tabs button[aria-pressed="true"]')?.dataset.aud,
+  })`);
+  assert.deepEqual(advLib, { aud: "engineers", level: "advanced", levelVal: "advanced", tab: "engineers" });
+
+  // 3. Roadmaps with blocked storage shows "Not saved on this browser" toast while keeping the in-memory tick.
+  const blockStore = await on("Page.addScriptToEvaluateOnNewDocument", {
+    source: 'Storage.prototype.setItem = function() { throw new DOMException("Blocked", "SecurityError"); };',
+  });
+  await go("/roadmaps.html?role=marketers&level=beginner", 1536, 960, 'document.getElementById("levels").dataset.load === "ready"');
+  await on("Page.removeScriptToEvaluateOnNewDocument", { identifier: blockStore.identifier });
+  const mktBegCount = roadmaps.roles.find((r) => r.id === "marketers").levels.find((l) => l.level === "beginner").steps.length;
+  const blockedTick = await value(`(() => {
+    const beg = document.querySelector('details.level[data-level="beginner"]');
+    const first = beg.querySelector('input[data-key]');
+    first.click();
+    return {
+      checked: first.checked,
+      count: beg.querySelector(".count").textContent,
+      toast: document.getElementById("toast").textContent,
+      inlineNote: first.closest(".step").querySelector(".saved")?.textContent ?? null,
+    };
+  })()`);
+  assert.deepEqual(blockedTick, {
+    checked: true,
+    count: `1 of ${mktBegCount} steps done`,
+    toast: `Not saved on this browser · 1 of ${mktBegCount} done`,
+    inlineNote: `Not saved on this browser · 1 of ${mktBegCount} done`,
+  });
+
+  // 4. Library empty-state buttons: keep-q, reset, and clear-q restore results cleanly.
+  const types = ["guide", "course", "docs", "tool", "benchmark", "newsletter", "podcast"];
+  const levels = ["beginner", "intermediate", "advanced"];
+  const prices = ["free", "freemium", "paid"];
+
+  // 4a. keep-q: find a query with hits overall that has 0 hits under a chosen type filter.
+  const keepCase = (() => {
+    for (const r of resources) {
+      const altType = types.find((tp) => tp !== r.type && !resources.some((x) => x.type === tp && S.searchHit(x, r.title)));
+      if (altType) {
+        const qHits = resources.filter((x) => S.searchHit(x, r.title)).length;
+        if (qHits > 0) return { q: r.title, type: altType, qHits };
+      }
+    }
+    return null;
+  })();
+  assert.ok(keepCase, "found a query + mismatched type filter for keep-q recovery");
+  await go(`/?type=${keepCase.type}&q=${encodeURIComponent(keepCase.q)}`, 1536, 960, '!!document.querySelector("#empty button[data-empty=keep-q]")');
+  const keepLabel = await value('document.querySelector("#empty button[data-empty=keep-q]").textContent');
+  assert.ok(keepLabel.includes(`Show all ${keepCase.qHits}`), `keep-q label names ${keepCase.qHits} hits: ${keepLabel}`);
+  await value('document.querySelector("#empty button[data-empty=keep-q]").click()');
+  await settle();
+  const afterKeep = await value(`({
+    emptyHidden: document.getElementById("empty").hidden,
+    typeVal: document.getElementById("type").value,
+    qVal: document.getElementById("q").value,
+    cards: document.querySelectorAll("#list details.card").length,
+  })`);
+  assert.deepEqual(afterKeep, {
+    emptyHidden: true,
+    typeVal: "",
+    qVal: keepCase.q,
+    cards: Math.min(24, keepCase.qHits),
+  });
+
+  // 4b. reset: filter-only empty state clears all filters back to the full catalog.
+  let zeroCombo = null;
+  for (const tp of types) for (const lv of levels) for (const pr of prices) {
+    if (!zeroCombo && !resources.some((r) => r.type === tp && r.level === lv && r.pricing === pr)) zeroCombo = { tp, lv, pr };
+  }
+  assert.ok(zeroCombo, "found a zero-match filter combination for empty-state reset");
+  await go(`/?type=${zeroCombo.tp}&level=${zeroCombo.lv}&pricing=${zeroCombo.pr}`, 1536, 960, '!!document.querySelector("#empty button[data-empty=reset]")');
+  await value('document.querySelector("#empty button[data-empty=reset]").click()');
+  await settle();
+  const afterReset = await value(`({
+    search: location.search,
+    emptyHidden: document.getElementById("empty").hidden,
+    count: document.getElementById("count").textContent,
+  })`);
+  assert.deepEqual(afterReset, {
+    search: "",
+    emptyHidden: true,
+    count: countLine(resources.length, resources.length),
+  });
+
+  // 4c. clear-q: drops the search query while preserving the active role filter.
+  const engHits = resources.filter((r) => r.audience.includes("engineers") || r.audience.includes("everyone")).length;
+  await go("/?aud=engineers&q=zzqx-no-such-thing", 1536, 960, '!!document.querySelector("#empty button[data-empty=clear-q]")');
+  await value('document.querySelector("#empty button[data-empty=clear-q]").click()');
+  await settle();
+  const afterClearQ = await value(`({
+    search: location.search,
+    qVal: document.getElementById("q").value,
+    emptyHidden: document.getElementById("empty").hidden,
+    count: document.getElementById("count").textContent,
+  })`);
+  assert.deepEqual(afterClearQ, {
+    search: "?aud=engineers",
+    qVal: "",
+    emptyHidden: true,
+    count: countLine(engHits, resources.length),
+  });
+});
