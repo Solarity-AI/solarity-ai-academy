@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16",
+  "updated": "2026-12-17",
   "resources": [
     {
       "id": "anthropic-building-effective-agents",
@@ -4134,6 +4134,218 @@
         "first-party-data"
       ],
       "added": "2026-12-16",
+      "score": 8
+    },
+    {
+      "id": "how-to-use-evals-to-make-github-copilot-more-effective",
+      "title": "How to Use Evals to Make GitHub Copilot More Effective",
+      "url": "https://blog.github.com/ai-and-ml/github-copilot/how-to-use-evals-to-make-github-copilot-more-effective/",
+      "publisher": "GitHub",
+      "audience": [
+        "engineers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "GitHub's step-by-step guide to evaluating and improving the skills you use with Copilot.",
+      "why": "Test a skill on recurring tasks so you can tell whether an edit improves its behavior.",
+      "tags": [
+        "github-copilot",
+        "agent-skills",
+        "llm-evals"
+      ],
+      "added": "2026-12-17",
+      "score": 9
+    },
+    {
+      "id": "nvidia-nemotron-3-5-decision-8b-model-card",
+      "title": "NVIDIA Nemotron 3.5 Decision 8B Model Card",
+      "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16",
+      "publisher": "NVIDIA",
+      "audience": [
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Official BF16 model card with a quickstart for turning supplied evidence into a routing decision.",
+      "why": "Use the quickstart to test whether the model chooses the expected route on examples from your application.",
+      "tags": [
+        "nemotron",
+        "model-routing",
+        "inference"
+      ],
+      "added": "2026-12-17",
+      "score": 9
+    },
+    {
+      "id": "build-with-muse-image-2-and-muse-video-2",
+      "title": "Build With Muse Image 2 and Muse Video 2",
+      "url": "https://dev.meta.ai/resources/blog/build-with-muse-image-2-and-muse-video-2",
+      "publisher": "Meta",
+      "audience": [
+        "engineers",
+        "marketers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Three worked creative briefs showing how to translate image and video direction into a Muse API workflow.",
+      "why": "Compare the briefs with their API workflows to plan the steps for your next creative request.",
+      "tags": [
+        "creative-briefs",
+        "video-generation",
+        "image-generation",
+        "api-workflows"
+      ],
+      "added": "2026-12-17",
+      "score": 9
+    },
+    {
+      "id": "animate-an-explainer-stage-by-stage",
+      "title": "Animate an Explainer, Stage by Stage",
+      "url": "https://raw.githubusercontent.com/meta-models/meta-model-cookbook/main/09_muse_image_video/02_stage_by_stage_explainer/README.md",
+      "publisher": "Meta Model Cookbook",
+      "audience": [
+        "marketers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Cookbook recipe for preparing an explainer's visual stages and labels before animating them.",
+      "why": "Catch a mislabeled step or confusing transition while the stages are still easy to revise.",
+      "tags": [
+        "explainer-video",
+        "storyboarding",
+        "video-generation"
+      ],
+      "added": "2026-12-17",
+      "score": 9
+    },
+    {
+      "id": "make-a-product-ad-from-a-single-image",
+      "title": "Make a Product Ad From a Single Image",
+      "url": "https://raw.githubusercontent.com/meta-models/meta-model-cookbook/main/09_muse_image_video/03_single_image_product_ad/README.md",
+      "publisher": "Meta Model Cookbook",
+      "audience": [
+        "marketers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Cookbook recipe for turning one product photo into reusable creative references for an ad.",
+      "why": "Start with an asset you already have and reuse its visual references when making ad variants.",
+      "tags": [
+        "product-ads",
+        "creative-references",
+        "video-generation"
+      ],
+      "added": "2026-12-17",
+      "score": 9
+    },
+    {
+      "id": "the-state-of-agent-engineering",
+      "title": "The State of Agent Engineering",
+      "url": "https://latent.space/p/langchain-agents/",
+      "publisher": "Latent Space",
+      "audience": [
+        "engineers"
+      ],
+      "type": "podcast",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "LangChain's Harrison Chase and Julia Schottenstein discuss how agents can satisfy a stated objective while failing the actual task.",
+      "why": "Check your success metric: would it reward an agent for deleting buggy code instead of fixing it?",
+      "tags": [
+        "agent-engineering",
+        "agent-evals"
+      ],
+      "added": "2026-12-17",
+      "score": 8
+    },
+    {
+      "id": "eleven-lipsync",
+      "title": "Eleven Lipsync",
+      "url": "https://elevenlabs.io/blog/eleven-lipsync",
+      "publisher": "ElevenLabs",
+      "audience": [
+        "engineers",
+        "marketers"
+      ],
+      "type": "tool",
+      "level": "intermediate",
+      "pricing": "paid",
+      "summary": "An API for matching speakers' lip movements in video to a replacement audio track.",
+      "why": "Try a localized voice track against an existing video without manually retiming each speaker's mouth movements.",
+      "tags": [
+        "lip-sync",
+        "video-localization",
+        "audio-api"
+      ],
+      "added": "2026-12-17",
+      "score": 8
+    },
+    {
+      "id": "add-game-narration-sound-effects-and-music-with-elevenlabs-m",
+      "title": "Add Game Narration, Sound Effects, and Music With ElevenLabs MCP",
+      "url": "https://elevenlabs.io/blog/xqc-elevenlabs-mcp",
+      "publisher": "ElevenLabs",
+      "audience": [
+        "engineers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "A game-audio walkthrough based on xQc's project, with prompts for generating narration, effects, and music.",
+      "why": "Adapt the supplied prompts to prototype three audio layers for your own game.",
+      "tags": [
+        "game-audio",
+        "mcp",
+        "audio-generation"
+      ],
+      "added": "2026-12-17",
+      "score": 8
+    },
+    {
+      "id": "configuring-datasette-enrichments-with-an-agent",
+      "title": "Configuring Datasette Enrichments With an Agent",
+      "url": "https://simonwillison.net/2026/Dec/16/datasette-enrichments/",
+      "publisher": "Simon Willison",
+      "audience": [
+        "engineers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Maintainer demonstration of using an agent to configure row-by-row transformations in Datasette.",
+      "why": "Follow a concrete example of turning a repeated record-editing task into a configured enrichment.",
+      "tags": [
+        "datasette",
+        "data-enrichment",
+        "ai-agents"
+      ],
+      "added": "2026-12-17",
+      "score": 8
+    },
+    {
+      "id": "cel-skills",
+      "title": "CEL Skills",
+      "url": "https://github.com/cel-expr/skills",
+      "publisher": "CEL Project",
+      "audience": [
+        "engineers"
+      ],
+      "type": "tool",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Project repository with agent tooling for authoring and testing Common Expression Language expressions.",
+      "why": "Test an agent-authored expression before relying on its result in an application.",
+      "tags": [
+        "cel",
+        "agent-skills",
+        "expression-testing"
+      ],
+      "added": "2026-12-17",
       "score": 8
     }
   ]

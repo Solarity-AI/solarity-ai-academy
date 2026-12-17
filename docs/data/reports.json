@@ -1,6 +1,13 @@
 {
   "reports": [
     {
+      "date": "2026-12-17",
+      "file": "reports/2026-12-17.md",
+      "added": 10,
+      "costUsd": 0.71,
+      "deep": true
+    },
+    {
       "date": "2026-12-16",
       "file": "reports/2026-12-16.md",
       "added": 6,

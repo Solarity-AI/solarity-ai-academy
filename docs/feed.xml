@@ -11,7 +11,89 @@
       <link>https://academy.solarityai.com/</link>
     </image>
     <language>en</language>
-    <lastBuildDate>Wed, 16 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 17 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Add Game Narration, Sound Effects, and Music With ElevenLabs MCP</title>
+      <link>https://elevenlabs.io/blog/xqc-elevenlabs-mcp</link>
+      <guid isPermaLink="false">add-game-narration-sound-effects-and-music-with-elevenlabs-m</guid>
+      <pubDate>Thu, 17 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Adapt the supplied prompts to prototype three audio layers for your own game. — A game-audio walkthrough based on xQc&apos;s project, with prompts for generating narration, effects, and music.</description>
+    </item>
+    <item>
+      <title>Animate an Explainer, Stage by Stage</title>
+      <link>https://raw.githubusercontent.com/meta-models/meta-model-cookbook/main/09_muse_image_video/02_stage_by_stage_explainer/README.md</link>
+      <guid isPermaLink="false">animate-an-explainer-stage-by-stage</guid>
+      <pubDate>Thu, 17 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <description>Catch a mislabeled step or confusing transition while the stages are still easy to revise. — Cookbook recipe for preparing an explainer&apos;s visual stages and labels before animating them.</description>
+    </item>
+    <item>
+      <title>Build With Muse Image 2 and Muse Video 2</title>
+      <link>https://dev.meta.ai/resources/blog/build-with-muse-image-2-and-muse-video-2</link>
+      <guid isPermaLink="false">build-with-muse-image-2-and-muse-video-2</guid>
+      <pubDate>Thu, 17 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <category>marketers</category>
+      <description>Compare the briefs with their API workflows to plan the steps for your next creative request. — Three worked creative briefs showing how to translate image and video direction into a Muse API workflow.</description>
+    </item>
+    <item>
+      <title>CEL Skills</title>
+      <link>https://github.com/cel-expr/skills</link>
+      <guid isPermaLink="false">cel-skills</guid>
+      <pubDate>Thu, 17 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Test an agent-authored expression before relying on its result in an application. — Project repository with agent tooling for authoring and testing Common Expression Language expressions.</description>
+    </item>
+    <item>
+      <title>Configuring Datasette Enrichments With an Agent</title>
+      <link>https://simonwillison.net/2026/Dec/16/datasette-enrichments/</link>
+      <guid isPermaLink="false">configuring-datasette-enrichments-with-an-agent</guid>
+      <pubDate>Thu, 17 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Follow a concrete example of turning a repeated record-editing task into a configured enrichment. — Maintainer demonstration of using an agent to configure row-by-row transformations in Datasette.</description>
+    </item>
+    <item>
+      <title>Eleven Lipsync</title>
+      <link>https://elevenlabs.io/blog/eleven-lipsync</link>
+      <guid isPermaLink="false">eleven-lipsync</guid>
+      <pubDate>Thu, 17 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <category>marketers</category>
+      <description>Try a localized voice track against an existing video without manually retiming each speaker&apos;s mouth movements. — An API for matching speakers&apos; lip movements in video to a replacement audio track.</description>
+    </item>
+    <item>
+      <title>How to Use Evals to Make GitHub Copilot More Effective</title>
+      <link>https://blog.github.com/ai-and-ml/github-copilot/how-to-use-evals-to-make-github-copilot-more-effective/</link>
+      <guid isPermaLink="false">how-to-use-evals-to-make-github-copilot-more-effective</guid>
+      <pubDate>Thu, 17 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Test a skill on recurring tasks so you can tell whether an edit improves its behavior. — GitHub&apos;s step-by-step guide to evaluating and improving the skills you use with Copilot.</description>
+    </item>
+    <item>
+      <title>Make a Product Ad From a Single Image</title>
+      <link>https://raw.githubusercontent.com/meta-models/meta-model-cookbook/main/09_muse_image_video/03_single_image_product_ad/README.md</link>
+      <guid isPermaLink="false">make-a-product-ad-from-a-single-image</guid>
+      <pubDate>Thu, 17 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <description>Start with an asset you already have and reuse its visual references when making ad variants. — Cookbook recipe for turning one product photo into reusable creative references for an ad.</description>
+    </item>
+    <item>
+      <title>NVIDIA Nemotron 3.5 Decision 8B Model Card</title>
+      <link>https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16</link>
+      <guid isPermaLink="false">nvidia-nemotron-3-5-decision-8b-model-card</guid>
+      <pubDate>Thu, 17 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Use the quickstart to test whether the model chooses the expected route on examples from your application. — Official BF16 model card with a quickstart for turning supplied evidence into a routing decision.</description>
+    </item>
+    <item>
+      <title>The State of Agent Engineering</title>
+      <link>https://latent.space/p/langchain-agents/</link>
+      <guid isPermaLink="false">the-state-of-agent-engineering</guid>
+      <pubDate>Thu, 17 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Check your success metric: would it reward an agent for deleting buggy code instead of fixing it? — LangChain&apos;s Harrison Chase and Julia Schottenstein discuss how agents can satisfy a stated objective while failing the actual task.</description>
+    </item>
     <item>
       <title>Google Antigravity Changelog</title>
       <link>https://antigravity.google/docs/changelog/</link>
@@ -343,89 +425,6 @@
       <pubDate>Fri, 11 Dec 2026 12:00:00 GMT</pubDate>
       <category>engineers</category>
       <description>Recover an interrupted coding session without rerunning completed steps. — Official version-specific release notes documenting how to resume interrupted Claude Code work.</description>
-    </item>
-    <item>
-      <title>Seven ComfyUI Background Removers Tested on a Wine Glass</title>
-      <link>https://www.reddit.com/r/StableDiffusion/comments/1yi2iym/i_cut_out_a_wine_glass_with_7_background_removers/</link>
-      <guid isPermaLink="false">seven-comfyui-background-removers-tested-on-a-wine-glass</guid>
-      <pubDate>Fri, 11 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <description>Inspect the glass edges and transparency to shortlist removers for similarly difficult product cutouts. — A visual comparison of seven background removers on a subject with fine edges and transparent surfaces.</description>
-    </item>
-    <item>
-      <title>Test Three Ad Hooks with One AI Presenter</title>
-      <link>https://voyager.so/blog/ai-ugc-ads</link>
-      <guid isPermaLink="false">test-three-ad-hooks-with-one-ai-presenter</guid>
-      <pubDate>Fri, 11 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <description>Vary the opening while holding the presenter constant, making the hooks easier to compare. — A voice-first workflow for producing three ad openings with the same AI presenter.</description>
-    </item>
-    <item>
-      <title>Two-Reference Character Animation in ComfyUI</title>
-      <link>https://www.reddit.com/r/StableDiffusion/comments/1yijknu/keeping_a_face_recognizable_from_image_edit_to/</link>
-      <guid isPermaLink="false">two-reference-character-animation-in-comfyui</guid>
-      <pubDate>Fri, 11 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <description>Reproduce the setup as a baseline for testing whether a face stays recognizable from image edit to animation. — A local character-animation example documenting its reference inputs, settings, hardware and limitations.</description>
-    </item>
-    <item>
-      <title>About the Search Insights Report</title>
-      <link>https://support.google.com/google-ads/answer/18986070?hl=en</link>
-      <guid isPermaLink="false">about-the-search-insights-report</guid>
-      <pubDate>Thu, 10 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <description>Trace a query through its ad to its destination and spot where the message stops matching search intent. — Guide to reading search queries alongside ad copy and landing pages, including destinations selected by AI.</description>
-    </item>
-    <item>
-      <title>Analyze Data and Build Apps with Local LLMs in Datasette</title>
-      <link>https://simonwillison.net/2026/Dec/9/running-local-llms/</link>
-      <guid isPermaLink="false">analyze-data-and-build-apps-with-local-llms-in-datasette</guid>
-      <pubDate>Thu, 10 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <category>marketers</category>
-      <description>Follow a working setup to query your own data with a local model instead of sending prompts to a hosted API. — Video walkthrough connecting a local model such as Qwen to Datasette Agent through llama.cpp for data analysis and custom apps.</description>
-    </item>
-    <item>
-      <title>Create and Edit Office Files in the GitHub Copilot App</title>
-      <link>https://blog.github.com/changelog/2026-12-09-create-and-edit-word-excel-and-powerpoint-files-in-the-github-copilot-app/</link>
-      <guid isPermaLink="false">create-and-edit-office-files-in-the-github-copilot-app</guid>
-      <pubDate>Thu, 10 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <category>engineers</category>
-      <description>Check license eligibility before planning a shared launch brief or presentation around Copilot edits. — Explains collaboration on Word, Excel and PowerPoint files in Copilot and identifies the license needed for AI edits.</description>
-    </item>
-    <item>
-      <title>Filter Copilot Code Review Comments by Severity</title>
-      <link>https://blog.github.com/changelog/2026-12-09-filter-comments-by-severity-in-copilot-code-review-ga/</link>
-      <guid isPermaLink="false">filter-copilot-code-review-comments-by-severity</guid>
-      <pubDate>Thu, 10 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Find the admin setting that hides lower-severity comments so reviewers can focus on higher-priority feedback. — Official instructions for administrators configuring severity filters on Copilot review comments.</description>
-    </item>
-    <item>
-      <title>FLUX 3.1 Video: Working with Multiple References</title>
-      <link>https://bfl.ai/blog/flux-3-1-video</link>
-      <guid isPermaLink="false">flux-3-1-video-working-with-multiple-references</guid>
-      <pubDate>Thu, 10 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <description>Separate what should stay recognizable from what should move when preparing references for a shot. — Worked examples showing how different references can supply a subject&apos;s identity, the setting and motion for a video.</description>
-    </item>
-    <item>
-      <title>Image Generation in GitHub Copilot</title>
-      <link>https://blog.github.com/changelog/2026-12-10-image-generation-in-copilot-ga/</link>
-      <guid isPermaLink="false">image-generation-in-github-copilot</guid>
-      <pubDate>Thu, 10 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <category>engineers</category>
-      <description>Create and refine a project asset in place, with billing details available before you iterate. — Official overview of generating and revising images within a project and how usage is billed.</description>
-    </item>
-    <item>
-      <title>Magi 2 Reference-to-Video Playground</title>
-      <link>https://fal.ai/models/sand-ai/magi-2/reference-to-video</link>
-      <guid isPermaLink="false">magi-2-reference-to-video-playground</guid>
-      <pubDate>Thu, 10 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <description>Price a short test and try your reference before committing to a longer render. — Interactive Magi 2 playground with reference controls and visible pricing for a short render.</description>
     </item>
   </channel>
 </rss>
