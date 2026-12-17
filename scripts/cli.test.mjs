@@ -244,3 +244,82 @@ test("TC-519 serve returns 404 on malformed percent-encoding and application/oct
   assert.equal(cname.headers.get("content-type"), "application/octet-stream");
   assert.equal((await cname.text()).trim(), "academy.solarityai.com");
 });
+
+test("TC-565 serve.mjs handler and arg parser cover GET, HEAD, 405, redirects, traversal, unknown MIME, and missing 404.html in-process", async (t) => {
+  const { mkdtempSync, rmSync, writeFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { createPreviewServer, parseServeArgs } = await import("./serve.mjs");
+
+  // 1. parseServeArgs covers help, defaults, PORT env, --port override, missing/unknown flags, and bad ports.
+  assert.deepEqual(parseServeArgs(["--help"], {}), { help: true });
+  assert.deepEqual(parseServeArgs(["-h"], {}), { help: true });
+  assert.deepEqual(parseServeArgs([], {}), { port: 8770 });
+  assert.deepEqual(parseServeArgs([], { PORT: "8775" }), { port: 8775 });
+  assert.deepEqual(parseServeArgs(["--port", "0"], { PORT: "8775" }), { port: 0 });
+  assert.match(parseServeArgs(["--port"], {}).error, /missing value for --port/i);
+  assert.match(parseServeArgs(["--bogus"], {}).error, /unknown flag --bogus/i);
+  assert.match(parseServeArgs(["--port", "70000"], {}).error, /invalid port/i);
+  assert.match(parseServeArgs([], { PORT: "abc" }).error, /invalid port/i);
+
+  // 2. In-process server over real docs/ covers GET, HEAD, 405, subpath/dir redirects, traversal, bad encoding, and MIME fallback.
+  const srv = createPreviewServer();
+  await new Promise((ok) => srv.listen(0, "127.0.0.1", ok));
+  t.after(() => srv.close());
+  const base = `http://127.0.0.1:${srv.address().port}`;
+
+  const rootGet = await fetch(`${base}/`);
+  assert.equal(rootGet.status, 200);
+  assert.equal(rootGet.headers.get("content-type"), "text/html; charset=utf-8");
+  assert.equal(rootGet.headers.get("cache-control"), "no-store");
+
+  const rootHead = await fetch(`${base}/`, { method: "HEAD" });
+  assert.equal(rootHead.status, 200);
+  assert.ok(Number(rootHead.headers.get("content-length")) > 0);
+  assert.equal(await rootHead.text(), "");
+
+  const post = await fetch(`${base}/`, { method: "POST" });
+  assert.equal(post.status, 405);
+  assert.equal(post.headers.get("allow"), "GET, HEAD");
+
+  const bareBase = await fetch(`${base}/solarity-ai-academy`, { redirect: "manual" });
+  assert.equal(bareBase.status, 301);
+  assert.equal(bareBase.headers.get("location"), "/solarity-ai-academy/");
+
+  const subRoot = await fetch(`${base}/solarity-ai-academy/`);
+  assert.equal(subRoot.status, 200);
+
+  const dirRedir = await fetch(`${base}/assets`, { redirect: "manual" });
+  assert.equal(dirRedir.status, 301);
+  assert.equal(dirRedir.headers.get("location"), "/assets/");
+
+  const traversal = await fetch(`${base}/..%2fpackage.json`);
+  assert.equal(traversal.status, 404);
+  assert.equal(traversal.headers.get("content-type"), "text/html; charset=utf-8");
+
+  const badPct = await fetch(`${base}/%E0%A4%A`);
+  assert.equal(badPct.status, 404);
+
+  const cname = await fetch(`${base}/CNAME`);
+  assert.equal(cname.status, 200);
+  assert.equal(cname.headers.get("content-type"), "application/octet-stream");
+
+  // 3. Temp docsDir without 404.html falls back cleanly to plain-text "Not found" on both GET and HEAD.
+  const emptyDir = mkdtempSync(join(tmpdir(), "academy-serve-565-"));
+  writeFileSync(join(emptyDir, "ping.txt"), "pong");
+  const bareSrv = createPreviewServer(emptyDir);
+  await new Promise((ok) => bareSrv.listen(0, "127.0.0.1", ok));
+  t.after(() => {
+    bareSrv.close();
+    rmSync(emptyDir, { recursive: true, force: true });
+  });
+  const bareUrl = `http://127.0.0.1:${bareSrv.address().port}`;
+  assert.equal(await (await fetch(`${bareUrl}/ping.txt`)).text(), "pong");
+  const missGet = await fetch(`${bareUrl}/nope`);
+  assert.equal(missGet.status, 404);
+  assert.equal(missGet.headers.get("content-type"), "text/plain; charset=utf-8");
+  assert.equal(await missGet.text(), "Not found");
+  const missHead = await fetch(`${bareUrl}/nope`, { method: "HEAD" });
+  assert.equal(missHead.status, 404);
+  assert.equal(missHead.headers.get("content-length"), "9");
+  assert.equal(await missHead.text(), "");
+});
