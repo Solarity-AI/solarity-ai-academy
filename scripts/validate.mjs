@@ -87,6 +87,7 @@ try {
   } else if (!Array.isArray(rm.roles)) {
     errors.push(`roadmaps.json: "roles" must be a list`);
   } else {
+    if (!rm.roles.length) errors.push(`roadmaps.json: "roles" must not be empty`);
     // Role ids and levels go into the pages' links and attributes, so they must be plain words.
     const roleIds = new Set();
     for (const role of rm.roles) {
@@ -96,6 +97,7 @@ try {
       else roleIds.add(role.id);
       if (typeof role.label !== "string" || !role.label.trim()) errors.push(`roadmap ${role.id}: missing label`);
       if (!Array.isArray(role.levels)) { errors.push(`roadmap ${role.id}: "levels" must be a list`); continue; }
+      if (!role.levels.length) errors.push(`roadmap ${role.id}: "levels" must not be empty`);
       const seenLevels = new Set();
       for (const l of role.levels) {
         if (!isObj(l)) { errors.push(`roadmap ${role.id}: level must be an object`); continue; }
@@ -110,7 +112,12 @@ try {
           for (const k of ["title", "do", "check"]) if (typeof s[k] !== "string" || !s[k].trim()) errors.push(`roadmap ${role.id}/${l.level}: step missing ${k}`);
           if (!Array.isArray(s.resources)) { errors.push(`roadmap ${role.id}/${l.level} "${s.title}": "resources" must be a list`); continue; }
           if (!s.resources.length) errors.push(`roadmap ${role.id}/${l.level} "${s.title}": "resources" must not be empty`);
-          for (const id of s.resources) if (!ids.has(id)) errors.push(`roadmap ${role.id}/${l.level} "${s.title}": unknown resource id ${id}`);
+          const seenRes = new Set();
+          for (const id of s.resources) {
+            if (!ids.has(id)) errors.push(`roadmap ${role.id}/${l.level} "${s.title}": unknown resource id ${id}`);
+            else if (seenRes.has(id)) errors.push(`roadmap ${role.id}/${l.level} "${s.title}": duplicate resource id ${id}`);
+            else seenRes.add(id);
+          }
         }
       }
     }

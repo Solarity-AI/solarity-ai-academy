@@ -66,7 +66,7 @@ export function missingFlagValues(argv, valued = []) {
   for (let i = 0; i < argv.length; i++) {
     if (!valued.includes(argv[i])) continue;
     const next = argv[i + 1];
-    if (next === undefined || /^--?[a-z]/i.test(next)) missing.push(argv[i]);
+    if (next === undefined || !String(next).trim() || /^--?[a-z]/i.test(next)) missing.push(argv[i]);
     else i++;
   }
   return missing;
@@ -108,11 +108,11 @@ export function worstCase({ inputTokens, maxOutputTokens, maxSearches = 0, windo
 }
 
 export function costOf(resp, window = "soonest") {
-  const u = resp.usage || {};
+  const u = resp?.usage || {};
   const input = u.input_tokens || 0;
   const cached = u.input_tokens_details?.cached_tokens || 0;
   const output = u.output_tokens || 0;
-  const searches = (resp.output || []).filter((i) => i.type === "web_search_call").length;
+  const searches = (Array.isArray(resp?.output) ? resp.output : []).filter((i) => i?.type === "web_search_call").length;
   const p = CFG.price;
   const uncached = Math.max(0, input - cached);
   const usd = ((uncached * p.in + cached * p.cached + output * p.out) / 1e6) * discountFor(window) + searches * p.searchPerCall;
@@ -234,11 +234,12 @@ export const transient = (e) => e?.status === 429 || e?.status >= 500 || ["Timeo
 
 /** Plain text of a Responses API result. */
 export function outputText(resp) {
-  if (resp.output_text) return resp.output_text;
-  return (resp.output || [])
-    .filter((o) => o.type === "message")
-    .flatMap((o) => o.content || [])
-    .filter((p) => p.type === "output_text")
+  if (!resp) return "";
+  if (typeof resp.output_text === "string" && resp.output_text) return resp.output_text;
+  return (Array.isArray(resp.output) ? resp.output : [])
+    .filter((o) => o?.type === "message")
+    .flatMap((o) => (Array.isArray(o.content) ? o.content : []))
+    .filter((p) => p?.type === "output_text" && typeof p.text === "string")
     .map((p) => p.text)
     .join("\n");
 }

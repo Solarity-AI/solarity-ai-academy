@@ -302,3 +302,16 @@ test("TC-423 slug trims trailing hyphens after slicing to 60 chars and backfill 
   assert.deepEqual(parseRoles("engineers,marketers"), { roles: ["engineers", "marketers"], badRoles: [] });
   assert.deepEqual(parseRoles("engineers,toString,constructor"), { roles: ["engineers", "toString", "constructor"], badRoles: ["toString", "constructor"] });
 });
+
+test("TC-438 parseDeepReport and parseBackfillList parse uppercase and spaced JSON code fences", async () => {
+  const { parseBackfillList } = await import("./backfill.mjs");
+  const deepUpper = `# AI Daily Brief: 2026-12-16\n\n## Top 3 today\n- Item.\n\n\`\`\`JSON\n[{"url":"https://example.com/u","title":"Upper","audience":["engineers"],"why":"Fast."}]\n\`\`\`\n`;
+  const parsed = parseDeepReport(deepUpper, "2026-12-16");
+  assert.equal(parsed.problem, null, "uppercase ```JSON fence is parsed cleanly");
+  assert.equal(parsed.links.length, 1);
+  assert.doesNotMatch(parsed.markdown, /```JSON/, "uppercase JSON link block is removed from published brief");
+
+  const bfUpper = `Here is the list:\n\`\`\` JSON\n[{"url":"https://example.com/bf","title":"BF","level":"beginner","why":"Good."}]\n\`\`\``;
+  const bf = parseBackfillList(bfUpper, "engineers");
+  assert.ok(Array.isArray(bf) && bf.length === 1 && bf[0].url === "https://example.com/bf", "backfill parses uppercase/spaced ``` JSON fence");
+});
