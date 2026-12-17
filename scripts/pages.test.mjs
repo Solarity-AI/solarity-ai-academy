@@ -1073,3 +1073,66 @@ test("TC-534 404 search form, roadmap completion states, blocked storage toast, 
     count: countLine(engHits, resources.length),
   });
 });
+
+test("TC-579 briefs clipboard rejection fallback, roadmap done-box/Opened propagation, and shared-card focusout work in browser", { skip }, async (t) => {
+  const { on, value, go, until, settle } = await openPage(t);
+  const { resources } = data("resources.json");
+  const { reports } = data("reports.json");
+  const roadmaps = data("roadmaps.json");
+  const order = byDefaultOrder(resources);
+
+  // 1. Briefs: when navigator.clipboard.writeText rejects, clicking "Link to this brief" falls back to navigating to ?date=...
+  const rejectClip = await on("Page.addScriptToEvaluateOnNewDocument", {
+    source: 'Object.defineProperty(Navigator.prototype, "clipboard", { get: () => ({ writeText: () => Promise.reject(new DOMException("Denied", "NotAllowedError")) }), configurable: true });',
+  });
+  await go("/reports.html", 360, 780, '!!document.querySelector(".to-top .permalink")');
+  await on("Page.removeScriptToEvaluateOnNewDocument", { identifier: rejectClip.identifier });
+  await value('document.querySelector(".to-top .permalink").click()');
+  await until(`location.search === "?date=${reports[0].date}"`, "rejected clipboard writeText navigates to brief URL");
+  assert.equal(await value("location.search"), `?date=${reports[0].date}`);
+
+  // 2. Roadmaps: clicking .done-box wrapper ticks checkbox without opening a closed step, and use-link marks every matching step Opened.
+  const engRole = roadmaps.roles.find((r) => r.id === "engineers");
+  const counts = new Map();
+  for (const lv of engRole.levels) for (const s of lv.steps) for (const id of s.resources) counts.set(id, (counts.get(id) || 0) + 1);
+  const repeated = [...counts].find(([, n]) => n >= 2);
+  assert.ok(repeated, "engineers roadmap has a resource linked in 2+ steps");
+  const [dupId, dupCount] = repeated;
+
+  await go("/roadmaps.html?role=engineers&level=beginner", 1536, 960, 'document.getElementById("levels").dataset.load === "ready"');
+  const doneBox = await value(`(() => {
+    const step2 = document.querySelectorAll('details.level[data-level="beginner"] .step')[1];
+    const det = step2.querySelector("details");
+    det.open = false;
+    step2.querySelector(".done-box .sr").click();
+    return { checked: step2.querySelector('input[data-key]').checked, stepOpen: det.open };
+  })()`);
+  assert.deepEqual(doneBox, { checked: true, stepOpen: false }, "clicking .done-box wrapper ticks step without toggling its <details>");
+
+  const openedAll = await value(`(() => {
+    const links = [...document.querySelectorAll('a.use-link[data-id="${dupId}"]')];
+    const stop = (e) => e.preventDefault();
+    links[0].addEventListener("click", stop);
+    links[0].click();
+    links[0].removeEventListener("click", stop);
+    const seenCount = links.filter((a) => !!a.parentElement.querySelector(".use-seen")).length;
+    return { total: links.length, seenCount, stored: JSON.parse(localStorage.getItem("academy.opened") || "[]") };
+  })()`);
+  assert.equal(openedAll.total, dupCount);
+  assert.equal(openedAll.seenCount, dupCount, "opening a step resource marks every duplicate step link with ✓ Opened");
+  assert.ok(openedAll.stored.includes(dupId), "opened step resource is persisted in academy.opened");
+
+  // 3. Library: shared ?open= card keeps .linked while focus stays inside and removes .linked when focus moves outside.
+  await go(`/?open=${encodeURIComponent(order[0].id)}`, 1536, 960, `!!document.querySelector('#list details.card.linked[data-id="${order[0].id}"]')`);
+  const focusRing = await value(`(() => {
+    const card = document.querySelector('#list details.card[data-id="${order[0].id}"]');
+    const initial = card.classList.contains("linked");
+    card.querySelector(".open-btn").focus();
+    const inside = card.classList.contains("linked");
+    document.getElementById("q").focus();
+    const outside = card.classList.contains("linked");
+    return { initial, inside, outside };
+  })()`);
+  assert.deepEqual(focusRing, { initial: true, inside: true, outside: false }, "shared card keeps .linked on internal focus and drops it on external focusout");
+  await settle();
+});

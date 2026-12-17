@@ -493,3 +493,72 @@ test("TC-524 briefs pagination shows 10 newest first and Show N older briefs app
   assert.equal(p.requests.filter((u) => BRIEF_TEXT.test(u)).length, 1, "appending older briefs does not re-fetch the already open brief");
   assert.deepEqual(p.errors, []);
 });
+
+test("TC-579 briefs TOC omits <=2 headings, nests h3 under .sub, and empty #fresh toggle hides pill and focuses #q", { skip }, async (t) => {
+  const p = await openPage(t);
+  const reports = [
+    { date: "2026-12-16", file: "reports/2026-12-16.md", added: 1, costUsd: 0.2, deep: true },
+    { date: "2026-12-15", file: "reports/2026-12-15.md", added: 2, costUsd: 0.3, deep: true },
+  ];
+  const shortMd = "# AI Daily Brief: 2026-12-16\n\n## Top 3 today\n\n- **Pick.** One.\n\n## Try this today\n\n- Try it.\n";
+  const nestedMd = "# AI Daily Brief: 2026-12-15\n\n## Top 3 today\n\n- **Pick.** One.\n\n### Highlight\n\nDetails.\n\n## Try this today\n\n- Try it.\n";
+
+  // 1. Brief with 2 headings omits .toc; brief with 3 headings (##, ###, ##) builds .toc with .top/.sub classes and valid targets.
+  await p.go(
+    "/reports.html",
+    [
+      [BRIEFS, JSON.stringify({ reports })],
+      [/2026-12-16\.md/, { status: 200, type: "text/markdown; charset=utf-8", body: shortMd }],
+      [/2026-12-15\.md/, { status: 200, type: "text/markdown; charset=utf-8", body: nestedMd }],
+    ],
+    'document.querySelector("#brief-2026-12-16")?.dataset.brief === "ready"',
+  );
+  assert.equal(await p.value('!!document.querySelector("#brief-2026-12-16 .toc")'), false, "brief with <= 2 headings renders no TOC");
+
+  await p.value('document.querySelector("#brief-2026-12-15").open = true');
+  await p.until('document.querySelector("#brief-2026-12-15")?.dataset.brief === "ready"', "nested brief loads");
+  const toc = await p.value(`(() => {
+    const items = [...document.querySelectorAll("#brief-2026-12-15 .toc ol > li")];
+    return items.map((li) => {
+      const a = li.querySelector("a");
+      const target = a ? document.getElementById(a.getAttribute("href").slice(1)) : null;
+      return { cls: li.className, text: a?.textContent ?? null, hasTarget: !!target };
+    });
+  })()`);
+  assert.deepEqual(toc, [
+    { cls: "top", text: "Top 3 today", hasTarget: true },
+    { cls: "sub", text: "Highlight", hasTarget: true },
+    { cls: "top", text: "Try this today", hasTarget: true },
+  ]);
+  assert.deepEqual(p.errors, []);
+
+  // 2. Library opened with ?new=1 when 0 resources qualify hides #fresh on toggle-off and moves focus to #q.
+  const launchOnly = {
+    updated: "2026-12-09",
+    resources: [{
+      id: "launch-item",
+      title: "Launch Guide",
+      url: "https://example.com/launch",
+      publisher: "Example",
+      audience: ["everyone"],
+      type: "guide",
+      level: "beginner",
+      pricing: "free",
+      summary: "Summary.",
+      why: "Why.",
+      tags: ["ai"],
+      added: "2026-12-09",
+    }],
+  };
+  await p.go("/?new=1", [[LIB, JSON.stringify(launchOnly)]], 'document.getElementById("list").dataset.load === "ready"');
+  assert.equal(await p.value('document.getElementById("fresh").hidden'), false, "#fresh stays visible while ?new=1 is active");
+  await p.value('const f = document.getElementById("fresh"); f.focus(); f.click();');
+  const afterFresh = await p.value(`({
+    freshHidden: document.getElementById("fresh").hidden,
+    search: location.search,
+    focusedQ: document.activeElement === document.getElementById("q"),
+    cards: document.querySelectorAll("#list details.card").length,
+  })`);
+  assert.deepEqual(afterFresh, { freshHidden: true, search: "", focusedQ: true, cards: 1 });
+  assert.deepEqual(p.errors, []);
+});
