@@ -631,3 +631,19 @@ test("TC-387 library typo suggestion delivers the exact count it promises even w
   assert.equal(shown, paidCount, `suggestion promised (${paidCount}) but clicking rendered ${shown} cards`);
   assert.equal(await value('document.getElementById("pricing").value'), "paid", "filtered typo fix keeps the active pricing filter");
 });
+
+test("TC-408 Clear filters (#reset) and guide preset meet 44 px phone and 24 px desktop tap-target heights", { skip }, async (t) => {
+  const { value, go } = await openPage(t);
+  await go("/?aud=engineers", 360, 780, '!document.getElementById("reset").hidden');
+  const phoneReset = await value('document.getElementById("reset").getBoundingClientRect().height');
+  assert.ok(phoneReset >= 44, `at 360 px #reset height is ${phoneReset.toFixed(1)} px, expected >= 44 px`);
+
+  await go("/?aud=engineers", 480, 780, '!document.getElementById("reset").hidden');
+  const mid = await value('({ reset: document.getElementById("reset").getBoundingClientRect().height, preset: document.querySelector(".guide .preset").getBoundingClientRect().height })');
+  assert.ok(mid.reset >= 44, `at 480 px #reset height is ${mid.reset.toFixed(1)} px, expected >= 44 px`);
+  assert.ok(mid.preset >= 44, `at 480 px .guide .preset height is ${mid.preset.toFixed(1)} px, expected >= 44 px`);
+
+  await go("/?aud=engineers", 1536, 960, '!document.getElementById("reset").hidden');
+  const deskReset = await value('document.getElementById("reset").getBoundingClientRect().height');
+  assert.ok(deskReset >= 24, `at 1536 px #reset height is ${deskReset.toFixed(1)} px, expected >= 24 px`);
+});
