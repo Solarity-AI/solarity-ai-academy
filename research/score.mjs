@@ -12,10 +12,15 @@ export const ALLOWED = {
   pricing: ["free", "freemium", "paid"],
 };
 
-/** True for an absolute https:// address with no spaces (the only links the library stores). */
+/** True for an absolute https:// address with no spaces, no embedded credentials, and a valid hostname (the only links the library stores). */
 export const isHttps = (u) => {
-  if (typeof u !== "string" || !/^https:\/\/\S+$/.test(u)) return false;
-  try { return new URL(u).protocol === "https:"; } catch { return false; }
+  if (typeof u !== "string" || !/^https:\/\/[^/\s]\S*$/.test(u)) return false;
+  try {
+    const x = new URL(u);
+    return x.protocol === "https:" && !x.username && !x.password && Boolean(x.hostname) && !x.hostname.startsWith(".") && !x.hostname.endsWith(".") && !x.hostname.includes("..");
+  } catch {
+    return false;
+  }
 };
 
 /** True when a scored item's choices are all allowed values and its title, summary and why are not empty. */

@@ -123,3 +123,23 @@ test("security: a failed research request never logs its query string, where API
     globalThis.fetch = real;
   }
 });
+
+test("TC-446 isHttps, S.href and S.md reject triple-slash, embedded credentials and malformed dot hostnames", async () => {
+  const { isHttps } = await import("../research/score.mjs");
+  const bad = [
+    "https:///path",
+    "https://user:pass@example.com/a",
+    "https://openai.com@evil.example/docs",
+    "https://.com/a",
+    "https://example.com./a",
+    "https://example..com/a",
+  ];
+  for (const u of bad) {
+    assert.equal(isHttps(u), false, `isHttps must reject ${u}`);
+    assert.equal(S.href(u), "#", `S.href must reject ${u}`);
+    assert.doesNotMatch(S.md(`[Check](${u})`), /<a\b/, `S.md must not create a link for ${u}`);
+  }
+  assert.equal(isHttps("https://example.com/a?x=1&y=2"), true);
+  assert.equal(S.href("https://example.com/a?x=1&y=2"), "https://example.com/a?x=1&y=2");
+  assert.match(S.md("[Valid](https://example.com/a?x=1&y=2)"), /<a href="https:\/\/example\.com\/a\?x=1&amp;y=2"/);
+});
