@@ -123,6 +123,8 @@ async function collect() {
 // ---------- main ----------
 say("🚀", c.b(`Solarity AI Academy daily research · ${DATE} · budget $${CFG.dailyBudgetUsd} · ${NO_AI ? "no AI (no key or --no-ai)" : CFG.model}`));
 const deep = NO_AI || args.has("--skip-deep") ? null : await deepReport().catch((e) => (say("❌", c.r(`deep report failed: ${e.message}`)), null));
+// Checkpoint the paid deep-report cost row before later steps run, so a crash never drops it from the ledger.
+const ledgerSaved = !DRY && ledgerRows().length ? writeLedgerCsv(DATE) : 0;
 const { all, counts } = await collect();
 if (deep) { counts.deep = deep.links.length; all.push(...deep.links); }
 const short = shortlist(all, known);
@@ -177,7 +179,7 @@ if (!DRY && (deep || added.length)) {
   writeAtomic(indexFile, JSON.stringify(index, null, 2) + "\n");
   publish();
 }
-if (!DRY && ledgerRows().length) writeLedgerCsv(DATE);
+if (!DRY && ledgerRows().length > ledgerSaved) writeLedgerCsv(DATE, undefined, ledgerSaved);
 say("💰", `spent $${spent().toFixed(2)} of $${CFG.dailyBudgetUsd}`);
 if (process.env.GITHUB_OUTPUT) writeFileSync(process.env.GITHUB_OUTPUT, `date=${DATE}\nadded=${added.length}\ncost=${spent().toFixed(2)}\n`, { flag: "a" });
 }

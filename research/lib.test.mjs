@@ -97,3 +97,16 @@ test("TC-321 costOf clamps uncached input tokens so cached > input never produce
 test("TC-366 normUrl sorts query parameters so reordered params dedupe to the same URL", () => {
   assert.equal(normUrl("https://example.com/watch?t=10&v=abc"), normUrl("https://example.com/watch?v=abc&t=10"));
 });
+
+test("TC-388 writeLedgerCsv escapes commas, quotes, and newlines per RFC 4180", async () => {
+  const { record, writeLedgerCsv, ledgerRows } = await import("./lib.mjs");
+  const { mkdtempSync, readFileSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const { tmpdir } = await import("node:os");
+  const file = join(mkdtempSync(join(tmpdir(), "academy-ledger-csv-")), "ledger.csv");
+  const start = ledgerRows().length;
+  record('score, "v2"\nline', { id: "resp,1", model: 'gpt-"test"', usage: { input_tokens: 10, output_tokens: 5 } }, "soonest");
+  writeLedgerCsv("2026-12-16", file, start);
+  const raw = readFileSync(file, "utf8");
+  assert.match(raw, /"score, ""v2""\nline","resp,1","gpt-""test"""/, "CSV fields with commas, quotes, or newlines are quoted and escaped");
+});
