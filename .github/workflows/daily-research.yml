@@ -76,6 +76,8 @@ jobs:
       pages: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -86,8 +88,36 @@ jobs:
           name: daily-patch
           path: ${{ runner.temp }}
 
-      - name: Apply the patch
-        run: git apply --index --binary "$RUNNER_TEMP/daily.patch"
+      - name: Apply the patch and rebase onto latest main
+        env:
+          DAY: ${{ needs.research.outputs.date }}
+          ADDED: ${{ needs.research.outputs.added }}
+          COST: ${{ needs.research.outputs.cost }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          day="${DAY:-$(TZ=America/Chicago date +%F)}"
+          branch="bot/daily-$day-$RUN_ID"
+          msg="content: daily research $day (+$ADDED resources, \$$COST)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git apply --index --binary "$RUNNER_TEMP/daily.patch"
+          # publish runs npm run check next; [skip ci] on the temporary branch commit prevents a 0-job
+          # failing Check run after immediate merge + --delete-branch. The squash subject on main omits [skip ci].
+          git commit -m "$msg [skip ci]"
+          git fetch origin main
+          if ! git rebase origin/main; then
+            # Regenerate derived outputs cleanly if only generated files conflicted with a concurrent main merge.
+            conflicts=$(git diff --name-only --diff-filter=U)
+            if [ -n "$conflicts" ] && echo "$conflicts" | grep -qvE '^(docs/feed\.xml|docs/briefs\.xml|README\.md)$'; then
+              git rebase --abort
+              echo "Unresolvable rebase conflict in: $conflicts" >&2
+              exit 1
+            fi
+            node research/publish.mjs
+            git add docs/feed.xml docs/briefs.xml README.md
+            if git diff --cached --quiet; then git rebase --skip; else GIT_EDITOR=true git rebase --continue; fi
+          fi
 
       # Ubuntu 24.04 blocks the user namespaces Chrome's sandbox needs; allow them for this runner only.
       - name: Let headless Chrome start
@@ -110,17 +140,19 @@ jobs:
           day="${DAY:-$(TZ=America/Chicago date +%F)}"
           branch="bot/daily-$day-$RUN_ID"
           msg="content: daily research $day (+$ADDED resources, \$$COST)"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -b "$branch"
-          # publish already ran npm run check above; [skip ci] on the temporary branch commit prevents a 0-job
-          # failing Check run after immediate merge + --delete-branch. The squash subject on main omits [skip ci].
-          git commit -m "$msg [skip ci]"
           git push origin "$branch"
           gh pr create --base main --head "$branch" \
             --title "Daily research $day: +$ADDED resources" \
             --body "Automated daily research run. \`npm run check\` passed. Cost \$$COST of the \$$BUDGET daily budget. Run: $RUN_URL"
-          gh pr merge "$branch" --squash --delete-branch --subject "$msg" --body "Automated daily research run. Cost \$$COST of the \$$BUDGET daily budget. Run: $RUN_URL"
+          merged=0
+          for attempt in 1 2 3; do
+            if gh pr merge "$branch" --squash --delete-branch --subject "$msg" --body "Automated daily research run. Cost \$$COST of the \$$BUDGET daily budget. Run: $RUN_URL"; then
+              merged=1
+              break
+            fi
+            [ "$attempt" -lt 3 ] && sleep 5
+          done
+          [ "$merged" -eq 1 ]
           gh api -X POST "repos/$REPO/pages/builds" >/dev/null || echo "Pages rebuild request skipped."
 
   # A failed night opens (or comments on) 1 issue, so a missing brief is never silent again
@@ -136,10 +168,11 @@ jobs:
       - name: Open or update the daily-run failure issue
         env:
           GH_TOKEN: ${{ github.token }}
+          DAY: ${{ needs.research.outputs.date }}
           REPO: ${{ github.repository }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          day=$(TZ=America/Chicago date +%F)
+          day="${DAY:-$(TZ=America/Chicago date +%F)}"
           title="Daily brief failed"
           n=$(gh issue list -R "$REPO" --state open --search "\"$title\" in:title" --json number -q '.[0].number')
           if [ -n "$n" ]; then gh issue comment "$n" -R "$REPO" --body "The $day run failed too: $RUN_URL"
