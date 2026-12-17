@@ -121,3 +121,13 @@ test("TC-413 worstCase and costOf ignore Object.prototype window keys so budget 
     assert.ok(Number.isFinite(k.usd) && k.usd > 0, `costOf(window=${w}) returns finite USD, got ${k.usd}`);
   }
 });
+
+test("TC-438 missingFlagValues rejects empty/blank flag values and costOf/outputText tolerate null response entries", async () => {
+  const { missingFlagValues, unknownFlags, outputText } = await import("./lib.mjs");
+  assert.deepEqual(missingFlagValues(["--budget", "", "--roles", "   "], ["--budget", "--roles"]), ["--budget", "--roles"]);
+  assert.deepEqual(unknownFlags(["--budget", ""], [], ["--budget"]), []);
+  assert.equal(costOf(null).usd, 0, "costOf(null) returns 0 USD instead of throwing TypeError");
+  assert.equal(costOf({ output: [null, { type: "web_search_call" }] }).searches, 1, "costOf skips null output items");
+  assert.equal(outputText(null), "", "outputText(null) returns empty string");
+  assert.equal(outputText({ output: [null, { type: "message", content: [null, { type: "output_text", text: "ok" }] }] }), "ok");
+});

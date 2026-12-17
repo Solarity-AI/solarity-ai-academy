@@ -52,7 +52,7 @@ export function accepted(items, candidates, minScore = 8) {
  */
 export function parseDeepReport(text, date) {
   const raw = String(text ?? "");
-  const blocks = [...raw.matchAll(/```json\s*([\s\S]*?)```/g)];
+  const blocks = [...raw.matchAll(/```[ \t]*json\b\s*([\s\S]*?)```/gi)];
   const last = blocks.at(-1);
   if (!last) return { markdown: raw.trim(), links: [], problem: "no json link block, so no links added from it" };
   // Remove only the final cited-links block so an earlier example ```json snippet inside the brief stays intact.

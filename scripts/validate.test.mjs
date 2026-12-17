@@ -225,3 +225,18 @@ test("TC-414 validator rejects blank or duplicate tags/audience, bad resource sc
     /costUsd must be a non-negative number/,
   ]) assert.match(r.stderr, pat, `expected ${pat} in:\n${r.stderr}`);
 });
+
+test("TC-438 validator rejects empty roadmap roles or levels and duplicate step resource ids", () => {
+  const emptyRoles = check(({ rm }) => { rm.roles = []; }, "empty-roles");
+  assert.equal(emptyRoles.status, 1);
+  assert.match(emptyRoles.stderr, /"roles" must not be empty/);
+
+  const emptyLevelsAndDupRes = check(({ rm }) => {
+    rm.roles[0].levels = [];
+    const firstId = rm.roles[1].levels[0].steps[0].resources[0];
+    rm.roles[1].levels[0].steps[0].resources = [firstId, firstId];
+  }, "empty-levels-dup-res");
+  assert.equal(emptyLevelsAndDupRes.status, 1);
+  assert.match(emptyLevelsAndDupRes.stderr, /"levels" must not be empty/);
+  assert.match(emptyLevelsAndDupRes.stderr, /duplicate resource id/);
+});

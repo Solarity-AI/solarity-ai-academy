@@ -28,7 +28,7 @@ export function parseRoles(raw = "engineers,marketers") {
 /** Parses a backfill deep-research reply's last JSON array, dropping malformed entries instead of losing valid paid items. */
 export function parseBackfillList(text, role) {
   const raw = String(text ?? "");
-  const fenced = [...raw.matchAll(/```json\s*([\s\S]*?)```/g)].at(-1)?.[1];
+  const fenced = [...raw.matchAll(/```[ \t]*json\b\s*([\s\S]*?)```/gi)].at(-1)?.[1];
   const candidate = fenced ?? raw.match(/(\[[\s\S]*\])/)?.[1];
   if (!candidate) return null;
   let parsed;
