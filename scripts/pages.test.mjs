@@ -686,3 +686,52 @@ test("TC-428 shared link keeps non-default sort in URL when clearing filters tha
   assert.equal(new URLSearchParams(state.search).get("sort"), "az", `URL keeps sort=az in sync with #sort, got: ${state.search}`);
   assert.equal(new URLSearchParams(state.search).get("open"), engOnly.id, `URL keeps open=<id>, got: ${state.search}`);
 });
+
+test("TC-492 role tabs filter to that role plus Everyone, persist across bare reloads, and clear on All", { skip }, async (t) => {
+  const { value, go, settle } = await openPage(t);
+  const { resources } = data("resources.json");
+  const engHits = resources.filter((r) => r.audience.includes("engineers") || r.audience.includes("everyone")).length;
+
+  await go("/", 1536, 960, 'document.getElementById("list").dataset.load === "ready"');
+  assert.equal(await value('document.querySelector("#tabs button[aria-pressed=true]")?.dataset.aud'), "all");
+  assert.equal(await value('localStorage.getItem("academy.role")'), null);
+
+  await value('document.querySelector("#tabs button[data-aud=engineers]").click()');
+  await settle();
+  const picked = await value(`({
+    tab: document.querySelector("#tabs button[aria-pressed=true]")?.dataset.aud,
+    search: location.search,
+    stored: localStorage.getItem("academy.role"),
+    count: document.getElementById("count").textContent,
+  })`);
+  assert.deepEqual(picked, {
+    tab: "engineers",
+    search: "?aud=engineers",
+    stored: "engineers",
+    count: countLine(engHits, resources.length),
+  });
+
+  // Reloading bare "/" restores the remembered role from localStorage.
+  await go("/", 1536, 960, 'document.getElementById("list").dataset.load === "ready"');
+  const restored = await value(`({
+    tab: document.querySelector("#tabs button[aria-pressed=true]")?.dataset.aud,
+    count: document.getElementById("count").textContent,
+  })`);
+  assert.deepEqual(restored, { tab: "engineers", count: countLine(engHits, resources.length) });
+
+  // Returning to All clears the remembered role and restores the full catalog.
+  await value('document.querySelector("#tabs button[data-aud=all]").click()');
+  await settle();
+  const cleared = await value(`({
+    tab: document.querySelector("#tabs button[aria-pressed=true]")?.dataset.aud,
+    search: location.search,
+    stored: localStorage.getItem("academy.role"),
+    count: document.getElementById("count").textContent,
+  })`);
+  assert.deepEqual(cleared, {
+    tab: "all",
+    search: "",
+    stored: null,
+    count: countLine(resources.length, resources.length),
+  });
+});
