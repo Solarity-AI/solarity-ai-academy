@@ -137,10 +137,17 @@ export async function scoreBatch(batch, { date, effort = "low", maxOutputTokens 
   catch (e) { if (e.status !== 400) throw e; resp = await send(body(false)); }
   const k = record(step, resp, "soonest");
   const raw = outputText(resp);
-  const fenced = [...raw.matchAll(/```(?:json)?\s*(\{[\s\S]*?\})\s*```/gi)].at(-1)?.[1];
-  const json = JSON.parse(fenced ?? raw.match(/\{[\s\S]*\}/)?.[0] ?? "{}");
+  const trimmed = raw.trim();
+  let json;
+  if (trimmed.startsWith("{")) {
+    try { json = JSON.parse(trimmed); } catch { /* fall back to fenced or embedded JSON */ }
+  }
+  if (!json) {
+    const fenced = [...raw.matchAll(/```(?:json)?\s*(\{[\s\S]*?\})\s*```/gi)].at(-1)?.[1];
+    json = JSON.parse(fenced ?? raw.match(/\{[\s\S]*\}/)?.[0] ?? "{}");
+  }
   say("🧮", `scored ${batch.length} · $${k.usd.toFixed(3)}`);
-  return Array.isArray(json.items) ? json.items : [];
+  return Array.isArray(json?.items) ? json.items : [];
 }
 
 /** Per-source caps on new candidates sent to scoring, highest signal first. */

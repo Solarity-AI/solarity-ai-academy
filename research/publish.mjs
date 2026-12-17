@@ -10,7 +10,9 @@ import { ROOT, unknownFlags, writeAtomic } from "./lib.mjs";
 
 const SITE = "https://academy.solarityai.com/";
 const AUD = { engineers: "Software engineers", marketers: "Marketing engineers" };
-const x = (s) => String(s).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[ch]);
+const x = (s) => String(s)
+  .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])/g, "")
+  .replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[ch]);
 // Model-written text goes into the README's Markdown table: escape what could end a cell or a link, or start markup.
 export const md = (s) => String(s).replace(/[\\`*_[\]<>|]/g, "\\$&").replace(/\s+/g, " ");
 // A link target that can't end the Markdown link early: brackets, angle brackets and spaces percent-encoded.
@@ -43,7 +45,8 @@ export function briefSummary(markdown, added) {
 
 /** The briefs feed: 1 item per daily brief, newest first, each linking to that brief's own address on the site. */
 function briefsFeed(reports, docsDir, updated) {
-  const items = reports.slice(0, 30).map((r) => {
+  const newest = [...reports].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const items = newest.slice(0, 30).map((r) => {
     const file = join(docsDir, ...String(r.file).split("/"));
     const text = existsSync(file) ? readFileSync(file, "utf8") : "";
     const link = `${SITE}reports.html?date=${r.date}`;
@@ -69,7 +72,7 @@ function briefsFeed(reports, docsDir, updated) {
       <link>${SITE}reports.html</link>
     </image>
     <language>en</language>
-    <lastBuildDate>${new Date(`${reports[0]?.date ?? updated}T12:00:00Z`).toUTCString()}</lastBuildDate>
+    <lastBuildDate>${new Date(`${newest[0]?.date ?? updated}T12:00:00Z`).toUTCString()}</lastBuildDate>
 ${items}  </channel>
 </rss>
 `;

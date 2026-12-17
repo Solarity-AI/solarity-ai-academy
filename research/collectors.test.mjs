@@ -282,3 +282,9 @@ test("TC-423 eachQuery clamps bad concurrency, reddit skips null children, and r
   assert.equal(r[0].title, "Real Title", "title ignores prefix-colliding <title-slug>");
   assert.equal(r[0].text, "Real description", "description ignores prefix-colliding <description-short>");
 });
+
+test("TC-451 xmlText leaves illegal XML 1.0 NUL, surrogate, and non-character numeric entities untouched", async () => {
+  const { xmlText } = await import("./collectors.mjs");
+  assert.equal(xmlText("&#0; &#x0; &#xD800; &#xDFFF; &#xFFFE; &#xFFFF;"), "&#0; &#x0; &#xD800; &#xDFFF; &#xFFFE; &#xFFFF;");
+  assert.equal(xmlText("&#x1F600; &#65;"), "😀 A", "valid Astral and ASCII code points still decode cleanly");
+});

@@ -216,3 +216,40 @@ test("TC-443 briefSummary unescapes backslash-escaped links and strips URLs from
     "Guide [v2] and Tool_v2 shipped. [2612.00001] Paper Title published. 2 resources added to the library.",
   );
 });
+
+test("TC-451 publish sorts briefs newest first in briefs.xml and strips illegal XML non-characters and lone surrogates", async () => {
+  const { mkdtempSync, mkdirSync, writeFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const dir = mkdtempSync(join(tmpdir(), "academy-publish-451-"));
+  mkdirSync(join(dir, "data"));
+  mkdirSync(join(dir, "reports"));
+  const f = {
+    libFile: join(dir, "resources.json"),
+    feedFile: join(dir, "feed.xml"),
+    readmeFile: join(dir, "README.md"),
+    reportsFile: join(dir, "data", "reports.json"),
+    briefsFile: join(dir, "briefs.xml"),
+  };
+  writeFileSync(f.libFile, JSON.stringify({
+    updated: "2026-12-16",
+    resources: [{ id: "a", title: "Clean\uFFFE\uD800 Title", url: "https://example.com/a", audience: ["engineers"], why: "W\uFFFF.", summary: "S.", added: "2026-12-16" }],
+  }));
+  // Deliberately unsorted reports.json: oldest listed before newest.
+  writeFileSync(f.reportsFile, JSON.stringify({
+    reports: [
+      { date: "2026-12-10", file: "reports/2026-12-10.md", added: 1, costUsd: 0.5, deep: true },
+      { date: "2026-12-16", file: "reports/2026-12-16.md", added: 2, costUsd: 0.6, deep: true },
+    ],
+  }));
+  writeFileSync(join(dir, "reports", "2026-12-10.md"), "# AI Daily Brief: 2026-12-10\n\n## Top 3 today\n\n- **Older.**\n");
+  writeFileSync(join(dir, "reports", "2026-12-16.md"), "# AI Daily Brief: 2026-12-16\n\n## Top 3 today\n\n- **Newer.**\n");
+  writeFileSync(f.readmeFile, "# Academy\n\n## Suggest a resource\n");
+  publish(f);
+  const feed = readFileSync(f.feedFile, "utf8");
+  const briefs = readFileSync(f.briefsFile, "utf8");
+  assert.doesNotMatch(feed, /[\uFFFE\uFFFF\uD800-\uDFFF]/, "feed.xml strips XML non-characters and lone surrogates");
+  assert.match(briefs, /<lastBuildDate>Wed, 16 Dec 2026 12:00:00 GMT<\/lastBuildDate>/, "briefs.xml lastBuildDate uses newest brief even when index is unsorted");
+  assert.ok(briefs.indexOf("2026-12-16") < briefs.indexOf("2026-12-10"), "briefs.xml lists newest brief before older brief");
+  const reportsJs = readFileSync(join(ROOT, "docs", "reports.js"), "utf8");
+  assert.match(reportsJs, /\.sort\(\(a,\s*b\)\s*=>\s*String\(b\.date\)\.localeCompare\(String\(a\.date\)\)\)/, "reports.js sorts briefs newest first");
+});
