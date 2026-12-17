@@ -114,6 +114,7 @@ jobs:
               echo "Unresolvable rebase conflict in: $conflicts" >&2
               exit 1
             fi
+            git checkout --ours -- docs/feed.xml docs/briefs.xml README.md
             node research/publish.mjs
             git add docs/feed.xml docs/briefs.xml README.md
             if git diff --cached --quiet; then git rebase --skip; else GIT_EDITOR=true git rebase --continue; fi

@@ -77,3 +77,11 @@ test("TC-403 daily-research artifact retention-days stays within the repo maximu
   assert.ok(Number(m[1]) >= 1 && Number(m[1]) <= 3, `retention-days ${m[1]} exceeds repository max of 3 days`);
 });
 
+test("TC-433 daily-research resets conflicted derived files to origin/main (--ours) before regenerating with publish.mjs", () => {
+  const daily = workflow("daily-research.yml");
+  const publishJob = daily.slice(daily.indexOf("\n  publish:\n"), daily.indexOf("\n  alert:\n"));
+  const oursIdx = publishJob.indexOf("git checkout --ours -- docs/feed.xml docs/briefs.xml README.md");
+  const pubIdx = publishJob.indexOf("node research/publish.mjs");
+  assert.ok(oursIdx > 0 && pubIdx > oursIdx, "rebase conflict recovery must reset derived files with --ours before running publish.mjs");
+});
+
