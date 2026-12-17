@@ -264,7 +264,10 @@ test("TC-565 serve.mjs handler and arg parser cover GET, HEAD, 405, redirects, t
   // 2. In-process server over real docs/ covers GET, HEAD, 405, subpath/dir redirects, traversal, bad encoding, and MIME fallback.
   const srv = createPreviewServer();
   await new Promise((ok) => srv.listen(0, "127.0.0.1", ok));
-  t.after(() => srv.close());
+  t.after(() => {
+    srv.closeAllConnections?.();
+    srv.close();
+  });
   const base = `http://127.0.0.1:${srv.address().port}`;
 
   const rootGet = await fetch(`${base}/`);
@@ -309,6 +312,7 @@ test("TC-565 serve.mjs handler and arg parser cover GET, HEAD, 405, redirects, t
   const bareSrv = createPreviewServer(emptyDir);
   await new Promise((ok) => bareSrv.listen(0, "127.0.0.1", ok));
   t.after(() => {
+    bareSrv.closeAllConnections?.();
     bareSrv.close();
     rmSync(emptyDir, { recursive: true, force: true });
   });

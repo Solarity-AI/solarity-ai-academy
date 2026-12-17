@@ -36,7 +36,10 @@ before(async () => {
   await new Promise((ok) => sharedServer.listen(0, "127.0.0.1", ok));
   sharedBase = `http://127.0.0.1:${sharedServer.address().port}`;
 });
-after(() => { sharedServer?.close(); });
+after(() => {
+  sharedServer?.closeAllConnections?.();
+  sharedServer?.close();
+});
 
 test("TC-96 TC-72 pages keep working when site storage is blocked or its saved value is damaged", () => {
   const deny = () => { throw new Error("SecurityError: access denied"); };
@@ -973,4 +976,18 @@ test("TC-586 site and security suites reuse in-process helpers and 1 shared prev
   assert.match(secSrc, /import \{ validateFiles \} from "\.\/validate\.mjs"/, "security.test.mjs validates temp fixtures in-process");
   assert.match(secSrc, /import \{ createPreviewServer \} from "\.\/serve\.mjs"/, "security.test.mjs tests preview redirects in-process");
   assert.doesNotMatch(secSrc, /spawnSync\(/, "security.test.mjs spawns no redundant child processes");
+});
+
+test("TC-608 createPreviewServer sets keepAliveTimeout above fetch idle pool timeout and teardown closes connections", () => {
+  const srv = createPreviewServer();
+  try {
+    assert.ok(srv.keepAliveTimeout >= 60000, `expected keepAliveTimeout >= 60000 ms to avoid undici 4 s ECONNRESET race, got ${srv.keepAliveTimeout}`);
+    assert.ok(srv.headersTimeout > srv.keepAliveTimeout, `headersTimeout (${srv.headersTimeout}) must exceed keepAliveTimeout (${srv.keepAliveTimeout})`);
+  } finally {
+    srv.closeAllConnections?.();
+    srv.close();
+  }
+  for (const file of ["site.test.mjs", "security.test.mjs", "cli.test.mjs"]) {
+    assert.match(readFileSync(join(ROOT, "scripts", file), "utf8"), /closeAllConnections/, `${file} must close keep-alive sockets on teardown`);
+  }
 });
