@@ -778,3 +778,177 @@ test("TC-509 runBackfill runs parallel deep passes under budget holds, checkpoin
   assert.equal(res3.scored, 0, "500 scoring error is caught and logged without crashing");
   assert.deepEqual(res3.kept, []);
 });
+
+test("TC-573 runDaily skip/error/dry/merge paths and backfill raw-JSON/error recovery behave deterministically", async (t) => {
+  const { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, rmSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const { tmpdir } = await import("node:os");
+  const { runDaily } = await import("./run.mjs");
+  const { parseBackfillList, runBackfill } = await import("./backfill.mjs");
+
+  const origBudget = CFG.dailyBudgetUsd;
+  const dir = mkdtempSync(join(tmpdir(), "academy-branch-573-"));
+  t.after(() => {
+    CFG.dailyBudgetUsd = origBudget;
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  const makeBox = (sub) => {
+    const root = join(dir, sub);
+    mkdirSync(join(root, "docs", "data"), { recursive: true });
+    mkdirSync(join(root, "docs", "reports"), { recursive: true });
+    const f = {
+      libFile: join(root, "docs", "data", "resources.json"),
+      repDir: join(root, "docs", "reports"),
+      indexFile: join(root, "docs", "data", "reports.json"),
+      feedFile: join(root, "docs", "feed.xml"),
+      readmeFile: join(root, "README.md"),
+      briefsFile: join(root, "docs", "briefs.xml"),
+      ledgerFile: join(root, "ledger.csv"),
+    };
+    writeFileSync(f.libFile, JSON.stringify({ updated: "2026-12-15", resources: [] }, null, 2));
+    writeFileSync(f.readmeFile, "# Academy\n\n## Suggest a resource\n");
+    return f;
+  };
+
+  // 1. runDaily with noAi: true skips all OpenAI calls and writes nothing.
+  const fNoAi = makeBox("no-ai");
+  CFG.dailyBudgetUsd = spent() + 5;
+  net = stubFetch([]);
+  const rNoAi = await runDaily({
+    date: "2026-12-16",
+    noAi: true,
+    ...fNoAi,
+    sources: { hn: async () => [{ url: "https://example.com/hn1", title: "HN 1", source: "hn", signal: 100 }] },
+  });
+  net.restore();
+  assert.equal(rNoAi.deep, null);
+  assert.deepEqual(rNoAi.added, []);
+  assert.equal(rNoAi.short.length, 1);
+
+  // 2. runDaily catches deepReport HTTP 500 error cleanly and still scores collector items, while dry: true writes no files.
+  const fDry = makeBox("dry-deep-err");
+  CFG.dailyBudgetUsd = spent() + 5;
+  let callN = 0;
+  net = stubFetch([
+    [/api\.openai\.com\/v1\/responses$/, () => {
+      callN++;
+      if (callN === 1) return json({ error: "deep outage" }, 500);
+      return json({
+        id: "resp_score_dry",
+        model: "gpt-test",
+        status: "completed",
+        usage: { input_tokens: 200, output_tokens: 100 },
+        output: [{
+          type: "message",
+          content: [{
+            type: "output_text",
+            text: JSON.stringify({
+              items: [{ url: "https://example.com/dry-ok", keep: true, score: 9, title: "Dry OK", publisher: "Ex", audience: ["engineers"], type: "guide", level: "beginner", pricing: "free", summary: "S.", why: "W.", tags: ["ai"] }],
+            }),
+          }],
+        }],
+      });
+    }],
+  ]);
+  const rDry = await runDaily({
+    date: "2026-12-16",
+    dry: true,
+    ...fDry,
+    deepOpts: { pollSec: 0, maxWaitMin: 1, worstInputTokens: 1000, maxOutputTokens: 500, maxToolCalls: 0 },
+    sources: { hn: async () => [{ url: "https://example.com/dry-ok", title: "Dry OK", source: "hn", signal: 90 }] },
+    checkAlive: async () => true,
+  });
+  net.restore();
+  assert.equal(rDry.deep, null, "failed deep report degrades to null instead of throwing");
+  assert.equal(rDry.added.length, 1);
+  assert.equal(existsSync(fDry.indexFile), false, "dry: true writes no reports.json");
+  assert.equal(existsSync(fDry.ledgerFile), false, "dry: true writes no ledger.csv");
+
+  // 3. runDaily handles non-completed deep report status ("cancelled") and existing same-day report merge with deep parse problem.
+  const fMerge = makeBox("merge-problem");
+  writeFileSync(fMerge.indexFile, JSON.stringify({ reports: [{ date: "2026-12-16", file: "reports/2026-12-16.md", added: 1, costUsd: 0.2, deep: true }] }));
+  writeFileSync(join(fMerge.repDir, "2026-12-16.md"), "# AI Daily Brief: 2026-12-16\n\n## Top 3 today\n\n- **Earlier.**\n");
+  CFG.dailyBudgetUsd = spent() + 5;
+  net = stubFetch([
+    [/api\.openai\.com\/v1\/responses$/, () => json({
+      id: "resp_deep_nolinks",
+      model: "gpt-test",
+      status: "completed",
+      usage: { input_tokens: 200, output_tokens: 100 },
+      output: [{ type: "message", content: [{ type: "output_text", text: "# AI Daily Brief: 2026-12-16\n\n## Top 3 today\n\n- **Second.**" }] }],
+    })],
+  ]);
+  const rMerge = await runDaily({
+    date: "2026-12-16",
+    ...fMerge,
+    deepOpts: { pollSec: 0, maxWaitMin: 1, worstInputTokens: 1000, maxOutputTokens: 500, maxToolCalls: 0 },
+    sources: { hn: async () => [] },
+  });
+  net.restore();
+  assert.ok(rMerge.deep && rMerge.deep.links.length === 0, "deep report without json block still publishes markdown");
+  assert.match(readFileSync(join(fMerge.repDir, "2026-12-16.md"), "utf8"), /## Later update[\s\S]*Second\./);
+
+  const fCancel = makeBox("deep-cancelled");
+  CFG.dailyBudgetUsd = spent() + 5;
+  net = stubFetch([
+    [/api\.openai\.com\/v1\/responses$/, () => json({ id: "resp_cancelled", model: "gpt-test", status: "cancelled", usage: { input_tokens: 100, output_tokens: 0 }, output: [] })],
+  ]);
+  const rCancel = await runDaily({
+    date: "2026-12-16",
+    ...fCancel,
+    deepOpts: { pollSec: 0, maxWaitMin: 1, worstInputTokens: 1000, maxOutputTokens: 500, maxToolCalls: 0 },
+    sources: { hn: async () => [] },
+  });
+  net.restore();
+  assert.equal(rCancel.deep, null, "non-completed deep report returns null without publishing a brief");
+
+  // 4. parseBackfillList covers raw JSON array fallback, broken JSON, non-array JSON, and null input; runBackfill isolates a throwing pass.
+  assert.deepEqual(
+    parseBackfillList('Results: [{"url":"https://example.com/raw","title":"Raw","level":"beginner","why":"Good"}]', "engineers"),
+    [{ url: "https://example.com/raw", title: "Raw", source: "backfill/engineers", signal: 1000, text: "Good (level: beginner; role: engineers)" }],
+  );
+  assert.equal(parseBackfillList("```json\n[{broken\n```", "engineers"), null);
+  assert.equal(parseBackfillList('```json\n{"not":"array"}\n```', "engineers"), null);
+  assert.equal(parseBackfillList(null, "engineers"), null);
+
+  const bfBox = makeBox("bf-err");
+  const bfOut = join(dir, "bf-err.json");
+  const bfLedger = join(dir, "bf-err.csv");
+  CFG.dailyBudgetUsd = spent() + 5;
+  net = stubFetch([
+    [/api\.openai\.com\/v1\/responses$/, (url, init) => {
+      const step = JSON.parse(init.body).metadata?.step;
+      if (step === "backfill-engineers") return json({ error: "pass error" }, 500);
+      if (step === "backfill-marketers") {
+        return json({
+          id: "resp_bf_ok",
+          model: "gpt-test",
+          status: "completed",
+          usage: { input_tokens: 100, output_tokens: 50 },
+          output: [{ type: "message", content: [{ type: "output_text", text: '```json\n[{"url":"https://example.com/survive","title":"Survive","level":"beginner","why":"OK"}]\n```' }] }],
+        });
+      }
+      return json({
+        id: "resp_bf_sc",
+        model: "gpt-test",
+        status: "completed",
+        usage: { input_tokens: 100, output_tokens: 50 },
+        output: [{ type: "message", content: [{ type: "output_text", text: JSON.stringify({ items: [{ url: "https://example.com/survive", keep: true, score: 9, title: "Survive", publisher: "Ex", audience: ["marketers"], type: "guide", level: "beginner", pricing: "free", summary: "S.", why: "OK", tags: ["seo"] }] }) }] }],
+      });
+    }],
+  ]);
+  const rBf = await runBackfill({
+    date: "2026-12-16",
+    roles: ["engineers", "marketers"],
+    libFile: bfBox.libFile,
+    outFile: bfOut,
+    ledgerFile: bfLedger,
+    deepOpts: { pollSec: 0, maxWaitMin: 1, worstInputTokens: 1000, maxOutputTokens: 500, maxToolCalls: 0 },
+    scoreOpts: { maxOutputTokens: 500 },
+    checkAlive: async () => true,
+  });
+  net.restore();
+  assert.equal(rBf.found, 1, "throwing engineers pass does not abort marketers pass");
+  assert.deepEqual(rBf.kept.map((x) => x.url), ["https://example.com/survive"]);
+});

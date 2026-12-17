@@ -131,3 +131,48 @@ test("TC-438 missingFlagValues rejects empty/blank flag values and costOf/output
   assert.equal(outputText(null), "", "outputText(null) returns empty string");
   assert.equal(outputText({ output: [null, { type: "message", content: [null, { type: "output_text", text: "ok" }] }] }), "ok");
 });
+
+test("TC-573 apiKey reads BOM-trimmed key file or returns empty, openai fails with NOKEY when missing, and getText skips >10 s Retry-After", async (t) => {
+  const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const { tmpdir } = await import("node:os");
+  const { apiKey, openai, getText } = await import("./lib.mjs");
+
+  const origKey = process.env.OPENAI_API_KEY;
+  const origProfile = process.env.USERPROFILE;
+  const realFetch = globalThis.fetch;
+  const dir = mkdtempSync(join(tmpdir(), "academy-apikey-573-"));
+  t.after(() => {
+    if (origKey === undefined) delete process.env.OPENAI_API_KEY;
+    else process.env.OPENAI_API_KEY = origKey;
+    if (origProfile === undefined) delete process.env.USERPROFILE;
+    else process.env.USERPROFILE = origProfile;
+    globalThis.fetch = realFetch;
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  // 1. Missing env and missing key file -> apiKey() returns "" and openai() fails closed with code NOKEY before fetch.
+  delete process.env.OPENAI_API_KEY;
+  process.env.USERPROFILE = dir;
+  assert.equal(apiKey(), "");
+  let fetchCalled = 0;
+  globalThis.fetch = async () => { fetchCalled++; return new Response("unexpected", { status: 200 }); };
+  await assert.rejects(openai("GET", "/responses/r1"), (e) => e.code === "NOKEY" && /OPENAI_API_KEY is not set/.test(e.message));
+  assert.equal(fetchCalled, 0, "openai() must not call fetch when no API key is configured");
+
+  // 2. Key file fallback strips UTF-8 BOM and surrounding whitespace.
+  const cfgDir = join(dir, ".config", "deep-research");
+  mkdirSync(cfgDir, { recursive: true });
+  writeFileSync(join(cfgDir, "openai.key"), "\uFEFF  test-file-key-not-real \r\n");
+  assert.equal(apiKey(), "test-file-key-not-real");
+
+  // 3. Env key overrides key file and trims whitespace.
+  process.env.OPENAI_API_KEY = "  test-env-key-not-real  ";
+  assert.equal(apiKey(), "test-env-key-not-real");
+
+  // 4. getText on HTTP 429 with Retry-After > 10 s fails immediately without sleeping or retrying.
+  let calls = 0;
+  globalThis.fetch = async () => { calls++; return new Response("too busy", { status: 429, headers: { "retry-after": "30" } }); };
+  await assert.rejects(getText("https://example.com/slow-429", {}, { retryMs: 0 }), /HTTP 429/);
+  assert.equal(calls, 1, "429 Retry-After exceeding 10 s cap is not retried");
+});
