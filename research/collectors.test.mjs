@@ -230,3 +230,26 @@ test("TC-366 rss parses attributed link tags and dc:date timestamps cleanly", as
   const r = await rss({ since });
   assert.deepEqual(r.map((x) => [x.url, x.published]), [["https://example.com/dc-post", "2026-12-09"]]);
 });
+
+test("TC-388 youtube decodes HTML entities in snippet titles and descriptions", async () => {
+  const prevKey = process.env.YOUTUBE_API_KEY;
+  process.env.YOUTUBE_API_KEY = "test-yt-key";
+  try {
+    net = stubFetch([[/googleapis\.com\/youtube\/v3\/search/, (url) => {
+      const q = new URL(url).searchParams.get("q");
+      return json({
+        items: q === "AI agents tutorial" ? [{
+          id: { videoId: "vid123" },
+          snippet: { title: "Claude &amp; MCP &#39;Quickstart&#39; &quot;2026&quot;", description: "Build &amp; ship agents.", publishedAt: "2026-12-09T10:00:00Z" },
+        }] : [],
+      });
+    }]]);
+    const out = await youtube({ since });
+    assert.equal(out.length, 1);
+    assert.equal(out[0].title, `Claude & MCP 'Quickstart' "2026"`);
+    assert.equal(out[0].text, "Build & ship agents.");
+  } finally {
+    if (prevKey === undefined) delete process.env.YOUTUBE_API_KEY;
+    else process.env.YOUTUBE_API_KEY = prevKey;
+  }
+});

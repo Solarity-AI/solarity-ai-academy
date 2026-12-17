@@ -107,10 +107,10 @@ export async function youtube({ since, warn }) {
     const d = await getJson(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&order=viewCount&maxResults=10&publishedAfter=${after}&q=${encodeURIComponent(q)}&key=${key}`);
     return (d.items || []).filter((v) => v?.id?.videoId && v?.snippet).map((v) => ({
       url: `https://www.youtube.com/watch?v=${v.id.videoId}`,
-      title: v.snippet.title || "",
+      title: xmlText(v.snippet.title || ""),
       source: "youtube",
       signal: 0,
-      text: (v.snippet.description || "").slice(0, 300),
+      text: xmlText(v.snippet.description || "").slice(0, 300),
       published: (v.snippet.publishedAt || "").slice(0, 10),
     }));
   }, warn);

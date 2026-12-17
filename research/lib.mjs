@@ -129,10 +129,14 @@ export const ledgerRows = () => ledger;
  * Appends this run's calls to the cost ledger (`file` is a temp file in tests; the real ledger is append-only).
  * `from` skips the rows an earlier call already saved; returns the row count to pass as `from` next time.
  */
+const csvCell = (v) => {
+  const s = String(v ?? "");
+  return /[,"\r\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
+};
 export function writeLedgerCsv(date, file = join(ROOT, "research", "ledger.csv"), from = 0) {
   mkdirSync(dirname(file), { recursive: true });
   if (!existsSync(file)) appendFileSync(file, "date,step,response_id,model,window,input_tokens,cached_tokens,output_tokens,web_searches,cost_usd\n");
-  for (const r of ledger.slice(from)) appendFileSync(file, [date, r.step, r.id, r.model, r.window, r.input, r.cached, r.output, r.searches, r.usd.toFixed(4)].join(",") + "\n");
+  for (const r of ledger.slice(from)) appendFileSync(file, [date, r.step, r.id, r.model, r.window, r.input, r.cached, r.output, r.searches, r.usd.toFixed(4)].map(csvCell).join(",") + "\n");
   return ledger.length;
 }
 
@@ -148,10 +152,16 @@ export async function openai(method, path, body) {
   });
   const text = await res.text();
   if (!res.ok) {
-    const wait = Number(res.headers.get("retry-after") ?? NaN); // seconds; a date or no header gives NaN
+    const rawWait = res.headers?.get?.("retry-after")?.trim();
+    const wait = rawWait ? Number(rawWait) : NaN; // seconds; blank, a date or no header gives NaN
     throw Object.assign(new Error(`OpenAI ${res.status}: ${text.slice(0, 300)}`), { status: res.status, ...(Number.isFinite(wait) && wait >= 0 ? { retryAfterSec: wait } : {}) });
   }
-  return JSON.parse(text);
+  try {
+    return JSON.parse(text);
+  } catch (e) {
+    // A truncated or proxy HTML 200 OK must be treated as transient so polling does not abort a running paid job.
+    throw Object.assign(new Error(`OpenAI returned invalid JSON (${e.message}): ${text.slice(0, 200)}`), { status: 502 });
+  }
 }
 
 /** True while a background response is still waiting or working at OpenAI. */
@@ -172,14 +182,17 @@ export async function runBackground(body, { window = "soonest", maxWaitMin = 180
   }
   const end = Date.now() + maxWaitMin * 60000;
   let misses = 0;
+  let waitSec = pollSec;
   while (stillRunning(resp) && Date.now() < end) {
-    await sleep(pollSec * 1000);
+    await sleep(waitSec * 1000);
+    waitSec = pollSec;
     try {
       resp = await openai("GET", `/responses/${resp.id}`);
       misses = 0;
     } catch (e) {
       // The paid job keeps running at OpenAI: a passing network or server error must not lose it.
       if (!transient(e) || ++misses > 5) throw Object.assign(e, { responseId: resp.id });
+      if (Number.isFinite(e.retryAfterSec)) waitSec = Math.max(pollSec, Math.min(e.retryAfterSec, 120));
       say("⚠", c.y(`poll failed (${e.status || e.name}), trying again (${misses} of 5)`));
     }
   }
@@ -238,6 +251,15 @@ async function get(url, headers = {}) {
   for (let attempt = 1; ; attempt++) {
     try {
       const res = await fetch(url, { headers: { "user-agent": UA, ...headers }, signal: AbortSignal.timeout(20000) });
+      if (res.status === 429 && attempt < 2) {
+        const rawWait = res.headers?.get?.("retry-after")?.trim();
+        const wait = rawWait ? Number(rawWait) : NaN;
+        if (Number.isFinite(wait) && wait >= 0 && wait <= 10) {
+          res.body?.cancel?.().catch(() => {});
+          await sleep(wait * 1000);
+          continue;
+        }
+      }
       if (res.status >= 500 && attempt < 2) { res.body?.cancel?.().catch(() => {}); throw new Error(`HTTP ${res.status}`); }
       if (!res.ok) { res.body?.cancel?.().catch(() => {}); throw Object.assign(new Error(`HTTP ${res.status} ${logUrl(url)}`), { final: true }); }
       return res;

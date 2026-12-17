@@ -252,3 +252,45 @@ test("guard: research scripts write data files only through writeAtomic, and bac
   assert.ok(checkpoint > 0 && checkpoint < back.indexOf("scoreBatch(batch"), "the paid deep lists are on disk before scoring starts");
   for (const f of ["run.mjs", "backfill.mjs"]) assert.match(readFileSync(join(ROOT, "research", f), "utf8"), /runBackgroundOrCancel\(/, `${f}: a deep job it stops waiting for is cancelled`);
 });
+
+test("TC-388 openai ignores blank Retry-After, treats non-JSON 200 as transient for polling, runBackground honors poll Retry-After, getText retries 429 with Retry-After, and run.mjs checkpoints ledger after deepReport", async () => {
+  process.env.OPENAI_API_KEY = "test-key-not-real";
+  const { openai, getText, ROOT } = await import("./lib.mjs");
+  const { readFileSync } = await import("node:fs");
+  const { join } = await import("node:path");
+
+  // 1. Blank Retry-After header must not coerce to retryAfterSec: 0.
+  globalThis.fetch = async () => new Response("rate limited", { status: 429, headers: { "retry-after": "   " } });
+  await assert.rejects(openai("GET", "/responses/r1"), (e) => e.status === 429 && e.retryAfterSec === undefined);
+
+  // 2. Non-JSON 200 OK during background polling is retried instead of aborting the paid job, and 429 Retry-After is honored.
+  let calls = 0;
+  const answers = [
+    () => json({ id: "r9", status: "queued" }),
+    () => new Response("<html>502 Bad Gateway</html>", { status: 200 }),
+    () => new Response(JSON.stringify({ error: "rate limit" }), { status: 429, headers: { "retry-after": "0.06" } }),
+    () => json({ id: "r9", status: "completed" }),
+  ];
+  const times = [];
+  globalThis.fetch = async () => { times.push(Date.now()); return answers[calls++](); };
+  const { resp } = await runBackground({ model: "m" }, { pollSec: 0 });
+  assert.equal(resp.status, "completed");
+  assert.equal(calls, 4, "non-JSON 200 and 429 during polling are both retried");
+  assert.ok(times[3] - times[2] >= 45, `poll after 429 Retry-After: 0.06 waited ${times[3] - times[2]} ms, expected >= 45 ms`);
+
+  // 3. getText retries HTTP 429 once when Retry-After is within cap.
+  let gCalls = 0;
+  globalThis.fetch = async () => (gCalls++ === 0
+    ? new Response("slow down", { status: 429, headers: { "retry-after": "0" } })
+    : new Response("ok-body", { status: 200 }));
+  assert.equal(await getText("https://example.com/feed"), "ok-body");
+  assert.equal(gCalls, 2);
+
+  // 4. run.mjs checkpoints writeLedgerCsv right after deepReport() and appends remaining rows with from=.
+  const runSrc = readFileSync(join(ROOT, "research", "run.mjs"), "utf8");
+  const deepIdx = runSrc.indexOf("await deepReport()");
+  const scoreIdx = runSrc.indexOf("scoreWithinBudget(");
+  const checkpointIdx = runSrc.indexOf("writeLedgerCsv(DATE)", deepIdx);
+  assert.ok(deepIdx > 0 && checkpointIdx > deepIdx && checkpointIdx < scoreIdx, "run.mjs must checkpoint writeLedgerCsv(DATE) after deepReport() before scoring");
+  assert.match(runSrc, /writeLedgerCsv\(DATE,\s*undefined,\s*ledgerSaved\)/, "run.mjs must pass from=ledgerSaved on final writeLedgerCsv");
+});
