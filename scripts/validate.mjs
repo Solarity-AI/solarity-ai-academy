@@ -65,10 +65,15 @@ if (!isObj(data)) {
       urls.add(u);
     }
     // The pages call .map and .join on these, so text instead of a list would break the whole library page.
-    for (const k of ["audience", "tags"]) if (r[k] !== undefined && (!Array.isArray(r[k]) || r[k].some((x) => typeof x !== "string"))) errors.push(`${at}: ${k} must be a list of text values`);
+    for (const k of ["audience", "tags"]) {
+      if (r[k] === undefined) continue;
+      if (!Array.isArray(r[k]) || r[k].some((x) => typeof x !== "string" || !x.trim())) errors.push(`${at}: ${k} must be a list of non-empty text values`);
+      else if (new Set(r[k]).size !== r[k].length) errors.push(`${at}: duplicate ${k}`);
+    }
     for (const a of Array.isArray(r.audience) ? r.audience : []) if (!ALLOWED.audience.includes(a)) errors.push(`${at}: bad audience "${a}": use ${ALLOWED.audience.join(", ")}`);
     for (const k of ["type", "level", "pricing"]) if (typeof r[k] === "string" && r[k] && !ALLOWED[k].includes(r[k])) errors.push(`${at}: bad ${k} "${r[k]}": use ${ALLOWED[k].join(", ")}`);
     if (typeof r.added === "string" && r.added && !isDate(r.added)) errors.push(`${at}: added must be YYYY-MM-DD`);
+    if (r.score !== undefined && (typeof r.score !== "number" || !Number.isFinite(r.score) || r.score < 1 || r.score > 10)) errors.push(`${at}: score must be a number from 1 to 10`);
     if (typeof r.summary === "string" && r.summary.length > 240) errors.push(`${at}: summary over 240 characters`);
     if (typeof r.why === "string" && r.why.length > 160) errors.push(`${at}: why over 160 characters`);
   }
@@ -89,6 +94,7 @@ try {
       if (typeof role.id !== "string" || !/^[a-z0-9-]+$/.test(role.id)) errors.push(`roadmap role "${role.id}": id must be kebab-case`);
       else if (roleIds.has(role.id)) errors.push(`roadmap role "${role.id}": duplicate role id`);
       else roleIds.add(role.id);
+      if (typeof role.label !== "string" || !role.label.trim()) errors.push(`roadmap ${role.id}: missing label`);
       if (!Array.isArray(role.levels)) { errors.push(`roadmap ${role.id}: "levels" must be a list`); continue; }
       const seenLevels = new Set();
       for (const l of role.levels) {
@@ -96,6 +102,7 @@ try {
         if (!ALLOWED.level.includes(l.level)) errors.push(`roadmap ${role.id}: bad level "${l.level}": use ${ALLOWED.level.join(", ")}`);
         else if (seenLevels.has(l.level)) errors.push(`roadmap ${role.id}: duplicate level "${l.level}"`);
         else seenLevels.add(l.level);
+        for (const k of ["goal", "time", "outcome"]) if (typeof l[k] !== "string" || !l[k].trim()) errors.push(`roadmap ${role.id}/${l.level}: missing ${k}`);
         if (!Array.isArray(l.steps)) { errors.push(`roadmap ${role.id}/${l.level}: "steps" must be a list`); continue; }
         if (!l.steps.length) errors.push(`roadmap ${role.id}/${l.level}: "steps" must not be empty`);
         for (const s of l.steps) {
@@ -135,6 +142,7 @@ try {
         if (r.file !== `reports/${r.date}.md`) errors.push(`${at}: file must be reports/<date>.md`);
         else if (hasReportsDir && !existsSync(join(docsDir, r.file))) errors.push(`${at}: missing file ${r.file}`);
         if (!Number.isInteger(r.added) || r.added < 0) errors.push(`${at}: added must be a whole number`);
+        if (r.costUsd !== undefined && (typeof r.costUsd !== "number" || !Number.isFinite(r.costUsd) || r.costUsd < 0)) errors.push(`${at}: costUsd must be a non-negative number`);
         if (typeof r.deep !== "boolean") errors.push(`${at}: deep must be true or false`);
       }
     }
