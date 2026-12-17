@@ -331,3 +331,17 @@ test("TC-451 scoreBatch parses valid raw JSON directly so an item summary mentio
   assert.equal(items.length, 1, "raw JSON response is parsed directly without being hijacked by a fenced snippet inside a string");
   assert.equal(items[0].title, "Fence guide");
 });
+
+test("TC-456 mergeDailyReport demotes ## headings to ### without mutating ## comments inside fenced code blocks", () => {
+  const merged = mergeDailyReport({
+    reports: [{ date: "2026-12-16", file: "reports/2026-12-16.md", added: 1, costUsd: 0.5, deep: true }],
+    existingMarkdown: "# AI Daily Brief: 2026-12-16\n\n## Top 3 today\n- Earlier.\n",
+    date: "2026-12-16",
+    deepMarkdown: "# AI Daily Brief: 2026-12-16\n\n## Try this today\n\n```bash\n## bash comment stays 2 hashes\necho ok\n```\n",
+    stats: "\n\n---\n\n**Run stats:** second.\n",
+    added: 0,
+    costUsd: 0.2,
+  });
+  assert.match(merged.markdown, /### Try this today/, "real ## heading is demoted to ###");
+  assert.match(merged.markdown, /```bash\n## bash comment stays 2 hashes\n/, "## comment inside fenced code block is preserved unchanged");
+});

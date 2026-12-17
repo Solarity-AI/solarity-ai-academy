@@ -183,7 +183,7 @@
           .replace(/(^|[^*])\*([^\s*](?:[^*\n]*[^\s*])?)\*(?!\*)/g, "$1<em>$2</em>")
           .replace(/(^|[\s(>]|&quot;|&#39;|[“‘])_([^\s_](?:[^_\n]*[^\s_])?)_(?=$|[\s.,;:!?)<”’]|&quot;|&#39;)/g, "$1<em>$2</em>");
         const safe = globalThis.AcademyShared.esc(s).replace(/\x00/g, "")
-          .replace(/`([^`]+)`/g, (_, c) => `\x00C${codes.push(`<code>${c}</code>`) - 1}\x00`)
+          .replace(/```([^`\n]+(?:`{1,2}[^`\n]+)*)```|``([^`\n]+(?:`[^`\n]+)*)``|`([^`]+)`/g, (_, t, d, c) => `\x00C${codes.push(`<code>${t ?? d ?? c}</code>`) - 1}\x00`)
           .replace(/\\(&lt;|&gt;|[\\`*_[\]|])/g, (_, ch) => `\x00E${escapes.push(ch) - 1}\x00`)
           .replace(/\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\((https:\/\/(?:[^\s()]+|\([^\s()]*\))+)\)/g, (m, label, url) => {
             if (globalThis.AcademyShared.href(url.replace(/&amp;/g, "&")) === "#") return m;
@@ -200,12 +200,12 @@
       const close = () => { if (list) { out.push(`</${list}>`); list = null; } };
       const flushFence = () => { if (!fence) return; out.push(`<pre><code>${globalThis.AcademyShared.esc(fence.join("\n"))}</code></pre>`); fence = null; };
       for (const line of String(src ?? "").split(/\r?\n/)) {
-        if (/^\s*```/.test(line)) {
-          if (fence) flushFence();
-          else { close(); fence = []; }
+        if (!fence && /^\s*```[^`]*$/.test(line)) { close(); fence = []; continue; }
+        if (fence) {
+          if (/^\s*```\s*$/.test(line)) flushFence();
+          else fence.push(line);
           continue;
         }
-        if (fence) { fence.push(line); continue; }
         let m;
         if (!line.trim()) { close(); continue; }
         if ((m = line.match(/^(#{1,6})\s+(.*)/))) { close(); const n = Math.min(m[1].length + 1, 4); out.push(`<h${n}>${inline(m[2])}</h${n}>`); continue; }
