@@ -28,37 +28,37 @@ Each resource has: title, link, publisher, audience, type, level, price, a 1-lin
 <!-- LIBRARY:START -->
 ## Newest resources
 
-198 resources in the library · updated 2026-12-16 · [browse all](https://academy.solarityai.com/) · [RSS](https://academy.solarityai.com/feed.xml)
+208 resources in the library · updated 2026-12-17 · [browse all](https://academy.solarityai.com/) · [RSS](https://academy.solarityai.com/feed.xml)
 
 ### Software engineers
 
 | Resource | Why it matters | Added |
 | --- | --- | --- |
+| [Add Game Narration, Sound Effects, and Music With ElevenLabs MCP](https://elevenlabs.io/blog/xqc-elevenlabs-mcp) | Adapt the supplied prompts to prototype three audio layers for your own game. | 2026-12-17 |
+| [Build With Muse Image 2 and Muse Video 2](https://dev.meta.ai/resources/blog/build-with-muse-image-2-and-muse-video-2) | Compare the briefs with their API workflows to plan the steps for your next creative request. | 2026-12-17 |
+| [CEL Skills](https://github.com/cel-expr/skills) | Test an agent-authored expression before relying on its result in an application. | 2026-12-17 |
+| [Configuring Datasette Enrichments With an Agent](https://simonwillison.net/2026/Dec/16/datasette-enrichments/) | Follow a concrete example of turning a repeated record-editing task into a configured enrichment. | 2026-12-17 |
+| [Eleven Lipsync](https://elevenlabs.io/blog/eleven-lipsync) | Try a localized voice track against an existing video without manually retiming each speaker's mouth movements. | 2026-12-17 |
+| [How to Use Evals to Make GitHub Copilot More Effective](https://blog.github.com/ai-and-ml/github-copilot/how-to-use-evals-to-make-github-copilot-more-effective/) | Test a skill on recurring tasks so you can tell whether an edit improves its behavior. | 2026-12-17 |
+| [NVIDIA Nemotron 3.5 Decision 8B Model Card](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16) | Use the quickstart to test whether the model chooses the expected route on examples from your application. | 2026-12-17 |
+| [The State of Agent Engineering](https://latent.space/p/langchain-agents/) | Check your success metric: would it reward an agent for deleting buggy code instead of fixing it? | 2026-12-17 |
 | [Google Antigravity Changelog](https://antigravity.google/docs/changelog/) | Check your installed version against disk-write fixes before spending time debugging local storage activity. | 2026-12-16 |
 | [PixVerse Text-to-Video API Reference](https://docs.platform.pixverse.ai/text-to-video-generation-13016634e0) | Validate video settings before submitting a generation request or exposing those options in your app. | 2026-12-16 |
-| [Run Datasette Agent Code in a Sprites Sandbox](https://simonwillison.net/2026/Dec/15/datasette-agent-sandbox-sprites/) | Try a separate execution environment for agent-written code before letting an agent run code on the Datasette host. | 2026-12-16 |
-| [Call Center Metrics for Human and AI Agents](https://elevenlabs.io/blog/call-center-metrics) | Pair automated resolution with satisfaction and escalation metrics so fewer handoffs are not mistaken for better service. | 2026-12-15 |
-| [ChatGPT Release Notes](https://help.openai.com/en/articles/6825453-chatgpt-release-notes) | Check dated entries before planning a team workflow around a feature or assuming two tools have separate allowances. | 2026-12-15 |
-| [Connect an n8n Agent to WhatsApp](https://docs.n8n.io/build/build-and-manage-agents/whatsapp/set-up-the-whatsapp-channel) | Follow the connection steps to make an existing agent reachable through your business number. | 2026-12-15 |
-| [Connect Google BigQuery to AI Studio](https://docs.treasure.ai/products/ai-studio/connections/google-bigquery) | Give AI Studio access to analyze campaign data without granting it write access. | 2026-12-15 |
-| [DeepSeek V4.1 Flash 1214 Model Weights](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) | Evaluate this specific checkpoint on your own workload rather than relying on release-day comparisons. | 2026-12-15 |
-| [DeepSeek V4.1 Flash API Changes](https://api-docs.deepseek.com/news/news261214/) | Check which changes apply to your integration before testing the new release. | 2026-12-15 |
-| [Dragstrip: Measuring GPU Optimization by Coding Agents](https://huggingface.co/papers/2612.21036) | Compare agents whose ports both pass: the grader shows whether either produces faster GPU code. | 2026-12-15 |
 
 ### Marketing engineers
 
 | Resource | Why it matters | Added |
 | --- | --- | --- |
+| [Animate an Explainer, Stage by Stage](https://raw.githubusercontent.com/meta-models/meta-model-cookbook/main/09_muse_image_video/02_stage_by_stage_explainer/README.md) | Catch a mislabeled step or confusing transition while the stages are still easy to revise. | 2026-12-17 |
+| [Build With Muse Image 2 and Muse Video 2](https://dev.meta.ai/resources/blog/build-with-muse-image-2-and-muse-video-2) | Compare the briefs with their API workflows to plan the steps for your next creative request. | 2026-12-17 |
+| [Eleven Lipsync](https://elevenlabs.io/blog/eleven-lipsync) | Try a localized voice track against an existing video without manually retiming each speaker's mouth movements. | 2026-12-17 |
+| [Make a Product Ad From a Single Image](https://raw.githubusercontent.com/meta-models/meta-model-cookbook/main/09_muse_image_video/03_single_image_product_ad/README.md) | Start with an asset you already have and reuse its visual references when making ad variants. | 2026-12-17 |
 | [How to Create Effective Prompts with Lyria](https://deepmind.google/models/lyria/prompt-guide/) | Translate a vague soundtrack brief into directions about mood, instrumentation and tempo for a campaign video. | 2026-12-16 |
 | [How to Use AI for SEO Without Hallucinations](https://searchengineland.com/guide/how-to-use-ai-for-seo) | Give the model actual customer language and search evidence rather than asking it to invent audience needs. | 2026-12-16 |
 | [PixVerse V7 Creative Guide](https://app.pixverse.ai/guide/pixverse-v7) | Turn a product image and a shot list into a first video draft with explicit visual direction. | 2026-12-16 |
 | [Brand-Agent Prelaunch Checklist](https://pickedbyrobots.com/blog/chatgpt-ask-brand-ad-business-agent-checklist-playbook-cpg/) | Turn feed checks into a repeatable approval step before spending money on ads. | 2026-12-15 |
 | [Call Center Metrics for Human and AI Agents](https://elevenlabs.io/blog/call-center-metrics) | Pair automated resolution with satisfaction and escalation metrics so fewer handoffs are not mistaken for better service. | 2026-12-15 |
 | [ChatGPT Release Notes](https://help.openai.com/en/articles/6825453-chatgpt-release-notes) | Check dated entries before planning a team workflow around a feature or assuming two tools have separate allowances. | 2026-12-15 |
-| [Connect an n8n Agent to WhatsApp](https://docs.n8n.io/build/build-and-manage-agents/whatsapp/set-up-the-whatsapp-channel) | Follow the connection steps to make an existing agent reachable through your business number. | 2026-12-15 |
-| [Connect Google BigQuery to AI Studio](https://docs.treasure.ai/products/ai-studio/connections/google-bigquery) | Give AI Studio access to analyze campaign data without granting it write access. | 2026-12-15 |
-| [Eleven Dubbing v2.5 for Songs and Video](https://elevenlabs.io/blog/eleven-dubbing-v2-5) | Test a localized clip against the original for vocal likeness, timing and musical phrasing before dubbing a campaign. | 2026-12-15 |
-| [Get Started with Generate Content in Adobe Campaign](https://experienceleague.adobe.com/en/docs/campaign-web/v8/content/ai-assistant/generative-gs) | Check that your account has access, then generate a first draft inside Adobe Campaign. | 2026-12-15 |
 <!-- LIBRARY:END -->
 
 ## Suggest a resource
