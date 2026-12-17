@@ -873,3 +873,59 @@ test("TC-546 mock WebSocket tests synchronize frame delivery and drops without b
   assert.doesNotMatch(body, /setTimeout\(\s*\(\)\s*=>\s*sendFrame\(/, "TC-482 must send WebSocket frames synchronously after unsub(), not on blind timers");
   assert.doesNotMatch(body, /setTimeout\(\s*\(\)\s*=>\s*sock\.destroy\(\)/, "TC-326 must drop the socket after receiving the client request, not on a blind timer");
 });
+
+test("TC-528 shared.js covers href/sameUrl catch fallbacks, move transitions, scrollBehavior motion preference, and fetchOpts fallback", () => {
+  // 1. href catch branch on malformed https URLs that pass the regex pre-check, and sameUrl fallback on non-URLs.
+  assert.equal(S.href("https://[bad"), "#");
+  assert.equal(S.href("https://example.com:999999/path"), "#");
+  assert.equal(S.sameUrl("not-a-url"), "not-a-url");
+  assert.equal(S.sameUrl(42), "42");
+
+  // 2. move() transitions data-<name> from unset idle through LOAD/BRIEF states and ignores unlisted events.
+  const listEl = { dataset: {} };
+  assert.equal(S.move(listEl, "load", S.LOAD, "load"), "loading");
+  assert.equal(listEl.dataset.load, "loading");
+  assert.equal(S.move(listEl, "load", S.LOAD, "fail"), "error");
+  assert.equal(S.move(listEl, "load", S.LOAD, "load"), "loading");
+  assert.equal(S.move(listEl, "load", S.LOAD, "ok"), "ready");
+  assert.equal(S.move(listEl, "load", S.LOAD, "fail"), "ready", "unlisted event leaves ready state unchanged");
+
+  const briefEl = { dataset: {} };
+  assert.equal(S.move(briefEl, "brief", S.BRIEF, "open"), "loading");
+  assert.equal(S.move(briefEl, "brief", S.BRIEF, "ok"), "ready");
+
+  // 3. scrollBehavior() respects prefers-reduced-motion: reduce and defaults to smooth without matchMedia.
+  const prevMatchMedia = Object.getOwnPropertyDescriptor(globalThis, "matchMedia");
+  try {
+    Object.defineProperty(globalThis, "matchMedia", { value: undefined, configurable: true, writable: true });
+    assert.equal(S.scrollBehavior(), "smooth");
+    Object.defineProperty(globalThis, "matchMedia", { value: () => ({ matches: false }), configurable: true, writable: true });
+    assert.equal(S.scrollBehavior(), "smooth");
+    const queries = [];
+    Object.defineProperty(globalThis, "matchMedia", {
+      value: (q) => { queries.push(q); return { matches: true }; },
+      configurable: true,
+      writable: true,
+    });
+    assert.equal(S.scrollBehavior(), "auto");
+    assert.deepEqual(queries, ["(prefers-reduced-motion: reduce)"]);
+  } finally {
+    if (prevMatchMedia) Object.defineProperty(globalThis, "matchMedia", prevMatchMedia);
+    else delete globalThis.matchMedia;
+  }
+
+  // 4. fetchOpts() falls back to signal: undefined when AbortSignal.timeout is unavailable, and md(null) returns "".
+  const prevTimeout = Object.getOwnPropertyDescriptor(AbortSignal, "timeout");
+  try {
+    Object.defineProperty(AbortSignal, "timeout", { value: undefined, configurable: true, writable: true });
+    assert.deepEqual(S.fetchOpts(), { cache: "no-cache", signal: undefined });
+  } finally {
+    if (prevTimeout) Object.defineProperty(AbortSignal, "timeout", prevTimeout);
+  }
+  assert.equal(S.md(null), "");
+  assert.equal(S.md(undefined), "");
+
+  // 5. toggleSaved falls back to current when stored JSON is not an array.
+  setStorage({ getItem: () => '"not-an-array"', setItem: () => {}, removeItem: () => {} });
+  assert.deepEqual(S.toggleSaved("academy.opened", "res-2", true, ["res-1"]), { items: ["res-1", "res-2"], saved: true });
+});

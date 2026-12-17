@@ -841,3 +841,64 @@ test("TC-524 mobile filters toggle, Opened persistence, Enter instant search, an
     search: "?role=engineers&level=beginner",
   });
 });
+
+test("TC-528 library sort=az, sort=level, and search text-hit ranking over facet-only matches work in browser", { skip }, async (t) => {
+  const { value, go, settle } = await openPage(t);
+  const { resources } = data("resources.json");
+  await import("../docs/shared.js");
+  const S = globalThis.AcademyShared;
+  const LEVEL_ORDER = { beginner: 0, intermediate: 1, advanced: 2 };
+
+  // 1. sort=az via #sort control updates URL and orders cards alphabetically by title.
+  await go("/", 1536, 960, 'document.getElementById("list").dataset.load === "ready"');
+  await value(`(() => { const s = document.getElementById("sort"); s.value = "az"; s.dispatchEvent(new Event("change")); })()`);
+  await settle();
+  const az = await value(`({
+    search: location.search,
+    ids: [...document.querySelectorAll("#list details.card")].map((d) => d.dataset.id),
+  })`);
+  const expectedAz = [...resources].sort((a, b) => a.title.localeCompare(b.title)).slice(0, 24).map((r) => r.id);
+  assert.equal(az.search, "?sort=az", "selecting A to Z syncs sort=az in URL");
+  assert.deepEqual(az.ids, expectedAz, "sort=az orders cards alphabetically");
+
+  // 2. sort=level orders beginner before intermediate before advanced, with alphabetical tie-break.
+  await value(`(() => { const s = document.getElementById("sort"); s.value = "level"; s.dispatchEvent(new Event("change")); })()`);
+  await settle();
+  const byLevel = await value(`({
+    search: location.search,
+    ids: [...document.querySelectorAll("#list details.card")].map((d) => d.dataset.id),
+  })`);
+  const expectedLevel = [...resources]
+    .sort((a, b) => LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level] || a.title.localeCompare(b.title))
+    .slice(0, 24)
+    .map((r) => r.id);
+  assert.equal(byLevel.search, "?sort=level", "selecting Easiest first syncs sort=level in URL");
+  assert.deepEqual(byLevel.ids, expectedLevel, "sort=level orders by difficulty then title");
+
+  // 3. In default sort=new search, direct text hits rank before facet-only hits; explicit sort=az preserves A to Z order.
+  const facetQuery = ["course", "marketing", "tool", "free"].find((q) => {
+    const hits = resources.filter((r) => S.searchHit(r, q));
+    return hits.some((r) => S.textHits(r, q) > 0) && hits.some((r) => S.textHits(r, q) === 0);
+  });
+  assert.ok(facetQuery, "catalog has a search term with both text hits and facet-only hits");
+  const matching = resources.filter((r) => S.searchHit(r, facetQuery));
+  const defaultOrder = byDefaultOrder(matching);
+  const rank = new Map(defaultOrder.map((r) => [r, S.textHits(r, facetQuery)]));
+  const expectedSearchIds = [...defaultOrder].sort((a, b) => rank.get(b) - rank.get(a)).slice(0, 24).map((r) => r.id);
+  assert.ok(expectedSearchIds.some((id) => S.textHits(resources.find((r) => r.id === id), facetQuery) === 0), "first page includes both text hits and facet-only hits");
+
+  await go(`/?q=${encodeURIComponent(facetQuery)}`, 1536, 960, 'document.getElementById("list").dataset.load === "ready"');
+  const rankedIds = await value('[...document.querySelectorAll("#list details.card")].map((d) => d.dataset.id)');
+  assert.deepEqual(rankedIds, expectedSearchIds, `default search for "${facetQuery}" ranks direct text hits above facet-only matches`);
+
+  // Switching to explicit sort=az keeps strict A to Z order without re-sorting by textHits.
+  await value(`(() => { const s = document.getElementById("sort"); s.value = "az"; s.dispatchEvent(new Event("change")); })()`);
+  await settle();
+  const explicitSearchAz = await value(`({
+    search: location.search,
+    ids: [...document.querySelectorAll("#list details.card")].map((d) => d.dataset.id),
+  })`);
+  const expectedSearchAz = [...matching].sort((a, b) => a.title.localeCompare(b.title)).slice(0, 24).map((r) => r.id);
+  assert.equal(new URLSearchParams(explicitSearchAz.search).get("sort"), "az");
+  assert.deepEqual(explicitSearchAz.ids, expectedSearchAz, `explicit sort=az during "${facetQuery}" search preserves A to Z order`);
+});
