@@ -18,12 +18,17 @@ export const mdUrl = (u) => String(u).replace(/[()<>\s]/g, (ch) => `%${ch.charCo
 
 /** A brief's date as its page shows it: "Wednesday, December 9, 2026". */
 const longDate = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
-// Markdown to 1 line of plain text: link text kept (including balanced-paren URLs), code/emphasis marks dropped without eating snake_case underscores.
-const plain = (s) => String(s)
-  .replace(/\[([^\]]*)\]\((?:[^()\s]+|\([^()\s]*\))*\)/g, "$1")
-  .replace(/[`*]/g, "")
-  .replace(/(^|[\s("“‘])_([^_\n]+)_(?=$|[\s.,;:!?)"”’])/g, "$1$2")
-  .replace(/\s+/g, " ").trim();
+// Markdown to 1 line of plain text: link text kept (including escaped/nested brackets and balanced-paren URLs), code/emphasis marks dropped without eating snake_case underscores.
+const plain = (s) => {
+  const esc = [];
+  return String(s).replace(/\x00/g, "")
+    .replace(/\\([\\`*_[\]<>|])/g, (_, ch) => `\x00${esc.push(ch) - 1}\x00`)
+    .replace(/\[((?:[^\[\]]|\[[^\[\]]*\])*)\]\((?:[^()\s]+|\([^()\s]*\))*\)/g, "$1")
+    .replace(/[`*]/g, "")
+    .replace(/(^|[\s("“‘])_([^_\n]+)_(?=$|[\s.,;:!?)"”’])/g, "$1$2")
+    .replace(/\x00(\d+)\x00/g, (_, i) => esc[Number(i)])
+    .replace(/\s+/g, " ").trim();
+};
 /** A brief's feed summary: the bold lead (or opening sentence) of each pick in its 1st section ("Top 3 today"), then how many resources it added. */
 export function briefSummary(markdown, added) {
   const first = String(markdown ?? "").replace(/\r\n/g, "\n").split(/^## /m)[1] ?? "";
