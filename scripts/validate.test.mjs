@@ -198,3 +198,30 @@ test("TC-359 validator handles null/non-object entries cleanly, rejects non-stri
   assert.match(dupRoadmaps.stderr, /"steps" must not be empty/);
   assert.match(dupRoadmaps.stderr, /"resources" must not be empty/);
 });
+
+test("TC-414 validator rejects blank or duplicate tags/audience, bad resource score, missing roadmap metadata, and bad report costUsd", () => {
+  const r = check(({ lib, rm, rep }) => {
+    lib.resources[0].tags = ["mcp", "   "];
+    lib.resources[1].tags = ["agents", "agents"];
+    lib.resources[2].audience = ["engineers", "engineers"];
+    lib.resources[3].score = "high";
+    lib.resources[4].score = 11;
+    rm.roles[0].label = "   ";
+    delete rm.roles[0].levels[0].goal;
+    rm.roles[0].levels[1].time = "";
+    delete rm.roles[1].levels[0].outcome;
+    rep.reports[0].costUsd = -0.5;
+  }, "meta-and-score");
+  assert.equal(r.status, 1);
+  for (const pat of [
+    /tags must be a list of non-empty text values/,
+    /duplicate tags/,
+    /duplicate audience/,
+    /score must be a number from 1 to 10/,
+    /missing label/,
+    /missing goal/,
+    /missing time/,
+    /missing outcome/,
+    /costUsd must be a non-negative number/,
+  ]) assert.match(r.stderr, pat, `expected ${pat} in:\n${r.stderr}`);
+});
