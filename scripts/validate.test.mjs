@@ -240,3 +240,13 @@ test("TC-438 validator rejects empty roadmap roles or levels and duplicate step 
   assert.match(emptyLevelsAndDupRes.stderr, /"levels" must not be empty/);
   assert.match(emptyLevelsAndDupRes.stderr, /duplicate resource id/);
 });
+
+test("TC-446 validator rejects triple-slash, credentialed, and malformed dot-host resource URLs", () => {
+  const r = check(({ lib }) => {
+    lib.resources[0].url = "https:///path";
+    lib.resources[1].url = "https://user:pass@example.com/docs";
+    lib.resources[2].url = "https://.com/bad";
+  }, "bad-https-urls");
+  assert.equal(r.status, 1);
+  assert.equal((r.stderr.match(/url is not a valid https address/g) || []).length, 3, `expected 3 invalid https URL errors, got:\n${r.stderr}`);
+});
