@@ -323,3 +323,57 @@ test("TC-565 serve.mjs handler and arg parser cover GET, HEAD, 405, redirects, t
   assert.equal(missHead.headers.get("content-length"), "9");
   assert.equal(await missHead.text(), "");
 });
+
+test("TC-591 check-syntax exports listScriptFiles and checkSyntax, catches broken temp scripts, and passes via CLI", async (t) => {
+  const { mkdirSync, mkdtempSync, rmSync, writeFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { checkSyntax, listScriptFiles } = await import("./check-syntax.mjs");
+
+  // 1. Real repo listing includes core runtime scripts and excludes every *.test.* file.
+  const repoFiles = listScriptFiles();
+  assert.ok(repoFiles.includes("scripts/check-syntax.mjs"));
+  assert.ok(repoFiles.includes("research/run.mjs"));
+  assert.ok(repoFiles.includes("docs/shared.js"));
+  assert.ok(repoFiles.every((f) => !/\.test\.m?js$/.test(f)), "test files are excluded");
+
+  // 2. Temp root with valid scripts, ignored test/non-JS files, and 2 real syntax errors.
+  const dir = mkdtempSync(join(tmpdir(), "academy-syntax-591-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  for (const sub of ["research", "scripts", "docs"]) mkdirSync(join(dir, sub));
+  writeFileSync(join(dir, "research", "ok.mjs"), "export const x = 1;\n");
+  writeFileSync(join(dir, "research", "bad.test.mjs"), "const broken = (;\n"); // ignored test file
+  writeFileSync(join(dir, "scripts", "good.mjs"), "export function f() { return 2; }\n");
+  writeFileSync(join(dir, "scripts", "broken.mjs"), "export const = ;\n");
+  writeFileSync(join(dir, "docs", "app.js"), "const ok = 1;\n");
+  writeFileSync(join(dir, "docs", "bad.js"), "function nope( { }\n");
+  writeFileSync(join(dir, "docs", "notes.txt"), "not javascript");
+
+  assert.deepEqual(listScriptFiles(dir).sort(), [
+    "docs/app.js",
+    "docs/bad.js",
+    "research/ok.mjs",
+    "scripts/broken.mjs",
+    "scripts/good.mjs",
+  ]);
+  const failed = checkSyntax(dir, { stdio: "pipe" });
+  assert.equal(failed.ok, false);
+  assert.deepEqual([...failed.bad].sort(), ["docs/bad.js", "scripts/broken.mjs"]);
+
+  // 3. After fixing the broken files, checkSyntax passes cleanly with 0 errors.
+  writeFileSync(join(dir, "scripts", "broken.mjs"), "export const fixed = 1;\n");
+  writeFileSync(join(dir, "docs", "bad.js"), "function fixed() { return true; }\n");
+  const passed = checkSyntax(dir, { stdio: "pipe" });
+  assert.equal(passed.ok, true);
+  assert.deepEqual(passed.bad, []);
+
+  // 4. Custom checkFile stub verifies delegation without spawning.
+  const seen = [];
+  const stubbed = checkSyntax(dir, { checkFile: (p) => { seen.push(p); return true; } });
+  assert.equal(stubbed.ok, true);
+  assert.equal(seen.length, 5);
+
+  // 5. Real CLI exits 0 on the repository and reports the exact file count.
+  const cli = spawnSync(process.execPath, [join(ROOT, "scripts", "check-syntax.mjs")], { cwd: ROOT, encoding: "utf8", timeout: 15000 });
+  assert.equal(cli.status, 0, `check-syntax CLI failed: ${cli.stderr}`);
+  assert.match(cli.stdout, new RegExp(`syntax ok · ${repoFiles.length} files`));
+});
