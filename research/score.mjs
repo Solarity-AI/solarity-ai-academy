@@ -242,7 +242,12 @@ export function mergeDailyReport({ reports = [], existingMarkdown = "", date, de
     const tail = hr ? existingMarkdown.slice(hr.index + hr[0].length).trim() : existingMarkdown.trim();
     markdown = `${deepMarkdown}${stats}\n---\n\n## Earlier update\n\n${tail}\n`;
   } else {
-    const body = deepMarkdown ? deepMarkdown.replace(/^\uFEFF?# .*\r?\n+/, "").replace(/^## /gm, "### ").trim() : "";
+    let inFence = false;
+    const body = deepMarkdown ? deepMarkdown.replace(/^\uFEFF?# .*\r?\n+/, "").split("\n").map((line) => {
+      if (!inFence && /^\s*```[^`]*$/.test(line)) { inFence = true; return line; }
+      if (inFence) { if (/^\s*```\s*$/.test(line)) inFence = false; return line; }
+      return line.replace(/^## /, "### ");
+    }).join("\n").trim() : "";
     const update = body ? `${body}${stats}` : stats.replace(/^\s*---\s*/, "");
     markdown = `${existingMarkdown.trimEnd()}\n\n---\n\n## Later update\n\n${update.trimStart()}`;
   }

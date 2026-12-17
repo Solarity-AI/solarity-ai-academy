@@ -771,3 +771,17 @@ test("TC-443 S.md renders run.mjs escaped titles and nested-bracket links cleanl
   assert.match(html, /<code>C:\\dir\\_x<\/code>/, "backslashes inside inline code remain literal");
   assert.doesNotMatch(html, /<script>/, "unescaping \\<script\\> stays HTML-escaped");
 });
+
+test("TC-456 S.md enforces CommonMark fence open/close bounds and renders double-backtick inline code spans cleanly", () => {
+  const inlineTriple = S.md("```inline `code` here```\n\n## Next section\n\nStill normal prose.");
+  assert.match(inlineTriple, /<h3>Next section<\/h3>/, "single-line triple-backtick span must not open a fence that swallows later headings");
+  assert.match(inlineTriple, /<p>Still normal prose\.<\/p>/);
+
+  const nestedFence = S.md("```markdown\nExample:\n```json\n{\"a\": 1}\n```\nDone.");
+  assert.match(nestedFence, /<pre><code>Example:\n```json\n\{&quot;a&quot;: 1\}<\/code><\/pre>/, "fence with language tag inside a code block does not close the outer fence early");
+  assert.match(nestedFence, /<p>Done\.<\/p>/);
+
+  const doubleTicks = S.md("Run ``echo `date` now`` and `single` cleanly.");
+  assert.match(doubleTicks, /<code>echo `date` now<\/code>/, "double-backtick inline code keeps literal backticks inside");
+  assert.match(doubleTicks, /<code>single<\/code>/, "single-backtick inline code still renders");
+});
