@@ -135,29 +135,40 @@ ${items}
   return stale;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
-  const args = process.argv.slice(2);
+/** Runs the publish CLI; returns the process exit code so --check stale reporting and write paths can be tested in-process. */
+export function runPublishCli(args = process.argv.slice(2), { publishFn = publish, root = ROOT, log = console.log, err = console.error } = {}) {
   if (args.includes("--help") || args.includes("-h")) {
-    console.log([
+    log([
       "Usage: node research/publish.mjs [--check]",
       "  (no flag)  rewrite docs/feed.xml and the README library section from docs/data/resources.json,",
       "             and docs/briefs.xml from docs/data/reports.json and the briefs in docs/reports/",
       "  --check    write nothing; exit 1 if any of the 3 is out of date",
     ].join("\n"));
-  } else {
-    const unknown = unknownFlags(args, ["--help", "-h", "--check"]);
-    if (unknown.length) {
-      console.error(`❌ unknown flag ${unknown.join(", ")}: nothing was written. See node research/publish.mjs --help`);
-      process.exitCode = 1;
-    } else if (args.includes("--check")) {
-      const stale = publish({ write: false }).map((file) => file.slice(ROOT.length + 1).replace(/\\/g, "/"));
-      if (stale.length) {
-        console.error(`❌ out of date: ${stale.join(", ")}. Run: node research/publish.mjs`);
-        process.exitCode = 1;
-      } else console.log("✅ feed.xml, briefs.xml and README library section are up to date");
-    } else {
-      publish();
-      console.log("✅ feed.xml, briefs.xml and README library section updated");
-    }
+    return 0;
   }
+  const unknown = unknownFlags(args, ["--help", "-h", "--check"]);
+  if (unknown.length) {
+    err(`❌ unknown flag ${unknown.join(", ")}: nothing was written. See node research/publish.mjs --help`);
+    return 1;
+  }
+  if (args.includes("--check")) {
+    const normRoot = `${String(root).replace(/\\/g, "/").replace(/\/+$/, "")}/`;
+    const stale = publishFn({ write: false }).map((file) => {
+      const norm = String(file).replace(/\\/g, "/");
+      return norm.startsWith(normRoot) ? norm.slice(normRoot.length) : norm;
+    });
+    if (stale.length) {
+      err(`❌ out of date: ${stale.join(", ")}. Run: node research/publish.mjs`);
+      return 1;
+    }
+    log("✅ feed.xml, briefs.xml and README library section are up to date");
+    return 0;
+  }
+  publishFn();
+  log("✅ feed.xml, briefs.xml and README library section updated");
+  return 0;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+  process.exitCode = runPublishCli(process.argv.slice(2));
 }
