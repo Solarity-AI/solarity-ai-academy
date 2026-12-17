@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 
 if (process.argv.length > 2) {
-  const help = process.argv.includes("--help") || process.argv.includes("-h");
+  const help = process.argv.length === 3 && (process.argv[2] === "--help" || process.argv[2] === "-h");
   (help ? console.log : console.error)(`Usage: node scripts/check-syntax.mjs   (part of npm run check)
   Runs node --check on every research/*.mjs, scripts/*.mjs and docs/*.js except tests; exit 1 names the broken files.`);
   process.exit(help ? 0 : 1);

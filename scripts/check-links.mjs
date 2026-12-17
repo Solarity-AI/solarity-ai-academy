@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { alive } from "../research/score.mjs";
 
 if (process.argv.length > 2) {
-  const help = process.argv.includes("--help") || process.argv.includes("-h");
+  const help = process.argv.length === 3 && (process.argv[2] === "--help" || process.argv[2] === "-h");
   (help ? console.log : console.error)(`Usage: npm run links   (node scripts/check-links.mjs)
   Requests every library link in docs/data/resources.json (about 10 s); exit 1 lists the ones that did not answer.`);
   process.exit(help ? 0 : 1);

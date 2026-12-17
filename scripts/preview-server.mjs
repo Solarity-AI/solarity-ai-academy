@@ -9,15 +9,50 @@ import { fileURLToPath } from "node:url";
 const SERVE = join(dirname(fileURLToPath(import.meta.url)), "serve.mjs");
 
 /** Starts the preview; `stop()` ends it. Used by `npm run shots` when no preview is running. */
-export async function spawnPreview(port = 0) {
+export async function spawnPreview(port = 0, { timeoutMs = 10000 } = {}) {
   const server = spawn(process.execPath, [SERVE, "--port", String(port)], { stdio: ["ignore", "pipe", "pipe"] });
   let out = "";
   let err = "";
   const bound = await new Promise((ok, fail) => {
-    server.stdout.on("data", (d) => { out += d; const m = out.match(/Serving docs\/ at http:\/\/localhost:(\d+)\//); if (m) ok(Number(m[1])); });
-    server.stderr.on("data", (d) => { err += d; });
-    server.on("error", fail);
-    server.on("exit", (code) => fail(new Error(`the preview exited (${code}) before it started: ${err.trim() || out.trim()}`)));
+    let settled = false;
+    let timer = null;
+    const cleanup = () => {
+      if (timer) { clearTimeout(timer); timer = null; }
+      server.stdout.off("data", onOut);
+      server.stderr.off("data", onErr);
+      server.off("error", onError);
+      server.off("exit", onExit);
+    };
+    const done = (fn, value) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      fn(value);
+    };
+    const onOut = (d) => {
+      out += d;
+      const m = out.match(/Serving docs\/ at http:\/\/localhost:(\d+)\//);
+      if (m) {
+        server.stdout.resume();
+        server.stderr.resume();
+        done(ok, Number(m[1]));
+      }
+    };
+    const onErr = (d) => { err += d; };
+    const onError = (e) => done(fail, e);
+    const onExit = (code) => done(fail, new Error(`the preview exited (${code}) before it started: ${err.trim() || out.trim()}`));
+    server.stdout.on("data", onOut);
+    server.stderr.on("data", onErr);
+    server.on("error", onError);
+    server.on("exit", onExit);
+    const ms = Number(timeoutMs);
+    if (Number.isFinite(ms) && ms > 0) {
+      timer = setTimeout(() => {
+        server.kill();
+        done(fail, new Error(`the preview timed out after ${ms} ms before it started: ${err.trim() || out.trim()}`));
+      }, ms);
+      timer.unref?.();
+    }
   });
   return { base: `http://localhost:${bound}`, stop: () => server.kill() };
 }
