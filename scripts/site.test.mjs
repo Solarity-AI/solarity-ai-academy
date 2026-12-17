@@ -636,3 +636,35 @@ test("TC-362 S.md renders fenced code blocks as escaped pre/code without running
   assert.match(fenced, /Use <em>focused<\/em> prompts with creative_id/, "underscore italics render while snake_case stays literal");
   assert.match(fenced, /<a href="https:\/\/example\.com\/foo_bar"[^>]*><em>linked<\/em><\/a>/, "underscore italic inside link label renders while URL underscore stays intact");
 });
+
+test("TC-387 linkLibrary deduplicates repeated URLs inside paragraphs and roadmaps progressOf guards 0 steps", () => {
+  const inserted = [];
+  const p = {
+    querySelectorAll: () => inserted,
+  };
+  const makeLink = (href) => ({
+    getAttribute: () => href,
+    closest: (sel) => (sel === "p" ? p : null),
+    after: (...nodes) => inserted.push(...nodes.filter((x) => typeof x !== "string")),
+  });
+  const root = {
+    querySelectorAll: () => [
+      makeLink("https://example.com/a"),
+      makeLink("https://www.example.com/a/?utm_source=brief"),
+      makeLink("https://example.com/b"),
+    ],
+    ownerDocument: {
+      createElement: () => {
+        const attrs = {};
+        return { setAttribute(k, v) { attrs[k] = v; this[k] = v; }, getAttribute(k) { return attrs[k] ?? null; } };
+      },
+    },
+  };
+  const n = S.linkLibrary(root, [
+    { id: "res-a", title: "Res A", url: "https://example.com/a" },
+    { id: "res-b", title: "Res B", url: "https://example.com/b" },
+  ]);
+  assert.equal(n, 2, "duplicate library links in 1 paragraph get only 1 In the library badge");
+  assert.deepEqual(inserted.map((x) => x.href), ["./?q=Res%20A&open=res-a", "./?q=Res%20B&open=res-b"]);
+  assert.match(src("roadmaps.js"), /l\.steps\.length\s*\?/, "progressOf guards empty steps to avoid NaN%");
+});

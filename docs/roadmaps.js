@@ -36,7 +36,7 @@
 
   function progressOf(l) {
     const n = l.steps.filter((_, i) => done.has(stepKey(l.level, i))).length;
-    return { n, total: l.steps.length, pct: Math.round((n / l.steps.length) * 100) };
+    return { n, total: l.steps.length, pct: l.steps.length ? Math.round((n / l.steps.length) * 100) : 0 };
   }
 
   // The first level with an unticked step (Advanced when all are done): where a returning learner resumes.
