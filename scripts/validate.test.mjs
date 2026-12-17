@@ -2,24 +2,36 @@
 // SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 // The data check is the gate the daily bot's pull request passes before it merges itself: each rule it enforces
 // gets a broken copy of the real data in a temp folder, and the check must name the problem and exit 1.
-import { test } from "node:test";
+import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, writeFileSync, readFileSync } from "node:fs";
+import { mkdtempSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { validateFiles } from "./validate.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const data = (f) => JSON.parse(readFileSync(join(ROOT, "docs", "data", f), "utf8"));
 const dir = mkdtempSync(join(tmpdir(), "academy-validate-rules-"));
-/** Runs the check on edited copies of the 3 data files; `edit` changes them in place. */
+after(() => rmSync(dir, { recursive: true, force: true }));
+/** Runs validateFiles in-process on edited copies of the 3 data files; `edit` changes them in place. */
 function check(edit, name) {
   const files = { lib: data("resources.json"), rm: data("roadmaps.json"), rep: data("reports.json") };
   edit?.(files);
   const paths = ["lib", "rm", "rep"].map((k) => join(dir, `${name}-${k}.json`));
   for (const [i, k] of ["lib", "rm", "rep"].entries()) writeFileSync(paths[i], typeof files[k] === "string" ? files[k] : JSON.stringify(files[k]));
-  return spawnSync(process.execPath, [join(ROOT, "scripts", "validate.mjs"), ...paths], { encoding: "utf8" });
+  const res = validateFiles(...paths);
+  if (res.parseError) return { status: 1, stdout: "", stderr: `❌ Cannot parse resources.json: ${res.parseError}\n`, ...res };
+  if (!res.ok) {
+    return {
+      status: 1,
+      stdout: "",
+      stderr: `❌ ${res.errors.length} problem${res.errors.length === 1 ? "" : "s"} in the library data\n${res.errors.map((e) => `   ⚠ ${e}`).join("\n")}\n`,
+      ...res,
+    };
+  }
+  return { status: 0, stdout: `✅ resources.json valid · ${res.count} resources\n`, stderr: "", ...res };
 }
 
 test("the real library, roadmaps and briefs pass, with the resource count", () => {
@@ -73,8 +85,8 @@ test("a library file that is not JSON stops the check at once, and a missing bri
   const bad = check((f) => { f.lib = '{"resources": [ '; }, "unparsable");
   assert.equal(bad.status, 1);
   assert.match(bad.stderr, /Cannot parse resources\.json/);
-  const noBriefs = spawnSync(process.execPath, [join(ROOT, "scripts", "validate.mjs"), join(ROOT, "docs", "data", "resources.json"), join(ROOT, "docs", "data", "roadmaps.json"), join(dir, "no-such-reports.json")], { encoding: "utf8" });
-  assert.equal(noBriefs.status, 0, noBriefs.stderr);
+  const noBriefs = validateFiles(join(ROOT, "docs", "data", "resources.json"), join(ROOT, "docs", "data", "roadmaps.json"), join(dir, "no-such-reports.json"));
+  assert.equal(noBriefs.ok, true, noBriefs.errors.join("\n"));
 });
 
 test("briefs index: a deep flag that is not true or false fails", () => {
@@ -131,17 +143,20 @@ test("TC-311 validator catches normalized duplicate URLs and missing brief markd
 
   // 2. Missing brief markdown file when a sibling reports/ directory exists fails validation.
   const docs = mkdtempSync(join(tmpdir(), "academy-validate-reports-"));
-  mkdirSync(join(docs, "data"));
-  mkdirSync(join(docs, "reports"));
-  writeFileSync(join(docs, "data", "reports.json"), JSON.stringify({ reports: [{ date: "2026-12-16", file: "reports/2026-12-16.md", added: 1, deep: true }] }));
-  const missingMd = spawnSync(process.execPath, [
-    join(ROOT, "scripts", "validate.mjs"),
-    join(ROOT, "docs", "data", "resources.json"),
-    join(ROOT, "docs", "data", "roadmaps.json"),
-    join(docs, "data", "reports.json"),
-  ], { encoding: "utf8" });
-  assert.equal(missingMd.status, 1);
-  assert.match(missingMd.stderr, /missing file reports\/2026-12-16\.md/);
+  try {
+    mkdirSync(join(docs, "data"));
+    mkdirSync(join(docs, "reports"));
+    writeFileSync(join(docs, "data", "reports.json"), JSON.stringify({ reports: [{ date: "2026-12-16", file: "reports/2026-12-16.md", added: 1, deep: true }] }));
+    const missingMd = validateFiles(
+      join(ROOT, "docs", "data", "resources.json"),
+      join(ROOT, "docs", "data", "roadmaps.json"),
+      join(docs, "data", "reports.json"),
+    );
+    assert.equal(missingMd.ok, false);
+    assert.match(missingMd.errors.join("\n"), /missing file reports\/2026-12-16\.md/);
+  } finally {
+    rmSync(docs, { recursive: true, force: true });
+  }
 
   // 3. Docs match 2 roles (6 roadmaps) and current daily schedule.
   for (const doc of ["README.md", "AGENTS.md", "PLAN.md"]) {
@@ -249,4 +264,48 @@ test("TC-446 validator rejects triple-slash, credentialed, and malformed dot-hos
   }, "bad-https-urls");
   assert.equal(r.status, 1);
   assert.equal((r.stderr.match(/url is not a valid https address/g) || []).length, 3, `expected 3 invalid https URL errors, got:\n${r.stderr}`);
+});
+
+test("TC-539 validateFiles validates default data in-process and CLI handles --help, unknown flags, and 0/1 exit codes", () => {
+  const realCount = data("resources.json").resources.length;
+  const direct = validateFiles();
+  assert.deepEqual({ ok: direct.ok, errors: direct.errors, count: direct.count, parseError: direct.parseError }, {
+    ok: true,
+    errors: [],
+    count: realCount,
+    parseError: null,
+  });
+
+  const badJsonRmRep = check((f) => { f.rm = "{broken"; f.rep = "{broken"; }, "cli-bad-rm-rep");
+  assert.equal(badJsonRmRep.status, 1);
+  assert.match(badJsonRmRep.stderr, /roadmaps\.json:/);
+  assert.match(badJsonRmRep.stderr, /reports\.json:/);
+
+  const cli = (args) => spawnSync(process.execPath, [join(ROOT, "scripts", "validate.mjs"), ...args], { encoding: "utf8", timeout: 10000 });
+  const okRun = cli([]);
+  assert.equal(okRun.status, 0, okRun.stderr);
+  assert.match(okRun.stdout, new RegExp(`resources\\.json valid · ${realCount} resources`));
+
+  const badPath = join(dir, "cli-bad-lib.json");
+  const broken = data("resources.json");
+  broken.updated = "bad-date";
+  writeFileSync(badPath, JSON.stringify(broken));
+  const failRun = cli([badPath, join(ROOT, "docs", "data", "roadmaps.json"), join(ROOT, "docs", "data", "reports.json")]);
+  assert.equal(failRun.status, 1);
+  assert.match(failRun.stderr, /1 problem in the library data/);
+  assert.match(failRun.stderr, /"updated" must be YYYY-MM-DD/);
+
+  const unparsablePath = join(dir, "cli-unparsable.json");
+  writeFileSync(unparsablePath, "{broken");
+  const parseRun = cli([unparsablePath]);
+  assert.equal(parseRun.status, 1);
+  assert.match(parseRun.stderr, /Cannot parse resources\.json/);
+
+  const helpRun = cli(["--help"]);
+  assert.equal(helpRun.status, 0);
+  assert.match(helpRun.stdout, /Usage: node scripts\/validate\.mjs/);
+
+  const badFlag = cli(["--bogus"]);
+  assert.equal(badFlag.status, 1);
+  assert.match(badFlag.stderr, /unknown flag --bogus/);
 });
