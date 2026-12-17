@@ -617,8 +617,10 @@ test("TC-326 DevTools connect rejects pending calls immediately when the socket 
   assert.doesNotMatch(layout, /Network\.clearBrowserCache/, "layout-shift test must not stall on per-load Network.clearBrowserCache");
 
   const pages = readFileSync(join(ROOT, "scripts", "pages.test.mjs"), "utf8");
-  assert.match(pages, /p\.on\("error"/, "dumpDom must handle spawn errors instead of hanging 60 s");
-  assert.match(pages, /mapLimit/, "pages.test.mjs must bound simultaneous dumpDom Chrome launches");
+  const shots = readFileSync(join(ROOT, "scripts", "shots.mjs"), "utf8");
+  assert.match(shots, /proc\.on\("error"/, "launch() must handle browser spawn errors instead of hanging");
+  assert.doesNotMatch(pages, /--dump-dom/, "pages.test.mjs must reuse its shared CDP browser instead of spawning --dump-dom subprocesses");
+  assert.match(pages, /mapLimit/, "pages.test.mjs must bound simultaneous dumpDom tabs");
 });
 
 test("TC-356 styles.css defines every CSS custom property it references", () => {
@@ -793,4 +795,60 @@ test("TC-468 S.briefPage guards page <= 0 and S.cap, S.syncText, S.closestWord t
   assert.equal(S.cap(undefined), "");
   assert.equal(S.syncText(null, "agent"), "agent");
   assert.equal(S.closestWord(null, new Set(["prompt"])), null);
+});
+
+test("TC-482 connect().listen() returns an unsubscribe cleanup and browser test/shot runners isolate DevTools contexts and share 1 browser per suite", async () => {
+  const { createServer } = await import("node:http");
+  const { createHash } = await import("node:crypto");
+  const { connect } = await import("./shots.mjs");
+  const server = createServer();
+  const sockets = new Set();
+  const sendFrame = (sock, payload) => {
+    const data = Buffer.from(payload);
+    assert.ok(data.length < 126);
+    sock.write(Buffer.concat([Buffer.from([0x81, data.length]), data]));
+  };
+  server.on("upgrade", (req, sock) => {
+    sockets.add(sock);
+    sock.on("close", () => sockets.delete(sock));
+    const key = req.headers["sec-websocket-key"];
+    const accept = createHash("sha1").update(`${key}258EAFA5-E914-47DA-95CA-C5AB0DC85B11`).digest("base64");
+    sock.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`);
+    setTimeout(() => sendFrame(sock, JSON.stringify({ method: "Test.first" })), 20);
+    setTimeout(() => sendFrame(sock, JSON.stringify({ method: "Test.second" })), 80);
+  });
+  await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
+  try {
+    const cdp = await connect(`ws://127.0.0.1:${server.address().port}/devtools/browser/test`);
+    try {
+      const seen = [];
+      let done;
+      const gotFirst = new Promise((ok) => { done = ok; });
+      const unsub = cdp.listen((m) => {
+        seen.push(m.method);
+        if (m.method === "Test.first") done();
+      });
+      assert.equal(typeof unsub, "function", "cdp.listen() must return an unsubscribe function");
+      await gotFirst;
+      unsub();
+      await new Promise((ok) => setTimeout(ok, 120));
+      assert.deepEqual(seen, ["Test.first"], "unsubscribed listener must stop receiving later CDP events");
+    } finally {
+      cdp.close();
+    }
+  } finally {
+    for (const s of sockets) s.destroy();
+    server.close();
+  }
+
+  for (const file of ["shots.mjs", "layout-shift.test.mjs", "load-states.test.mjs", "pages.test.mjs"]) {
+    const body = readFileSync(join(ROOT, "scripts", file), "utf8");
+    assert.match(body, /Target\.createBrowserContext/, `${file} must isolate pages with Target.createBrowserContext`);
+    assert.match(body, /Target\.disposeBrowserContext/, `${file} must dispose created browser contexts`);
+  }
+  for (const file of ["load-states.test.mjs", "pages.test.mjs"]) {
+    const body = readFileSync(join(ROOT, "scripts", file), "utf8");
+    assert.match(body, /\bbefore\(/, `${file} must launch 1 shared DevTools browser in before()`);
+    assert.match(body, /\bafter\(/, `${file} must shut down its shared DevTools browser in after()`);
+  }
 });
