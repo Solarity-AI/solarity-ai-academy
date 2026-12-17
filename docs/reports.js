@@ -56,7 +56,7 @@
     $("list").setAttribute("aria-busy", "true"); // busy from the page's own markup until the list shows (styles.css keeps the footer still)
     fetch("data/reports.json", S.fetchOpts())
       .then((r) => { if (r.status === 404) return { reports: [] }; if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
-      .then(({ reports }) => {
+      .then(({ reports = [] }) => {
         // A brief's own link (?date=YYYY-MM-DD, from "Link to this brief" or the briefs feed) opens that brief, older ones
         // too; with no date, or a date with no brief, the newest opens.
         const page = S.briefPage(reports, WANTED, PAGE);
@@ -98,7 +98,7 @@
           const lib = library();
           lib.catch(() => { /* the brief still reads fine without library links */ });
           S.getText(d.dataset.file).finally(() => prose.removeAttribute("aria-busy")).then((t) => {
-            prose.innerHTML = S.md(t.replace(/^\uFEFF?# .*\r?\n/, ""));
+            prose.innerHTML = S.md(t.replace(/^\uFEFF?# .*(?:\r?\n|$)/, ""));
             // The brief's end: sharing first, as a button that copies the address; "Back to top" a quiet link after it (#235).
             prose.insertAdjacentHTML("beforeend", `<p class="to-top" aria-live="polite"><a class="permalink" href="${esc(S.briefLink(d.dataset.date))}">Link to this brief</a><a class="top-link" href="#">\u2191 Back to top</a></p>`);
             lib.then((res) => S.linkLibrary(prose, res)).catch(() => {});

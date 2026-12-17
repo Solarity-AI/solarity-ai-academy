@@ -647,3 +647,15 @@ test("TC-408 Clear filters (#reset) and guide preset meet 44 px phone and 24 px 
   const deskReset = await value('document.getElementById("reset").getBoundingClientRect().height');
   assert.ok(deskReset >= 24, `at 1536 px #reset height is ${deskReset.toFixed(1)} px, expected >= 24 px`);
 });
+
+test("TC-428 shared link keeps non-default sort in URL when clearing filters that hide the linked card", { skip }, async (t) => {
+  const { value, go } = await openPage(t);
+  const engOnly = data("resources.json").resources.find((r) => r.audience.length === 1 && r.audience[0] === "engineers");
+  assert.ok(engOnly, "library has at least 1 engineers-only resource");
+  await go(`/?open=${encodeURIComponent(engOnly.id)}&aud=marketers&sort=az`, 1536, 960, `!!document.querySelector('#list details.card[open][data-id="${engOnly.id}"]')`);
+  const state = await value(`({ sortVal: document.getElementById("sort").value, search: location.search, audPressed: document.querySelector('#tabs button[aria-pressed="true"]')?.dataset.aud })`);
+  assert.equal(state.audPressed, "all", "mismatched audience filter was cleared to show the linked card");
+  assert.equal(state.sortVal, "az", "sort select preserves requested A to Z order");
+  assert.equal(new URLSearchParams(state.search).get("sort"), "az", `URL keeps sort=az in sync with #sort, got: ${state.search}`);
+  assert.equal(new URLSearchParams(state.search).get("open"), engOnly.id, `URL keeps open=<id>, got: ${state.search}`);
+});

@@ -209,11 +209,13 @@
     let at = sorted(all.filter((r) => matches(r))).findIndex((r) => r.id === id);
     if (at < 0) {
       // The address's filters, role or search hide this resource (a mismatched role, expired New filter or edited title):
-      // clear them so the shared link still opens the resource it names.
+      // clear them so the shared link still opens the resource it names, while keeping any explicit sort in sync.
       state = { ...state, ...NO_FILTERS, q: "" };
       shown = PAGE;
       render();
-      history.replaceState(null, "", `?open=${encodeURIComponent(id)}`);
+      const kept = new URLSearchParams({ open: id });
+      if (state.sort !== "new") kept.set("sort", state.sort);
+      history.replaceState(null, "", `?${kept}`);
       at = sorted(all.filter((r) => matches(r))).findIndex((r) => r.id === id);
     }
     if (at >= shown) { shown = Math.ceil((at + 1) / PAGE) * PAGE; render(); }

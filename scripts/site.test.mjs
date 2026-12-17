@@ -713,3 +713,20 @@ test("TC-413 S.step ignores Object.prototype keys instead of returning inherited
   assert.equal(S.step(S.LOAD, "idle", "toString"), "idle");
   assert.equal(S.step(S.BRIEF, "constructor", "toString"), "constructor");
 });
+
+test("TC-428 didYouMean deduplicates repeated corrected words, S.md renders quoted underscore italics, and roadmaps byId avoids Object.prototype", () => {
+  const { resources } = JSON.parse(readFileSync(join(ROOT, "docs/data/resources.json"), "utf8"));
+  const fix = S.didYouMean("prompt promt", resources);
+  assert.ok(fix, "expected a suggestion for 'prompt promt'");
+  assert.equal(fix.q, "prompt", "corrected query deduplicates repeated words instead of suggesting 'prompt prompt'");
+
+  const html = S.md(`Try "_fast_", '_smart_', “_clean_” and ‘_sharp_’ with snake_case.`);
+  assert.match(html, /&quot;<em>fast<\/em>&quot;/, "ASCII double-quoted underscore italics render");
+  assert.match(html, /&#39;<em>smart<\/em>&#39;/, "ASCII single-quoted underscore italics render");
+  assert.match(html, /“<em>clean<\/em>”/, "curly double-quoted underscore italics render");
+  assert.match(html, /‘<em>sharp<\/em>’/, "curly single-quoted underscore italics render");
+  assert.match(html, /snake_case/, "snake_case stays literal");
+
+  assert.match(src("roadmaps.js"), /byId\s*=\s*new Map\(/, "roadmaps byId uses a Map so Object.prototype keys cannot match");
+  assert.match(src("reports.js"), /\(\{\s*reports\s*=\s*\[\]\s*\}\)/, "reports.js defaults missing reports array");
+});
