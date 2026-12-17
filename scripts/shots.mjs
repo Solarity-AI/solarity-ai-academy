@@ -15,6 +15,10 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { findBrowser } from "./browser.mjs";
 import { spawnPreview } from "./preview-server.mjs";
+import { missingFlagValues } from "../research/lib.mjs";
+
+/** Ensures BASE ends with a trailing slash so relative page paths preserve subpath prefixes (e.g. /solarity-ai-academy/). */
+export const normalizeBase = (raw) => `${String(raw || "http://localhost:8770/").trim().replace(/\/?$/, "/")}`;
 
 const VIEWS = [["phone", 360, 780], ["laptop", 1536, 960], ["monitor", 2560, 1440]];
 const PAGES = ["index.html", "roadmaps.html", "reports.html", "404.html"];
@@ -152,6 +156,11 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
   Env: BASE (another preview address), OUT (another folder), BROWSER (path to Edge or Chrome).`);
     process.exit(0);
   }
+  const missing = missingFlagValues(args, ["--view"]);
+  if (missing.length) {
+    console.error(`❌ missing value for ${missing.join(", ")}: nothing was run. See npm run shots -- --help`);
+    process.exit(1);
+  }
   const pages = [];
   const wanted = [];
   for (let i = 0; i < args.length; i++) {
@@ -173,7 +182,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
     process.exit(1);
   }
   const answers = (url) => fetch(url, { signal: AbortSignal.timeout(5000) }).then((res) => res.ok || Promise.reject(new Error(`HTTP ${res.status}`)));
-  let base = process.env.BASE || "http://localhost:8770/";
+  let base = normalizeBase(process.env.BASE);
   let preview;
   try {
     await answers(base);

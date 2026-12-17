@@ -668,3 +668,32 @@ test("TC-387 linkLibrary deduplicates repeated URLs inside paragraphs and roadma
   assert.deepEqual(inserted.map((x) => x.href), ["./?q=Res%20A&open=res-a", "./?q=Res%20B&open=res-b"]);
   assert.match(src("roadmaps.js"), /l\.steps\.length\s*\?/, "progressOf guards empty steps to avoid NaN%");
 });
+
+test("TC-389 preview server answers HEAD with content-length and empty body, rejects non-GET/HEAD with 405, and shots normalizes subpath BASE and rejects missing --view value", async (t) => {
+  const base = await startPreview(t);
+  // 1. HEAD on existing file and 404 returns content-length and empty body.
+  const headOk = await fetch(`${base}/`, { method: "HEAD" });
+  assert.equal(headOk.status, 200);
+  assert.ok(Number(headOk.headers.get("content-length")) > 0, "HEAD 200 must send content-length");
+  assert.equal(await headOk.text(), "");
+  const head404 = await fetch(`${base}/nope-missing`, { method: "HEAD" });
+  assert.equal(head404.status, 404);
+  assert.ok(Number(head404.headers.get("content-length")) > 0, "HEAD 404 must send content-length");
+  assert.equal(await head404.text(), "");
+
+  // 2. Unsupported HTTP methods return 405 with Allow: GET, HEAD.
+  for (const method of ["POST", "PUT", "DELETE"]) {
+    const res = await fetch(`${base}/`, { method });
+    assert.equal(res.status, 405, `${method} must return 405 Method Not Allowed`);
+    assert.equal(res.headers.get("allow"), "GET, HEAD");
+  }
+
+  // 3. shots.mjs rejects missing --view value cleanly and normalizes subpath BASE without trailing slash.
+  const missingView = spawnSync(process.execPath, [join(ROOT, "scripts", "shots.mjs"), "--view"], { encoding: "utf8" });
+  assert.equal(missingView.status, 1);
+  assert.match(missingView.stderr, /missing value for --view/i);
+  const { normalizeBase } = await import("./shots.mjs");
+  assert.equal(typeof normalizeBase, "function", "shots.mjs exports normalizeBase");
+  assert.equal(new URL("roadmaps.html", normalizeBase("http://localhost:8770/solarity-ai-academy")).href, "http://localhost:8770/solarity-ai-academy/roadmaps.html");
+  assert.equal(new URL("roadmaps.html", normalizeBase("http://localhost:8770/solarity-ai-academy/")).href, "http://localhost:8770/solarity-ai-academy/roadmaps.html");
+});

@@ -40,6 +40,11 @@ const BASE = "/solarity-ai-academy";
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8", ".xml": "application/xml; charset=utf-8", ".md": "text/markdown; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".woff2": "font/woff2", ".ico": "image/x-icon", ".txt": "text/plain; charset=utf-8" };
 
 const server = createServer(async (req, res) => {
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    res.writeHead(405, { allow: "GET, HEAD", "content-type": "text/plain; charset=utf-8" });
+    return res.end("Method Not Allowed");
+  }
+  const head = req.method === "HEAD";
   try {
     const raw = new URL(req.url, "http://x").pathname;
     let path = decodeURIComponent(raw);
@@ -49,12 +54,14 @@ const server = createServer(async (req, res) => {
     if (file !== DOCS && !file.startsWith(DOCS + sep)) throw Object.assign(new Error("outside docs"), { code: "ENOENT" });
     // Redirect to the address as asked (still encoded) with 1 leading slash, so it can never name another host.
     if ((await stat(file)).isDirectory()) { res.writeHead(301, { location: `${raw.replace(/^\/+/, "/")}/` }); return res.end(); }
-    res.writeHead(200, { "content-type": TYPES[extname(file).toLowerCase()] || "application/octet-stream", "cache-control": "no-store" });
-    res.end(await readFile(file));
+    const buf = await readFile(file);
+    res.writeHead(200, { "content-type": TYPES[extname(file).toLowerCase()] || "application/octet-stream", "content-length": buf.length, "cache-control": "no-store" });
+    res.end(head ? undefined : buf);
   } catch {
     const page = await readFile(join(DOCS, "404.html")).catch(() => "Not found");
-    res.writeHead(404, { "content-type": typeof page === "string" ? "text/plain; charset=utf-8" : TYPES[".html"] });
-    res.end(page);
+    const body = typeof page === "string" ? Buffer.from(page) : page;
+    res.writeHead(404, { "content-type": typeof page === "string" ? "text/plain; charset=utf-8" : TYPES[".html"], "content-length": body.length });
+    res.end(head ? undefined : body);
   }
 });
 server.on("error", (e) => {
