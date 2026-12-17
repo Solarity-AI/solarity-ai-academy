@@ -93,7 +93,10 @@ test("security: page templates escape every data value they put in an attribute,
 test("security: the preview's folder redirect stays on the preview (no //host redirect)", async (t) => {
   const srv = createPreviewServer();
   await new Promise((ok) => srv.listen(0, "127.0.0.1", ok));
-  t.after(() => srv.close());
+  t.after(() => {
+    srv.closeAllConnections?.();
+    srv.close();
+  });
   const base = `http://127.0.0.1:${srv.address().port}`;
   const loc = async (p) => (await fetch(`${base}${p}`, { redirect: "manual" })).headers.get("location");
   for (const p of ["/%2Fassets", "/%2F%2Fassets", "/%5Cassets"]) {

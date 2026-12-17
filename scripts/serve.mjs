@@ -63,7 +63,13 @@ export function createPreviewHandler(docsDir = DOCS) {
 }
 
 /** Creates an http.Server backed by createPreviewHandler(docsDir). */
-export const createPreviewServer = (docsDir = DOCS) => createServer(createPreviewHandler(docsDir));
+export function createPreviewServer(docsDir = DOCS) {
+  const server = createServer(createPreviewHandler(docsDir));
+  // Exceed undici/fetch's 4 s idle pool timeout so reused clients never race a 5 s server close (ECONNRESET).
+  server.keepAliveTimeout = 60_000;
+  server.headersTimeout = 65_000;
+  return server;
+}
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
   const parsed = parseServeArgs(process.argv.slice(2), process.env);
