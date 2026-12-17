@@ -221,7 +221,7 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
 @media (max-width: 420px) { .bar { margin: var(--space-1) 0; } }
 .bar p { margin: 0; }
 .bar-actions { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; justify-content: flex-end; }
-.link { background: none; border: 0; padding: 0; font: inherit; color: var(--link); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.link { display: inline-flex; align-items: center; min-height: 24px; background: none; border: 0; padding: 0; font: inherit; color: var(--link); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .pill { white-space: nowrap; font: inherit; font-size: 14px; font-weight: 600; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer; }
 .pill[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 
@@ -605,7 +605,7 @@ main:has(.skel, [aria-busy="true"]) { min-height: 100vh; }
 
 /* ===== Tap targets: 24 px on desktop, 44 px on the phone ===== */
 @media (max-width: 600px) {
-  .foot-links a, .meta a, .quick-open, .pill, .tabs button { min-height: 44px; display: inline-flex; align-items: center; }
+  .foot-links a, .meta a, .quick-open, .pill, .tabs button, .link { min-height: 44px; display: inline-flex; align-items: center; }
   .foot-links ul { gap: 0; }
 }
 /* Phone: inline links in the guide, empty state and footer are 44 px tap targets */
