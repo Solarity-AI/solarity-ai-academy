@@ -507,3 +507,274 @@ test("TC-504 runDaily orchestrates deep report, scoring, link checks, MAX_NEW ca
   assert.equal(existsSync(f2.indexFile), false, "zero-change run writes no reports.json");
   assert.equal(existsSync(f2.ledgerFile), false, "zero-change run with 0 paid calls writes no ledger");
 });
+
+test("TC-509 applyShortlist validates input, filters and dedupes entries, updates library atomically, and skips writes when nothing is new", async (t) => {
+  const { mkdtempSync, readFileSync, writeFileSync, rmSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const { tmpdir } = await import("node:os");
+  const { applyShortlist } = await import("./backfill.mjs");
+
+  const dir = mkdtempSync(join(tmpdir(), "academy-apply-509-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const libFile = join(dir, "resources.json");
+  const initialLib = {
+    updated: "2026-12-15",
+    resources: [{
+      id: "known-one",
+      title: "Known One",
+      url: "https://example.com/known",
+      publisher: "Example",
+      audience: ["engineers"],
+      type: "guide",
+      level: "beginner",
+      pricing: "free",
+      summary: "Known.",
+      why: "Already in library.",
+      tags: ["ai"],
+      added: "2026-12-15",
+    }],
+  };
+  writeFileSync(libFile, JSON.stringify(initialLib, null, 2));
+
+  assert.throws(() => applyShortlist(join(dir, "missing.json"), { libFile, publishFn: () => {} }), /cannot read shortlist/i);
+  const badFile = join(dir, "bad.json");
+  writeFileSync(badFile, JSON.stringify({ stage: "incomplete" }));
+  assert.throws(() => applyShortlist(badFile, { libFile, publishFn: () => {} }), /has no kept list/i);
+
+  // Valid shortlist with a known URL, an http URL, a low-score item, and a duplicate valid URL.
+  const validItem = {
+    url: "https://example.com/fresh-1",
+    keep: true,
+    score: 9,
+    title: "Fresh Backfill Guide",
+    publisher: "Example",
+    audience: ["engineers"],
+    type: "guide",
+    level: "intermediate",
+    pricing: "free",
+    summary: "Hands-on guide.",
+    why: "Directly useful.",
+    tags: ["agents"],
+  };
+  const shortlistFile = join(dir, "backfill-2026-12-16.json");
+  writeFileSync(shortlistFile, JSON.stringify({
+    kept: [
+      { ...validItem, url: "https://www.example.com/known/?utm_source=x" },
+      { ...validItem, url: "http://insecure.example/x" },
+      { ...validItem, url: "https://example.com/low", score: 6 },
+      { ...validItem, url: "https://www.example.com/fresh-1/", score: 8 },
+      validItem,
+    ],
+  }));
+
+  let published = 0;
+  const applied = applyShortlist(shortlistFile, { date: "2026-12-16", libFile, publishFn: () => { published++; } });
+  assert.equal(applied.added.length, 1, "only 1 unique valid new https 8+ entry is added");
+  assert.equal(applied.added[0].score, 9, "highest-scored copy wins deduplication");
+  assert.equal(applied.total, 2);
+  assert.equal(published, 1, "publish runs once when new entries are added");
+  const updatedLib = JSON.parse(readFileSync(libFile, "utf8"));
+  assert.equal(updatedLib.updated, "2026-12-16");
+  assert.deepEqual(updatedLib.resources.map((r) => r.url), ["https://example.com/known", "https://example.com/fresh-1"]);
+
+  // Re-applying the exact same shortlist adds 0 items and skips writing/publishing.
+  const before = readFileSync(libFile, "utf8");
+  const second = applyShortlist(shortlistFile, { date: "2026-12-17", libFile, publishFn: () => { published++; } });
+  assert.equal(second.added.length, 0);
+  assert.equal(published, 1, "zero-new apply does not republish");
+  assert.equal(readFileSync(libFile, "utf8"), before, "zero-new apply leaves resources.json untouched");
+});
+
+test("TC-509 runBackfill runs parallel deep passes under budget holds, checkpoints before scoring, filters dead links, and handles budget/parse failures", async (t) => {
+  const { mkdtempSync, readFileSync, writeFileSync, rmSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const { tmpdir } = await import("node:os");
+  const { runBackfill } = await import("./backfill.mjs");
+
+  const origBudget = CFG.dailyBudgetUsd;
+  const dir = mkdtempSync(join(tmpdir(), "academy-backfill-509-"));
+  t.after(() => {
+    CFG.dailyBudgetUsd = origBudget;
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  const libFile = join(dir, "resources.json");
+  writeFileSync(libFile, JSON.stringify({
+    updated: "2026-12-15",
+    resources: [{ id: "known", title: "Known", url: "https://example.com/known", audience: ["engineers"], type: "guide", level: "beginner", pricing: "free", summary: "K.", why: "K.", tags: ["ai"], added: "2026-12-15" }],
+  }));
+
+  // 1. Happy path: 2 roles run in parallel, dedupe cross-role/known/non-https, checkpoint before score, drop dead link, write ledger without dupes.
+  const out1 = join(dir, "backfill-full.json");
+  const ledger1 = join(dir, "ledger-full.csv");
+  CFG.dailyBudgetUsd = spent() + 5;
+  let scoreCalls = 0;
+  let checkpointAtScore = null;
+  net = stubFetch([
+    [/api\.openai\.com\/v1\/responses$/, (url, init) => {
+      const body = JSON.parse(init.body);
+      const step = body.metadata?.step;
+      if (step === "backfill-engineers") {
+        return json({
+          id: "resp_bf_eng",
+          model: "gpt-test",
+          status: "completed",
+          usage: { input_tokens: 1000, output_tokens: 300 },
+          output: [{
+            type: "message",
+            content: [{
+              type: "output_text",
+              text: "```json\n" + JSON.stringify([
+                { url: "https://example.com/known", title: "Known", level: "beginner", why: "Dup." },
+                { url: "http://plain.example/drop", title: "Http", level: "beginner", why: "Not https." },
+                { url: "https://example.com/alive-pick", title: "Alive Pick", level: "beginner", why: "Great." },
+                { url: "https://example.com/dead-pick", title: "Dead Pick", level: "intermediate", why: "Dead." },
+              ]) + "\n```",
+            }],
+          }],
+        });
+      }
+      if (step === "backfill-marketers") {
+        return json({
+          id: "resp_bf_mkt",
+          model: "gpt-test",
+          status: "completed",
+          usage: { input_tokens: 900, output_tokens: 200 },
+          output: [{
+            type: "message",
+            content: [{
+              type: "output_text",
+              text: "```json\n" + JSON.stringify([
+                { url: "https://www.example.com/alive-pick/?utm_source=x", title: "Cross-role dup", level: "beginner", why: "Dup." },
+                { url: "https://example.com/mkt-pick", title: "Mkt Pick", level: "advanced", why: "Useful." },
+              ]) + "\n```",
+            }],
+          }],
+        });
+      }
+      scoreCalls++;
+      checkpointAtScore = JSON.parse(readFileSync(out1, "utf8"));
+      return json({
+        id: "resp_bf_score",
+        model: "gpt-test",
+        status: "completed",
+        usage: { input_tokens: 400, output_tokens: 200 },
+        output: [{
+          type: "message",
+          content: [{
+            type: "output_text",
+            text: JSON.stringify({
+              items: [
+                { url: "https://example.com/alive-pick", keep: true, score: 9, title: "Alive Pick", publisher: "Ex", audience: ["engineers"], type: "guide", level: "beginner", pricing: "free", summary: "Alive.", why: "Great.", tags: ["ai"] },
+                { url: "https://example.com/dead-pick", keep: true, score: 9, title: "Dead Pick", publisher: "Ex", audience: ["engineers"], type: "tool", level: "intermediate", pricing: "free", summary: "Dead.", why: "Dead.", tags: ["ai"] },
+                { url: "https://example.com/mkt-pick", keep: true, score: 8, title: "Mkt Pick", publisher: "Ex", audience: ["marketers"], type: "course", level: "advanced", pricing: "free", summary: "Mkt.", why: "Useful.", tags: ["seo"] },
+              ],
+            }),
+          }],
+        }],
+      });
+    }],
+  ]);
+
+  const res1 = await runBackfill({
+    date: "2026-12-16",
+    roles: ["engineers", "marketers"],
+    libFile,
+    outFile: out1,
+    ledgerFile: ledger1,
+    deepOpts: { pollSec: 0, maxWaitMin: 1, worstInputTokens: 10000, maxOutputTokens: 2000, maxToolCalls: 2 },
+    scoreOpts: { maxOutputTokens: 2000 },
+    checkAlive: async (u) => !u.includes("dead-pick"),
+  });
+  net.restore();
+
+  assert.equal(scoreCalls, 1);
+  assert.equal(checkpointAtScore?.stage, "deep research saved; scoring not finished", "checkpoint written to disk before scoreBatch starts");
+  assert.equal(checkpointAtScore?.candidates?.length, 3, "checkpoint saves the 3 fresh deduped https candidates");
+  assert.equal(res1.found, 6);
+  assert.equal(res1.fresh, 3);
+  assert.deepEqual(res1.kept.map((r) => r.url), ["https://example.com/alive-pick", "https://example.com/mkt-pick"]);
+  const savedFinal = JSON.parse(readFileSync(out1, "utf8"));
+  assert.equal(savedFinal.stage, undefined, "final shortlist replaces interim checkpoint stage");
+  assert.equal(savedFinal.kept.length, 2);
+  const ledgerLines = readFileSync(ledger1, "utf8").trimEnd().split("\n");
+  assert.equal(ledgerLines.length, 4, "ledger has header + 2 deep passes + 1 score row without duplication");
+
+  // 2. Budget hold caps parallel passes to 1 role, and scoring budget stop skips scoring without losing the paid checkpoint.
+  const out2 = join(dir, "backfill-budget.json");
+  const ledger2 = join(dir, "ledger-budget.csv");
+  // Reserve per role: (10000*8 + 2000*40)/1e6 + 0 = $0.16 -> budget $0.20 allows 1st role only, holds out 2nd role, and stops before $0.58 scoring batch.
+  CFG.dailyBudgetUsd = spent() + 0.2;
+  const startedSteps = [];
+  net = stubFetch([
+    [/api\.openai\.com\/v1\/responses$/, (url, init) => {
+      const step = JSON.parse(init.body).metadata?.step;
+      startedSteps.push(step);
+      return json({
+        id: "resp_bf_single",
+        model: "gpt-test",
+        status: "completed",
+        usage: { input_tokens: 100, output_tokens: 100 },
+        output: [{ type: "message", content: [{ type: "output_text", text: '```json\n[{"url":"https://example.com/held","title":"Held","level":"beginner","why":"W."}]\n```' }] }],
+      });
+    }],
+  ]);
+  const res2 = await runBackfill({
+    date: "2026-12-16",
+    roles: ["engineers", "marketers"],
+    libFile,
+    outFile: out2,
+    ledgerFile: ledger2,
+    deepOpts: { pollSec: 0, maxWaitMin: 1, worstInputTokens: 10000, maxOutputTokens: 2000, maxToolCalls: 0 },
+    scoreOpts: { maxOutputTokens: 14000 },
+    checkAlive: async () => true,
+  });
+  net.restore();
+  assert.deepEqual(startedSteps, ["backfill-engineers"], "budget hold stops the 2nd parallel pass and budget guard stops scoring");
+  assert.equal(res2.found, 1);
+  assert.equal(res2.scored, 0);
+  assert.deepEqual(res2.kept, []);
+
+  // 3. Unparseable deep output and scoring HTTP 500 error degrade cleanly without throwing.
+  const out3 = join(dir, "backfill-err.json");
+  const ledger3 = join(dir, "ledger-err.csv");
+  CFG.dailyBudgetUsd = spent() + 5;
+  net = stubFetch([
+    [/api\.openai\.com\/v1\/responses$/, (url, init) => {
+      const step = JSON.parse(init.body).metadata?.step;
+      if (step === "backfill-engineers") {
+        return json({
+          id: "resp_bf_noparse",
+          model: "gpt-test",
+          status: "completed",
+          usage: { input_tokens: 100, output_tokens: 50 },
+          output: [{ type: "message", content: [{ type: "output_text", text: "No JSON block here." }] }],
+        });
+      }
+      if (step === "backfill-marketers") {
+        return json({
+          id: "resp_bf_err_cand",
+          model: "gpt-test",
+          status: "completed",
+          usage: { input_tokens: 100, output_tokens: 50 },
+          output: [{ type: "message", content: [{ type: "output_text", text: '```json\n[{"url":"https://example.com/err-cand","title":"Err","level":"beginner","why":"W."}]\n```' }] }],
+        });
+      }
+      return json({ error: "scoring outage" }, 500);
+    }],
+  ]);
+  const res3 = await runBackfill({
+    date: "2026-12-16",
+    roles: ["engineers", "marketers"],
+    libFile,
+    outFile: out3,
+    ledgerFile: ledger3,
+    deepOpts: { pollSec: 0, maxWaitMin: 1, worstInputTokens: 10000, maxOutputTokens: 2000, maxToolCalls: 0 },
+    scoreOpts: { maxOutputTokens: 2000 },
+    checkAlive: async () => true,
+  });
+  net.restore();
+  assert.equal(res3.found, 1, "unparseable engineers pass yields 0 while marketers pass still contributes 1");
+  assert.equal(res3.scored, 0, "500 scoring error is caught and logged without crashing");
+  assert.deepEqual(res3.kept, []);
+});
