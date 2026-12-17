@@ -274,3 +274,70 @@ test("TC-468 mdUrl percent-encodes pipe characters so URLs cannot split README M
   const { mdUrl } = await import("./publish.mjs");
   assert.equal(mdUrl("https://example.com/search?q=a|b"), "https://example.com/search?q=a%7Cb", "pipe in URL is percent-encoded");
 });
+
+test("TC-560 publish CLI --check reports stale files with exit 1 without writing and handles empty library and reports cleanly", async (t) => {
+  const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { runPublishCli } = await import("./publish.mjs");
+
+  const dir = mkdtempSync(join(tmpdir(), "academy-publish-560-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  mkdirSync(join(dir, "docs", "data"), { recursive: true });
+  mkdirSync(join(dir, "docs", "reports"), { recursive: true });
+  const f = {
+    libFile: join(dir, "docs", "data", "resources.json"),
+    feedFile: join(dir, "docs", "feed.xml"),
+    readmeFile: join(dir, "README.md"),
+    reportsFile: join(dir, "docs", "data", "reports.json"),
+    briefsFile: join(dir, "docs", "briefs.xml"),
+  };
+  writeFileSync(f.libFile, JSON.stringify({ updated: "2026-12-16", resources: [] }));
+  writeFileSync(f.reportsFile, JSON.stringify({ reports: [] }));
+  writeFileSync(f.feedFile, "stale-feed");
+  writeFileSync(f.briefsFile, "stale-briefs");
+  writeFileSync(f.readmeFile, "# Academy\n\n## Suggest a resource\n");
+
+  const logs = [];
+  const errs = [];
+  const publishFn = (opts) => publish({ ...f, ...opts });
+  const opts = { publishFn, root: dir, log: (m) => logs.push(m), err: (m) => errs.push(m) };
+
+  // 1. --check on stale files exits 1, names all 3 relative paths, and writes nothing.
+  assert.equal(runPublishCli(["--check"], opts), 1);
+  assert.equal(errs.length, 1);
+  assert.match(errs[0], /out of date: docs\/feed\.xml, README\.md, docs\/briefs\.xml/);
+  assert.equal(readFileSync(f.feedFile, "utf8"), "stale-feed", "--check must not overwrite stale feed.xml");
+  assert.equal(readFileSync(f.briefsFile, "utf8"), "stale-briefs", "--check must not overwrite stale briefs.xml");
+  assert.equal(readFileSync(f.readmeFile, "utf8"), "# Academy\n\n## Suggest a resource\n", "--check must not modify README.md");
+
+  // 2. Write mode regenerates valid empty-catalog outputs, and a follow-up --check exits 0.
+  assert.equal(runPublishCli([], opts), 0);
+  assert.match(logs.at(-1), /updated/);
+  const feed = readFileSync(f.feedFile, "utf8");
+  const briefs = readFileSync(f.briefsFile, "utf8");
+  const readme = readFileSync(f.readmeFile, "utf8");
+  assert.equal((feed.match(/<item>/g) || []).length, 0, "empty library emits 0 feed items");
+  assert.match(feed, /<lastBuildDate>Wed, 16 Dec 2026 12:00:00 GMT<\/lastBuildDate>/);
+  assert.equal((briefs.match(/<item>/g) || []).length, 0, "empty reports emits 0 brief items");
+  assert.match(briefs, /<lastBuildDate>Wed, 16 Dec 2026 12:00:00 GMT<\/lastBuildDate>/, "empty briefs feed falls back lastBuildDate to library updated date");
+  assert.match(readme, /0 resources in the library · updated 2026-12-16/);
+  assert.match(readme, /### Software engineers[\s\S]*### Marketing engineers/);
+
+  assert.equal(runPublishCli(["--check"], opts), 0);
+  assert.match(logs.at(-1), /up to date/);
+
+  // 3. --help and unknown flags never invoke publishFn.
+  let called = 0;
+  const guardOpts = { publishFn: () => { called++; return []; }, root: dir, log: (m) => logs.push(m), err: (m) => errs.push(m) };
+  assert.equal(runPublishCli(["--help"], guardOpts), 0);
+  assert.equal(runPublishCli(["--bogus"], guardOpts), 1);
+  assert.match(errs.at(-1), /unknown flag --bogus/);
+  assert.equal(called, 0);
+
+  // 4. Real CLI --check exits 0 against the repo without touching tracked files.
+  const before = mtimes();
+  const realCheck = spawnSync(process.execPath, [join(ROOT, "research", "publish.mjs"), "--check"], { encoding: "utf8", timeout: 10000 });
+  assert.equal(realCheck.status, 0, realCheck.stderr);
+  assert.match(realCheck.stdout, /up to date/);
+  assert.deepEqual(mtimes(), before);
+});
