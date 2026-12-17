@@ -205,10 +205,12 @@ export async function alive(url, { tries = 2, waitMs = 1500 } = {}) {
   }
 }
 
-export const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 60).replace(/^-+|-+$/g, "") || "resource";
+export const slug = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 60).replace(/^-+|-+$/g, "") || "resource";
 export const clip = (s, n) => {
+  if (n <= 0) return "";
   const t = String(s ?? "").trim().replace(/\s+/g, " ");
   if (t.length <= n) return t;
+  if (n === 1) return "…";
   const cut = t.slice(0, n - 1);
   return (cut.replace(/\s+\S*$/, "") || cut) + "…";
 };

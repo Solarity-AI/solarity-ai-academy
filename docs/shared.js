@@ -41,8 +41,9 @@
      * newest when no brief has that date) and enough pages of `page` briefs to include it.
      */
     briefPage(reports, date, page) {
+      const size = Math.max(1, Math.floor(Number(page) || 1));
       const at = Math.max(0, reports.findIndex((r) => r.date === date));
-      return { at, shown: Math.min(Math.ceil((at + 1) / page) * page, reports.length) };
+      return { at, shown: Math.min(Math.ceil((at + 1) / size) * size, reports.length) };
     },
     /** Adds an "In the library" link after every brief link whose address is a library resource (once per resource per bullet or paragraph). */
     linkLibrary(root, resources) {
@@ -109,7 +110,7 @@
      * `vocab` is a Set of words or a Map of word → how often it appears; a tie goes to the more common word.
      */
     closestWord(word, vocab) {
-      const w = word.toLowerCase();
+      const w = String(word ?? "").toLowerCase();
       if (w.length < 4) return null;
       const max = w.length <= 6 ? 1 : 2;
       let best = null;
@@ -305,7 +306,7 @@
     },
     /** What to write back into a search box, or null to leave the person's typing (and its trailing space) alone. */
     syncText(current, wanted) {
-      return current.trim() === wanted ? null : wanted;
+      return String(current ?? "").trim() === wanted ? null : wanted;
     },
     /** Fetch options for data files: never cached stale, and given up after 15 s so a hung request reaches the "Try again" state. */
     fetchOpts() {
@@ -317,7 +318,8 @@
     },
     /** The text with its first letter in capitals ("beginner" → "Beginner"). */
     cap(s) {
-      return s.charAt(0).toUpperCase() + s.slice(1);
+      const t = String(s ?? "");
+      return t.charAt(0).toUpperCase() + t.slice(1);
     },
     /** A grey placeholder card shown where results will appear while the data loads. */
     skeletonCard: '<div class="card"><span></span><span></span><span></span><span></span></div>',

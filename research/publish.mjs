@@ -15,8 +15,8 @@ const x = (s) => String(s)
   .replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[ch]);
 // Model-written text goes into the README's Markdown table: escape what could end a cell or a link, or start markup.
 export const md = (s) => String(s).replace(/[\\`*_[\]<>|]/g, "\\$&").replace(/\s+/g, " ");
-// A link target that can't end the Markdown link early: brackets, angle brackets and spaces percent-encoded.
-export const mdUrl = (u) => String(u).replace(/[()<>\s]/g, (ch) => `%${ch.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0")}`);
+// A link target that can't end the Markdown link or split a table cell early: brackets, angle brackets, pipes and spaces percent-encoded.
+export const mdUrl = (u) => String(u).replace(/[()<>\s|]/g, (ch) => `%${ch.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0")}`);
 
 /** A brief's date as its page shows it: "Wednesday, December 9, 2026". */
 const longDate = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
