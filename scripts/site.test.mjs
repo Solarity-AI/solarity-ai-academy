@@ -2,11 +2,13 @@
 // SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 // Regression tests from the QA pass of 2026-12-09: the pages' shared helpers, the data check, the preview server
 // and the research scripts' flags. TC-<n> names the GitHub Test Case each test covers.
-import { test } from "node:test";
+import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { startPreview } from "./preview-server.mjs";
-import { existsSync, mkdtempSync, writeFileSync, readFileSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
+import { spawnPreview, startPreview } from "./preview-server.mjs";
+import { validateFiles } from "./validate.mjs";
+import { createPreviewServer, parseServeArgs } from "./serve.mjs";
+import { existsSync, mkdtempSync, rmSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,6 +18,25 @@ await import("../docs/shared.js");
 const S = globalThis.AcademyShared;
 const src = (f) => readFileSync(join(ROOT, "docs", f), "utf8");
 const setStorage = (value) => Object.defineProperty(globalThis, "localStorage", { value, configurable: true, writable: true });
+const runNode = (args, env) => new Promise((ok, fail) => {
+  const p = spawn(process.execPath, args, { env, stdio: ["ignore", "pipe", "pipe"] });
+  let stdout = "";
+  let stderr = "";
+  const timer = setTimeout(() => { p.kill(); fail(new Error(`timed out: ${args.join(" ")}`)); }, 10000);
+  p.stdout.on("data", (d) => { stdout += d; });
+  p.stderr.on("data", (d) => { stderr += d; });
+  p.on("error", (e) => { clearTimeout(timer); fail(e); });
+  p.on("close", (status) => { clearTimeout(timer); ok({ status, stdout, stderr }); });
+});
+
+let sharedServer;
+let sharedBase;
+before(async () => {
+  sharedServer = createPreviewServer();
+  await new Promise((ok) => sharedServer.listen(0, "127.0.0.1", ok));
+  sharedBase = `http://127.0.0.1:${sharedServer.address().port}`;
+});
+after(() => { sharedServer?.close(); });
 
 test("TC-96 TC-72 pages keep working when site storage is blocked or its saved value is damaged", () => {
   const deny = () => { throw new Error("SecurityError: access denied"); };
@@ -56,21 +77,23 @@ test("TC-103 a brief file that answers 404 is an error, not page text", async ()
   assert.match(src("reports.js"), /S\.getText\(d\.dataset\.file\)/, "reports.js loads briefs through getText");
 });
 
-test("TC-114 the data check rejects tags or audience written as text", () => {
+test("TC-114 the data check rejects tags or audience written as text", (t) => {
   const dir = mkdtempSync(join(tmpdir(), "academy-validate-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
   const lib = JSON.parse(readFileSync(join(ROOT, "docs", "data", "resources.json"), "utf8"));
   lib.resources[0].tags = "agents, rag";
   lib.resources[1].audience = "engineers";
   writeFileSync(join(dir, "resources.json"), JSON.stringify(lib));
-  const r = spawnSync(process.execPath, [join(ROOT, "scripts", "validate.mjs"), join(dir, "resources.json"), join(ROOT, "docs", "data", "roadmaps.json")], { encoding: "utf8" });
-  assert.equal(r.status, 1);
-  assert.match(r.stderr, /tags must be a list/);
-  assert.match(r.stderr, /audience must be a list/);
-  assert.doesNotMatch(r.stderr, /bad audience "e"/);
+  const r = validateFiles(join(dir, "resources.json"), join(ROOT, "docs", "data", "roadmaps.json"));
+  const out = r.errors.join("\n");
+  assert.equal(r.ok, false);
+  assert.match(out, /tags must be a list/);
+  assert.match(out, /audience must be a list/);
+  assert.doesNotMatch(out, /bad audience "e"/);
 });
 
-test("TC-118 the preview answers like GitHub Pages: 404 page, /solarity-ai-academy/ paths, nothing outside docs", async (t) => {
-  const base = await startPreview(t);
+test("TC-118 the preview answers like GitHub Pages: 404 page, /solarity-ai-academy/ paths, nothing outside docs", async () => {
+  const base = sharedBase;
   const get = (p) => fetch(`${base}${p}`);
   const missing = await get("/nope");
   assert.equal(missing.status, 404);
@@ -90,8 +113,8 @@ test("the preview takes any free port with --port 0, and a busy port stops it wi
   assert.match(second.stderr, new RegExp(`port ${port} is busy: stop what is using it, or use another port: npm run serve -- --port ${port + 1}`));
 });
 
-test("TC-306 preview server serves woff2/jpeg MIME types, rejects unknown flags and bad ports, and spawnPreview surfaces stderr", async (t) => {
-  const base = await startPreview(t);
+test("TC-306 preview server serves woff2/jpeg MIME types, rejects unknown flags and bad ports, and spawnPreview surfaces stderr", async () => {
+  const base = sharedBase;
   const font = await fetch(`${base}/assets/fonts/manrope-latin-variable.woff2`);
   assert.equal(font.status, 200);
   assert.equal(font.headers.get("content-type"), "font/woff2");
@@ -108,61 +131,72 @@ test("TC-306 preview server serves woff2/jpeg MIME types, rejects unknown flags 
     [[], { PORT: "abc" }, /invalid port/i],
   ];
   for (const [args, envOver, pattern] of badCases) {
-    const r = spawnSync(process.execPath, [join(ROOT, "scripts", "serve.mjs"), ...args], { encoding: "utf8", env: { ...process.env, ...envOver }, timeout: 5000 });
-    assert.equal(r.status, 1, `serve.mjs ${args.join(" ")} must exit 1`);
-    assert.match(r.stderr, pattern, `serve.mjs ${args.join(" ")} stderr: ${r.stderr}`);
+    const r = parseServeArgs(args, envOver);
+    assert.ok(r.error, `parseServeArgs(${args.join(" ")}) must return an error`);
+    assert.match(r.error, pattern, `parseServeArgs(${args.join(" ")}) error: ${r.error}`);
   }
 
-  const { spawnPreview } = await import("./preview-server.mjs");
   await assert.rejects(spawnPreview(-1), /invalid port/i, "spawnPreview surfaces serve.mjs stderr on startup failure");
   assert.match(readFileSync(join(ROOT, "scripts", "shots.mjs"), "utf8"), /AbortSignal\.timeout\(/, "shots.mjs bounds its preview reachability probe");
 });
 
-test("TC-108 a mistyped flag stops the research scripts before they spend or write", () => {
+test("TC-108 a mistyped flag stops the research scripts before they spend or write", async (t) => {
   // No API key reachable (empty key, empty profile folder), so even a regression can't spend credit.
   const home = mkdtempSync(join(tmpdir(), "academy-nokey-"));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
   const env = { ...process.env, OPENAI_API_KEY: "", USERPROFILE: home, HOME: home };
-  for (const [script, flags] of [["run.mjs", ["--dryrun", "--no-ai"]], ["backfill.mjs", ["--budjet", "1"]]]) {
-    const r = spawnSync(process.execPath, [join(ROOT, "research", script), ...flags], { encoding: "utf8", env, timeout: 30000 });
+  await Promise.all([["run.mjs", ["--dryrun", "--no-ai"]], ["backfill.mjs", ["--budjet", "1"]]].map(async ([script, flags]) => {
+    const r = await runNode([join(ROOT, "research", script), ...flags], env);
     assert.equal(r.status, 1, `${script} ${flags.join(" ")} must exit 1`);
     assert.match(r.stderr, new RegExp(`unknown flag ${flags[0]}`));
-  }
+  }));
 });
 
-test("TC-301 research scripts reject invalid budgets, missing flag values and unknown roles before doing work", () => {
+test("TC-301 research scripts reject invalid budgets, missing flag values and unknown roles before doing work", async (t) => {
   const home = mkdtempSync(join(tmpdir(), "academy-nokey-budget-"));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
   const baseEnv = { ...process.env, OPENAI_API_KEY: "", USERPROFILE: home, HOME: home };
-  for (const badBudget of ["five", "Infinity", "-1"]) {
-    const r = spawnSync(process.execPath, [join(ROOT, "research", "run.mjs"), "--no-ai", "--dry"], { encoding: "utf8", env: { ...baseEnv, DAILY_BUDGET_USD: badBudget }, timeout: 10000 });
-    assert.equal(r.status, 1, `run.mjs with DAILY_BUDGET_USD=${badBudget} must exit 1`);
-    assert.match(r.stderr, /invalid budget|DAILY_BUDGET_USD/i);
-  }
-  const cases = [
-    [["--budget", "abc"], /invalid budget/i],
-    [["--budget", "-1"], /invalid budget/i],
-    [["--budget", "Infinity"], /invalid budget/i],
-    [["--budget"], /missing value for --budget/i],
-    [["--apply"], /missing value for --apply/i],
-    [["--roles", "video"], /unknown role video/i],
+  const checks = [
+    ...["five", "Infinity", "-1"].map((badBudget) => ({
+      label: `run.mjs with DAILY_BUDGET_USD=${badBudget}`,
+      args: [join(ROOT, "research", "run.mjs"), "--no-ai", "--dry"],
+      env: { ...baseEnv, DAILY_BUDGET_USD: badBudget },
+      pattern: /invalid budget|DAILY_BUDGET_USD/i,
+    })),
+    ...[
+      [["--budget", "abc"], /invalid budget/i],
+      [["--budget", "-1"], /invalid budget/i],
+      [["--budget", "Infinity"], /invalid budget/i],
+      [["--budget"], /missing value for --budget/i],
+      [["--apply"], /missing value for --apply/i],
+      [["--roles", "video"], /unknown role video/i],
+    ].map(([flags, pattern]) => ({
+      label: `backfill.mjs ${flags.join(" ")}`,
+      args: [join(ROOT, "research", "backfill.mjs"), ...flags],
+      env: baseEnv,
+      pattern,
+    })),
   ];
-  for (const [flags, pattern] of cases) {
-    const r = spawnSync(process.execPath, [join(ROOT, "research", "backfill.mjs"), ...flags], { encoding: "utf8", env: baseEnv, timeout: 10000 });
-    assert.equal(r.status, 1, `backfill.mjs ${flags.join(" ")} must exit 1`);
-    assert.match(r.stderr, pattern, `backfill.mjs ${flags.join(" ")} stderr: ${r.stderr}`);
-  }
+  await Promise.all(checks.map(async ({ label, args, env, pattern }) => {
+    const r = await runNode(args, env);
+    assert.equal(r.status, 1, `${label} must exit 1`);
+    assert.match(r.stderr, pattern, `${label} stderr: ${r.stderr}`);
+  }));
 });
 
-test("TC-321 backfill --apply fails cleanly on missing or malformed shortlist files", () => {
+test("TC-321 backfill --apply fails cleanly on missing or malformed shortlist files", async (t) => {
   const home = mkdtempSync(join(tmpdir(), "academy-apply-"));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
   const env = { ...process.env, OPENAI_API_KEY: "", USERPROFILE: home, HOME: home };
-  const missing = spawnSync(process.execPath, [join(ROOT, "research", "backfill.mjs"), "--apply", join(home, "missing.json")], { encoding: "utf8", env, timeout: 10000 });
+  const badFile = join(home, "bad.json");
+  writeFileSync(badFile, JSON.stringify({ stage: "incomplete" }));
+  const [missing, bad] = await Promise.all([
+    runNode([join(ROOT, "research", "backfill.mjs"), "--apply", join(home, "missing.json")], env),
+    runNode([join(ROOT, "research", "backfill.mjs"), "--apply", badFile], env),
+  ]);
   assert.equal(missing.status, 1);
   assert.match(missing.stderr, /cannot read shortlist/i);
   assert.doesNotMatch(missing.stderr, /at readFileSync/);
-
-  const badFile = join(home, "bad.json");
-  writeFileSync(badFile, JSON.stringify({ stage: "incomplete" }));
-  const bad = spawnSync(process.execPath, [join(ROOT, "research", "backfill.mjs"), "--apply", badFile], { encoding: "utf8", env, timeout: 10000 });
   assert.equal(bad.status, 1);
   assert.match(bad.stderr, /kept list/i);
   assert.doesNotMatch(bad.stderr, /TypeError/);
@@ -503,7 +537,7 @@ test("design pass: the phone's Open-first card order applies to library cards on
   assert.ok(orders.length >= 5 && orders.every((sel) => sel.startsWith(".cards .card")), orders.join(" | "));
 });
 
-test("perf pass: the sun marks are lossless WebP, and the hero mark a phone hides is never downloaded there", async (t) => {
+test("perf pass: the sun marks are lossless WebP, and the hero mark a phone hides is never downloaded there", async () => {
   for (const page of ["index.html", "roadmaps.html", "reports.html"]) {
     const html = src(page);
     const imgs = html.match(/<img [^>]*>/g);
@@ -516,7 +550,7 @@ test("perf pass: the sun marks are lossless WebP, and the hero mark a phone hide
     assert.match(html, /<img class="hero-mark" loading="lazy" /, page);
   }
   assert.match(css(), /\.hero-mark \{ display: none; \}/, "the hero mark is still hidden on small screens");
-  const base = await startPreview(t);
+  const base = sharedBase;
   const r = await fetch(`${base}/solarity-ai-academy/assets/brand/solarity-sun-mark-192.webp`);
   assert.equal(r.status, 200);
   assert.equal(r.headers.get("content-type"), "image/webp", "the preview names WebP as GitHub Pages does");
@@ -672,8 +706,8 @@ test("TC-387 linkLibrary deduplicates repeated URLs inside paragraphs and roadma
   assert.match(src("roadmaps.js"), /l\.steps\.length\s*\?/, "progressOf guards empty steps to avoid NaN%");
 });
 
-test("TC-389 preview server answers HEAD with content-length and empty body, rejects non-GET/HEAD with 405, and shots normalizes subpath BASE and rejects missing --view value", async (t) => {
-  const base = await startPreview(t);
+test("TC-389 preview server answers HEAD with content-length and empty body, rejects non-GET/HEAD with 405, and shots normalizes subpath BASE and rejects missing --view value", async () => {
+  const base = sharedBase;
   // 1. HEAD on existing file and 404 returns content-length and empty body.
   const headOk = await fetch(`${base}/`, { method: "HEAD" });
   assert.equal(headOk.status, 200);
@@ -734,8 +768,8 @@ test("TC-428 didYouMean deduplicates repeated corrected words, S.md renders quot
   assert.match(src("reports.js"), /\(\{\s*reports\s*=\s*\[\]\s*\}\)/, "reports.js defaults missing reports array");
 });
 
-test("TC-433 preview redirects bare /solarity-ai-academy to trailing slash, shots normalizes blank BASE and leading-slash filenames, and spawnPreview handles spawn errors", async (t) => {
-  const base = await startPreview(t);
+test("TC-433 preview redirects bare /solarity-ai-academy to trailing slash, shots normalizes blank BASE and leading-slash filenames, and spawnPreview handles spawn errors", async () => {
+  const base = sharedBase;
   const bare = await fetch(`${base}/solarity-ai-academy`, { redirect: "manual" });
   assert.equal(bare.status, 301, "bare subpath BASE redirects like GitHub Pages");
   assert.equal(bare.headers.get("location"), "/solarity-ai-academy/");
@@ -928,4 +962,15 @@ test("TC-528 shared.js covers href/sameUrl catch fallbacks, move transitions, sc
   // 5. toggleSaved falls back to current when stored JSON is not an array.
   setStorage({ getItem: () => '"not-an-array"', setItem: () => {}, removeItem: () => {} });
   assert.deepEqual(S.toggleSaved("academy.opened", "res-2", true, ["res-1"]), { items: ["res-1", "res-2"], saved: true });
+});
+
+test("TC-586 site and security suites reuse in-process helpers and 1 shared preview server instead of redundant subprocess spawns", () => {
+  const siteSrc = readFileSync(join(ROOT, "scripts", "site.test.mjs"), "utf8");
+  const secSrc = readFileSync(join(ROOT, "scripts", "security.test.mjs"), "utf8");
+  assert.match(siteSrc, /import \{ validateFiles \} from "\.\/validate\.mjs"/, "site.test.mjs validates temp fixtures in-process");
+  assert.match(siteSrc, /import \{ createPreviewServer, parseServeArgs \} from "\.\/serve\.mjs"/, "site.test.mjs checks serve flags and shared preview in-process");
+  assert.match(siteSrc, /\bbefore\([\s\S]*createPreviewServer\(\)/, "site.test.mjs shares 1 in-process preview server across preview tests");
+  assert.match(secSrc, /import \{ validateFiles \} from "\.\/validate\.mjs"/, "security.test.mjs validates temp fixtures in-process");
+  assert.match(secSrc, /import \{ createPreviewServer \} from "\.\/serve\.mjs"/, "security.test.mjs tests preview redirects in-process");
+  assert.doesNotMatch(secSrc, /spawnSync\(/, "security.test.mjs spawns no redundant child processes");
 });
