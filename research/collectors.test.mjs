@@ -253,3 +253,32 @@ test("TC-388 youtube decodes HTML entities in snippet titles and descriptions", 
     else process.env.YOUTUBE_API_KEY = prevKey;
   }
 });
+
+test("TC-423 eachQuery clamps bad concurrency, reddit skips null children, and rss avoids title/description prefix collisions", async () => {
+  assert.deepEqual(await eachQuery(["a", "b"], async (q) => [q], () => {}, 0), ["a", "b"], "concurrency 0 clamps to 1");
+  assert.deepEqual(await eachQuery(["a", "b"], async (q) => [q], () => {}, -2), ["a", "b"], "negative concurrency clamps to 1");
+  assert.deepEqual(await eachQuery(["a", "b"], async (q) => [q], () => {}, Number.NaN), ["a", "b"], "NaN concurrency clamps to 1");
+
+  net = stubFetch([
+    [/reddit\.com\/r\/LocalLLaMA\//, () => json({ data: { children: [
+      null,
+      {},
+      { data: { title: "Good post", score: 25, created_utc: after, stickied: false, is_self: false, url: "https://example.com/good-reddit", permalink: "/r/x/2", selftext: "" } },
+    ] } })],
+    [/reddit\.com/, () => json(null)],
+  ]);
+  const rd = await reddit({ since });
+  assert.deepEqual(rd.map((x) => x.url), ["https://example.com/good-reddit"], "null child does not abort subreddit or drop sibling posts");
+  net.restore();
+
+  net = stubFetch([[/hn\.algolia\.com/, () => json(null)]]);
+  assert.deepEqual(await hn({ since }), [], "null JSON payload from HN yields empty list");
+  net.restore();
+
+  const prefixRss = `<?xml version="1.0"?><rss><channel><item><title-slug>bad-prefix</title-slug><title>Real Title</title><link>https://example.com/prefix-safe</link><pubDate>Wed, 09 Dec 2026 10:00:00 GMT</pubDate><description-short>wrong</description-short><description>Real description</description></item></channel></rss>`;
+  net = stubFetch([[(u) => u === feeds[0].url, () => text(prefixRss)], [() => true, () => text("gone", 404)]]);
+  const r = await rss({ since });
+  assert.equal(r.length, 1);
+  assert.equal(r[0].title, "Real Title", "title ignores prefix-colliding <title-slug>");
+  assert.equal(r[0].text, "Real description", "description ignores prefix-colliding <description-short>");
+});

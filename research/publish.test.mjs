@@ -187,3 +187,17 @@ test("TC-336 publish preserves literal $&, $$ and $' in README and strips illega
   assert.equal(illegalXml.test(readFileSync(f.feedFile, "utf8")), false, "feed.xml contains no illegal XML 1.0 control characters");
   assert.equal(illegalXml.test(readFileSync(f.briefsFile, "utf8")), false, "briefs.xml contains no illegal XML 1.0 control characters");
 });
+
+test("TC-423 briefSummary strips consecutive and parenthesized underscore italics while keeping snake_case intact", () => {
+  const md = [
+    "# AI Daily Brief: 2026-12-16",
+    "",
+    "## Top 3 today",
+    "",
+    "- **_Fast_ _clean_ guide (_important_) for `prompt_cache` and my_var.** Details.",
+  ].join("\n");
+  assert.equal(
+    briefSummary(md, 1),
+    "Fast clean guide (important) for prompt_cache and my_var. 1 resource added to the library.",
+  );
+});

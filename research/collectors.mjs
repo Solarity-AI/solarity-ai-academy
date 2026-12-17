@@ -29,7 +29,8 @@ export async function eachQuery(queries, ask, warn = () => {}, concurrency = 1) 
       try { got[i] = { items: await ask(queries[i]) }; } catch (e) { got[i] = { e }; }
     }
   };
-  await Promise.all(Array.from({ length: Math.min(concurrency, queries.length) }, worker));
+  const limit = Math.max(1, Math.floor(Number(concurrency) || 1));
+  await Promise.all(Array.from({ length: Math.min(limit, queries.length) }, worker));
   const out = [];
   let failed = 0;
   let last;
@@ -45,7 +46,7 @@ export async function hn({ since, warn }) {
   const queries = ["AI", "LLM", "agent", "Claude", "OpenAI", "Gemini", "prompt", "AI video", "MCP"];
   return eachQuery(queries, async (q) => {
     const d = await getJson(`https://hn.algolia.com/api/v1/search?tags=story&hitsPerPage=30&query=${encodeURIComponent(q)}&numericFilters=created_at_i>${since},points>60`);
-    return (d.hits || []).filter((h) => h && (h.url || h.objectID)).map((h) => {
+    return (d?.hits || []).filter((h) => h && (h.url || h.objectID)).map((h) => {
       const url = h.url || `https://news.ycombinator.com/item?id=${h.objectID}`;
       return { url, title: h.title || "", source: "hn", signal: h.points || 0, text: `${h.num_comments || 0} comments on Hacker News`, published: day(h.created_at_i) };
     });
@@ -59,7 +60,8 @@ export async function reddit({ since, warn }) {
   return eachQuery(subs, async (s) => {
     const d = await getJson(`https://www.reddit.com/r/${s}/top.json?t=day&limit=20`);
     const out = [];
-    for (const { data: p } of d.data?.children || []) {
+    for (const child of d?.data?.children || []) {
+      const p = child?.data;
       if (!p || p.created_utc < since || p.stickied) continue;
       const url = p.is_self ? (p.permalink ? `https://www.reddit.com${p.permalink}` : "") : p.url;
       if (!url) continue;
@@ -76,7 +78,7 @@ export async function github({ since, warn }) {
   const headers = process.env.GITHUB_TOKEN ? { authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {};
   return eachQuery(["llm", "ai-agents", "mcp", "generative-ai", "ai-video"], async (topic) => {
     const d = await getJson(`https://api.github.com/search/repositories?q=topic:${topic}+created:>${from}+stars:>1000&sort=stars&order=desc&per_page=10`, headers);
-    return (d.items || []).filter((r) => r?.html_url && r?.created_at).map((r) => ({
+    return (d?.items || []).filter((r) => r?.html_url && r?.created_at).map((r) => ({
       url: r.html_url,
       title: `${r.full_name || ""}: ${r.description || ""}`.slice(0, 200),
       source: "github",
@@ -105,7 +107,7 @@ export async function youtube({ since, warn }) {
   const after = new Date((since - 2 * 86400) * 1000).toISOString();
   return eachQuery(["AI video tutorial", "Claude Code tutorial", "AI marketing workflow", "AI agents tutorial"], async (q) => {
     const d = await getJson(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&order=viewCount&maxResults=10&publishedAfter=${after}&q=${encodeURIComponent(q)}&key=${key}`);
-    return (d.items || []).filter((v) => v?.id?.videoId && v?.snippet).map((v) => ({
+    return (d?.items || []).filter((v) => v?.id?.videoId && v?.snippet).map((v) => ({
       url: `https://www.youtube.com/watch?v=${v.id.videoId}`,
       title: xmlText(v.snippet.title || ""),
       source: "youtube",
@@ -125,7 +127,7 @@ export async function rss({ since, warn = () => {} }) {
       try { xml = await getText(f.url); } catch (e) { warn(`${f.name}: ${String(e?.message ?? e).slice(0, 80)}`); return; }
       const items = xml.match(/<(item|entry)\b[\s\S]*?<\/\1>/g) || [];
       for (const it of items.slice(0, 15)) {
-        const pick = (re) => xmlText((it.match(re)?.[1] || "").replace(/<!\[CDATA\[|\]\]>/g, "")).trim();
+        const pick = (re, g = 1) => xmlText((it.match(re)?.[g] || "").replace(/<!\[CDATA\[|\]\]>/g, "")).trim();
         // Atom: the entry's page is its rel="alternate" link (or a link with no rel), never "replies", "self" or "edit".
         const atom = [...it.matchAll(/<link\b[^>]*>/g)].map(([tag]) => ({
           rel: tag.match(/\brel=(["'])([^"']*)\1/)?.[2] ?? "alternate",
@@ -134,8 +136,8 @@ export async function rss({ since, warn = () => {} }) {
         const link = pick(/<link(?:\s[^>]*[^/])?>([\s\S]*?)<\/link>/) || xmlText(atom?.href ?? "");
         const date = new Date(pick(/<(?:pubDate|published|updated|dc:date)(?:\s[^>]*)?>([\s\S]*?)<\/(?:pubDate|published|updated|dc:date)>/i));
         if (!link || isNaN(date) || date.getTime() / 1000 < since) continue;
-        const title = pick(/<title[^>]*>([\s\S]*?)<\/title>/).replace(/<[^>]+>/g, "");
-        const text = pick(/<(?:description|summary)[^>]*>([\s\S]*?)<\/(?:description|summary)>/).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 400);
+        const title = pick(/<title(?:\s[^>]*)?>([\s\S]*?)<\/title>/).replace(/<[^>]+>/g, "");
+        const text = pick(/<(description|summary)(?:\s[^>]*)?>([\s\S]*?)<\/\1>/, 2).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 400);
         out.push({ url: link, title, source: `rss/${f.name}`, signal: f.weight ?? 50, text, published: date.toISOString().slice(0, 10) });
       }
     }),
