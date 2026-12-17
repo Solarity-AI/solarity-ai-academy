@@ -64,7 +64,7 @@
   const savedOpened = S.load(OPENED_KEY, [], true);
   let opened = new Set(Array.isArray(savedOpened) ? savedOpened : []);
   function useItem(id) {
-    const x = byId[id];
+    const x = byId.get(id);
     if (!x) return "";
     const facts = [x.publisher, cap(x.type), cap(x.pricing)].map(esc).join(" · ");
     const seen = opened.has(id) ? '<span class="use-seen">✓ Opened</span>' : "";
@@ -246,7 +246,7 @@
     Promise.all([S.getJson("data/roadmaps.json"), S.getJson("data/resources.json")])
       .then(([rm, lib]) => {
         data = rm;
-        byId = Object.fromEntries(lib.resources.map((x) => [x.id, x]));
+        byId = new Map(lib.resources.map((x) => [x.id, x]));
         if (!askedLevel) open = resumeLevel(data.roles.find((x) => x.id === role) || data.roles[0]);
         render();
         save();

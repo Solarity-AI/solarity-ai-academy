@@ -164,7 +164,8 @@
         else fixed.push(clean !== w ? clean : w);
       }
       if (!changed || !fixed.length) return null;
-      const nq = fixed.join(" ");
+      const nq = [...new Set(fixed)].join(" ");
+      if (nq === words.join(" ")) return null;
       const hits = resources.filter((r) => S.searchHit(r, nq)).length;
       return hits ? { q: nq, hits } : null;
     },
@@ -177,7 +178,7 @@
           .replace(/\*\*\*([^\s*](?:[^*\n]*[^\s*])?)\*\*\*/g, "<strong><em>$1</em></strong>")
           .replace(/\*\*((?:[^*]|\*(?!\*))+)\*\*/g, "<strong>$1</strong>")
           .replace(/(^|[^*])\*([^\s*](?:[^*\n]*[^\s*])?)\*(?!\*)/g, "$1<em>$2</em>")
-          .replace(/(^|[\s(>])_([^\s_](?:[^_\n]*[^\s_])?)_(?=$|[\s.,;:!?)<])/g, "$1<em>$2</em>");
+          .replace(/(^|[\s(>]|&quot;|&#39;|[“‘])_([^\s_](?:[^_\n]*[^\s_])?)_(?=$|[\s.,;:!?)<”’]|&quot;|&#39;)/g, "$1<em>$2</em>");
         const safe = globalThis.AcademyShared.esc(s).replace(/\x00/g, "")
           .replace(/`([^`]+)`/g, (_, c) => `\x00C${codes.push(`<code>${c}</code>`) - 1}\x00`)
           .replace(/\[([^\]]+)\]\((https:\/\/(?:[^\s()]+|\([^\s()]*\))+)\)/g, (_, label, url) =>
