@@ -109,3 +109,22 @@ test("TC-468 slug, xmlText and clip handle null/undefined and small clip limits 
   assert.equal(clip("abcdef", 0), "");
   assert.equal(clip("abcdef", 1), "…");
 });
+
+test("TC-573 isHttps returns false on unparseable https URLs and mergeDailyReport promotes non-deep briefs without an HR divider", async () => {
+  const { isHttps, mergeDailyReport } = await import("./score.mjs");
+  assert.equal(isHttps("https://[bad"), false);
+  assert.equal(isHttps("https://example.com:999999/bad"), false);
+
+  const promoted = mergeDailyReport({
+    reports: [{ date: "2026-12-16", file: "reports/2026-12-16.md", added: 1, costUsd: 0.1, deep: false }],
+    existingMarkdown: "# AI Daily Brief: 2026-12-16\n\nFallback note with no horizontal rule.\n",
+    date: "2026-12-16",
+    deepMarkdown: "# AI Daily Brief: 2026-12-16\n\n## Top 3 today\n\n- **Promoted.**",
+    stats: "\n\n---\n\n**Run stats:** ok.\n",
+    added: 2,
+    costUsd: 0.4,
+  });
+  assert.equal(promoted.entry.deep, true);
+  assert.equal(promoted.entry.added, 3);
+  assert.match(promoted.markdown, /## Earlier update\n\n# AI Daily Brief: 2026-12-16\n\nFallback note with no horizontal rule\./);
+});
