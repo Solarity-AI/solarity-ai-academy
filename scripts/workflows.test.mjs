@@ -85,3 +85,11 @@ test("TC-433 daily-research resets conflicted derived files to origin/main (--ou
   assert.ok(oursIdx > 0 && pubIdx > oursIdx, "rebase conflict recovery must reset derived files with --ours before running publish.mjs");
 });
 
+test("TC-488 check workflow cancels superseded runs on the same pull request ref", () => {
+  const check = workflow("check.yml");
+  const block = check.match(/^concurrency:\s*\r?\n(?:\s+.*\r?\n?)+/m)?.[0] ?? "";
+  assert.ok(block, "check.yml must declare a top-level concurrency block");
+  assert.match(block, /group:\s*.*github\.ref/, "check.yml concurrency group must scope to github.ref");
+  assert.match(block, /cancel-in-progress:\s*true/, "check.yml must cancel superseded PR runs in progress");
+});
+
