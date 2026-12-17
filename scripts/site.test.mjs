@@ -730,3 +730,22 @@ test("TC-428 didYouMean deduplicates repeated corrected words, S.md renders quot
   assert.match(src("roadmaps.js"), /byId\s*=\s*new Map\(/, "roadmaps byId uses a Map so Object.prototype keys cannot match");
   assert.match(src("reports.js"), /\(\{\s*reports\s*=\s*\[\]\s*\}\)/, "reports.js defaults missing reports array");
 });
+
+test("TC-433 preview redirects bare /solarity-ai-academy to trailing slash, shots normalizes blank BASE and leading-slash filenames, and spawnPreview handles spawn errors", async (t) => {
+  const base = await startPreview(t);
+  const bare = await fetch(`${base}/solarity-ai-academy`, { redirect: "manual" });
+  assert.equal(bare.status, 301, "bare subpath BASE redirects like GitHub Pages");
+  assert.equal(bare.headers.get("location"), "/solarity-ai-academy/");
+
+  const { normalizeBase, shotName } = await import("./shots.mjs");
+  assert.equal(normalizeBase("   "), "http://localhost:8770/", "whitespace-only BASE falls back to default preview URL");
+  assert.equal(normalizeBase("http://localhost:8770///"), "http://localhost:8770/", "collapses multiple trailing slashes");
+  assert.equal(typeof shotName, "function", "shots.mjs exports shotName");
+  assert.equal(shotName("/roadmaps.html", "phone"), "roadmaps-phone.png", "leading slash never produces dash-prefixed filename");
+  assert.equal(shotName("index.html?q=agent&", "laptop"), "index-html-q-agent-laptop.png", "trailing query separator never produces double hyphen");
+
+  const previewSrc = readFileSync(join(ROOT, "scripts", "preview-server.mjs"), "utf8");
+  assert.match(previewSrc, /server\.on\("error"/, "spawnPreview rejects cleanly on child spawn error");
+  const shotsSrc = readFileSync(join(ROOT, "scripts", "shots.mjs"), "utf8");
+  assert.match(shotsSrc, /res\.body\?\.cancel\?\.\(\)/, "shots reachability probe cancels response body");
+});

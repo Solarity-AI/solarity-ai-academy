@@ -18,7 +18,10 @@ import { spawnPreview } from "./preview-server.mjs";
 import { missingFlagValues } from "../research/lib.mjs";
 
 /** Ensures BASE ends with a trailing slash so relative page paths preserve subpath prefixes (e.g. /solarity-ai-academy/). */
-export const normalizeBase = (raw) => `${String(raw || "http://localhost:8770/").trim().replace(/\/?$/, "/")}`;
+export const normalizeBase = (raw) => `${(String(raw ?? "").trim() || "http://localhost:8770/").replace(/\/+$/, "")}/`;
+
+/** Builds a clean PNG filename for a page + view without leading/trailing hyphens or double dashes. */
+export const shotName = (page, view) => `${String(page).replace(/[^a-z0-9]+/gi, "-").replace(/^-+|-+$/g, "").replace(/-html$/, "") || "page"}-${view}.png`;
 
 const VIEWS = [["phone", 360, 780], ["laptop", 1536, 960], ["monitor", 2560, 1440]];
 const PAGES = ["index.html", "roadmaps.html", "reports.html", "404.html"];
@@ -113,7 +116,7 @@ export async function shoot({ browser, base, out, pages = PAGES, views = VIEWS, 
       });
       for (const page of pages) {
         for (const [view, width, height] of views) {
-          const file = join(out, `${page.replace(/[^a-z0-9]+/gi, "-").replace(/-html$/, "")}-${view}.png`);
+          const file = join(out, shotName(page, view));
           rmSync(file, { force: true }); // never leave an older shot behind under a failed one's name
           const result = { page, view, width, height, file, ok: false };
           try {
@@ -181,7 +184,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
     console.error("❌ No Edge or Chrome found. Set BROWSER=<path to the browser>.");
     process.exit(1);
   }
-  const answers = (url) => fetch(url, { signal: AbortSignal.timeout(5000) }).then((res) => res.ok || Promise.reject(new Error(`HTTP ${res.status}`)));
+  const answers = (url) => fetch(url, { signal: AbortSignal.timeout(5000) }).then((res) => { res.body?.cancel?.().catch(() => {}); return res.ok || Promise.reject(new Error(`HTTP ${res.status}`)); });
   let base = normalizeBase(process.env.BASE);
   let preview;
   try {

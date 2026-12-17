@@ -48,7 +48,8 @@ const server = createServer(async (req, res) => {
   try {
     const raw = new URL(req.url, "http://x").pathname;
     let path = decodeURIComponent(raw);
-    if (path === BASE || path.startsWith(`${BASE}/`)) path = path.slice(BASE.length) || "/";
+    if (path === BASE) { res.writeHead(301, { location: `${BASE}/` }); return res.end(); }
+    if (path.startsWith(`${BASE}/`)) path = path.slice(BASE.length) || "/";
     if (path.endsWith("/")) path += "index.html";
     const file = normalize(join(DOCS, path));
     if (file !== DOCS && !file.startsWith(DOCS + sep)) throw Object.assign(new Error("outside docs"), { code: "ENOENT" });
