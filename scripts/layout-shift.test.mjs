@@ -33,7 +33,12 @@ test("the pages load without moving: layout shift under 0.1 at 1536 and 2560 px,
   t.after(end);
   const cdp = await connect(ws);
   t.after(() => cdp.close());
-  const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
+  const { browserContextId } = await cdp.send("Target.createBrowserContext");
+  const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank", browserContextId });
+  t.after(async () => {
+    await cdp.send("Target.closeTarget", { targetId }).catch(() => {});
+    await cdp.send("Target.disposeBrowserContext", { browserContextId }).catch(() => {});
+  });
   const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
   const on = (method, params) => cdp.send(method, params, sessionId);
   await on("Page.enable");

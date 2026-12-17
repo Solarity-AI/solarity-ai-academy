@@ -61,7 +61,9 @@ before(async () => {
     const timer = setTimeout(() => p.kill(), 120000);
     p.on("close", (code) => { clearTimeout(timer); ok({ code, log }); });
   });
-  [run, bare] = await Promise.all([shots(["probe.html"]), shots(["--view", "phone", "no-viewport.html"])]);
+  // Run sequentially so 2 cold browser startups do not contend when node --test runs other browser suites in parallel.
+  run = await shots(["probe.html"]);
+  bare = await shots(["--view", "phone", "no-viewport.html"]);
 });
 after(() => {
   server?.close();

@@ -3,35 +3,46 @@
 // The pages' data loads as state machines (docs/shared.js LOAD and BRIEF): every transition of the library, the roadmaps,
 // the briefs list and a brief's text, driven in the installed Edge or Chrome over DevTools. A data request is held (the
 // loading state) or failed (the error state) with the DevTools Fetch domain, so no test waits on a slow network.
-import { test } from "node:test";
+import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { findBrowser } from "./browser.mjs";
-import { startPreview } from "./preview-server.mjs";
+import { spawnPreview } from "./preview-server.mjs";
+import { launch, connect } from "./shots.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const data = (f) => JSON.parse(readFileSync(join(ROOT, "docs", "data", f), "utf8"));
 const browser = findBrowser();
 const skip = browser ? false : "no Edge or Chrome installed (set BROWSER=<path>)";
 
-/** A page in the browser whose data requests (`/data/*.json`, a brief's `.md`) follow `rules`: "hold" or "fail" by URL. */
+let sharedPreview, sharedBrowser, sharedCdp;
+before(async () => {
+  if (skip) return;
+  sharedPreview = await spawnPreview(0);
+  sharedBrowser = await launch(browser);
+  sharedCdp = await connect(sharedBrowser.ws);
+});
+after(async () => {
+  sharedCdp?.close();
+  await sharedBrowser?.end();
+  sharedPreview?.stop();
+});
+
+/** A page in an isolated browser context whose data requests (`/data/*.json`, a brief's `.md`) follow `rules`: "hold" or "fail" by URL. */
 async function openPage(t) {
-  const { launch, connect } = await import("./shots.mjs");
-  const base = await startPreview(t);
-  const { ws, end } = await launch(browser);
-  t.after(end);
-  const cdp = await connect(ws);
-  t.after(() => cdp.close());
-  const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
+  const base = sharedPreview.base;
+  const cdp = sharedCdp;
+  const { browserContextId } = await cdp.send("Target.createBrowserContext");
+  const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank", browserContextId });
   const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
   const on = (method, params) => cdp.send(method, params, sessionId);
   let rules = [];
   const held = [];
   const requests = [];
   const errors = [];
-  cdp.listen((m) => {
+  const unlisten = cdp.listen((m) => {
     if (m.sessionId !== sessionId) return;
     if (m.method === "Runtime.exceptionThrown") errors.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
     if (m.method !== "Fetch.requestPaused") return;
@@ -48,6 +59,11 @@ async function openPage(t) {
         body: Buffer.from(rule[1]).toString("base64"),
       }).catch(() => {});
     } else on("Fetch.continueRequest", { requestId }).catch(() => {});
+  });
+  t.after(async () => {
+    unlisten();
+    await cdp.send("Target.closeTarget", { targetId }).catch(() => {});
+    await cdp.send("Target.disposeBrowserContext", { browserContextId }).catch(() => {});
   });
   await on("Page.enable");
   await on("Runtime.enable");

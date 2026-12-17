@@ -3,37 +3,63 @@
 // End-to-end smoke test of the 3 pages in the installed Edge or Chrome (headless, no dependencies): each address is
 // loaded from the local preview, its scripts run, and the drawn page is checked against docs/data. The other site
 // tests read the page scripts as text; this one runs them. Skipped, with the reason, when no browser is installed.
-import { test } from "node:test";
+import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { findBrowser } from "./browser.mjs";
-import { startPreview } from "./preview-server.mjs";
+import { spawnPreview } from "./preview-server.mjs";
+import { launch, connect } from "./shots.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const data = (f) => JSON.parse(readFileSync(join(ROOT, "docs", "data", f), "utf8"));
 const browser = findBrowser();
 
-/** The page's DOM after its scripts ran, in a laptop-size window. Headless browsers lay a --window-size=1536 page out
- *  at about 1512 px (#220); nothing here depends on the exact width. Exact-width checks: npm run shots. */
-function dumpDom(url) {
-  const profile = mkdtempSync(join(tmpdir(), "academy-browser-"));
-  return new Promise((ok, fail) => {
-    const p = spawn(browser, ["--headless=new", "--disable-gpu", "--no-first-run", "--disable-extensions", "--disable-background-networking", "--disable-component-update", "--disable-sync", "--window-size=1536,960", "--virtual-time-budget=4000", `--user-data-dir=${profile}`, "--dump-dom", url]);
-    let out = "";
-    p.stdout.on("data", (d) => { out += d; });
-    const timer = setTimeout(() => { p.kill(); fail(new Error(`${url}: no page after 60 s`)); }, 60000);
-    p.on("error", (err) => { clearTimeout(timer); fail(err); });
-    p.on("close", () => {
-      clearTimeout(timer);
-      // Each browser profile is about 7 MB: remove this run's own temp profile (a locked file just leaves it to the OS).
-      try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* best effort */ }
-      out.includes("</html>") ? ok(out) : fail(new Error(`${url}: the browser printed no page`));
-    });
-  });
+let sharedPreview, sharedBrowser, sharedCdp;
+before(async () => {
+  if (!browser) return;
+  sharedPreview = await spawnPreview(0);
+  sharedBrowser = await launch(browser);
+  sharedCdp = await connect(sharedBrowser.ws);
+});
+after(async () => {
+  sharedCdp?.close();
+  await sharedBrowser?.end();
+  sharedPreview?.stop();
+});
+
+/** The page's rendered DOM after its scripts finish loading, inside an isolated context of the shared browser. */
+async function dumpDom(url) {
+  const cdp = sharedCdp;
+  const { browserContextId } = await cdp.send("Target.createBrowserContext");
+  let targetId;
+  try {
+    ({ targetId } = await cdp.send("Target.createTarget", { url: "about:blank", browserContextId }));
+    const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
+    const on = (method, params) => cdp.send(method, params, sessionId);
+    await on("Page.enable");
+    await on("Emulation.setDeviceMetricsOverride", { width: 1536, height: 960, deviceScaleFactor: 1, mobile: false });
+    await on("Page.navigate", { url });
+    const value = async (expression) => (await on("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result.value;
+    const ready = `(() => {
+      const root = document.querySelector("[data-load]");
+      if (!root || root.dataset.load !== "ready") return false;
+      const openBrief = document.querySelector("#list details.level[open]");
+      return !openBrief || openBrief.dataset.brief === "ready";
+    })()`;
+    const t0 = Date.now();
+    while (!(await value(ready).catch(() => false))) {
+      assert.ok(Date.now() - t0 < 20000, `${url}: page never reached ready state`);
+      await new Promise((ok) => setTimeout(ok, 50));
+    }
+    const html = await value("document.documentElement.outerHTML");
+    assert.ok(typeof html === "string" && html.includes("</html>"), `${url}: browser returned no page`);
+    return html;
+  } finally {
+    if (targetId) await cdp.send("Target.closeTarget", { targetId }).catch(() => {});
+    await cdp.send("Target.disposeBrowserContext", { browserContextId }).catch(() => {});
+  }
 }
 /** Bounds parallel headless Chrome launches so sibling test files don't starve DevTools I/O. */
 async function mapLimit(items, limit, fn) {
@@ -52,8 +78,8 @@ const cards = (dom) => (dom.match(/<details class="card" data-id="/g) || []).len
 // The library's count line: "24 of 60 shown" while paging, "12 shown" when all fit, "No matches"; the total only when it differs.
 const countLine = (n, total) => `${!n ? "No matches" : n > 24 ? `24 of ${n} shown` : `${n} shown`}${n === total ? "" : ` · ${total} in the library`}`;
 
-test("the 3 pages draw the library, an empty search, a filtered role, a roadmap and the briefs", { skip: browser ? false : "no Edge or Chrome installed (set BROWSER=<path>)" }, async (t) => {
-  const base = await startPreview(t);
+test("the 3 pages draw the library, an empty search, a filtered role, a roadmap and the briefs", { skip: browser ? false : "no Edge or Chrome installed (set BROWSER=<path>)" }, async () => {
+  const base = sharedPreview.base;
   const { resources } = data("resources.json");
   const [search, nothing, filtered, roadmap, briefs, both] = await mapLimit([
     "/?q=agent", "/?q=zzqx-no-such-thing", "/?aud=marketers&level=beginner", "/roadmaps.html?role=marketers&level=advanced", "/reports.html", "/?q=prompt&type=guide",
@@ -102,8 +128,8 @@ test("the 3 pages draw the library, an empty search, a filtered role, a roadmap 
 });
 
 // UX pass (top10-ux, 2026-12-10): the drawn library answers facet words and offers a typo fix; steps link to cards.
-test("the library finds free beginner courses by those words, and a typo offers the corrected search", { skip: browser ? false : "no Edge or Chrome installed (set BROWSER=<path>)" }, async (t) => {
-  const base = await startPreview(t);
+test("the library finds free beginner courses by those words, and a typo offers the corrected search", { skip: browser ? false : "no Edge or Chrome installed (set BROWSER=<path>)" }, async () => {
+  const base = sharedPreview.base;
   const { resources } = data("resources.json");
   const [facets, typo, roadmap] = await Promise.all(["/?q=free%20beginner%20course", "/?q=promt", "/roadmaps.html?role=engineers&level=beginner"].map((p) => dumpDom(`${base}${p}`)));
   // The drawn count is the shared rule's count (unit-tested in site.test.mjs), and includes the free beginner courses.
@@ -119,8 +145,8 @@ test("the library finds free beginner courses by those words, and a typo offers 
 
 // Growth pass (top10-growth, 2026-12-10): a shared resource or brief link opens what it names. ?open=<id> found only the
 // cards on the first page, so a link to any resource past the newest 24 opened nothing; briefs had no address at all.
-test("a resource's link opens its card past the first page, and a brief's link opens that brief", { skip: browser ? false : "no Edge or Chrome installed (set BROWSER=<path>)" }, async (t) => {
-  const base = await startPreview(t);
+test("a resource's link opens its card past the first page, and a brief's link opens that brief", { skip: browser ? false : "no Edge or Chrome installed (set BROWSER=<path>)" }, async () => {
+  const base = sharedPreview.base;
   const { resources } = data("resources.json");
   await import("../docs/shared.js");
   const S = globalThis.AcademyShared;
@@ -137,15 +163,16 @@ test("a resource's link opens its card past the first page, and a brief's link o
 });
 
 // #235 (blind UI gate after #234): a shared link's landing, the opened card on monitors, and a brief's share action.
-// These need a real viewport (scroll and layout), so they drive the browser over DevTools like layout-shift.test.mjs.
+// These need a real viewport (scroll and layout), so they drive 1 shared browser over DevTools in isolated contexts.
 async function openPage(t) {
-  const { launch, connect } = await import("./shots.mjs");
-  const base = await startPreview(t);
-  const { ws, end } = await launch(browser);
-  t.after(end);
-  const cdp = await connect(ws);
-  t.after(() => cdp.close());
-  const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
+  const base = sharedPreview.base;
+  const cdp = sharedCdp;
+  const { browserContextId } = await cdp.send("Target.createBrowserContext");
+  const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank", browserContextId });
+  t.after(async () => {
+    await cdp.send("Target.closeTarget", { targetId }).catch(() => {});
+    await cdp.send("Target.disposeBrowserContext", { browserContextId }).catch(() => {});
+  });
   const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
   const on = (method, params) => cdp.send(method, params, sessionId);
   await on("Page.enable");
@@ -167,7 +194,7 @@ async function openPage(t) {
     await until(ready, `${path} at ${width} px`);
     await settle();
   };
-  return { base, on, value, until, settle, go };
+  return { base, browserContextId, on, value, until, settle, go };
 }
 const byDefaultOrder = (resources) => [...resources].sort((a, b) => b.added.localeCompare(a.added) || (b.score ?? 0) - (a.score ?? 0) || a.title.localeCompare(b.title));
 const skip = browser ? false : "no Edge or Chrome installed (set BROWSER=<path>)";
@@ -403,12 +430,12 @@ test("TC-291 roadmaps untick legacy video steps, sync cross-tab ticks, and dedup
 });
 
 test("a brief ends with Link to this brief as an outlined 44 px button that copies the address, and Back to top as a quiet link", { skip }, async (t) => {
-  const { base, on, value, go, settle } = await openPage(t);
+  const { base, browserContextId, on, value, go, settle } = await openPage(t);
   const { reports } = data("reports.json");
   await import("../docs/shared.js");
   const link = globalThis.AcademyShared.briefLink(reports[0].date);
   const READY = '!!document.querySelector(".to-top .permalink")';
-  await on("Browser.grantPermissions", { origin: new URL(base).origin, permissions: ["clipboardReadWrite", "clipboardSanitizedWrite"] });
+  await on("Browser.grantPermissions", { origin: new URL(base).origin, browserContextId, permissions: ["clipboardReadWrite", "clipboardSanitizedWrite"] });
   await go("/reports.html", 360, 780, READY);
   const look = await value(`(() => {
     const end = document.querySelector(".to-top");
