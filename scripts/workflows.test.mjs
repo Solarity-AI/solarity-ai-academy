@@ -4,6 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -41,5 +42,31 @@ test("TC-277 daily-research cron runs off :00 early in the Dallas day and passes
   assert.ok(hour >= 6 && hour <= 8, `cron hour ${hour} UTC should land in early morning America/Chicago (00:xx–03:xx) so schedule delays stay on the same date`);
   assert.match(daily, /date:\s*\$\{\{\s*steps\.run\.outputs\.date\s*\}\}/, "research job must expose the run date output");
   assert.match(daily, /needs\.research\.outputs\.date/, "publish job must use the date stamped by research instead of recomputing after midnight");
+});
+
+test("TC-379 daily-research publish rebases onto latest origin/main before check, retries merge, alert forwards research date, and tracked text has no broken UTF-8", () => {
+  const daily = workflow("daily-research.yml");
+  const publishJob = daily.slice(daily.indexOf("\n  publish:\n"), daily.indexOf("\n  alert:\n"));
+  const alertJob = daily.slice(daily.indexOf("\n  alert:\n"));
+
+  // publish checks out full history, fetches origin/main and rebases onto origin/main before running npm run check.
+  assert.match(publishJob, /fetch-depth:\s*0/, "publish checkout must fetch history so rebase onto origin/main has a common ancestor");
+  const fetchIdx = publishJob.indexOf("git fetch origin main");
+  const rebaseIdx = publishJob.indexOf("git rebase origin/main");
+  const checkIdx = publishJob.indexOf("run: npm run check");
+  assert.ok(fetchIdx > 0 && rebaseIdx > fetchIdx && checkIdx > rebaseIdx, "publish must fetch and rebase onto origin/main before npm run check");
+
+  // publish retries gh pr merge on transient post-create mergeability races.
+  assert.match(publishJob, /for\s+attempt\s+in\s+1\s+2\s+3[\s\S]*?gh pr merge/, "publish must retry gh pr merge up to 3 times on transient errors");
+
+  // alert forwards needs.research.outputs.date instead of always recomputing Dallas date after midnight.
+  assert.match(alertJob, /needs\.research\.outputs\.date/, "alert job must forward needs.research.outputs.date");
+  assert.match(alertJob, /day="\$\{DAY:-/, "alert job must prefer DAY from research outputs and fall back to Dallas date");
+
+  // No tracked text file contains U+FFFD replacement bytes from broken UTF-8 encoding.
+  const files = spawnSync("git", ["ls-files"], { cwd: ROOT, encoding: "utf8" }).stdout.split("\n")
+    .filter((f) => f && !/\.(png|jpe?g|webp|woff2|ico)$/i.test(f));
+  const broken = files.filter((f) => readFileSync(join(ROOT, f), "utf8").includes("\uFFFD"));
+  assert.deepEqual(broken, [], `tracked text files must not contain U+FFFD broken UTF-8 bytes: ${broken.join(", ")}`);
 });
 
