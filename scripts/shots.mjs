@@ -34,9 +34,9 @@ const within = (promise, what, ms = TIMEOUT) => {
 };
 
 /** Starts the browser headless with a throwaway profile and returns its DevTools address and a way to end it. */
-export async function launch(browser) {
+export async function launch(browser, { startTimeoutMs = TIMEOUT, closeTimeoutMs = 10000, onCloseTimeout, spawnFn = spawn } = {}) {
   const profile = mkdtempSync(join(tmpdir(), "academy-shots-"));
-  const proc = spawn(browser, ["--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check", "--disable-extensions",
+  const proc = spawnFn(browser, ["--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check", "--disable-extensions",
     "--disable-background-networking", "--disable-component-update", "--disable-sync", "--hide-scrollbars",
     `--user-data-dir=${profile}`, "--remote-debugging-port=0", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
   let err = "";
@@ -47,7 +47,7 @@ export async function launch(browser) {
   });
   const end = async () => {
     if (proc.pid && proc.exitCode === null) proc.kill();
-    await within(exited, "closing the browser", 10000).catch(() => {});
+    await within(exited, "closing the browser", closeTimeoutMs).catch((timeoutErr) => { onCloseTimeout?.(timeoutErr); });
     // Each browser profile is about 7 MB: remove this run's own temp profile (a locked file just leaves it to the OS).
     try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* best effort */ }
   };
@@ -56,7 +56,7 @@ export async function launch(browser) {
       proc.on("error", fail);
       proc.stderr.on("data", (d) => { err += d; const m = err.match(/DevTools listening on (ws:\/\/\S+)/); if (m) ok(m[1]); });
       exited.then((code) => fail(new Error(`the browser exited (${code}) before DevTools opened: ${err.trim().slice(-300)}`)));
-    }), "starting the browser");
+    }), "starting the browser", startTimeoutMs);
     return { ws, end };
   } catch (e) {
     await end();

@@ -166,12 +166,71 @@ test("TC-519 shots CLI validates flags/views/BASE and launch rejects promptly on
   assert.equal(deadBase.status, 1);
   assert.match(deadBase.stderr, /does not answer \(HTTP 503\)/i);
 
-  // launch() rejects promptly (< 2 s, never hanging 10 s waiting on exit) on ENOENT spawn error and on early exit.
-  const t0 = Date.now();
-  await assert.rejects(launch("no-such-browser-binary-for-test-519"), /ENOENT|spawn/i);
-  const spawnErrMs = Date.now() - t0;
-  assert.ok(spawnErrMs < 2000, `launch() on spawn ENOENT hung ${spawnErrMs} ms instead of rejecting promptly`);
-  await assert.rejects(launch(process.execPath), /exited \(\d+\) before DevTools opened/i);
+  // launch() rejects without hitting its close timeout on ENOENT spawn error and on early exit.
+  let closeTimedOut = false;
+  await assert.rejects(
+    launch("no-such-browser-binary-for-test-519", { closeTimeoutMs: 100, onCloseTimeout: () => { closeTimedOut = true; } }),
+    /ENOENT|spawn/i,
+  );
+  assert.equal(closeTimedOut, false, "launch() on spawn ENOENT must resolve exited without hitting closeTimeoutMs");
+  await assert.rejects(
+    launch(process.execPath, { closeTimeoutMs: 100, onCloseTimeout: () => { closeTimedOut = true; } }),
+    /exited \(\d+\) before DevTools opened/i,
+  );
+  assert.equal(closeTimedOut, false, "launch() on early browser exit must resolve exited without hitting closeTimeoutMs");
+});
+
+test("TC-541 launch() reports close timeout deterministically on hung exit and never trips it on spawn error", async () => {
+  const { EventEmitter } = await import("node:events");
+  // 1. A child that ignores kill and never emits exit triggers onCloseTimeout deterministically.
+  let killed = 0;
+  let closeTimeouts = 0;
+  const hungSpawn = () => {
+    const proc = new EventEmitter();
+    proc.stderr = new EventEmitter();
+    proc.pid = 99999;
+    proc.exitCode = null;
+    proc.kill = () => { killed++; };
+    return proc;
+  };
+  await assert.rejects(
+    launch("stub-hung-browser", {
+      spawnFn: hungSpawn,
+      startTimeoutMs: 25,
+      closeTimeoutMs: 30,
+      onCloseTimeout: () => { closeTimeouts++; },
+    }),
+    /starting the browser: no answer/i,
+  );
+  assert.equal(killed, 1, "end() kills a live child with a pid");
+  assert.equal(closeTimeouts, 1, "end() invokes onCloseTimeout when exit never arrives");
+
+  // 2. A child that emits error without exit rejects with ENOENT and never invokes kill or onCloseTimeout.
+  killed = 0;
+  closeTimeouts = 0;
+  const errSpawn = () => {
+    const proc = new EventEmitter();
+    proc.stderr = new EventEmitter();
+    proc.pid = undefined;
+    proc.exitCode = null;
+    proc.kill = () => { killed++; };
+    queueMicrotask(() => proc.emit("error", Object.assign(new Error("spawn ENOENT"), { code: "ENOENT" })));
+    return proc;
+  };
+  await assert.rejects(
+    launch("stub-enoent-browser", {
+      spawnFn: errSpawn,
+      closeTimeoutMs: 30,
+      onCloseTimeout: () => { closeTimeouts++; },
+    }),
+    /ENOENT/,
+  );
+  assert.equal(killed, 0, "end() does not call kill() when spawn failed without a pid");
+  assert.equal(closeTimeouts, 0, "end() resolves exited on error without waiting on closeTimeoutMs");
+
+  // 3. Guard: cli.test.mjs checks close timeouts deterministically rather than via a tight < 2000 ms wall-clock threshold.
+  const src = readFileSync(join(ROOT, "scripts", "cli.test.mjs"), "utf8");
+  assert.doesNotMatch(src, /spawnErrMs\s*<\s*2000/, "avoid flaky wall-clock < 2000 ms launch assertions");
 });
 
 test("TC-519 serve returns 404 on malformed percent-encoding and application/octet-stream on unknown extensions", async (t) => {
