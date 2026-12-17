@@ -62,7 +62,7 @@ jobs:
         with:
           name: daily-patch
           path: ${{ runner.temp }}/daily.patch
-          retention-days: 7
+          retention-days: 3
           if-no-files-found: error
 
   publish:

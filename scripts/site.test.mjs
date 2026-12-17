@@ -697,3 +697,13 @@ test("TC-389 preview server answers HEAD with content-length and empty body, rej
   assert.equal(new URL("roadmaps.html", normalizeBase("http://localhost:8770/solarity-ai-academy")).href, "http://localhost:8770/solarity-ai-academy/roadmaps.html");
   assert.equal(new URL("roadmaps.html", normalizeBase("http://localhost:8770/solarity-ai-academy/")).href, "http://localhost:8770/solarity-ai-academy/roadmaps.html");
 });
+
+test("TC-403 S.md renders nested bold/italic spans cleanly and renders h5-h6 headings as h4", () => {
+  const html = S.md("##### Deep heading\n###### Deeper\n\nUse **bold with *italic* inside**, *italic with **bold** inside*, and ***both***, not 2 * 3 * 4.");
+  assert.match(html, /<h4>Deep heading<\/h4>/, "h5 renders as h4 instead of literal hashes");
+  assert.match(html, /<h4>Deeper<\/h4>/, "h6 renders as h4 instead of literal hashes");
+  assert.match(html, /<strong>bold with <em>italic<\/em> inside<\/strong>/, "italic inside bold renders cleanly without leaking asterisks");
+  assert.match(html, /<em>italic with <strong>bold<\/strong> inside<\/em>/, "bold inside italic renders cleanly");
+  assert.match(html, /<strong><em>both<\/em><\/strong>/, "triple-asterisk bold+italic nests tags properly");
+  assert.match(html, /not 2 \* 3 \* 4\./, "spaced multiplication stays literal");
+});
