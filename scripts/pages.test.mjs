@@ -610,3 +610,24 @@ test("TC-374 keyboard focus lands on a visible target after Next level, Clear fi
   await value('const b = document.querySelector("[data-preset=start]"); b.focus(); b.click();');
   assert.equal(await value('document.activeElement === document.querySelector("#list details.card > summary")'), true, "guide preset focuses the 1st matching card summary");
 });
+
+test("TC-387 library typo suggestion delivers the exact count it promises even with active filters", { skip }, async (t) => {
+  const { value, go } = await openPage(t);
+  // 1. Filter with 0 matches for the corrected query: clicking the suggestion clears filters instead of landing on a 2nd empty state.
+  await go("/?type=podcast&q=promt", 1536, 960, '!!document.querySelector("#empty button[data-empty^=fix-q]")');
+  const podLabel = await value('document.querySelector("#empty button[data-empty^=fix-q]").textContent');
+  const podCount = Number(podLabel.match(/\((\d+)\)/)?.[1] ?? -1);
+  assert.ok(podCount > 0, `expected positive count in suggestion label, got: ${podLabel}`);
+  await value('document.querySelector("#empty button[data-empty^=fix-q]").click()');
+  assert.equal(await value('document.getElementById("empty").hidden'), true, "clicking typo suggestion never lands on a 2nd empty state");
+  assert.equal(await value('document.querySelectorAll("#list details.card").length > 0'), true, "clicking typo suggestion renders matching cards");
+
+  // 2. Filter with fewer matches than the whole library: button promises the filtered count and keeps the active filter on click.
+  await go("/?pricing=paid&q=promt", 1536, 960, '!!document.querySelector("#empty button[data-empty^=fix-q]")');
+  const paidLabel = await value('document.querySelector("#empty button[data-empty^=fix-q]").textContent');
+  const paidCount = Number(paidLabel.match(/\((\d+)\)/)?.[1] ?? -1);
+  await value('document.querySelector("#empty button[data-empty^=fix-q]").click()');
+  const shown = await value('document.querySelectorAll("#list details.card").length');
+  assert.equal(shown, paidCount, `suggestion promised (${paidCount}) but clicking rendered ${shown} cards`);
+  assert.equal(await value('document.getElementById("pricing").value'), "paid", "filtered typo fix keeps the active pricing filter");
+});

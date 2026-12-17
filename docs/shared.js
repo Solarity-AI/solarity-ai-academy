@@ -42,20 +42,21 @@
       const at = Math.max(0, reports.findIndex((r) => r.date === date));
       return { at, shown: Math.min(Math.ceil((at + 1) / page) * page, reports.length) };
     },
-    /** Adds an "In the library" link after every brief link whose address is a library resource (once per resource per bullet). */
+    /** Adds an "In the library" link after every brief link whose address is a library resource (once per resource per bullet or paragraph). */
     linkLibrary(root, resources) {
       const byUrl = new Map(resources.map((r) => [globalThis.AcademyShared.sameUrl(r.url), r]));
-      const seenInLi = new WeakMap();
+      const seenInBox = new WeakMap();
       let n = 0;
       for (const a of root.querySelectorAll('a[href^="https://"]')) {
         const r = byUrl.get(globalThis.AcademyShared.sameUrl(a.getAttribute("href")));
         if (!r) continue;
         const li = a.closest?.("li");
-        if (li) {
-          let ids = seenInLi.get(li);
+        const box = li || a.closest?.("p");
+        if (box) {
+          let ids = seenInBox.get(box);
           if (!ids) {
-            ids = new Set([...(li.querySelectorAll?.(".in-lib[data-id]") || [])].map((el) => el.getAttribute("data-id")));
-            seenInLi.set(li, ids);
+            ids = new Set([...(box.querySelectorAll?.(".in-lib[data-id]") || [])].map((el) => el.getAttribute("data-id")));
+            seenInBox.set(box, ids);
           }
           if (ids.has(r.id)) continue;
           ids.add(r.id);

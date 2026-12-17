@@ -55,15 +55,18 @@
 
   // Each word of the search box appears in a resource's text or names its type, level, price or role ("free beginner course").
   const hitsQuery = (r) => S.searchHit(r, state.q);
-  // queryOnly: test the search words alone, ignoring every filter (for the empty state's "show all" offer).
-  function matches(r, queryOnly) {
-    if (queryOnly) return !state.q || hitsQuery(r);
+  function matchesFilters(r) {
     if (state.fresh && !isNew(r)) return false;
     if (state.aud !== "all" && !r.audience.includes(state.aud) && !r.audience.includes("everyone")) return false;
     if (state.type && r.type !== state.type) return false;
     if (state.level && r.level !== state.level) return false;
     if (state.pricing && r.pricing !== state.pricing) return false;
-    return !state.q || hitsQuery(r);
+    return true;
+  }
+  // queryOnly: test the search words alone, ignoring every filter (for the empty state's "show all" offer).
+  function matches(r, queryOnly) {
+    if (queryOnly) return !state.q || hitsQuery(r);
+    return matchesFilters(r) && (!state.q || hitsQuery(r));
   }
 
   function sorted(list) {
@@ -170,8 +173,10 @@
     const fix = state.q && !qHits ? S.didYouMean(state.q, all) : null;
     // The suggestion gets its own large line: it is the way on, so it reads before the buttons, not as a footnote.
     if (fix) {
+      const fixInFilter = isFiltered ? all.filter((r) => matchesFilters(r) && S.searchHit(r, fix.q)).length : fix.hits;
       parts.push(`<p class="empty-fix">Did you mean “${esc(fix.q)}”?</p>`);
-      acts.push(`<button type="button" class="state-btn" data-empty="fix-q" data-q="${esc(fix.q)}">Search “${esc(fix.q)}” (${fix.hits})</button>`);
+      if (fixInFilter) acts.push(`<button type="button" class="state-btn" data-empty="fix-q" data-q="${esc(fix.q)}">Search “${esc(fix.q)}” (${fixInFilter})</button>`);
+      else acts.push(`<button type="button" class="state-btn" data-empty="fix-q-all" data-q="${esc(fix.q)}">Search “${esc(fix.q)}” in all resources (${fix.hits})</button>`);
     }
     if (state.q && isFiltered && qHits) acts.push(`<button type="button" class="state-btn" data-empty="keep-q">Show all ${qHits} matching “${esc(state.q)}”</button>`);
     if (isFiltered) acts.push(`<button type="button" class="state-btn ghost" data-empty="reset">Clear all filters</button>`);
@@ -382,6 +387,7 @@
     if (a === "reset" || a === "keep-q") update(NO_FILTERS);
     else if (a === "clear-q") update({ q: "" });
     else if (a === "fix-q") update({ q: b.dataset.q });
+    else if (a === "fix-q-all") update({ ...NO_FILTERS, q: b.dataset.q });
     focusFirstResult();
   });
   // Append the next page without replacing existing cards, so open cards, Shared resource banner and monitor packing survive.
