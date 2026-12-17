@@ -9,6 +9,8 @@ import { spawnSync } from "node:child_process";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const TARGETS = [["research", ".mjs"], ["scripts", ".mjs"], ["docs", ".js"]];
+const USAGE = `Usage: node scripts/check-syntax.mjs   (part of npm run check)
+  Runs node --check on every research/*.mjs, scripts/*.mjs and docs/*.js except tests; exit 1 names the broken files.`;
 
 /** Lists every non-test script under research/, scripts/, and docs/ checked by CI. */
 export function listScriptFiles(root = ROOT) {
@@ -26,17 +28,22 @@ export function checkSyntax(root = ROOT, { stdio = "inherit", checkFile } = {}) 
   return { ok: bad.length === 0, files, bad };
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
-  if (process.argv.length > 2) {
-    const help = process.argv.length === 3 && (process.argv[2] === "--help" || process.argv[2] === "-h");
-    (help ? console.log : console.error)(`Usage: node scripts/check-syntax.mjs   (part of npm run check)
-  Runs node --check on every research/*.mjs, scripts/*.mjs and docs/*.js except tests; exit 1 names the broken files.`);
-    process.exit(help ? 0 : 1);
+/** CLI entrypoint for check-syntax.mjs; returns exit code 0 or 1. */
+export function runCheckSyntaxCli(args = process.argv.slice(2), { root = ROOT, stdio = "inherit", checkFile, log = console.log, error = console.error } = {}) {
+  if (args.length > 0) {
+    const help = args.length === 1 && (args[0] === "--help" || args[0] === "-h");
+    (help ? log : error)(USAGE);
+    return help ? 0 : 1;
   }
-  const { ok, files, bad } = checkSyntax();
+  const { ok, files, bad } = checkSyntax(root, { stdio, checkFile });
   if (!ok) {
-    console.error(`\x1b[31m❌ syntax errors in ${bad.length} of ${files.length} files: ${bad.join(", ")}\x1b[0m`);
-    process.exit(1);
+    error(`\x1b[31m❌ syntax errors in ${bad.length} of ${files.length} files: ${bad.join(", ")}\x1b[0m`);
+    return 1;
   }
-  console.log(`\x1b[32m✅ syntax ok · ${files.length} files\x1b[0m`);
+  log(`\x1b[32m✅ syntax ok · ${files.length} files\x1b[0m`);
+  return 0;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+  process.exit(runCheckSyntaxCli());
 }

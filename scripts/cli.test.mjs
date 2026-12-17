@@ -346,18 +346,14 @@ test("TC-591 check-syntax exports listScriptFiles and checkSyntax, catches broke
   for (const sub of ["research", "scripts", "docs"]) mkdirSync(join(dir, sub));
   writeFileSync(join(dir, "research", "ok.mjs"), "export const x = 1;\n");
   writeFileSync(join(dir, "research", "bad.test.mjs"), "const broken = (;\n"); // ignored test file
-  writeFileSync(join(dir, "scripts", "good.mjs"), "export function f() { return 2; }\n");
   writeFileSync(join(dir, "scripts", "broken.mjs"), "export const = ;\n");
-  writeFileSync(join(dir, "docs", "app.js"), "const ok = 1;\n");
   writeFileSync(join(dir, "docs", "bad.js"), "function nope( { }\n");
   writeFileSync(join(dir, "docs", "notes.txt"), "not javascript");
 
   assert.deepEqual(listScriptFiles(dir).sort(), [
-    "docs/app.js",
     "docs/bad.js",
     "research/ok.mjs",
     "scripts/broken.mjs",
-    "scripts/good.mjs",
   ]);
   const failed = checkSyntax(dir, { stdio: "pipe" });
   assert.equal(failed.ok, false);
@@ -370,14 +366,42 @@ test("TC-591 check-syntax exports listScriptFiles and checkSyntax, catches broke
   assert.equal(passed.ok, true);
   assert.deepEqual(passed.bad, []);
 
-  // 4. Custom checkFile stub verifies delegation without spawning.
+  // 4. Custom checkFile stub verifies delegation on the real repo without spawning 18 child processes.
   const seen = [];
-  const stubbed = checkSyntax(dir, { checkFile: (p) => { seen.push(p); return true; } });
+  const stubbed = checkSyntax(undefined, { checkFile: (p) => { seen.push(p); return true; } });
   assert.equal(stubbed.ok, true);
-  assert.equal(seen.length, 5);
+  assert.equal(seen.length, repoFiles.length);
+});
 
-  // 5. Real CLI exits 0 on the repository and reports the exact file count.
-  const cli = spawnSync(process.execPath, [join(ROOT, "scripts", "check-syntax.mjs")], { cwd: ROOT, encoding: "utf8", timeout: 15000 });
-  assert.equal(cli.status, 0, `check-syntax CLI failed: ${cli.stderr}`);
-  assert.match(cli.stdout, new RegExp(`syntax ok · ${repoFiles.length} files`));
+test("TC-605 check-syntax exposes runCheckSyntaxCli and cli.test.mjs avoids 15 s full-repo check-syntax spawns under parallel check", async (t) => {
+  const { mkdirSync, mkdtempSync, rmSync, writeFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const mod = await import("./check-syntax.mjs");
+  assert.equal(typeof mod.runCheckSyntaxCli, "function", "check-syntax.mjs exports runCheckSyntaxCli");
+
+  const dir = mkdtempSync(join(tmpdir(), "academy-syntax-605-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  for (const sub of ["research", "scripts", "docs"]) mkdirSync(join(dir, sub));
+  writeFileSync(join(dir, "research", "ok.mjs"), "export const a = 1;\n");
+  writeFileSync(join(dir, "scripts", "bad.mjs"), "export const = ;\n");
+  writeFileSync(join(dir, "docs", "ok.js"), "const b = 2;\n");
+
+  const logs = [];
+  const errs = [];
+  assert.equal(mod.runCheckSyntaxCli(["--help"], { log: (m) => logs.push(m), error: (m) => errs.push(m) }), 0);
+  assert.match(logs.join("\n"), /^Usage:/m);
+  assert.equal(mod.runCheckSyntaxCli(["--bogus"], { log: (m) => logs.push(m), error: (m) => errs.push(m) }), 1);
+  assert.match(errs.join("\n"), /^Usage:/m);
+
+  errs.length = 0;
+  assert.equal(mod.runCheckSyntaxCli([], { root: dir, stdio: "pipe", log: (m) => logs.push(m), error: (m) => errs.push(m) }), 1);
+  assert.match(errs.join("\n"), /syntax errors in 1 of 3 files: scripts\/bad\.mjs/);
+
+  writeFileSync(join(dir, "scripts", "bad.mjs"), "export const ok = 1;\n");
+  logs.length = 0;
+  assert.equal(mod.runCheckSyntaxCli([], { root: dir, stdio: "pipe", log: (m) => logs.push(m), error: (m) => errs.push(m) }), 0);
+  assert.match(logs.join("\n"), /syntax ok · 3 files/);
+
+  const cliSrc = readFileSync(join(ROOT, "scripts", "cli.test.mjs"), "utf8");
+  assert.doesNotMatch(cliSrc, /spawnSync\(process\.execPath,\s*\[join\(ROOT,\s*"scripts",\s*"check-syntax\.mjs"\)\]/, "cli.test.mjs must not spawn full-repo check-syntax.mjs inside parallel node --test");
 });
