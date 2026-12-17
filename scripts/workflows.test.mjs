@@ -70,3 +70,10 @@ test("TC-379 daily-research publish rebases onto latest origin/main before check
   assert.deepEqual(broken, [], `tracked text files must not contain U+FFFD broken UTF-8 bytes: ${broken.join(", ")}`);
 });
 
+test("TC-403 daily-research artifact retention-days stays within the repo maximum of 3 days", () => {
+  const daily = workflow("daily-research.yml");
+  const m = daily.match(/retention-days:\s*(\d+)/);
+  assert.ok(m, "daily-research.yml sets retention-days on daily-patch upload");
+  assert.ok(Number(m[1]) >= 1 && Number(m[1]) <= 3, `retention-days ${m[1]} exceeds repository max of 3 days`);
+});
+
