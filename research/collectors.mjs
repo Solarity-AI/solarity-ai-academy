@@ -12,7 +12,7 @@ const ENTITY = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
 export const xmlText = (s) => s.replace(/&(?:#x([0-9a-f]+)|#(\d+)|(amp|lt|gt|quot|apos));/gi, (m, hex, dec, name) => {
   const code = hex ? parseInt(hex, 16) : dec ? Number(dec) : null;
   if (code === null) return ENTITY[name.toLowerCase()];
-  return code <= 0x10ffff ? String.fromCodePoint(code) : m;
+  return code > 0 && code <= 0x10ffff && (code < 0xd800 || code > 0xdfff) && code !== 0xfffe && code !== 0xffff ? String.fromCodePoint(code) : m;
 });
 
 /**

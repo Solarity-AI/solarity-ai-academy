@@ -57,6 +57,7 @@
     fetch("data/reports.json", S.fetchOpts())
       .then((r) => { if (r.status === 404) return { reports: [] }; if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
       .then(({ reports = [] }) => {
+        reports = [...reports].sort((a, b) => String(b.date).localeCompare(String(a.date)));
         // A brief's own link (?date=YYYY-MM-DD, from "Link to this brief" or the briefs feed) opens that brief, older ones
         // too; with no date, or a date with no brief, the newest opens.
         const page = S.briefPage(reports, WANTED, PAGE);

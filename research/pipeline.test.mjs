@@ -315,3 +315,19 @@ test("TC-438 parseDeepReport and parseBackfillList parse uppercase and spaced JS
   const bf = parseBackfillList(bfUpper, "engineers");
   assert.ok(Array.isArray(bf) && bf.length === 1 && bf[0].url === "https://example.com/bf", "backfill parses uppercase/spaced ``` JSON fence");
 });
+
+test("TC-451 scoreBatch parses valid raw JSON directly so an item summary mentioning a JSON code block never drops the batch", async () => {
+  const payload = {
+    items: [{
+      url: "https://example.com/a",
+      keep: true,
+      score: 9,
+      title: "Fence guide",
+      summary: "Shows ```json {}``` inside structured prompts.",
+    }],
+  };
+  net = stubFetch([[/\/responses$/, () => json({ id: "resp_raw", model: "m", status: "completed", usage: { input_tokens: 100, output_tokens: 50 }, output_text: JSON.stringify(payload) })]]);
+  const items = await scoreBatch([cand("https://example.com/a", "hn")], { date: "2026-12-16" });
+  assert.equal(items.length, 1, "raw JSON response is parsed directly without being hijacked by a fenced snippet inside a string");
+  assert.equal(items[0].title, "Fence guide");
+});
