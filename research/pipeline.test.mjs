@@ -345,3 +345,165 @@ test("TC-456 mergeDailyReport demotes ## headings to ### without mutating ## com
   assert.match(merged.markdown, /### Try this today/, "real ## heading is demoted to ###");
   assert.match(merged.markdown, /```bash\n## bash comment stays 2 hashes\n/, "## comment inside fenced code block is preserved unchanged");
 });
+
+test("TC-504 collectSources isolates partial warnings and total source failures without losing healthy sources", async () => {
+  const { collectSources } = await import("./run.mjs");
+  const { all, counts } = await collectSources({
+    since: 1700000000,
+    sources: {
+      healthy: async () => [{ url: "https://example.com/a", title: "A", source: "healthy", signal: 10 }],
+      partial: async ({ warn }) => {
+        warn("sub1: HTTP 429");
+        return [{ url: "https://example.com/b", title: "B", source: "partial", signal: 5 }];
+      },
+      broken: async () => { throw new Error("HTTP 403 forbidden"); },
+    },
+  });
+  assert.deepEqual(all.map((x) => x.url), ["https://example.com/a", "https://example.com/b"]);
+  assert.equal(counts.healthy, 1);
+  assert.match(counts.partial, /^1 \(1 failed, first: sub1: HTTP 429\)$/);
+  assert.match(counts.broken, /^failed \(HTTP 403 forbidden\)$/);
+});
+
+test("TC-504 runDaily orchestrates deep report, scoring, link checks, MAX_NEW cap, zero-change guard, ledger checkpoint and GITHUB_OUTPUT", async (t) => {
+  const { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, rmSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const { tmpdir } = await import("node:os");
+  const { runDaily } = await import("./run.mjs");
+
+  const origBudget = CFG.dailyBudgetUsd;
+  const origGhOut = process.env.GITHUB_OUTPUT;
+  const dir = mkdtempSync(join(tmpdir(), "academy-run-daily-"));
+  t.after(() => {
+    CFG.dailyBudgetUsd = origBudget;
+    if (origGhOut === undefined) delete process.env.GITHUB_OUTPUT;
+    else process.env.GITHUB_OUTPUT = origGhOut;
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  const makeSandbox = (sub) => {
+    const root = join(dir, sub);
+    mkdirSync(join(root, "docs", "data"), { recursive: true });
+    mkdirSync(join(root, "docs", "reports"), { recursive: true });
+    const files = {
+      libFile: join(root, "docs", "data", "resources.json"),
+      repDir: join(root, "docs", "reports"),
+      indexFile: join(root, "docs", "data", "reports.json"),
+      feedFile: join(root, "docs", "feed.xml"),
+      readmeFile: join(root, "README.md"),
+      briefsFile: join(root, "docs", "briefs.xml"),
+      ledgerFile: join(root, "ledger.csv"),
+      ghOut: join(root, "github-output.txt"),
+    };
+    writeFileSync(files.libFile, JSON.stringify({
+      updated: "2026-12-15",
+      resources: [{
+        id: "existing-guide",
+        title: "Existing Guide",
+        url: "https://example.com/existing",
+        publisher: "Example",
+        audience: ["engineers"],
+        type: "guide",
+        level: "beginner",
+        pricing: "free",
+        summary: "Existing.",
+        why: "Already curated.",
+        tags: ["ai"],
+        added: "2026-12-15",
+      }],
+    }, null, 2));
+    writeFileSync(files.readmeFile, "# Academy\n\n## Suggest a resource\n");
+    return files;
+  };
+
+  // 1. Full happy path: deep report + collector + scoring + dead-link drop + MAX_NEW cap + atomic publish + ledger + GITHUB_OUTPUT.
+  const f1 = makeSandbox("full");
+  CFG.dailyBudgetUsd = spent() + 5;
+  process.env.GITHUB_OUTPUT = f1.ghOut;
+  const deepMd = `# AI Daily Brief: 2026-12-16\n\n## Top 3 today\n\n- **Deep Pick shipped.** Details.\n\n\`\`\`json\n${JSON.stringify([
+    { url: "https://example.com/deep-1", title: "Deep 1", audience: ["engineers"], why: "Deep pick." },
+  ])}\n\`\`\`\n`;
+  let openAiCalls = 0;
+  net = stubFetch([
+    [/api\.openai\.com\/v1\/responses$/, () => {
+      openAiCalls++;
+      if (openAiCalls === 1) {
+        return json({
+          id: "resp_deep_504",
+          model: "gpt-test",
+          status: "completed",
+          usage: { input_tokens: 1000, output_tokens: 400 },
+          output: [{ type: "web_search_call" }, { type: "message", content: [{ type: "output_text", text: deepMd }] }],
+        });
+      }
+      return json({
+        id: "resp_score_504",
+        model: "gpt-test",
+        status: "completed",
+        usage: { input_tokens: 500, output_tokens: 300 },
+        output: [{
+          type: "message",
+          content: [{
+            type: "output_text",
+            text: JSON.stringify({
+              items: [
+                { url: "https://example.com/deep-1", keep: true, score: 10, title: "Deep Pick", publisher: "Deep", audience: ["engineers"], type: "guide", level: "intermediate", pricing: "free", summary: "Deep summary.", why: "Deep why.", tags: ["agents"] },
+                { url: "https://example.com/dead-link", keep: true, score: 9, title: "Dead Pick", publisher: "Dead", audience: ["engineers"], type: "tool", level: "beginner", pricing: "free", summary: "Dead summary.", why: "Dead why.", tags: ["tools"] },
+                { url: "https://example.com/live-2", keep: true, score: 9, title: "Live Two", publisher: "Live", audience: ["marketers"], type: "course", level: "beginner", pricing: "free", summary: "Live 2.", why: "Why 2.", tags: ["seo"] },
+                { url: "https://example.com/capped-3", keep: true, score: 8, title: "Capped Three", publisher: "Cap", audience: ["everyone"], type: "docs", level: "advanced", pricing: "free", summary: "Capped.", why: "Over cap.", tags: ["mcp"] },
+              ],
+            }),
+          }],
+        }],
+      });
+    }],
+  ]);
+  const res1 = await runDaily({
+    date: "2026-12-16",
+    ...f1,
+    maxNew: 2,
+    deepOpts: { pollSec: 0, maxWaitMin: 1, window: "2h", worstInputTokens: 10000, maxOutputTokens: 2000, maxToolCalls: 2 },
+    sources: {
+      hn: async () => [
+        { url: "https://example.com/existing", title: "Dup", source: "hn", signal: 200 },
+        { url: "https://example.com/dead-link", title: "Dead", source: "hn", signal: 150 },
+        { url: "https://example.com/live-2", title: "Live 2", source: "hn", signal: 120 },
+        { url: "https://example.com/capped-3", title: "Cap 3", source: "hn", signal: 110 },
+      ],
+    },
+    checkAlive: async (u) => !u.includes("dead-link"),
+  });
+  net.restore();
+  assert.equal(res1.added.length, 2, "MAX_NEW=2 caps additions after dropping dead-link");
+  assert.deepEqual(res1.added.map((r) => r.url), ["https://example.com/deep-1", "https://example.com/live-2"]);
+  const savedLib = JSON.parse(readFileSync(f1.libFile, "utf8"));
+  assert.equal(savedLib.updated, "2026-12-16");
+  assert.equal(savedLib.resources.length, 3);
+  assert.ok(existsSync(join(f1.repDir, "2026-12-16.md")), "daily brief markdown written");
+  assert.ok(existsSync(f1.feedFile) && existsSync(f1.briefsFile), "RSS feeds published");
+  assert.match(readFileSync(f1.readmeFile, "utf8"), /3 resources in the library/, "README library block updated");
+  const ledgerLines = readFileSync(f1.ledgerFile, "utf8").trimEnd().split("\n");
+  assert.equal(ledgerLines.length, 3, "ledger has header + deep-report checkpoint + score row without duplication");
+  assert.match(ledgerLines[1], /deep-report,resp_deep_504/);
+  assert.match(ledgerLines[2], /score,resp_score_504/);
+  assert.match(readFileSync(f1.ghOut, "utf8"), /^date=2026-12-16\nadded=2\ncost=\d+\.\d{2}\n$/m, "GITHUB_OUTPUT written");
+
+  // 2. Budget guard skips deep report when worst-case exceeds budgetLeft(), and zero-change run writes no files.
+  const f2 = makeSandbox("zero-change");
+  delete process.env.GITHUB_OUTPUT;
+  CFG.dailyBudgetUsd = spent() + 0.01;
+  net = stubFetch([]); // zero OpenAI calls allowed when worst case exceeds budget
+  const beforeLib = readFileSync(f2.libFile, "utf8");
+  const res2 = await runDaily({
+    date: "2026-12-16",
+    ...f2,
+    sources: { hn: async () => [{ url: "https://example.com/new-item", title: "New", source: "hn", signal: 100 }] },
+    checkAlive: async () => true,
+  });
+  net.restore();
+  assert.equal(res2.deep, null, "deep report skipped when worst-case exceeds budgetLeft()");
+  assert.equal(res2.added.length, 0);
+  assert.equal(readFileSync(f2.libFile, "utf8"), beforeLib, "zero-change run does not rewrite resources.json");
+  assert.equal(existsSync(f2.indexFile), false, "zero-change run writes no reports.json");
+  assert.equal(existsSync(f2.ledgerFile), false, "zero-change run with 0 paid calls writes no ledger");
+});
