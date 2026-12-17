@@ -152,12 +152,12 @@ export function shortlist(cands, known) {
     const prev = best.get(n);
     if (!prev || (x.source === "deep" && prev.source !== "deep")) best.set(n, x);
   }
-  const bySource = {};
+  const bySource = Object.create(null);
   for (const x of best.values()) {
     const s = String(x.source || "other").split("/")[0];
     (bySource[s] ||= []).push(x);
   }
-  return Object.entries(bySource).flatMap(([s, xs]) => xs.sort((a, b) => (Number(b.signal) || 0) - (Number(a.signal) || 0)).slice(0, SOURCE_CAPS[s] ?? 10));
+  return Object.entries(bySource).flatMap(([s, xs]) => xs.sort((a, b) => (Number(b.signal) || 0) - (Number(a.signal) || 0)).slice(0, Object.hasOwn(SOURCE_CAPS, s) ? SOURCE_CAPS[s] : 10));
 }
 
 /**

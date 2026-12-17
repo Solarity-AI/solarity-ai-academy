@@ -707,3 +707,9 @@ test("TC-403 S.md renders nested bold/italic spans cleanly and renders h5-h6 hea
   assert.match(html, /<strong><em>both<\/em><\/strong>/, "triple-asterisk bold+italic nests tags properly");
   assert.match(html, /not 2 \* 3 \* 4\./, "spaced multiplication stays literal");
 });
+
+test("TC-413 S.step ignores Object.prototype keys instead of returning inherited functions", () => {
+  assert.equal(S.step(S.LOAD, "toString", "call"), "toString");
+  assert.equal(S.step(S.LOAD, "idle", "toString"), "idle");
+  assert.equal(S.step(S.BRIEF, "constructor", "toString"), "constructor");
+});
