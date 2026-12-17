@@ -13,6 +13,18 @@ import { ROOT, CFG, say, color as c, today, normUrl, unknownFlags, missingFlagVa
 import { scoreBatch, alive, toEntry, accepted, isHttps } from "./score.mjs";
 import { publish } from "./publish.mjs";
 
+export const ROLES = {
+  engineers: "software engineers who want to use AI to build better software faster (coding agents, LLM APIs, agents, MCP, evals, RAG, prompting, model choice, AI security)",
+  marketers: "marketing engineers (AI for content, SEO and AI search, ads and creative testing, analytics, AI video: text/image-to-video models, consistent characters, editing, voice, music, lip sync, ComfyUI pipelines; automation with APIs and agents, brand-safe workflows)",
+};
+
+/** Parses and validates `--roles` against own keys of ROLES so prototype names like `toString` are rejected. */
+export function parseRoles(raw = "engineers,marketers") {
+  const roles = [...new Set(String(raw ?? "").split(",").map((r) => r.trim()).filter(Boolean))];
+  const badRoles = roles.filter((r) => !Object.hasOwn(ROLES, r));
+  return { roles, badRoles };
+}
+
 /** Parses a backfill deep-research reply's last JSON array, dropping malformed entries instead of losing valid paid items. */
 export function parseBackfillList(text, role) {
   const raw = String(text ?? "");
@@ -97,12 +109,7 @@ try {
   console.error(c.r(`❌ --budget: ${e.message}: nothing was run.`));
   process.exit(1);
 }
-const ROLES = {
-  engineers: "software engineers who want to use AI to build better software faster (coding agents, LLM APIs, agents, MCP, evals, RAG, prompting, model choice, AI security)",
-  marketers: "marketing engineers (AI for content, SEO and AI search, ads and creative testing, analytics, AI video: text/image-to-video models, consistent characters, editing, voice, music, lip sync, ComfyUI pipelines; automation with APIs and agents, brand-safe workflows)",
-};
-const roles = [...new Set(opt("--roles", "engineers,marketers").split(",").map((r) => r.trim()).filter(Boolean))];
-const badRoles = roles.filter((r) => !(r in ROLES));
+const { roles, badRoles } = parseRoles(opt("--roles", "engineers,marketers"));
 if (!roles.length || badRoles.length) {
   console.error(c.r(`❌ unknown role ${badRoles.join(", ") || "(empty)"}: use ${Object.keys(ROLES).join(", ")}. Nothing was run.`));
   process.exit(1);

@@ -290,3 +290,15 @@ test("TC-413 shortlist handles prototype-named sources safely without crashing o
   ], new Set());
   assert.equal(out.length, 3, "prototype-named sources group safely and apply the default cap");
 });
+
+test("TC-423 slug trims trailing hyphens after slicing to 60 chars and backfill rejects Object.prototype role names", async () => {
+  const { slug } = await import("./score.mjs");
+  const s = slug(`${"a".repeat(59)} next`);
+  assert.equal(s, "a".repeat(59), "slug must not end with a trailing hyphen after 60-char truncation");
+  assert.equal(s.endsWith("-"), false);
+
+  const { parseRoles } = await import("./backfill.mjs");
+  assert.equal(typeof parseRoles, "function", "backfill.mjs exports parseRoles");
+  assert.deepEqual(parseRoles("engineers,marketers"), { roles: ["engineers", "marketers"], badRoles: [] });
+  assert.deepEqual(parseRoles("engineers,toString,constructor"), { roles: ["engineers", "toString", "constructor"], badRoles: ["toString", "constructor"] });
+});

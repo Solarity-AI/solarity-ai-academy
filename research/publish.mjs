@@ -22,7 +22,7 @@ const longDate = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", {
 const plain = (s) => String(s)
   .replace(/\[([^\]]*)\]\((?:[^()\s]+|\([^()\s]*\))*\)/g, "$1")
   .replace(/[`*]/g, "")
-  .replace(/(^|\s)_([^_\n]+)_($|[\s.,;:!?])/g, "$1$2$3")
+  .replace(/(^|[\s("“‘])_([^_\n]+)_(?=$|[\s.,;:!?)"”’])/g, "$1$2")
   .replace(/\s+/g, " ").trim();
 /** A brief's feed summary: the bold lead (or opening sentence) of each pick in its 1st section ("Top 3 today"), then how many resources it added. */
 export function briefSummary(markdown, added) {
