@@ -592,7 +592,8 @@ test("TC-326 DevTools connect rejects pending calls immediately when the socket 
     const key = req.headers["sec-websocket-key"];
     const accept = createHash("sha1").update(`${key}258EAFA5-E914-47DA-95CA-C5AB0DC85B11`).digest("base64");
     sock.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`);
-    setTimeout(() => sock.destroy(), 40);
+    // Drop the socket only after the client's Page.enable frame reaches the server, so the call is guaranteed in-flight.
+    sock.once("data", () => sock.destroy());
   });
   await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
   try {
@@ -808,31 +809,45 @@ test("TC-482 connect().listen() returns an unsubscribe cleanup and browser test/
     assert.ok(data.length < 126);
     sock.write(Buffer.concat([Buffer.from([0x81, data.length]), data]));
   };
+  let serverSock = null;
+  let onUpgrade;
+  const upgraded = new Promise((ok) => { onUpgrade = ok; });
   server.on("upgrade", (req, sock) => {
     sockets.add(sock);
     sock.on("close", () => sockets.delete(sock));
     const key = req.headers["sec-websocket-key"];
     const accept = createHash("sha1").update(`${key}258EAFA5-E914-47DA-95CA-C5AB0DC85B11`).digest("base64");
     sock.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`);
-    setTimeout(() => sendFrame(sock, JSON.stringify({ method: "Test.first" })), 20);
-    setTimeout(() => sendFrame(sock, JSON.stringify({ method: "Test.second" })), 80);
+    serverSock = sock;
+    onUpgrade();
   });
   await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
   try {
     const cdp = await connect(`ws://127.0.0.1:${server.address().port}/devtools/browser/test`);
+    await upgraded;
     try {
       const seen = [];
-      let done;
-      const gotFirst = new Promise((ok) => { done = ok; });
+      const activeSeen = [];
+      let onFirst, onSecond;
+      const gotFirst = new Promise((ok) => { onFirst = ok; });
+      const gotSecond = new Promise((ok) => { onSecond = ok; });
       const unsub = cdp.listen((m) => {
         seen.push(m.method);
-        if (m.method === "Test.first") done();
+        if (m.method === "Test.first") onFirst();
+      });
+      const unsubActive = cdp.listen((m) => {
+        activeSeen.push(m.method);
+        if (m.method === "Test.second") onSecond();
       });
       assert.equal(typeof unsub, "function", "cdp.listen() must return an unsubscribe function");
+      sendFrame(serverSock, JSON.stringify({ method: "Test.first" }));
       await gotFirst;
       unsub();
-      await new Promise((ok) => setTimeout(ok, 120));
+      sendFrame(serverSock, JSON.stringify({ method: "Test.second" }));
+      await gotSecond;
+      unsubActive();
       assert.deepEqual(seen, ["Test.first"], "unsubscribed listener must stop receiving later CDP events");
+      assert.deepEqual(activeSeen, ["Test.first", "Test.second"], "active listener still receives subsequent CDP events");
     } finally {
       cdp.close();
     }
@@ -851,4 +866,10 @@ test("TC-482 connect().listen() returns an unsubscribe cleanup and browser test/
     assert.match(body, /\bbefore\(/, `${file} must launch 1 shared DevTools browser in before()`);
     assert.match(body, /\bafter\(/, `${file} must shut down its shared DevTools browser in after()`);
   }
+});
+
+test("TC-546 mock WebSocket tests synchronize frame delivery and drops without blind setTimeout races", () => {
+  const body = readFileSync(join(ROOT, "scripts", "site.test.mjs"), "utf8");
+  assert.doesNotMatch(body, /setTimeout\(\s*\(\)\s*=>\s*sendFrame\(/, "TC-482 must send WebSocket frames synchronously after unsub(), not on blind timers");
+  assert.doesNotMatch(body, /setTimeout\(\s*\(\)\s*=>\s*sock\.destroy\(\)/, "TC-326 must drop the socket after receiving the client request, not on a blind timer");
 });
