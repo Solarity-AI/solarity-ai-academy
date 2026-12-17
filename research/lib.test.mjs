@@ -110,3 +110,14 @@ test("TC-388 writeLedgerCsv escapes commas, quotes, and newlines per RFC 4180", 
   const raw = readFileSync(file, "utf8");
   assert.match(raw, /"score, ""v2""\nline","resp,1","gpt-""test"""/, "CSV fields with commas, quotes, or newlines are quoted and escaped");
 });
+
+test("TC-413 worstCase and costOf ignore Object.prototype window keys so budget caps never turn NaN", async () => {
+  const { budgetLeft } = await import("./lib.mjs");
+  for (const w of ["toString", "constructor", "__proto__", "valueOf"]) {
+    const reserve = worstCase({ inputTokens: 1e6, maxOutputTokens: 1e6, window: w });
+    assert.equal(reserve, 48, `worstCase(window=${w}) falls back to discount 1, got ${reserve}`);
+    assert.ok(Number.isFinite(reserve) && reserve > budgetLeft(), `worstCase(window=${w}) never bypasses budgetLeft()`);
+    const k = costOf({ usage: { input_tokens: 1000, output_tokens: 500 } }, w);
+    assert.ok(Number.isFinite(k.usd) && k.usd > 0, `costOf(window=${w}) returns finite USD, got ${k.usd}`);
+  }
+});

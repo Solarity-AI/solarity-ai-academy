@@ -261,7 +261,7 @@
     BRIEF: Object.freeze({ idle: { open: "loading" }, loading: { ok: "ready", fail: "error" }, error: { open: "loading" }, ready: {} }),
     /** The next state of `machine` (LOAD or BRIEF) after `event`; an event the state doesn't list leaves it as it is. */
     step(machine, state, event) {
-      return machine[state]?.[event] ?? state;
+      return Object.hasOwn(machine, state) && Object.hasOwn(machine[state], event) ? machine[state][event] : state;
     },
     /**
      * Moves the machine whose state `el` keeps in its `data-<name>` attribute (idle when unset) and returns the new state,

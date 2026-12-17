@@ -281,3 +281,12 @@ test("TC-366 shortlist prefers highest-signal/deep duplicate over earlier low-si
   const backfillSrc = readFileSync(join(ROOT, "research", "backfill.mjs"), "utf8");
   assert.match(backfillSrc, /isHttps\(x\??\.url\)/, "backfill.mjs pre-filters candidates with isHttps before paying for scoring");
 });
+
+test("TC-413 shortlist handles prototype-named sources safely without crashing or inheriting SOURCE_CAPS", () => {
+  const out = shortlist([
+    { url: "https://example.com/c1", source: "constructor", signal: 50 },
+    { url: "https://example.com/c2", source: "toString/feed", signal: 40 },
+    { url: "https://example.com/c3", source: "__proto__", signal: 30 },
+  ], new Set());
+  assert.equal(out.length, 3, "prototype-named sources group safely and apply the default cap");
+});

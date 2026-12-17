@@ -99,10 +99,12 @@ export const spent = () => spentUsd;
 // Fail closed: a non-finite or negative budget leaves -Infinity so every `reserve > budgetLeft()` guard stops spending.
 export const budgetLeft = () => (Number.isFinite(CFG.dailyBudgetUsd) && CFG.dailyBudgetUsd >= 0 ? CFG.dailyBudgetUsd - spentUsd - heldUsd : -Infinity);
 
+const discountFor = (window) => (Object.hasOwn(CFG.discount, window) ? CFG.discount[window] : 1);
+
 /** Worst-case cost of a call before sending it, so the run never passes the daily cap. */
 export function worstCase({ inputTokens, maxOutputTokens, maxSearches = 0, window = "soonest" }) {
   const p = CFG.price;
-  return ((inputTokens * p.in + maxOutputTokens * p.out) / 1e6) * (CFG.discount[window] ?? 1) + maxSearches * p.searchPerCall;
+  return ((inputTokens * p.in + maxOutputTokens * p.out) / 1e6) * discountFor(window) + maxSearches * p.searchPerCall;
 }
 
 export function costOf(resp, window = "soonest") {
@@ -113,7 +115,7 @@ export function costOf(resp, window = "soonest") {
   const searches = (resp.output || []).filter((i) => i.type === "web_search_call").length;
   const p = CFG.price;
   const uncached = Math.max(0, input - cached);
-  const usd = ((uncached * p.in + cached * p.cached + output * p.out) / 1e6) * (CFG.discount[window] ?? 1) + searches * p.searchPerCall;
+  const usd = ((uncached * p.in + cached * p.cached + output * p.out) / 1e6) * discountFor(window) + searches * p.searchPerCall;
   return { input, cached, output, searches, usd };
 }
 
