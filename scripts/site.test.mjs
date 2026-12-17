@@ -749,3 +749,25 @@ test("TC-433 preview redirects bare /solarity-ai-academy to trailing slash, shot
   const shotsSrc = readFileSync(join(ROOT, "scripts", "shots.mjs"), "utf8");
   assert.match(shotsSrc, /res\.body\?\.cancel\?\.\(\)/, "shots reachability probe cancels response body");
 });
+
+test("TC-443 S.md renders run.mjs escaped titles and nested-bracket links cleanly without leaking backslashes or raw HTML", async () => {
+  const { formatRunStats } = await import("../research/run.mjs");
+  const stats = formatRunStats({
+    allCount: 10,
+    sourceCount: 3,
+    shortCount: 2,
+    added: [
+      { title: "Guide [v2] | A * B", url: "https://example.com/a_(b)", audience: ["engineers"], why: "Practical." },
+      { title: "Tool_v2 <fast>", url: "https://example.com/tool", audience: ["everyone"], why: "Quick." },
+    ],
+    model: "test-model",
+    spentUsd: 0.1,
+    budgetUsd: 5,
+  });
+  const html = S.md(`${stats}\n- [[2612.00001] Paper Title](https://huggingface.co/papers/2612.00001) and \`C:\\dir\\_x\` and \\<script\\>x\\</script\\>`);
+  assert.match(html, /<a href="https:\/\/example\.com\/a_%28b%29"[^>]*>Guide \[v2\] \| A \* B<\/a>/, "escaped title brackets/pipes/asterisks render as a clean link");
+  assert.match(html, /<a href="https:\/\/example\.com\/tool"[^>]*>Tool_v2 &lt;fast&gt;<\/a>/, "escaped underscores and angle brackets unescape safely");
+  assert.match(html, /<a href="https:\/\/huggingface\.co\/papers\/2612\.00001"[^>]*>\[2612\.00001\] Paper Title<\/a>/, "nested paper-ID brackets render as a link");
+  assert.match(html, /<code>C:\\dir\\_x<\/code>/, "backslashes inside inline code remain literal");
+  assert.doesNotMatch(html, /<script>/, "unescaping \\<script\\> stays HTML-escaped");
+});

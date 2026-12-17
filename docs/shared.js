@@ -173,6 +173,7 @@
     md(src) {
       const inline = (s) => {
         const codes = [];
+        const escapes = [];
         const links = [];
         const emph = (t) => t
           .replace(/\*\*\*([^\s*](?:[^*\n]*[^\s*])?)\*\*\*/g, "<strong><em>$1</em></strong>")
@@ -181,10 +182,12 @@
           .replace(/(^|[\s(>]|&quot;|&#39;|[“‘])_([^\s_](?:[^_\n]*[^\s_])?)_(?=$|[\s.,;:!?)<”’]|&quot;|&#39;)/g, "$1<em>$2</em>");
         const safe = globalThis.AcademyShared.esc(s).replace(/\x00/g, "")
           .replace(/`([^`]+)`/g, (_, c) => `\x00C${codes.push(`<code>${c}</code>`) - 1}\x00`)
-          .replace(/\[([^\]]+)\]\((https:\/\/(?:[^\s()]+|\([^\s()]*\))+)\)/g, (_, label, url) =>
+          .replace(/\\(&lt;|&gt;|[\\`*_[\]|])/g, (_, ch) => `\x00E${escapes.push(ch) - 1}\x00`)
+          .replace(/\[((?:[^\[\]]|\[[^\[\]]*\])+)\]\((https:\/\/(?:[^\s()]+|\([^\s()]*\))+)\)/g, (_, label, url) =>
             `\x00L${links.push(`<a href="${url}" target="_blank" rel="noopener">${emph(label)}</a>`) - 1}\x00`);
         return emph(safe)
           .replace(/\x00L(\d+)\x00/g, (_, i) => links[Number(i)])
+          .replace(/\x00E(\d+)\x00/g, (_, i) => escapes[Number(i)])
           .replace(/\x00C(\d+)\x00/g, (_, i) => codes[Number(i)]);
       };
       const out = [];

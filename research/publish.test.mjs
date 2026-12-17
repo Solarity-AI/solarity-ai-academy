@@ -201,3 +201,18 @@ test("TC-423 briefSummary strips consecutive and parenthesized underscore italic
     "Fast clean guide (important) for prompt_cache and my_var. 1 resource added to the library.",
   );
 });
+
+test("TC-443 briefSummary unescapes backslash-escaped links and strips URLs from nested-bracket links cleanly", () => {
+  const md = [
+    "# AI Daily Brief: 2026-12-16",
+    "",
+    "## Top 3 today",
+    "",
+    "- **[Guide \\[v2\\]](https://example.com/a) and Tool\\_v2 shipped.** Details.",
+    "- **[[2612.00001] Paper Title](https://huggingface.co/papers/2612.00001) published.** More.",
+  ].join("\n");
+  assert.equal(
+    briefSummary(md, 2),
+    "Guide [v2] and Tool_v2 shipped. [2612.00001] Paper Title published. 2 resources added to the library.",
+  );
+});
