@@ -65,6 +65,13 @@ async function openPage(t) {
         responseHeaders: [{ name: "content-type", value: "application/json; charset=utf-8" }],
         body: Buffer.from(rule[1]).toString("base64"),
       }).catch(() => {});
+    } else if (rule?.[1] && typeof rule[1] === "object") {
+      on("Fetch.fulfillRequest", {
+        requestId,
+        responseCode: rule[1].status ?? 200,
+        responseHeaders: [{ name: "content-type", value: rule[1].type ?? "text/plain; charset=utf-8" }],
+        body: Buffer.from(rule[1].body ?? "").toString("base64"),
+      }).catch(() => {});
     } else on("Fetch.continueRequest", { requestId }).catch(() => {});
   });
   t.after(async () => {
@@ -428,5 +435,61 @@ test("TC-495 briefs handle 404 reports.json cleanly and retry failed resources.j
   p.setRules([]);
   await p.value('document.querySelectorAll("#list details")[1].open = true');
   await p.until('document.querySelectorAll("#list details")[1]?.dataset.brief === "ready" && document.querySelectorAll("#list details")[1].querySelectorAll(".in-lib").length > 0', "2nd brief retries library load and adds In the library links");
+  assert.deepEqual(p.errors, []);
+});
+
+test("TC-524 briefs pagination shows 10 newest first and Show N older briefs appends remaining briefs without reloading open brief", { skip }, async (t) => {
+  const p = await openPage(t);
+  const reports = Array.from({ length: 13 }, (_, i) => {
+    const date = new Date(Date.UTC(2026, 11, 16 - i)).toISOString().slice(0, 10);
+    return { date, file: `reports/${date}.md`, added: 2, costUsd: 0.5, deep: true };
+  });
+  const fakeMd = "# AI Daily Brief: 2026-12-16\n\n## Top 3 today\n\n- **Pick.** Details.\n";
+  await p.go(
+    "/reports.html",
+    [
+      [BRIEFS, JSON.stringify({ reports })],
+      [BRIEF_TEXT, { status: 200, type: "text/markdown; charset=utf-8", body: fakeMd }],
+    ],
+    'document.querySelector("#list details[open]")?.dataset.brief === "ready"',
+  );
+  const beforeMore = await p.value(`({
+    cards: document.querySelectorAll("#list details").length,
+    count: document.getElementById("count").textContent,
+    moreHidden: document.getElementById("more").hidden,
+    moreText: document.getElementById("more").textContent,
+    firstOpen: document.querySelector("#list details")?.open ?? false,
+  })`);
+  assert.deepEqual(beforeMore, {
+    cards: 10,
+    count: "13 briefs · newest first · 10 shown",
+    moreHidden: false,
+    moreText: "Show 3 older briefs",
+    firstOpen: true,
+  });
+  const mdFetchesBefore = p.requests.filter((u) => BRIEF_TEXT.test(u)).length;
+  assert.equal(mdFetchesBefore, 1);
+
+  await p.value('document.getElementById("more").click()');
+  const afterMore = await p.value(`(() => {
+    const ds = [...document.querySelectorAll("#list details")];
+    return {
+      cards: ds.length,
+      count: document.getElementById("count").textContent,
+      moreHidden: document.getElementById("more").hidden,
+      firstOpen: ds[0]?.open ?? false,
+      firstBriefState: ds[0]?.dataset.brief ?? null,
+      focusedIs11th: document.activeElement === ds[10]?.querySelector("summary"),
+    };
+  })()`);
+  assert.deepEqual(afterMore, {
+    cards: 13,
+    count: "13 briefs · newest first",
+    moreHidden: true,
+    firstOpen: true,
+    firstBriefState: "ready",
+    focusedIs11th: true,
+  });
+  assert.equal(p.requests.filter((u) => BRIEF_TEXT.test(u)).length, 1, "appending older briefs does not re-fetch the already open brief");
   assert.deepEqual(p.errors, []);
 });

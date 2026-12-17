@@ -83,13 +83,31 @@ test("TC-336 getText cancels response bodies on 5xx retries and final HTTP error
   await assert.rejects(getText("https://example.com/missing"), /HTTP 404/);
   assert.equal(calls, 1);
   assert.equal(cancelled, 1, "404 response body must be cancelled before throwing");
-  // Final 503 also cancels body.
+  // Final 503 also cancels body (retryMs: 0 skips the 3 s production delay in tests).
   calls = 0;
   cancelled = 0;
   globalThis.fetch = async () => { calls++; return makeResp(503, "busy"); };
-  await assert.rejects(getText("https://example.com/down"), /HTTP 503/);
+  await assert.rejects(getText("https://example.com/down", undefined, { retryMs: 0 }), /HTTP 503/);
   assert.equal(calls, 2);
   assert.equal(cancelled, 2, "both 503 response bodies must be cancelled");
+});
+
+test("TC-524 getText and getJson support retryMs: 0 for fast retries while keeping the 3000 ms production default", async () => {
+  const { getJson, getText, ROOT } = await import("./lib.mjs");
+  const { readFileSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  let calls = 0;
+  globalThis.fetch = async () => (calls++ === 0 ? new Response("busy", { status: 503 }) : new Response("recovered", { status: 200 }));
+  assert.equal(await getText("https://example.com/flaky", {}, { retryMs: 0 }), "recovered");
+  assert.equal(calls, 2);
+
+  calls = 0;
+  globalThis.fetch = async () => (calls++ === 0 ? new Response("err", { status: 502 }) : json({ ok: true }));
+  assert.deepEqual(await getJson("https://example.com/flaky.json", {}, { retryMs: 0 }), { ok: true });
+  assert.equal(calls, 2);
+
+  const libSrc = readFileSync(join(ROOT, "research", "lib.mjs"), "utf8");
+  assert.match(libSrc, /\{\s*retryMs\s*=\s*3000\s*\}\s*=\s*\{\}/, "production retryMs default stays 3000 ms");
 });
 
 test("runBackground falls back to the soonest window when a discount window is refused, and says which it used", async () => {

@@ -249,8 +249,8 @@ export const logUrl = (u) => {
   try { const x = new URL(u); return `${x.origin}${x.pathname}`; } catch { return "(bad address)"; }
 };
 const UA = "SolarityAIAcademyBot/1.0 (+https://github.com/Solarity-AI/solarity-ai-academy)";
-/** GET with 1 retry after 3 s on network errors and 5xx (sources like Hugging Face drop connections now and then). */
-async function get(url, headers = {}) {
+/** GET with 1 retry after 3 s (configurable via retryMs for tests) on network errors and 5xx (sources like Hugging Face drop connections now and then). */
+async function get(url, headers = {}, { retryMs = 3000 } = {}) {
   for (let attempt = 1; ; attempt++) {
     try {
       const res = await fetch(url, { headers: { "user-agent": UA, ...headers }, signal: AbortSignal.timeout(20000) });
@@ -268,9 +268,9 @@ async function get(url, headers = {}) {
       return res;
     } catch (e) {
       if (e.final || attempt >= 2) throw e;
-      await sleep(3000);
+      if (retryMs > 0) await sleep(retryMs);
     }
   }
 }
-export const getJson = async (url, headers) => (await get(url, headers)).json();
-export const getText = async (url, headers) => (await get(url, headers)).text();
+export const getJson = async (url, headers, opts) => (await get(url, headers, opts)).json();
+export const getText = async (url, headers, opts) => (await get(url, headers, opts)).text();

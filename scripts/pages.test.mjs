@@ -735,3 +735,109 @@ test("TC-492 role tabs filter to that role plus Everyone, persist across bare re
     count: countLine(resources.length, resources.length),
   });
 });
+
+test("TC-524 mobile filters toggle, Opened persistence, Enter instant search, and roadmaps resume button work end-to-end", { skip }, async (t) => {
+  const { on, value, go, settle } = await openPage(t);
+  const { resources } = data("resources.json");
+
+  // 1. Mobile #filters-toggle toggles aria-expanded and #filter-set.open at 360 px.
+  await go("/", 360, 780, 'document.getElementById("list").dataset.load === "ready"');
+  const toggleBefore = await value(`({
+    expanded: document.getElementById("filters-toggle").getAttribute("aria-expanded"),
+    open: document.getElementById("filter-set").classList.contains("open"),
+  })`);
+  assert.deepEqual(toggleBefore, { expanded: "false", open: false });
+  await value('document.getElementById("filters-toggle").click()');
+  const toggleOpen = await value(`({
+    expanded: document.getElementById("filters-toggle").getAttribute("aria-expanded"),
+    open: document.getElementById("filter-set").classList.contains("open"),
+  })`);
+  assert.deepEqual(toggleOpen, { expanded: "true", open: true });
+  await value('document.getElementById("filters-toggle").click()');
+  const toggleClosed = await value(`({
+    expanded: document.getElementById("filters-toggle").getAttribute("aria-expanded"),
+    open: document.getElementById("filter-set").classList.contains("open"),
+  })`);
+  assert.deepEqual(toggleClosed, { expanded: "false", open: false });
+
+  // 2. Clicking quick-open and open-btn marks cards Opened without duplicates and persists academy.opened across reloads.
+  const openedIds = await value(`(() => {
+    const cards = [...document.querySelectorAll("#list details.card")];
+    const first = cards[0];
+    const second = cards[1];
+    const stop = (e) => e.preventDefault();
+    const qa = first.querySelector("a.quick-open");
+    qa.addEventListener("click", stop);
+    qa.click();
+    qa.click();
+    qa.removeEventListener("click", stop);
+    second.open = true;
+    const ob = second.querySelector("a.open-btn");
+    ob.addEventListener("click", stop);
+    ob.click();
+    ob.removeEventListener("click", stop);
+    return {
+      id1: first.dataset.id,
+      id2: second.dataset.id,
+      seen1: first.querySelectorAll(".chip.seen").length,
+      seen2: second.querySelectorAll(".chip.seen").length,
+      stored: JSON.parse(localStorage.getItem("academy.opened") || "[]"),
+    };
+  })()`);
+  assert.equal(openedIds.seen1, 1, "quick-open inserts exactly 1 Opened chip");
+  assert.equal(openedIds.seen2, 1, "open-btn inserts exactly 1 Opened chip");
+  assert.deepEqual(openedIds.stored, [openedIds.id1, openedIds.id2]);
+
+  await go("/", 360, 780, 'document.getElementById("list").dataset.load === "ready"');
+  const afterReload = await value(`({
+    seen1: !!document.querySelector('#list details.card[data-id="${openedIds.id1}"] .chip.seen'),
+    seen2: !!document.querySelector('#list details.card[data-id="${openedIds.id2}"] .chip.seen'),
+  })`);
+  assert.deepEqual(afterReload, { seen1: true, seen2: true }, "Opened chips survive page reload");
+
+  // 3. Pressing Enter in #q flushes search immediately without waiting on the 150 ms debounce, while IME composition is ignored.
+  await go("/", 1536, 960, 'document.getElementById("list").dataset.load === "ready"');
+  const enterState = await value(`(() => {
+    const q = document.getElementById("q");
+    q.value = "agent";
+    q.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", isComposing: true, bubbles: true }));
+    const duringIme = location.search;
+    q.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", isComposing: false, bubbles: true }));
+    return { duringIme, afterEnter: location.search, count: document.getElementById("count").textContent };
+  })()`);
+  assert.equal(enterState.duringIme, "", "IME composition Enter does not prematurely flush search");
+  assert.equal(enterState.afterEnter, "?q=agent", "Enter flushes search into URL synchronously");
+  assert.notEqual(enterState.count, countLine(resources.length, resources.length), "Enter updates visible result count immediately");
+
+  // 4. Roadmaps #resume button jumps from Advanced back to the next unticked Beginner step and focuses its checkbox.
+  const seed = await on("Page.addScriptToEvaluateOnNewDocument", {
+    source: 'localStorage.setItem("academy.roadmap.done", JSON.stringify(["engineers/beginner/0"]));',
+  });
+  await go("/roadmaps.html?role=engineers&level=advanced", 1536, 960, 'document.getElementById("levels").dataset.load === "ready"');
+  await on("Page.removeScriptToEvaluateOnNewDocument", { identifier: seed.identifier });
+  const beforeResume = await value(`({
+    resumeHidden: document.getElementById("resume").hidden,
+    btnLevel: document.querySelector("#resume .resume-btn")?.dataset.level ?? null,
+    btnStep: document.querySelector("#resume .resume-btn")?.dataset.step ?? null,
+    advOpen: document.querySelector("details.level[data-level=advanced]")?.open ?? false,
+    begOpen: document.querySelector("details.level[data-level=beginner]")?.open ?? false,
+  })`);
+  assert.deepEqual(beforeResume, { resumeHidden: false, btnLevel: "beginner", btnStep: "1", advOpen: true, begOpen: false });
+
+  await value('document.querySelector("#resume .resume-btn").click()');
+  await settle();
+  const afterResume = await value(`({
+    begOpen: document.querySelector("details.level[data-level=beginner]")?.open ?? false,
+    advOpen: document.querySelector("details.level[data-level=advanced]")?.open ?? false,
+    step2Open: !!document.querySelectorAll("details.level[data-level=beginner] .step")[1]?.querySelector("details")?.open,
+    focusedKey: document.activeElement?.dataset?.key ?? null,
+    search: location.search,
+  })`);
+  assert.deepEqual(afterResume, {
+    begOpen: true,
+    advOpen: false,
+    step2Open: true,
+    focusedKey: "engineers/beginner/1",
+    search: "?role=engineers&level=beginner",
+  });
+});
