@@ -288,3 +288,17 @@ test("TC-451 xmlText leaves illegal XML 1.0 NUL, surrogate, and non-character nu
   assert.equal(xmlText("&#0; &#x0; &#xD800; &#xDFFF; &#xFFFE; &#xFFFF;"), "&#0; &#x0; &#xD800; &#xDFFF; &#xFFFE; &#xFFFF;");
   assert.equal(xmlText("&#x1F600; &#65;"), "😀 A", "valid Astral and ASCII code points still decode cleanly");
 });
+
+test("TC-463 collectors tolerate out-of-range timestamps without RangeError and rss normalizes multiline titles with paired date tags", async () => {
+  net = stubFetch([[/hn\.algolia\.com/, (url) => json({ hits: new URL(url).searchParams.get("query") === "AI" ? [
+    { objectID: "77", url: "https://example.com/huge-ts", title: "Huge ts", points: 100, created_at_i: 1e16 },
+  ] : [] })]]);
+  const h = await hn({ since });
+  assert.deepEqual(h.map((x) => [x.url, x.published]), [["https://example.com/huge-ts", ""]], "out-of-range timestamp produces empty published date instead of RangeError");
+  net.restore();
+
+  const multiRss = `<?xml version="1.0"?><rss><channel><item><title>\n  Multi-line\n    Title  \n</title><link>https://example.com/multiline</link><pubDate>Wed, 09 Dec 2026 10:00:00 GMT</pubDate></item><item><title>Mismatched</title><link>https://example.com/mismatch</link><published>Wed, 09 Dec 2026 10:00:00 GMT</updated></item></channel></rss>`;
+  net = stubFetch([[(u) => u === feeds[0].url, () => text(multiRss)], [() => true, () => text("gone", 404)]]);
+  const r = await rss({ since });
+  assert.deepEqual(r.map((x) => [x.url, x.title]), [["https://example.com/multiline", "Multi-line Title"]], "rss collapses multiline titles and rejects mismatched date open/close tags");
+});

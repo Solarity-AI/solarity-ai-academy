@@ -253,3 +253,19 @@ test("TC-451 publish sorts briefs newest first in briefs.xml and strips illegal 
   const reportsJs = readFileSync(join(ROOT, "docs", "reports.js"), "utf8");
   assert.match(reportsJs, /\.sort\(\(a,\s*b\)\s*=>\s*String\(b\.date\)\.localeCompare\(String\(a\.date\)\)\)/, "reports.js sorts briefs newest first");
 });
+
+test("TC-463 publish throws clearly when README lacks both LIBRARY markers and Suggest a resource heading", async () => {
+  const { mkdtempSync, writeFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const dir = mkdtempSync(join(tmpdir(), "academy-publish-463-"));
+  const f = {
+    libFile: join(dir, "resources.json"),
+    feedFile: join(dir, "feed.xml"),
+    readmeFile: join(dir, "README.md"),
+    reportsFile: join(dir, "data", "reports.json"),
+    briefsFile: join(dir, "briefs.xml"),
+  };
+  writeFileSync(f.libFile, JSON.stringify({ updated: "2026-12-16", resources: [{ id: "a", title: "A", url: "https://example.com/a", audience: ["engineers"], why: "W.", summary: "S.", added: "2026-12-16" }] }));
+  writeFileSync(f.readmeFile, "# Academy\n\nNo library markers or suggest section here.\n");
+  assert.throws(() => publish({ ...f, write: false }), /LIBRARY:START|Suggest a resource/i, "publish must fail loudly when README has no library anchor");
+});
