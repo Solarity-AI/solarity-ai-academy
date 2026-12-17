@@ -40,9 +40,13 @@ export async function launch(browser) {
     "--disable-background-networking", "--disable-component-update", "--disable-sync", "--hide-scrollbars",
     `--user-data-dir=${profile}`, "--remote-debugging-port=0", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
   let err = "";
-  const exited = new Promise((ok) => proc.on("exit", ok));
+  // Node emits "error" without "exit" when spawning fails (e.g. ENOENT), so resolve exited on error too.
+  const exited = new Promise((ok) => {
+    proc.once("exit", ok);
+    proc.once("error", () => ok(null));
+  });
   const end = async () => {
-    if (proc.exitCode === null) proc.kill();
+    if (proc.pid && proc.exitCode === null) proc.kill();
     await within(exited, "closing the browser", 10000).catch(() => {});
     // Each browser profile is about 7 MB: remove this run's own temp profile (a locked file just leaves it to the OS).
     try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* best effort */ }

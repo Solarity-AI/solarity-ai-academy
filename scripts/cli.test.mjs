@@ -5,12 +5,14 @@
 // check-syntax.mjs run its checks. research/run.mjs and backfill.mjs are left out: tests never spawn them (AGENTS.md).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { findBrowser } from "./browser.mjs";
-import { spawnPreview } from "./preview-server.mjs";
+import { spawnPreview, startPreview } from "./preview-server.mjs";
+import { checkLinks } from "./check-links.mjs";
+import { launch } from "./shots.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const NEVER_SPAWNED = ["research/run.mjs", "research/backfill.mjs"];
@@ -74,4 +76,112 @@ test("TC-473 check-links and check-syntax reject unknown flags even when paired 
       assert.match(run.stderr, /^Usage: /m, `${script} ${args.join(" ")} should print usage to stderr`);
     }
   }
+});
+
+test("TC-519 checkLinks reports dead links while bounding worker concurrency", async () => {
+  const items = Array.from({ length: 8 }, (_, i) => ({ id: `r${i}`, url: `https://example.com/${i}` }));
+  let active = 0;
+  let peak = 0;
+  const dead = await checkLinks(items, {
+    concurrency: 3,
+    check: async (url) => {
+      active++;
+      peak = Math.max(peak, active);
+      await new Promise((ok) => setTimeout(ok, 10));
+      active--;
+      return !url.endsWith("/2") && !url.endsWith("/5");
+    },
+  });
+  assert.ok(peak >= 2 && peak <= 3, `expected bounded concurrency 2..3, got peak ${peak}`);
+  assert.deepEqual(dead.map((r) => r.id).sort(), ["r2", "r5"]);
+  assert.deepEqual(await checkLinks(items.slice(0, 2), { concurrency: 0, check: async () => true }), []);
+  assert.deepEqual(await checkLinks([], { check: async () => false }), []);
+});
+
+test("TC-519 findBrowser covers direct BROWSER path, OS install candidates, Linux PATH fallback and null when absent", () => {
+  // 1. Direct BROWSER file path hit without PATH lookup.
+  let lookedUp = 0;
+  assert.equal(findBrowser({
+    env: { BROWSER: "/custom/chrome" },
+    exists: (p) => p === "/custom/chrome",
+    lookup: () => { lookedUp++; return { status: 1, stdout: "" }; },
+  }), "/custom/chrome");
+  assert.equal(lookedUp, 0);
+
+  // 2. Blank BROWSER falls through to known install paths (macOS Chrome).
+  assert.equal(findBrowser({
+    env: { BROWSER: "   " },
+    platform: "darwin",
+    exists: (p) => p === "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    lookup: () => ({ status: 1, stdout: "" }),
+  }), "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome");
+
+  // 3. Linux PATH fallback calls `which` and skips non-zero/blank stdout until a match is found.
+  const probes = [];
+  assert.equal(findBrowser({
+    env: {},
+    platform: "linux",
+    exists: () => false,
+    lookup: (cmd, args) => {
+      probes.push([cmd, args[0]]);
+      if (args[0] === "chromium") return { status: 0, stdout: "  \n" };
+      if (args[0] === "microsoft-edge") return { status: 0, stdout: "/usr/bin/microsoft-edge\n" };
+      return { status: 1, stdout: "" };
+    },
+  }), "/usr/bin/microsoft-edge");
+  assert.deepEqual(probes, [["which", "google-chrome"], ["which", "chromium"], ["which", "chromium-browser"], ["which", "microsoft-edge"]]);
+
+  // 4. Returns null when no candidate or PATH browser is found.
+  assert.equal(findBrowser({
+    env: { BROWSER: "missing-browser" },
+    platform: "linux",
+    exists: () => false,
+    lookup: () => ({ status: 1, stdout: "" }),
+  }), null);
+});
+
+test("TC-519 shots CLI validates flags/views/BASE and launch rejects promptly on spawn errors and early browser exits", async (t) => {
+  const { createServer } = await import("node:http");
+  const shots = join(ROOT, "scripts", "shots.mjs");
+  const badFlag = spawnSync(process.execPath, [shots, "--bogus"], { cwd: ROOT, encoding: "utf8", timeout: 10000 });
+  assert.equal(badFlag.status, 1);
+  assert.match(badFlag.stderr, /unknown flag --bogus/i);
+
+  const badView = spawnSync(process.execPath, [shots, "--view", "phone,tablet"], { cwd: ROOT, encoding: "utf8", timeout: 10000 });
+  assert.equal(badView.status, 1);
+  assert.match(badView.stderr, /unknown view "tablet"/i);
+
+  const srv = createServer((_, res) => { res.writeHead(503); res.end("down"); });
+  await new Promise((ok) => srv.listen(0, "127.0.0.1", ok));
+  t.after(() => srv.close());
+  const deadBase = await new Promise((ok) => {
+    const p = spawn(process.execPath, [shots, "index.html"], {
+      cwd: ROOT,
+      env: { ...process.env, BROWSER: process.execPath, BASE: `http://127.0.0.1:${srv.address().port}/` },
+    });
+    let stderr = "";
+    p.stderr.on("data", (d) => { stderr += d; });
+    p.on("close", (status) => ok({ status, stderr }));
+  });
+  assert.equal(deadBase.status, 1);
+  assert.match(deadBase.stderr, /does not answer \(HTTP 503\)/i);
+
+  // launch() rejects promptly (< 2 s, never hanging 10 s waiting on exit) on ENOENT spawn error and on early exit.
+  const t0 = Date.now();
+  await assert.rejects(launch("no-such-browser-binary-for-test-519"), /ENOENT|spawn/i);
+  const spawnErrMs = Date.now() - t0;
+  assert.ok(spawnErrMs < 2000, `launch() on spawn ENOENT hung ${spawnErrMs} ms instead of rejecting promptly`);
+  await assert.rejects(launch(process.execPath), /exited \(\d+\) before DevTools opened/i);
+});
+
+test("TC-519 serve returns 404 on malformed percent-encoding and application/octet-stream on unknown extensions", async (t) => {
+  const base = await startPreview(t);
+  const badPct = await fetch(`${base}/%E0%A4%A`);
+  assert.equal(badPct.status, 404);
+  assert.match(badPct.headers.get("content-type"), /text\/html/);
+
+  const cname = await fetch(`${base}/CNAME`);
+  assert.equal(cname.status, 200);
+  assert.equal(cname.headers.get("content-type"), "application/octet-stream");
+  assert.equal((await cname.text()).trim(), "academy.solarityai.com");
 });
