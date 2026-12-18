@@ -28,37 +28,37 @@ Each resource has: title, link, publisher, audience, type, level, price, a 1-lin
 <!-- LIBRARY:START -->
 ## Newest resources
 
-208 resources in the library · updated 2026-12-17 · [browse all](https://academy.solarityai.com/) · [RSS](https://academy.solarityai.com/feed.xml)
+220 resources in the library · updated 2026-12-18 · [browse all](https://academy.solarityai.com/) · [RSS](https://academy.solarityai.com/feed.xml)
 
 ### Software engineers
 
 | Resource | Why it matters | Added |
 | --- | --- | --- |
+| [AI Agent Use Cases in Banking: What to Automate and How](https://elevenlabs.io/blog/ai-agent-use-cases-banking) | Compare candidate customer journeys before committing engineering time to an automation pilot. | 2026-12-18 |
+| [Deploy a Low-Latency Enterprise Support Agent](https://docs.cloud.google.com/gemini-enterprise-agent-platform/tutorials/deploy-low-latency-support-agent) | Deploy a test agent, update a runbook and measure how soon the agent retrieves the change. | 2026-12-18 |
+| [How Copilot Fusion Picks a Model: GitHub Copilot Day Q&A](https://blog.github.com/ai-and-ml/how-github-copilot-fusion-picks-a-model-and-other-questions-from-github-copilot-day/) | Use GitHub’s answers to tune Copilot reviews and anticipate costs before expanding automations. | 2026-12-18 |
+| [Kling 4.5 Preview Model Guide](https://wizzx.ai/model/kling-v4.5-preview) | Choose compatible frames and estimate the cost of a draft before committing to a higher-resolution render. | 2026-12-18 |
+| [llm-openai-via-codex 0.1a1](https://simonwillison.net/2026/Dec/18/llm-openai-via-codex/) | Use subscription-backed models from the LLM CLI without setting up separate API billing. | 2026-12-18 |
+| [Measuring Support Agent Latency with ADK and Cloud SQL](https://cloud.google.com/blog/topics/developers-practitioners/from-24-hours-to-6-seconds-support-agents-with-adk-and-cloud-sql) | Time each stage separately to find where fresh support content gets delayed. | 2026-12-18 |
+| [Mistral 5 Flash Model Reference](https://docs.mistral.ai/models/mistral-5-flash) | Check the model’s documented capabilities against your application requirements before integrating it. | 2026-12-18 |
+| [OpenSpans](https://github.com/openspans/openspans) | Use the examples to test which trace fields leave your application and where they are sent. | 2026-12-18 |
+| [Scaling Agent Substrate on GKE](https://cloud.google.com/blog/topics/ai-infrastructure/scaling-agent-substrate-on-gke-1m-rl-sandboxes-in-28s) | Design separate load tests for new and resumed sandboxes rather than relying on a single throughput figure. | 2026-12-18 |
 | [Add Game Narration, Sound Effects, and Music With ElevenLabs MCP](https://elevenlabs.io/blog/xqc-elevenlabs-mcp) | Adapt the supplied prompts to prototype three audio layers for your own game. | 2026-12-17 |
-| [Build With Muse Image 2 and Muse Video 2](https://dev.meta.ai/resources/blog/build-with-muse-image-2-and-muse-video-2) | Compare the briefs with their API workflows to plan the steps for your next creative request. | 2026-12-17 |
-| [CEL Skills](https://github.com/cel-expr/skills) | Test an agent-authored expression before relying on its result in an application. | 2026-12-17 |
-| [Configuring Datasette Enrichments With an Agent](https://simonwillison.net/2026/Dec/16/datasette-enrichments/) | Follow a concrete example of turning a repeated record-editing task into a configured enrichment. | 2026-12-17 |
-| [Eleven Lipsync](https://elevenlabs.io/blog/eleven-lipsync) | Try a localized voice track against an existing video without manually retiming each speaker's mouth movements. | 2026-12-17 |
-| [How to Use Evals to Make GitHub Copilot More Effective](https://blog.github.com/ai-and-ml/github-copilot/how-to-use-evals-to-make-github-copilot-more-effective/) | Test a skill on recurring tasks so you can tell whether an edit improves its behavior. | 2026-12-17 |
-| [NVIDIA Nemotron 3.5 Decision 8B Model Card](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16) | Use the quickstart to test whether the model chooses the expected route on examples from your application. | 2026-12-17 |
-| [The State of Agent Engineering](https://latent.space/p/langchain-agents/) | Check your success metric: would it reward an agent for deleting buggy code instead of fixing it? | 2026-12-17 |
-| [Google Antigravity Changelog](https://antigravity.google/docs/changelog/) | Check your installed version against disk-write fixes before spending time debugging local storage activity. | 2026-12-16 |
-| [PixVerse Text-to-Video API Reference](https://docs.platform.pixverse.ai/text-to-video-generation-13016634e0) | Validate video settings before submitting a generation request or exposing those options in your app. | 2026-12-16 |
 
 ### Marketing engineers
 
 | Resource | Why it matters | Added |
 | --- | --- | --- |
+| [AI Agent Use Cases in Banking: What to Automate and How](https://elevenlabs.io/blog/ai-agent-use-cases-banking) | Compare candidate customer journeys before committing engineering time to an automation pilot. | 2026-12-18 |
+| [AI Dubbing for Uploaded Videos](https://product.vyond.com/ai-dubbing-on-uploaded-videos/) | Review translated wording before rendering each language version to avoid unnecessary rework. | 2026-12-18 |
+| [Kling 4.5 Preview Model Guide](https://wizzx.ai/model/kling-v4.5-preview) | Choose compatible frames and estimate the cost of a draft before committing to a higher-resolution render. | 2026-12-18 |
+| [Turn Docs and PDFs into Customizable Videos with Google Vids](https://workspaceupdates.googleblog.com/2026/12/turn-google-docs-and-pdfs-into-higher-quality-customizable-videos-with-Google-Vids.html) | Adapt an approved document to a target runtime and review the script and visuals before sharing. | 2026-12-18 |
+| [Using Discount Affinity to Protect Margins](https://help.klaviyo.com/hc/en-us/articles/58494282055323) | Test whether an offer changes buying behavior instead of assuming a sale-item purchase proves a discount was needed. | 2026-12-18 |
 | [Animate an Explainer, Stage by Stage](https://raw.githubusercontent.com/meta-models/meta-model-cookbook/main/09_muse_image_video/02_stage_by_stage_explainer/README.md) | Catch a mislabeled step or confusing transition while the stages are still easy to revise. | 2026-12-17 |
 | [Build With Muse Image 2 and Muse Video 2](https://dev.meta.ai/resources/blog/build-with-muse-image-2-and-muse-video-2) | Compare the briefs with their API workflows to plan the steps for your next creative request. | 2026-12-17 |
 | [Eleven Lipsync](https://elevenlabs.io/blog/eleven-lipsync) | Try a localized voice track against an existing video without manually retiming each speaker's mouth movements. | 2026-12-17 |
 | [Make a Product Ad From a Single Image](https://raw.githubusercontent.com/meta-models/meta-model-cookbook/main/09_muse_image_video/03_single_image_product_ad/README.md) | Start with an asset you already have and reuse its visual references when making ad variants. | 2026-12-17 |
 | [How to Create Effective Prompts with Lyria](https://deepmind.google/models/lyria/prompt-guide/) | Translate a vague soundtrack brief into directions about mood, instrumentation and tempo for a campaign video. | 2026-12-16 |
-| [How to Use AI for SEO Without Hallucinations](https://searchengineland.com/guide/how-to-use-ai-for-seo) | Give the model actual customer language and search evidence rather than asking it to invent audience needs. | 2026-12-16 |
-| [PixVerse V7 Creative Guide](https://app.pixverse.ai/guide/pixverse-v7) | Turn a product image and a shot list into a first video draft with explicit visual direction. | 2026-12-16 |
-| [Brand-Agent Prelaunch Checklist](https://pickedbyrobots.com/blog/chatgpt-ask-brand-ad-business-agent-checklist-playbook-cpg/) | Turn feed checks into a repeatable approval step before spending money on ads. | 2026-12-15 |
-| [Call Center Metrics for Human and AI Agents](https://elevenlabs.io/blog/call-center-metrics) | Pair automated resolution with satisfaction and escalation metrics so fewer handoffs are not mistaken for better service. | 2026-12-15 |
-| [ChatGPT Release Notes](https://help.openai.com/en/articles/6825453-chatgpt-release-notes) | Check dated entries before planning a team workflow around a feature or assuming two tools have separate allowances. | 2026-12-15 |
 <!-- LIBRARY:END -->
 
 ## Suggest a resource
