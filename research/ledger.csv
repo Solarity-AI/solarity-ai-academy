@@ -34,3 +34,6 @@ date,step,response_id,model,window,input_tokens,cached_tokens,output_tokens,web_
 2026-12-17,deep-report,resp_028d7e4a789c6393006b23efd584b087d2b6ce977b220db088,gpt-6.2-astra,2h,42210,0,2727,6,0.3727
 2026-12-17,score,resp_0517dcf066b5115b006b23f0cab61887d28a6b1d04d59f0dd4,gpt-6.2-astra,soonest,3737,0,4494,0,0.2097
 2026-12-17,score,resp_0e4d40d9318d3bbe006b23f0fe9e6487d2ad87b8df1275af1a,gpt-6.2-astra,soonest,2459,0,2718,0,0.1284
+2026-12-18,deep-report,resp_0a41fd81251faa42006b253a745ae887d1a53b143b0927d2c1,gpt-6.2-astra,2h,48944,0,2892,7,0.4251
+2026-12-18,score,resp_064408a3e60a26ae006b253bc39a3887d18beec0ecf913f81a,gpt-6.2-astra,soonest,3788,0,4419,0,0.2071
+2026-12-18,score,resp_036642da62778234006b253bf6b15087d1a674935199ecac6c,gpt-6.2-astra,soonest,2427,0,2543,0,0.1211

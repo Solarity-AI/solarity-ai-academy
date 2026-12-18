@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17",
+  "updated": "2026-12-18",
   "resources": [
     {
       "id": "anthropic-building-effective-agents",
@@ -4346,6 +4346,258 @@
         "expression-testing"
       ],
       "added": "2026-12-17",
+      "score": 8
+    },
+    {
+      "id": "deploy-a-low-latency-enterprise-support-agent",
+      "title": "Deploy a Low-Latency Enterprise Support Agent",
+      "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/tutorials/deploy-low-latency-support-agent",
+      "publisher": "Google Cloud",
+      "audience": [
+        "engineers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Deployment tutorial for testing event-driven runbook retrieval in a support agent.",
+      "why": "Deploy a test agent, update a runbook and measure how soon the agent retrieves the change.",
+      "tags": [
+        "support-agents",
+        "event-driven",
+        "retrieval"
+      ],
+      "added": "2026-12-18",
+      "score": 9
+    },
+    {
+      "id": "using-discount-affinity-to-protect-margins",
+      "title": "Using Discount Affinity to Protect Margins",
+      "url": "https://help.klaviyo.com/hc/en-us/articles/58494282055323",
+      "publisher": "Klaviyo",
+      "audience": [
+        "marketers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Guide to testing targeted offers and interpreting purchases of marked-down products.",
+      "why": "Test whether an offer changes buying behavior instead of assuming a sale-item purchase proves a discount was needed.",
+      "tags": [
+        "discount-affinity",
+        "offer-testing",
+        "segmentation"
+      ],
+      "added": "2026-12-18",
+      "score": 9
+    },
+    {
+      "id": "llm-openai-via-codex-0-1a1",
+      "title": "llm-openai-via-codex 0.1a1",
+      "url": "https://simonwillison.net/2026/Dec/18/llm-openai-via-codex/",
+      "publisher": "Simon Willison",
+      "audience": [
+        "engineers"
+      ],
+      "type": "tool",
+      "level": "intermediate",
+      "pricing": "paid",
+      "summary": "LLM plugin updated for compatibility with recent LLM releases. It uses an existing Codex or ChatGPT session and bills usage to the subscription.",
+      "why": "Use subscription-backed models from the LLM CLI without setting up separate API billing.",
+      "tags": [
+        "llm-cli",
+        "openai",
+        "codex"
+      ],
+      "added": "2026-12-18",
+      "score": 8
+    },
+    {
+      "id": "how-copilot-fusion-picks-a-model-github-copilot-day-q-a",
+      "title": "How Copilot Fusion Picks a Model: GitHub Copilot Day Q&A",
+      "url": "https://blog.github.com/ai-and-ml/how-github-copilot-fusion-picks-a-model-and-other-questions-from-github-copilot-day/",
+      "publisher": "GitHub",
+      "audience": [
+        "engineers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Official Q&A on Copilot model selection, code review configuration, automations and usage costs.",
+      "why": "Use GitHub’s answers to tune Copilot reviews and anticipate costs before expanding automations.",
+      "tags": [
+        "github-copilot",
+        "code-review",
+        "cost-management"
+      ],
+      "added": "2026-12-18",
+      "score": 8
+    },
+    {
+      "id": "ai-agent-use-cases-in-banking-what-to-automate-and-how",
+      "title": "AI Agent Use Cases in Banking: What to Automate and How",
+      "url": "https://elevenlabs.io/blog/ai-agent-use-cases-banking",
+      "publisher": "ElevenLabs",
+      "audience": [
+        "engineers",
+        "marketers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Banking guide to scoring customer journeys, selecting initial agent use cases and planning a broader rollout.",
+      "why": "Compare candidate customer journeys before committing engineering time to an automation pilot.",
+      "tags": [
+        "ai-agents",
+        "banking",
+        "customer-experience"
+      ],
+      "added": "2026-12-18",
+      "score": 8
+    },
+    {
+      "id": "mistral-5-flash-model-reference",
+      "title": "Mistral 5 Flash Model Reference",
+      "url": "https://docs.mistral.ai/models/mistral-5-flash",
+      "publisher": "Mistral AI",
+      "audience": [
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Mistral’s official model reference for Mistral 5 Flash.",
+      "why": "Check the model’s documented capabilities against your application requirements before integrating it.",
+      "tags": [
+        "model-reference",
+        "mistral"
+      ],
+      "added": "2026-12-18",
+      "score": 8
+    },
+    {
+      "id": "measuring-support-agent-latency-with-adk-and-cloud-sql",
+      "title": "Measuring Support Agent Latency with ADK and Cloud SQL",
+      "url": "https://cloud.google.com/blog/topics/developers-practitioners/from-24-hours-to-6-seconds-support-agents-with-adk-and-cloud-sql",
+      "publisher": "Google Cloud",
+      "audience": [
+        "engineers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Walkthrough of the stages between publishing support content and receiving an agent answer that uses it.",
+      "why": "Time each stage separately to find where fresh support content gets delayed.",
+      "tags": [
+        "support-agents",
+        "latency",
+        "cloud-sql"
+      ],
+      "added": "2026-12-18",
+      "score": 8
+    },
+    {
+      "id": "turn-docs-and-pdfs-into-customizable-videos-with-google-vids",
+      "title": "Turn Docs and PDFs into Customizable Videos with Google Vids",
+      "url": "https://workspaceupdates.googleblog.com/2026/12/turn-google-docs-and-pdfs-into-higher-quality-customizable-videos-with-Google-Vids.html",
+      "publisher": "Google Workspace",
+      "audience": [
+        "marketers"
+      ],
+      "type": "guide",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "Feature walkthrough covering script, length and image controls when converting a document into a video.",
+      "why": "Adapt an approved document to a target runtime and review the script and visuals before sharing.",
+      "tags": [
+        "google-vids",
+        "ai-video",
+        "content-repurposing"
+      ],
+      "added": "2026-12-18",
+      "score": 8
+    },
+    {
+      "id": "openspans",
+      "title": "OpenSpans",
+      "url": "https://github.com/openspans/openspans",
+      "publisher": "OpenSpans",
+      "audience": [
+        "engineers"
+      ],
+      "type": "tool",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Agent tracing tool with configuration examples for redacting and routing traces.",
+      "why": "Use the examples to test which trace fields leave your application and where they are sent.",
+      "tags": [
+        "agent-observability",
+        "trace-routing",
+        "redaction"
+      ],
+      "added": "2026-12-18",
+      "score": 8
+    },
+    {
+      "id": "scaling-agent-substrate-on-gke",
+      "title": "Scaling Agent Substrate on GKE",
+      "url": "https://cloud.google.com/blog/topics/ai-infrastructure/scaling-agent-substrate-on-gke-1m-rl-sandboxes-in-28s",
+      "publisher": "Google Cloud",
+      "audience": [
+        "engineers"
+      ],
+      "type": "guide",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "Sandbox scaling case study distinguishing burst capacity, cold starts and resume latency on GKE.",
+      "why": "Design separate load tests for new and resumed sandboxes rather than relying on a single throughput figure.",
+      "tags": [
+        "gke",
+        "sandboxes",
+        "load-testing"
+      ],
+      "added": "2026-12-18",
+      "score": 8
+    },
+    {
+      "id": "ai-dubbing-for-uploaded-videos",
+      "title": "AI Dubbing for Uploaded Videos",
+      "url": "https://product.vyond.com/ai-dubbing-on-uploaded-videos/",
+      "publisher": "Vyond",
+      "audience": [
+        "marketers"
+      ],
+      "type": "guide",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "Walkthrough of dubbing an existing video, including translation review before rendering.",
+      "why": "Review translated wording before rendering each language version to avoid unnecessary rework.",
+      "tags": [
+        "ai-dubbing",
+        "video-localization"
+      ],
+      "added": "2026-12-18",
+      "score": 8
+    },
+    {
+      "id": "kling-4-5-preview-model-guide",
+      "title": "Kling 4.5 Preview Model Guide",
+      "url": "https://wizzx.ai/model/kling-v4.5-preview",
+      "publisher": "Wizzx",
+      "audience": [
+        "engineers",
+        "marketers"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Provider reference for frame inputs and resolution-based pricing on Kling 4.5 Preview.",
+      "why": "Choose compatible frames and estimate the cost of a draft before committing to a higher-resolution render.",
+      "tags": [
+        "kling",
+        "video-api",
+        "render-costs"
+      ],
+      "added": "2026-12-18",
       "score": 8
     }
   ]
