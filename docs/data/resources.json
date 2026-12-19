@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18",
+  "updated": "2026-12-19",
   "resources": [
     {
       "id": "anthropic-building-effective-agents",
@@ -4598,6 +4598,173 @@
         "render-costs"
       ],
       "added": "2026-12-18",
+      "score": 8
+    },
+    {
+      "id": "seedance-2-6-image-to-video-playground",
+      "title": "Seedance 2.6 Image-to-Video Playground",
+      "url": "https://fal.ai/models/bytedance/seedance-2.6/image-to-video",
+      "publisher": "fal",
+      "audience": [
+        "marketers"
+      ],
+      "type": "tool",
+      "level": "beginner",
+      "pricing": "paid",
+      "summary": "Hosted image-to-video playground that animates a still and optionally accepts an end frame.",
+      "why": "Test a transition between two approved campaign stills before committing to a full edit.",
+      "tags": [
+        "image-to-video",
+        "creative-prototyping"
+      ],
+      "added": "2026-12-19",
+      "score": 9
+    },
+    {
+      "id": "pixelcut-expand",
+      "title": "Pixelcut Expand",
+      "url": "https://fal.ai/models/pixelcut/expand",
+      "publisher": "fal",
+      "audience": [
+        "marketers"
+      ],
+      "type": "tool",
+      "level": "beginner",
+      "pricing": "paid",
+      "summary": "Hosted image expansion tool for extending the canvas around an existing product photo.",
+      "why": "Make room for a headline or adapt a tight crop to a wider ad placement without reshooting the product.",
+      "tags": [
+        "image-expansion",
+        "ad-creative",
+        "product-photography"
+      ],
+      "added": "2026-12-19",
+      "score": 9
+    },
+    {
+      "id": "how-openai-built-intelligent-ui-in-chatgpt",
+      "title": "How OpenAI Built Intelligent UI in ChatGPT",
+      "url": "https://openai.com/index/how-we-built-intelligent-ui",
+      "publisher": "OpenAI",
+      "audience": [
+        "engineers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "An engineering walkthrough tracing a ChatGPT response from its structured format through a server-side compiler to platform-native renderers.",
+      "why": "Use the compiler/runtime split to decide which UI logic belongs on the server and which belongs in each client.",
+      "tags": [
+        "generative-ui",
+        "structured-output",
+        "client-architecture"
+      ],
+      "added": "2026-12-19",
+      "score": 8
+    },
+    {
+      "id": "search-open-data-portals-and-import-data-into-datasette",
+      "title": "Search Open Data Portals and Import Data into Datasette",
+      "url": "https://simonwillison.net/2026/Dec/18/search-open-data-portals/",
+      "publisher": "Simon Willison",
+      "audience": [
+        "engineers",
+        "marketers"
+      ],
+      "type": "guide",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "A two-plugin demo for finding government datasets on Socrata and importing CSV, TSV, or JSON from a URL into a Datasette table.",
+      "why": "Turn a public dataset into a queryable table for a prototype or a data-backed story without writing an importer.",
+      "tags": [
+        "datasette",
+        "open-data",
+        "data-import"
+      ],
+      "added": "2026-12-19",
+      "score": 8
+    },
+    {
+      "id": "add-custom-codeql-queries-to-github-code-scanning",
+      "title": "Add Custom CodeQL Queries to GitHub Code Scanning",
+      "url": "https://blog.github.com/security/adding-custom-codeql-queries-to-code-scanning/",
+      "publisher": "GitHub",
+      "audience": [
+        "engineers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "GitHub’s walkthrough for configuring advanced code scanning and adding custom CodeQL queries.",
+      "why": "Add a project-specific check to code scanning so AI-generated changes face the same automated review as human-written code.",
+      "tags": [
+        "codeql",
+        "code-scanning",
+        "secure-development"
+      ],
+      "added": "2026-12-19",
+      "score": 8
+    },
+    {
+      "id": "score-agent-runs-with-raven-1",
+      "title": "Score Agent Runs with Raven-1",
+      "url": "https://vercel.com/changelog/raven-1-now-available-on-ai-gateway-for-free",
+      "publisher": "Vercel",
+      "audience": [
+        "engineers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Official AI Gateway walkthrough for scoring an agent run and retrieving evidence behind the result.",
+      "why": "Check the evidence behind a score before treating it as a regression in agent behavior.",
+      "tags": [
+        "agent-evaluation",
+        "ai-gateway"
+      ],
+      "added": "2026-12-19",
+      "score": 8
+    },
+    {
+      "id": "raven-1-evaluation-playground",
+      "title": "Raven-1 Evaluation Playground",
+      "url": "https://vercel.com/ai-gateway/models/langchain/raven-1",
+      "publisher": "Vercel",
+      "audience": [
+        "engineers"
+      ],
+      "type": "tool",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Interactive AI Gateway playground for trying evaluation questions with Raven-1.",
+      "why": "Try a question on a run whose outcome you know before adding it to an automated evaluation.",
+      "tags": [
+        "agent-evaluation",
+        "model-playground"
+      ],
+      "added": "2026-12-19",
+      "score": 8
+    },
+    {
+      "id": "integrate-seedance-2-6-with-ai-gateway",
+      "title": "Integrate Seedance 2.6 with AI Gateway",
+      "url": "https://vercel.com/changelog/seedance-2-6-now-available-on-ai-gateway",
+      "publisher": "Vercel",
+      "audience": [
+        "engineers",
+        "marketers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Official Seedance 2.6 integration examples and supported video formats for AI Gateway.",
+      "why": "Check format compatibility and adapt an example request before wiring video generation into a content workflow.",
+      "tags": [
+        "ai-video",
+        "ai-gateway",
+        "api-integration"
+      ],
+      "added": "2026-12-19",
       "score": 8
     }
   ]

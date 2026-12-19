@@ -11,7 +11,73 @@
       <link>https://academy.solarityai.com/</link>
     </image>
     <language>en</language>
-    <lastBuildDate>Fri, 18 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 19 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Add Custom CodeQL Queries to GitHub Code Scanning</title>
+      <link>https://blog.github.com/security/adding-custom-codeql-queries-to-code-scanning/</link>
+      <guid isPermaLink="false">add-custom-codeql-queries-to-github-code-scanning</guid>
+      <pubDate>Sat, 19 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Add a project-specific check to code scanning so AI-generated changes face the same automated review as human-written code. — GitHub’s walkthrough for configuring advanced code scanning and adding custom CodeQL queries.</description>
+    </item>
+    <item>
+      <title>How OpenAI Built Intelligent UI in ChatGPT</title>
+      <link>https://openai.com/index/how-we-built-intelligent-ui</link>
+      <guid isPermaLink="false">how-openai-built-intelligent-ui-in-chatgpt</guid>
+      <pubDate>Sat, 19 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Use the compiler/runtime split to decide which UI logic belongs on the server and which belongs in each client. — An engineering walkthrough tracing a ChatGPT response from its structured format through a server-side compiler to platform-native renderers.</description>
+    </item>
+    <item>
+      <title>Integrate Seedance 2.6 with AI Gateway</title>
+      <link>https://vercel.com/changelog/seedance-2-6-now-available-on-ai-gateway</link>
+      <guid isPermaLink="false">integrate-seedance-2-6-with-ai-gateway</guid>
+      <pubDate>Sat, 19 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <category>marketers</category>
+      <description>Check format compatibility and adapt an example request before wiring video generation into a content workflow. — Official Seedance 2.6 integration examples and supported video formats for AI Gateway.</description>
+    </item>
+    <item>
+      <title>Pixelcut Expand</title>
+      <link>https://fal.ai/models/pixelcut/expand</link>
+      <guid isPermaLink="false">pixelcut-expand</guid>
+      <pubDate>Sat, 19 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <description>Make room for a headline or adapt a tight crop to a wider ad placement without reshooting the product. — Hosted image expansion tool for extending the canvas around an existing product photo.</description>
+    </item>
+    <item>
+      <title>Raven-1 Evaluation Playground</title>
+      <link>https://vercel.com/ai-gateway/models/langchain/raven-1</link>
+      <guid isPermaLink="false">raven-1-evaluation-playground</guid>
+      <pubDate>Sat, 19 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Try a question on a run whose outcome you know before adding it to an automated evaluation. — Interactive AI Gateway playground for trying evaluation questions with Raven-1.</description>
+    </item>
+    <item>
+      <title>Score Agent Runs with Raven-1</title>
+      <link>https://vercel.com/changelog/raven-1-now-available-on-ai-gateway-for-free</link>
+      <guid isPermaLink="false">score-agent-runs-with-raven-1</guid>
+      <pubDate>Sat, 19 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Check the evidence behind a score before treating it as a regression in agent behavior. — Official AI Gateway walkthrough for scoring an agent run and retrieving evidence behind the result.</description>
+    </item>
+    <item>
+      <title>Search Open Data Portals and Import Data into Datasette</title>
+      <link>https://simonwillison.net/2026/Dec/18/search-open-data-portals/</link>
+      <guid isPermaLink="false">search-open-data-portals-and-import-data-into-datasette</guid>
+      <pubDate>Sat, 19 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <category>marketers</category>
+      <description>Turn a public dataset into a queryable table for a prototype or a data-backed story without writing an importer. — A two-plugin demo for finding government datasets on Socrata and importing CSV, TSV, or JSON from a URL into a Datasette table.</description>
+    </item>
+    <item>
+      <title>Seedance 2.6 Image-to-Video Playground</title>
+      <link>https://fal.ai/models/bytedance/seedance-2.6/image-to-video</link>
+      <guid isPermaLink="false">seedance-2-6-image-to-video-playground</guid>
+      <pubDate>Sat, 19 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <description>Test a transition between two approved campaign stills before committing to a full edit. — Hosted image-to-video playground that animates a still and optionally accepts an end frame.</description>
+    </item>
     <item>
       <title>AI Agent Use Cases in Banking: What to Automate and How</title>
       <link>https://elevenlabs.io/blog/ai-agent-use-cases-banking</link>
@@ -356,73 +422,6 @@
       <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
       <category>engineers</category>
       <description>Estimate memory needs before committing GPU time, then check the estimate against measured usage. — An LLM memory estimation tool in the LLM Architecture Gallery.</description>
-    </item>
-    <item>
-      <title>PixVerse V7 Image-to-Video Playground</title>
-      <link>https://fal.ai/models/pixverse/v7/image-to-video</link>
-      <guid isPermaLink="false">pixverse-v7-image-to-video-playground</guid>
-      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <category>engineers</category>
-      <description>Test a source image and audio settings, then use the displayed rate to estimate the cost of a batch. — Interactive image-to-video test form with audio controls and per-second pricing.</description>
-    </item>
-    <item>
-      <title>Qwen Code 0.30.0 Hook Controls</title>
-      <link>https://github.com/QwenLM/qwen-code/releases/tag/v0.30.0</link>
-      <guid isPermaLink="false">qwen-code-0-30-0-hook-controls</guid>
-      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Isolate a misbehaving hook before changing the rest of your coding-agent setup. — Official release notes listing controls for diagnosing and disabling Qwen Code hooks.</description>
-    </item>
-    <item>
-      <title>Qwen Code 0.30.1: Saved Tool Outputs and Diffs</title>
-      <link>https://github.com/QwenLM/qwen-code/releases/tag/v0.30.1</link>
-      <guid isPermaLink="false">qwen-code-0-30-1-saved-tool-outputs-and-diffs</guid>
-      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Inspect what a tool returned and what code changed when a coding session fails. — Official Qwen Code release notes covering saved tool outputs and diffs.</description>
-    </item>
-    <item>
-      <title>Record Browser Demos With shot-scraper video</title>
-      <link>https://simonwillison.net/2026/Dec/13/shot-scraper-video/</link>
-      <guid isPermaLink="false">record-browser-demos-with-shot-scraper-video</guid>
-      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <category>marketers</category>
-      <description>Turn an agent’s browser walkthrough into a repeatable product demo instead of recording each take manually. — Shows how to describe browser actions in YAML and record them as video with the shot-scraper CLI.</description>
-    </item>
-    <item>
-      <title>Sandboxing Datasette Agent Code Execution with Fly Sprites</title>
-      <link>https://simonwillison.net/2026/Dec/15/fly-sprites-datasette-agent/</link>
-      <guid isPermaLink="false">sandboxing-datasette-agent-code-execution-with-fly-sprites</guid>
-      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Follow a concrete example of giving an agent code execution without running its generated code directly on the application host. — Worked integration showing how Datasette Agent uses Fly Sprites 2.0 to run code in a sandbox rather than in the application process.</description>
-    </item>
-    <item>
-      <title>Setting Up Your Business on ChatGPT</title>
-      <link>https://help.openai.com/en/articles/20001635-setting-up-your-business-on-chatgpt</link>
-      <guid isPermaLink="false">setting-up-your-business-on-chatgpt</guid>
-      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <description>Check eligibility first, then use the testing and launch controls before making the business experience public. — Official setup guide covering business eligibility, verification, testing and launch controls on ChatGPT.</description>
-    </item>
-    <item>
-      <title>Skydive: Guide ChatGPT on Your Mac</title>
-      <link>https://openai.com/index/meet-skydive</link>
-      <guid isPermaLink="false">skydive-guide-chatgpt-on-your-mac</guid>
-      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <category>marketers</category>
-      <description>Try a repetitive desktop task and intervene when the agent needs context or takes a wrong turn. — A Mac computer-use tool that takes typed or spoken instructions while you watch and guide its work.</description>
-    </item>
-    <item>
-      <title>Test and Tune Code Review</title>
-      <link>https://code.claude.com/docs/en/eval-builder</link>
-      <guid isPermaLink="false">test-and-tune-code-review</guid>
-      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Choose review settings that catch defects without making teammates sift through low-value comments. — Claude Code documentation for evaluating reviews by comparing bugs caught with unnecessary comments.</description>
     </item>
   </channel>
 </rss>
