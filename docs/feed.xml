@@ -11,7 +11,56 @@
       <link>https://academy.solarityai.com/</link>
     </image>
     <language>en</language>
-    <lastBuildDate>Sat, 19 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 20 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>ChatGPT for Marketing: From Audience Research to Campaign Production</title>
+      <link>https://openai.com/index/market-beyond-your-means/</link>
+      <guid isPermaLink="false">chatgpt-for-marketing-from-audience-research-to-campaign-pro</guid>
+      <pubDate>Sun, 20 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <description>Use the same approved references for research and drafting so campaign copy stays grounded in the brief. — A workflow for using approved sources during audience research and carrying them into campaign production with ChatGPT.</description>
+    </item>
+    <item>
+      <title>Claude Code 2.1.353: Server-Provided Skills and Answer Recovery</title>
+      <link>https://github.com/anthropics/claude-code/releases/tag/v2.1.353</link>
+      <guid isPermaLink="false">claude-code-2-1-353-server-provided-skills-and-answer-recove</guid>
+      <pubDate>Sun, 20 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Use the documented JSON field to retrieve an earlier answer rather than guessing how to parse the output. — Official release notes documenting server-provided skills and the JSON field for recovering earlier answers in Claude Code.</description>
+    </item>
+    <item>
+      <title>GitHub Copilot CLI 1.0.129: Repository Configuration</title>
+      <link>https://github.com/github/copilot-cli/releases/tag/v1.0.129</link>
+      <guid isPermaLink="false">github-copilot-cli-1-0-129-repository-configuration</guid>
+      <pubDate>Sun, 20 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Put team skills and MCP settings in locations the CLI recognizes instead of guessing at repository paths. — Official version notes specifying where trusted repositories can store shared skills and MCP configuration for Copilot CLI.</description>
+    </item>
+    <item>
+      <title>How datasette.io Builds Its Advent Calendar and Video Transcript Pages</title>
+      <link>https://simonwillison.net/2026/Dec/19/datasette-io/</link>
+      <guid isPermaLink="false">how-datasette-io-builds-its-advent-calendar-and-video-transc</guid>
+      <pubDate>Sun, 20 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <category>marketers</category>
+      <description>Use a working site&apos;s example to turn recorded video into transcript pages instead of leaving useful content locked in the recording. — A behind-the-scenes guide to publishing with Datasette, including how MacWhisper and Claude Code fit into the site&apos;s video transcript workflow.</description>
+    </item>
+    <item>
+      <title>Localizing Video Ads Without Changing the Offer</title>
+      <link>https://higgsfield.ai/blog/higgsfield-chatgpt-for-marketing</link>
+      <guid isPermaLink="false">localizing-video-ads-without-changing-the-offer</guid>
+      <pubDate>Sun, 20 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <description>Adapt an existing ad for another market while keeping the timing and offer consistent across versions. — A campaign variation guide demonstrating how to localize a video ad while preserving its pacing and offer.</description>
+    </item>
+    <item>
+      <title>MCP Python SDK 2.4.0: Serving Reusable Skills</title>
+      <link>https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.4.0</link>
+      <guid isPermaLink="false">mcp-python-sdk-2-4-0-serving-reusable-skills</guid>
+      <pubDate>Sun, 20 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Expose a reusable skill from a Python MCP server and check which interfaces may change before depending on them. — Official Python SDK release notes showing how to serve reusable skills and identifying APIs that remain provisional.</description>
+    </item>
     <item>
       <title>Add Custom CodeQL Queries to GitHub Code Scanning</title>
       <link>https://blog.github.com/security/adding-custom-codeql-queries-to-code-scanning/</link>
@@ -373,55 +422,6 @@
       <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
       <category>engineers</category>
       <description>Compare agents whose ports both pass: the grader shows whether either produces faster GPU code. — A 258-task OpenMP-to-CUDA benchmark with a public grader that checks hidden-input correctness and times submissions against a direct CUDA port.</description>
-    </item>
-    <item>
-      <title>Eleven Dubbing v2.5 for Songs and Video</title>
-      <link>https://elevenlabs.io/blog/eleven-dubbing-v2-5</link>
-      <guid isPermaLink="false">eleven-dubbing-v2-5-for-songs-and-video</guid>
-      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <description>Test a localized clip against the original for vocal likeness, timing and musical phrasing before dubbing a campaign. — Dubbing model for localizing spoken and sung performances across more than 90 languages.</description>
-    </item>
-    <item>
-      <title>Get Started with Generate Content in Adobe Campaign</title>
-      <link>https://experienceleague.adobe.com/en/docs/campaign-web/v8/content/ai-assistant/generative-gs</link>
-      <guid isPermaLink="false">get-started-with-generate-content-in-adobe-campaign</guid>
-      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <description>Check that your account has access, then generate a first draft inside Adobe Campaign. — Official getting-started documentation covering access requirements and first steps for generating campaign copy.</description>
-    </item>
-    <item>
-      <title>Goal-Based Agent Improvement With ElevenAgents Architect</title>
-      <link>https://elevenlabs.io/blog/new-in-elevenagents-architect</link>
-      <guid isPermaLink="false">goal-based-agent-improvement-with-elevenagents-architect</guid>
-      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <category>marketers</category>
-      <description>Use actual conversations to identify changes worth testing against a specific campaign or service goal. — Architect analyzes conversations against a goal and proposes changes to agents, routines and campaigns.</description>
-    </item>
-    <item>
-      <title>LangChain 1.7.0 Output Redaction Fix</title>
-      <link>https://github.com/langchain-ai/langchain/releases/tag/langchain==1.7.0</link>
-      <guid isPermaLink="false">langchain-1-7-0-output-redaction-fix</guid>
-      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Check your pinned version against the fixed release before testing redaction in your application. — Official release record identifying the version containing the output-redaction fix.</description>
-    </item>
-    <item>
-      <title>LangChain Output Redaction and Streaming Limits</title>
-      <link>https://github.com/langchain-ai/langchain/pull/41580</link>
-      <guid isPermaLink="false">langchain-output-redaction-and-streaming-limits</guid>
-      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Use the remaining gaps to choose regression tests instead of assuming the upgrade covers every output path. — Patch discussion documenting the streaming trade-off and gaps that remain after the redaction change.</description>
-    </item>
-    <item>
-      <title>LLM Memory Calculator</title>
-      <link>https://sebastianraschka.com/llm-architecture-gallery/memory-calculator/</link>
-      <guid isPermaLink="false">llm-memory-calculator</guid>
-      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Estimate memory needs before committing GPU time, then check the estimate against measured usage. — An LLM memory estimation tool in the LLM Architecture Gallery.</description>
     </item>
   </channel>
 </rss>

@@ -28,27 +28,30 @@ Each resource has: title, link, publisher, audience, type, level, price, a 1-lin
 <!-- LIBRARY:START -->
 ## Newest resources
 
-228 resources in the library · updated 2026-12-19 · [browse all](https://academy.solarityai.com/) · [RSS](https://academy.solarityai.com/feed.xml)
+234 resources in the library · updated 2026-12-20 · [browse all](https://academy.solarityai.com/) · [RSS](https://academy.solarityai.com/feed.xml)
 
 ### Software engineers
 
 | Resource | Why it matters | Added |
 | --- | --- | --- |
+| [Claude Code 2.1.353: Server-Provided Skills and Answer Recovery](https://github.com/anthropics/claude-code/releases/tag/v2.1.353) | Use the documented JSON field to retrieve an earlier answer rather than guessing how to parse the output. | 2026-12-20 |
+| [GitHub Copilot CLI 1.0.129: Repository Configuration](https://github.com/github/copilot-cli/releases/tag/v1.0.129) | Put team skills and MCP settings in locations the CLI recognizes instead of guessing at repository paths. | 2026-12-20 |
+| [How datasette.io Builds Its Advent Calendar and Video Transcript Pages](https://simonwillison.net/2026/Dec/19/datasette-io/) | Use a working site's example to turn recorded video into transcript pages instead of leaving useful content locked in the recording. | 2026-12-20 |
+| [MCP Python SDK 2.4.0: Serving Reusable Skills](https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.4.0) | Expose a reusable skill from a Python MCP server and check which interfaces may change before depending on them. | 2026-12-20 |
 | [Add Custom CodeQL Queries to GitHub Code Scanning](https://blog.github.com/security/adding-custom-codeql-queries-to-code-scanning/) | Add a project-specific check to code scanning so AI-generated changes face the same automated review as human-written code. | 2026-12-19 |
 | [How OpenAI Built Intelligent UI in ChatGPT](https://openai.com/index/how-we-built-intelligent-ui) | Use the compiler/runtime split to decide which UI logic belongs on the server and which belongs in each client. | 2026-12-19 |
 | [Integrate Seedance 2.6 with AI Gateway](https://vercel.com/changelog/seedance-2-6-now-available-on-ai-gateway) | Check format compatibility and adapt an example request before wiring video generation into a content workflow. | 2026-12-19 |
 | [Raven-1 Evaluation Playground](https://vercel.com/ai-gateway/models/langchain/raven-1) | Try a question on a run whose outcome you know before adding it to an automated evaluation. | 2026-12-19 |
 | [Score Agent Runs with Raven-1](https://vercel.com/changelog/raven-1-now-available-on-ai-gateway-for-free) | Check the evidence behind a score before treating it as a regression in agent behavior. | 2026-12-19 |
 | [Search Open Data Portals and Import Data into Datasette](https://simonwillison.net/2026/Dec/18/search-open-data-portals/) | Turn a public dataset into a queryable table for a prototype or a data-backed story without writing an importer. | 2026-12-19 |
-| [AI Agent Use Cases in Banking: What to Automate and How](https://elevenlabs.io/blog/ai-agent-use-cases-banking) | Compare candidate customer journeys before committing engineering time to an automation pilot. | 2026-12-18 |
-| [Deploy a Low-Latency Enterprise Support Agent](https://docs.cloud.google.com/gemini-enterprise-agent-platform/tutorials/deploy-low-latency-support-agent) | Deploy a test agent, update a runbook and measure how soon the agent retrieves the change. | 2026-12-18 |
-| [How Copilot Fusion Picks a Model: GitHub Copilot Day Q&A](https://blog.github.com/ai-and-ml/how-github-copilot-fusion-picks-a-model-and-other-questions-from-github-copilot-day/) | Use GitHub’s answers to tune Copilot reviews and anticipate costs before expanding automations. | 2026-12-18 |
-| [Kling 4.5 Preview Model Guide](https://wizzx.ai/model/kling-v4.5-preview) | Choose compatible frames and estimate the cost of a draft before committing to a higher-resolution render. | 2026-12-18 |
 
 ### Marketing engineers
 
 | Resource | Why it matters | Added |
 | --- | --- | --- |
+| [ChatGPT for Marketing: From Audience Research to Campaign Production](https://openai.com/index/market-beyond-your-means/) | Use the same approved references for research and drafting so campaign copy stays grounded in the brief. | 2026-12-20 |
+| [How datasette.io Builds Its Advent Calendar and Video Transcript Pages](https://simonwillison.net/2026/Dec/19/datasette-io/) | Use a working site's example to turn recorded video into transcript pages instead of leaving useful content locked in the recording. | 2026-12-20 |
+| [Localizing Video Ads Without Changing the Offer](https://higgsfield.ai/blog/higgsfield-chatgpt-for-marketing) | Adapt an existing ad for another market while keeping the timing and offer consistent across versions. | 2026-12-20 |
 | [Integrate Seedance 2.6 with AI Gateway](https://vercel.com/changelog/seedance-2-6-now-available-on-ai-gateway) | Check format compatibility and adapt an example request before wiring video generation into a content workflow. | 2026-12-19 |
 | [Pixelcut Expand](https://fal.ai/models/pixelcut/expand) | Make room for a headline or adapt a tight crop to a wider ad placement without reshooting the product. | 2026-12-19 |
 | [Search Open Data Portals and Import Data into Datasette](https://simonwillison.net/2026/Dec/18/search-open-data-portals/) | Turn a public dataset into a queryable table for a prototype or a data-backed story without writing an importer. | 2026-12-19 |
@@ -56,9 +59,6 @@ Each resource has: title, link, publisher, audience, type, level, price, a 1-lin
 | [AI Agent Use Cases in Banking: What to Automate and How](https://elevenlabs.io/blog/ai-agent-use-cases-banking) | Compare candidate customer journeys before committing engineering time to an automation pilot. | 2026-12-18 |
 | [AI Dubbing for Uploaded Videos](https://product.vyond.com/ai-dubbing-on-uploaded-videos/) | Review translated wording before rendering each language version to avoid unnecessary rework. | 2026-12-18 |
 | [Kling 4.5 Preview Model Guide](https://wizzx.ai/model/kling-v4.5-preview) | Choose compatible frames and estimate the cost of a draft before committing to a higher-resolution render. | 2026-12-18 |
-| [Turn Docs and PDFs into Customizable Videos with Google Vids](https://workspaceupdates.googleblog.com/2026/12/turn-google-docs-and-pdfs-into-higher-quality-customizable-videos-with-Google-Vids.html) | Adapt an approved document to a target runtime and review the script and visuals before sharing. | 2026-12-18 |
-| [Using Discount Affinity to Protect Margins](https://help.klaviyo.com/hc/en-us/articles/58494282055323) | Test whether an offer changes buying behavior instead of assuming a sale-item purchase proves a discount was needed. | 2026-12-18 |
-| [Animate an Explainer, Stage by Stage](https://raw.githubusercontent.com/meta-models/meta-model-cookbook/main/09_muse_image_video/02_stage_by_stage_explainer/README.md) | Catch a mislabeled step or confusing transition while the stages are still easy to revise. | 2026-12-17 |
 <!-- LIBRARY:END -->
 
 ## Suggest a resource
