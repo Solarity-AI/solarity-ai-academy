@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-19",
+  "updated": "2026-12-20",
   "resources": [
     {
       "id": "anthropic-building-effective-agents",
@@ -4765,6 +4765,134 @@
         "api-integration"
       ],
       "added": "2026-12-19",
+      "score": 8
+    },
+    {
+      "id": "mcp-python-sdk-2-4-0-serving-reusable-skills",
+      "title": "MCP Python SDK 2.4.0: Serving Reusable Skills",
+      "url": "https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.4.0",
+      "publisher": "Model Context Protocol",
+      "audience": [
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Official Python SDK release notes showing how to serve reusable skills and identifying APIs that remain provisional.",
+      "why": "Expose a reusable skill from a Python MCP server and check which interfaces may change before depending on them.",
+      "tags": [
+        "mcp",
+        "python",
+        "agent-skills"
+      ],
+      "added": "2026-12-20",
+      "score": 9
+    },
+    {
+      "id": "chatgpt-for-marketing-from-audience-research-to-campaign-pro",
+      "title": "ChatGPT for Marketing: From Audience Research to Campaign Production",
+      "url": "https://openai.com/index/market-beyond-your-means/",
+      "publisher": "OpenAI",
+      "audience": [
+        "marketers"
+      ],
+      "type": "guide",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "A workflow for using approved sources during audience research and carrying them into campaign production with ChatGPT.",
+      "why": "Use the same approved references for research and drafting so campaign copy stays grounded in the brief.",
+      "tags": [
+        "chatgpt",
+        "audience-research",
+        "campaign-production"
+      ],
+      "added": "2026-12-20",
+      "score": 9
+    },
+    {
+      "id": "how-datasette-io-builds-its-advent-calendar-and-video-transc",
+      "title": "How datasette.io Builds Its Advent Calendar and Video Transcript Pages",
+      "url": "https://simonwillison.net/2026/Dec/19/datasette-io/",
+      "publisher": "Simon Willison",
+      "audience": [
+        "engineers",
+        "marketers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "A behind-the-scenes guide to publishing with Datasette, including how MacWhisper and Claude Code fit into the site's video transcript workflow.",
+      "why": "Use a working site's example to turn recorded video into transcript pages instead of leaving useful content locked in the recording.",
+      "tags": [
+        "datasette",
+        "video-transcription",
+        "content-workflows",
+        "claude-code"
+      ],
+      "added": "2026-12-20",
+      "score": 8
+    },
+    {
+      "id": "claude-code-2-1-353-server-provided-skills-and-answer-recove",
+      "title": "Claude Code 2.1.353: Server-Provided Skills and Answer Recovery",
+      "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.353",
+      "publisher": "Anthropic",
+      "audience": [
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Official release notes documenting server-provided skills and the JSON field for recovering earlier answers in Claude Code.",
+      "why": "Use the documented JSON field to retrieve an earlier answer rather than guessing how to parse the output.",
+      "tags": [
+        "claude-code",
+        "agent-skills",
+        "json"
+      ],
+      "added": "2026-12-20",
+      "score": 8
+    },
+    {
+      "id": "github-copilot-cli-1-0-129-repository-configuration",
+      "title": "GitHub Copilot CLI 1.0.129: Repository Configuration",
+      "url": "https://github.com/github/copilot-cli/releases/tag/v1.0.129",
+      "publisher": "GitHub",
+      "audience": [
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Official version notes specifying where trusted repositories can store shared skills and MCP configuration for Copilot CLI.",
+      "why": "Put team skills and MCP settings in locations the CLI recognizes instead of guessing at repository paths.",
+      "tags": [
+        "github-copilot",
+        "mcp",
+        "repository-configuration"
+      ],
+      "added": "2026-12-20",
+      "score": 8
+    },
+    {
+      "id": "localizing-video-ads-without-changing-the-offer",
+      "title": "Localizing Video Ads Without Changing the Offer",
+      "url": "https://higgsfield.ai/blog/higgsfield-chatgpt-for-marketing",
+      "publisher": "Higgsfield",
+      "audience": [
+        "marketers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "A campaign variation guide demonstrating how to localize a video ad while preserving its pacing and offer.",
+      "why": "Adapt an existing ad for another market while keeping the timing and offer consistent across versions.",
+      "tags": [
+        "ai-video",
+        "ad-localization",
+        "campaign-production"
+      ],
+      "added": "2026-12-20",
       "score": 8
     }
   ]
