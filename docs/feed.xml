@@ -11,7 +11,84 @@
       <link>https://academy.solarityai.com/</link>
     </image>
     <language>en</language>
-    <lastBuildDate>Sun, 20 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>3FS: High-Performance Distributed File System</title>
+      <link>https://github.com/deepseek-ai/3fs</link>
+      <guid isPermaLink="false">3fs-high-performance-distributed-file-system</guid>
+      <pubDate>Mon, 21 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Evaluate whether its storage architecture fits a training cluster bottlenecked on dataset reads or checkpoint writes. — DeepSeek’s open-source distributed filesystem for high-throughput workloads, including AI training data and checkpoints.</description>
+    </item>
+    <item>
+      <title>Build a Copilot Skill From an Everyday Workflow</title>
+      <link>https://blog.github.com/ai-and-ml/github-copilot/these-are-the-copilot-skills-github-employees-use-every-day/</link>
+      <guid isPermaLink="false">build-a-copilot-skill-from-an-everyday-workflow</guid>
+      <pubDate>Mon, 21 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Use the examples to identify a repeated engineering task and turn its instructions into a reusable skill. — Five GitHub employees share tasks they automate with Copilot skills and explain how to build a skill of your own.</description>
+    </item>
+    <item>
+      <title>Connect Lovable to Holded</title>
+      <link>https://docs.lovable.dev/integrations/holded</link>
+      <guid isPermaLink="false">connect-lovable-to-holded</guid>
+      <pubDate>Mon, 21 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <category>engineers</category>
+      <description>Choose the permissions your integration needs and plan refreshes around the connector&apos;s quota. — Official Holded connector documentation covering token permissions, refresh behavior, and quota limits.</description>
+    </item>
+    <item>
+      <title>Content Chunking: Writing for AI and Search</title>
+      <link>https://blog.hubspot.com/marketing/chunking-in-ai</link>
+      <guid isPermaLink="false">content-chunking-writing-for-ai-and-search</guid>
+      <pubDate>Mon, 21 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <description>Audit a landing page section by section: can each passage answer its target question without the preceding paragraph? — A guide to structuring web copy into self-contained passages that remain meaningful when retrieved apart from the page.</description>
+    </item>
+    <item>
+      <title>ElevenLabs Academy: Build Conversational Agents</title>
+      <link>https://elevenlabs.io/blog/elevenlabs-academy</link>
+      <guid isPermaLink="false">elevenlabs-academy-build-conversational-agents</guid>
+      <pubDate>Mon, 21 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <category>marketers</category>
+      <description>Start with the introductory course to learn the steps from conversation design to a deployed voice agent. — Free official training on designing, building, and deploying conversational agents, starting with ElevenAgents 101.</description>
+    </item>
+    <item>
+      <title>Generate a Lettered Poster in ComfyUI with FLUX 3 Klein</title>
+      <link>https://www.reddit.com/r/SECourses/comments/1ypapdg/start_comfyui_open_one_preset_generate_your_first/</link>
+      <guid isPermaLink="false">generate-a-lettered-poster-in-comfyui-with-flux-3-klein</guid>
+      <pubDate>Mon, 21 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <description>Follow one preset from launch to poster output, then revisit the lettering chapter when refining the text. — A timestamped walkthrough of a preset-based ComfyUI workflow for poster generation and lettering.</description>
+    </item>
+    <item>
+      <title>Local Video Models in ComfyUI</title>
+      <link>https://www.youtube.com/watch?v=ZbUltqw81Qk</link>
+      <guid isPermaLink="false">local-video-models-in-comfyui</guid>
+      <pubDate>Mon, 21 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <category>engineers</category>
+      <description>Compare the visible results of frame and acceleration settings before choosing them for your next shot. — A video lecture demonstrating how frame controls and accelerated generation affect a shot in ComfyUI.</description>
+    </item>
+    <item>
+      <title>MiniMax H3 Model Files for ComfyUI</title>
+      <link>https://huggingface.co/Comfy-Org/MiniMax-H3</link>
+      <guid isPermaLink="false">minimax-h3-model-files-for-comfyui</guid>
+      <pubDate>Mon, 21 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <category>engineers</category>
+      <description>Use the lesson&apos;s base model to generate a reference shot before trying the accelerated adapter. — A model repository supplying the MiniMax H3 base files used in the ComfyUI video lesson.</description>
+    </item>
+    <item>
+      <title>MiniMax H3 Turbo Adapter</title>
+      <link>https://huggingface.co/lightx2v/Minimax-h3-Turbo</link>
+      <guid isPermaLink="false">minimax-h3-turbo-adapter</guid>
+      <pubDate>Mon, 21 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <category>engineers</category>
+      <description>Try the eight-step setup on your own shot and compare its render time and visual quality with the base model. — A MiniMax H3 adapter used for the lesson&apos;s eight-step video generation comparison.</description>
+    </item>
     <item>
       <title>ChatGPT for Marketing: From Audience Research to Campaign Production</title>
       <link>https://openai.com/index/market-beyond-your-means/</link>
@@ -346,82 +423,6 @@
       <pubDate>Wed, 16 Dec 2026 12:00:00 GMT</pubDate>
       <category>marketers</category>
       <description>Turn a product image and a shot list into a first video draft with explicit visual direction. — An official creative guide to directing V7 video generation with reference images and shot cues.</description>
-    </item>
-    <item>
-      <title>Run Datasette Agent Code in a Sprites Sandbox</title>
-      <link>https://simonwillison.net/2026/Dec/15/datasette-agent-sandbox-sprites/</link>
-      <guid isPermaLink="false">run-datasette-agent-code-in-a-sprites-sandbox</guid>
-      <pubDate>Wed, 16 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Try a separate execution environment for agent-written code before letting an agent run code on the Datasette host. — An alpha Datasette Agent plugin that runs code in a Fly Sprites sandbox, with a video demo of the integration.</description>
-    </item>
-    <item>
-      <title>Brand-Agent Prelaunch Checklist</title>
-      <link>https://pickedbyrobots.com/blog/chatgpt-ask-brand-ad-business-agent-checklist-playbook-cpg/</link>
-      <guid isPermaLink="false">brand-agent-prelaunch-checklist</guid>
-      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <description>Turn feed checks into a repeatable approval step before spending money on ads. — A pre-ad QA checklist focused on the product feed behind a brand agent.</description>
-    </item>
-    <item>
-      <title>Call Center Metrics for Human and AI Agents</title>
-      <link>https://elevenlabs.io/blog/call-center-metrics</link>
-      <guid isPermaLink="false">call-center-metrics-for-human-and-ai-agents</guid>
-      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <category>marketers</category>
-      <description>Pair automated resolution with satisfaction and escalation metrics so fewer handoffs are not mistaken for better service. — Guide to service level, customer satisfaction, automated resolution and escalation metrics for contact centers.</description>
-    </item>
-    <item>
-      <title>ChatGPT Release Notes</title>
-      <link>https://help.openai.com/en/articles/6825453-chatgpt-release-notes</link>
-      <guid isPermaLink="false">chatgpt-release-notes</guid>
-      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <category>marketers</category>
-      <description>Check dated entries before planning a team workflow around a feature or assuming two tools have separate allowances. — Official running reference for changes to ChatGPT features, availability and usage limits.</description>
-    </item>
-    <item>
-      <title>Connect an n8n Agent to WhatsApp</title>
-      <link>https://docs.n8n.io/build/build-and-manage-agents/whatsapp/set-up-the-whatsapp-channel</link>
-      <guid isPermaLink="false">connect-an-n8n-agent-to-whatsapp</guid>
-      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <category>engineers</category>
-      <description>Follow the connection steps to make an existing agent reachable through your business number. — Setup walkthrough for connecting a business WhatsApp number to a published n8n agent.</description>
-    </item>
-    <item>
-      <title>Connect Google BigQuery to AI Studio</title>
-      <link>https://docs.treasure.ai/products/ai-studio/connections/google-bigquery</link>
-      <guid isPermaLink="false">connect-google-bigquery-to-ai-studio</guid>
-      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <category>engineers</category>
-      <description>Give AI Studio access to analyze campaign data without granting it write access. — Setup instructions for connecting BigQuery to AI Studio for read-only campaign analysis.</description>
-    </item>
-    <item>
-      <title>DeepSeek V4.1 Flash 1214 Model Weights</title>
-      <link>https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214</link>
-      <guid isPermaLink="false">deepseek-v4-1-flash-1214-model-weights</guid>
-      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Evaluate this specific checkpoint on your own workload rather than relying on release-day comparisons. — DeepSeek&apos;s Hugging Face repository for the V4.1 Flash 1214 model weights.</description>
-    </item>
-    <item>
-      <title>DeepSeek V4.1 Flash API Changes</title>
-      <link>https://api-docs.deepseek.com/news/news261214/</link>
-      <guid isPermaLink="false">deepseek-v4-1-flash-api-changes</guid>
-      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Check which changes apply to your integration before testing the new release. — Official release note describing changes affecting existing DeepSeek API integrations.</description>
-    </item>
-    <item>
-      <title>Dragstrip: Measuring GPU Optimization by Coding Agents</title>
-      <link>https://huggingface.co/papers/2612.21036</link>
-      <guid isPermaLink="false">dragstrip-measuring-gpu-optimization-by-coding-agents</guid>
-      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Compare agents whose ports both pass: the grader shows whether either produces faster GPU code. — A 258-task OpenMP-to-CUDA benchmark with a public grader that checks hidden-input correctness and times submissions against a direct CUDA port.</description>
     </item>
   </channel>
 </rss>
