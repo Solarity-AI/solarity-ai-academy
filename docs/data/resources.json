@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-20",
+  "updated": "2026-12-21",
   "resources": [
     {
       "id": "anthropic-building-effective-agents",
@@ -4893,6 +4893,201 @@
         "campaign-production"
       ],
       "added": "2026-12-20",
+      "score": 8
+    },
+    {
+      "id": "build-a-copilot-skill-from-an-everyday-workflow",
+      "title": "Build a Copilot Skill From an Everyday Workflow",
+      "url": "https://blog.github.com/ai-and-ml/github-copilot/these-are-the-copilot-skills-github-employees-use-every-day/",
+      "publisher": "GitHub",
+      "audience": [
+        "engineers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Five GitHub employees share tasks they automate with Copilot skills and explain how to build a skill of your own.",
+      "why": "Use the examples to identify a repeated engineering task and turn its instructions into a reusable skill.",
+      "tags": [
+        "github-copilot",
+        "agent-skills",
+        "developer-workflows"
+      ],
+      "added": "2026-12-21",
+      "score": 9
+    },
+    {
+      "id": "elevenlabs-academy-build-conversational-agents",
+      "title": "ElevenLabs Academy: Build Conversational Agents",
+      "url": "https://elevenlabs.io/blog/elevenlabs-academy",
+      "publisher": "ElevenLabs",
+      "audience": [
+        "engineers",
+        "marketers"
+      ],
+      "type": "course",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "Free official training on designing, building, and deploying conversational agents, starting with ElevenAgents 101.",
+      "why": "Start with the introductory course to learn the steps from conversation design to a deployed voice agent.",
+      "tags": [
+        "voice-agents",
+        "elevenlabs",
+        "conversational-ai"
+      ],
+      "added": "2026-12-21",
+      "score": 9
+    },
+    {
+      "id": "connect-lovable-to-holded",
+      "title": "Connect Lovable to Holded",
+      "url": "https://docs.lovable.dev/integrations/holded",
+      "publisher": "Lovable",
+      "audience": [
+        "marketers",
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Official Holded connector documentation covering token permissions, refresh behavior, and quota limits.",
+      "why": "Choose the permissions your integration needs and plan refreshes around the connector's quota.",
+      "tags": [
+        "lovable",
+        "holded",
+        "api-integration",
+        "rate-limits"
+      ],
+      "added": "2026-12-21",
+      "score": 9
+    },
+    {
+      "id": "content-chunking-writing-for-ai-and-search",
+      "title": "Content Chunking: Writing for AI and Search",
+      "url": "https://blog.hubspot.com/marketing/chunking-in-ai",
+      "publisher": "HubSpot",
+      "audience": [
+        "marketers"
+      ],
+      "type": "guide",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "A guide to structuring web copy into self-contained passages that remain meaningful when retrieved apart from the page.",
+      "why": "Audit a landing page section by section: can each passage answer its target question without the preceding paragraph?",
+      "tags": [
+        "content-design",
+        "ai-search",
+        "seo"
+      ],
+      "added": "2026-12-21",
+      "score": 8
+    },
+    {
+      "id": "3fs-high-performance-distributed-file-system",
+      "title": "3FS: High-Performance Distributed File System",
+      "url": "https://github.com/deepseek-ai/3fs",
+      "publisher": "DeepSeek",
+      "audience": [
+        "engineers"
+      ],
+      "type": "tool",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "DeepSeek’s open-source distributed filesystem for high-throughput workloads, including AI training data and checkpoints.",
+      "why": "Evaluate whether its storage architecture fits a training cluster bottlenecked on dataset reads or checkpoint writes.",
+      "tags": [
+        "distributed-storage",
+        "ml-infrastructure",
+        "open-source"
+      ],
+      "added": "2026-12-21",
+      "score": 8
+    },
+    {
+      "id": "generate-a-lettered-poster-in-comfyui-with-flux-3-klein",
+      "title": "Generate a Lettered Poster in ComfyUI with FLUX 3 Klein",
+      "url": "https://www.reddit.com/r/SECourses/comments/1ypapdg/start_comfyui_open_one_preset_generate_your_first/",
+      "publisher": "SECourses",
+      "audience": [
+        "marketers"
+      ],
+      "type": "guide",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "A timestamped walkthrough of a preset-based ComfyUI workflow for poster generation and lettering.",
+      "why": "Follow one preset from launch to poster output, then revisit the lettering chapter when refining the text.",
+      "tags": [
+        "comfyui",
+        "poster-design",
+        "image-generation"
+      ],
+      "added": "2026-12-21",
+      "score": 8
+    },
+    {
+      "id": "local-video-models-in-comfyui",
+      "title": "Local Video Models in ComfyUI",
+      "url": "https://www.youtube.com/watch?v=ZbUltqw81Qk",
+      "publisher": "SECourses",
+      "audience": [
+        "marketers",
+        "engineers"
+      ],
+      "type": "course",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "A video lecture demonstrating how frame controls and accelerated generation affect a shot in ComfyUI.",
+      "why": "Compare the visible results of frame and acceleration settings before choosing them for your next shot.",
+      "tags": [
+        "comfyui",
+        "local-inference",
+        "ai-video"
+      ],
+      "added": "2026-12-21",
+      "score": 8
+    },
+    {
+      "id": "minimax-h3-model-files-for-comfyui",
+      "title": "MiniMax H3 Model Files for ComfyUI",
+      "url": "https://huggingface.co/Comfy-Org/MiniMax-H3",
+      "publisher": "Comfy-Org",
+      "audience": [
+        "marketers",
+        "engineers"
+      ],
+      "type": "tool",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "A model repository supplying the MiniMax H3 base files used in the ComfyUI video lesson.",
+      "why": "Use the lesson's base model to generate a reference shot before trying the accelerated adapter.",
+      "tags": [
+        "comfyui",
+        "video-generation",
+        "model-weights"
+      ],
+      "added": "2026-12-21",
+      "score": 8
+    },
+    {
+      "id": "minimax-h3-turbo-adapter",
+      "title": "MiniMax H3 Turbo Adapter",
+      "url": "https://huggingface.co/lightx2v/Minimax-h3-Turbo",
+      "publisher": "LightX2V",
+      "audience": [
+        "marketers",
+        "engineers"
+      ],
+      "type": "tool",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "A MiniMax H3 adapter used for the lesson's eight-step video generation comparison.",
+      "why": "Try the eight-step setup on your own shot and compare its render time and visual quality with the base model.",
+      "tags": [
+        "ai-video",
+        "inference-acceleration",
+        "model-adapter"
+      ],
+      "added": "2026-12-21",
       "score": 8
     }
   ]

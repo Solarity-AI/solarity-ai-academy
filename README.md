@@ -28,37 +28,37 @@ Each resource has: title, link, publisher, audience, type, level, price, a 1-lin
 <!-- LIBRARY:START -->
 ## Newest resources
 
-234 resources in the library · updated 2026-12-20 · [browse all](https://academy.solarityai.com/) · [RSS](https://academy.solarityai.com/feed.xml)
+243 resources in the library · updated 2026-12-21 · [browse all](https://academy.solarityai.com/) · [RSS](https://academy.solarityai.com/feed.xml)
 
 ### Software engineers
 
 | Resource | Why it matters | Added |
 | --- | --- | --- |
+| [3FS: High-Performance Distributed File System](https://github.com/deepseek-ai/3fs) | Evaluate whether its storage architecture fits a training cluster bottlenecked on dataset reads or checkpoint writes. | 2026-12-21 |
+| [Build a Copilot Skill From an Everyday Workflow](https://blog.github.com/ai-and-ml/github-copilot/these-are-the-copilot-skills-github-employees-use-every-day/) | Use the examples to identify a repeated engineering task and turn its instructions into a reusable skill. | 2026-12-21 |
+| [Connect Lovable to Holded](https://docs.lovable.dev/integrations/holded) | Choose the permissions your integration needs and plan refreshes around the connector's quota. | 2026-12-21 |
+| [ElevenLabs Academy: Build Conversational Agents](https://elevenlabs.io/blog/elevenlabs-academy) | Start with the introductory course to learn the steps from conversation design to a deployed voice agent. | 2026-12-21 |
+| [Local Video Models in ComfyUI](https://www.youtube.com/watch?v=ZbUltqw81Qk) | Compare the visible results of frame and acceleration settings before choosing them for your next shot. | 2026-12-21 |
+| [MiniMax H3 Model Files for ComfyUI](https://huggingface.co/Comfy-Org/MiniMax-H3) | Use the lesson's base model to generate a reference shot before trying the accelerated adapter. | 2026-12-21 |
+| [MiniMax H3 Turbo Adapter](https://huggingface.co/lightx2v/Minimax-h3-Turbo) | Try the eight-step setup on your own shot and compare its render time and visual quality with the base model. | 2026-12-21 |
 | [Claude Code 2.1.353: Server-Provided Skills and Answer Recovery](https://github.com/anthropics/claude-code/releases/tag/v2.1.353) | Use the documented JSON field to retrieve an earlier answer rather than guessing how to parse the output. | 2026-12-20 |
 | [GitHub Copilot CLI 1.0.129: Repository Configuration](https://github.com/github/copilot-cli/releases/tag/v1.0.129) | Put team skills and MCP settings in locations the CLI recognizes instead of guessing at repository paths. | 2026-12-20 |
 | [How datasette.io Builds Its Advent Calendar and Video Transcript Pages](https://simonwillison.net/2026/Dec/19/datasette-io/) | Use a working site's example to turn recorded video into transcript pages instead of leaving useful content locked in the recording. | 2026-12-20 |
-| [MCP Python SDK 2.4.0: Serving Reusable Skills](https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.4.0) | Expose a reusable skill from a Python MCP server and check which interfaces may change before depending on them. | 2026-12-20 |
-| [Add Custom CodeQL Queries to GitHub Code Scanning](https://blog.github.com/security/adding-custom-codeql-queries-to-code-scanning/) | Add a project-specific check to code scanning so AI-generated changes face the same automated review as human-written code. | 2026-12-19 |
-| [How OpenAI Built Intelligent UI in ChatGPT](https://openai.com/index/how-we-built-intelligent-ui) | Use the compiler/runtime split to decide which UI logic belongs on the server and which belongs in each client. | 2026-12-19 |
-| [Integrate Seedance 2.6 with AI Gateway](https://vercel.com/changelog/seedance-2-6-now-available-on-ai-gateway) | Check format compatibility and adapt an example request before wiring video generation into a content workflow. | 2026-12-19 |
-| [Raven-1 Evaluation Playground](https://vercel.com/ai-gateway/models/langchain/raven-1) | Try a question on a run whose outcome you know before adding it to an automated evaluation. | 2026-12-19 |
-| [Score Agent Runs with Raven-1](https://vercel.com/changelog/raven-1-now-available-on-ai-gateway-for-free) | Check the evidence behind a score before treating it as a regression in agent behavior. | 2026-12-19 |
-| [Search Open Data Portals and Import Data into Datasette](https://simonwillison.net/2026/Dec/18/search-open-data-portals/) | Turn a public dataset into a queryable table for a prototype or a data-backed story without writing an importer. | 2026-12-19 |
 
 ### Marketing engineers
 
 | Resource | Why it matters | Added |
 | --- | --- | --- |
+| [Connect Lovable to Holded](https://docs.lovable.dev/integrations/holded) | Choose the permissions your integration needs and plan refreshes around the connector's quota. | 2026-12-21 |
+| [Content Chunking: Writing for AI and Search](https://blog.hubspot.com/marketing/chunking-in-ai) | Audit a landing page section by section: can each passage answer its target question without the preceding paragraph? | 2026-12-21 |
+| [ElevenLabs Academy: Build Conversational Agents](https://elevenlabs.io/blog/elevenlabs-academy) | Start with the introductory course to learn the steps from conversation design to a deployed voice agent. | 2026-12-21 |
+| [Generate a Lettered Poster in ComfyUI with FLUX 3 Klein](https://www.reddit.com/r/SECourses/comments/1ypapdg/start_comfyui_open_one_preset_generate_your_first/) | Follow one preset from launch to poster output, then revisit the lettering chapter when refining the text. | 2026-12-21 |
+| [Local Video Models in ComfyUI](https://www.youtube.com/watch?v=ZbUltqw81Qk) | Compare the visible results of frame and acceleration settings before choosing them for your next shot. | 2026-12-21 |
+| [MiniMax H3 Model Files for ComfyUI](https://huggingface.co/Comfy-Org/MiniMax-H3) | Use the lesson's base model to generate a reference shot before trying the accelerated adapter. | 2026-12-21 |
+| [MiniMax H3 Turbo Adapter](https://huggingface.co/lightx2v/Minimax-h3-Turbo) | Try the eight-step setup on your own shot and compare its render time and visual quality with the base model. | 2026-12-21 |
 | [ChatGPT for Marketing: From Audience Research to Campaign Production](https://openai.com/index/market-beyond-your-means/) | Use the same approved references for research and drafting so campaign copy stays grounded in the brief. | 2026-12-20 |
 | [How datasette.io Builds Its Advent Calendar and Video Transcript Pages](https://simonwillison.net/2026/Dec/19/datasette-io/) | Use a working site's example to turn recorded video into transcript pages instead of leaving useful content locked in the recording. | 2026-12-20 |
 | [Localizing Video Ads Without Changing the Offer](https://higgsfield.ai/blog/higgsfield-chatgpt-for-marketing) | Adapt an existing ad for another market while keeping the timing and offer consistent across versions. | 2026-12-20 |
-| [Integrate Seedance 2.6 with AI Gateway](https://vercel.com/changelog/seedance-2-6-now-available-on-ai-gateway) | Check format compatibility and adapt an example request before wiring video generation into a content workflow. | 2026-12-19 |
-| [Pixelcut Expand](https://fal.ai/models/pixelcut/expand) | Make room for a headline or adapt a tight crop to a wider ad placement without reshooting the product. | 2026-12-19 |
-| [Search Open Data Portals and Import Data into Datasette](https://simonwillison.net/2026/Dec/18/search-open-data-portals/) | Turn a public dataset into a queryable table for a prototype or a data-backed story without writing an importer. | 2026-12-19 |
-| [Seedance 2.6 Image-to-Video Playground](https://fal.ai/models/bytedance/seedance-2.6/image-to-video) | Test a transition between two approved campaign stills before committing to a full edit. | 2026-12-19 |
-| [AI Agent Use Cases in Banking: What to Automate and How](https://elevenlabs.io/blog/ai-agent-use-cases-banking) | Compare candidate customer journeys before committing engineering time to an automation pilot. | 2026-12-18 |
-| [AI Dubbing for Uploaded Videos](https://product.vyond.com/ai-dubbing-on-uploaded-videos/) | Review translated wording before rendering each language version to avoid unnecessary rework. | 2026-12-18 |
-| [Kling 4.5 Preview Model Guide](https://wizzx.ai/model/kling-v4.5-preview) | Choose compatible frames and estimate the cost of a draft before committing to a higher-resolution render. | 2026-12-18 |
 <!-- LIBRARY:END -->
 
 ## Suggest a resource
