@@ -28,12 +28,15 @@ Each resource has: title, link, publisher, audience, type, level, price, a 1-lin
 <!-- LIBRARY:START -->
 ## Newest resources
 
-243 resources in the library · updated 2026-12-21 · [browse all](https://academy.solarityai.com/) · [RSS](https://academy.solarityai.com/feed.xml)
+247 resources in the library · updated 2026-12-22 · [browse all](https://academy.solarityai.com/) · [RSS](https://academy.solarityai.com/feed.xml)
 
 ### Software engineers
 
 | Resource | Why it matters | Added |
 | --- | --- | --- |
+| [70 AI Tips and Prompts for Gemini, Search and Google Photos](https://blog.google/innovation-and-ai/technology/ai/google-ai-tips-2026/) | Pick a prompt for a tool you already use and test it on a current research or content task. | 2026-12-22 |
+| [Connect Lovable to Twenty CRM](https://docs.lovable.dev/integrations/twenty_crm) | Update the existing CRM contact when a lead submits the form again instead of creating a duplicate. | 2026-12-22 |
+| [Self-Hosting Junie Lite](https://blog.jetbrains.com/ai/2026/12/bridging-the-frontier-with-efficiency-self-hosting-junie-lite/) | Use the benchmark with your expected concurrency to see whether a self-hosted agent meets your latency target. | 2026-12-22 |
 | [3FS: High-Performance Distributed File System](https://github.com/deepseek-ai/3fs) | Evaluate whether its storage architecture fits a training cluster bottlenecked on dataset reads or checkpoint writes. | 2026-12-21 |
 | [Build a Copilot Skill From an Everyday Workflow](https://blog.github.com/ai-and-ml/github-copilot/these-are-the-copilot-skills-github-employees-use-every-day/) | Use the examples to identify a repeated engineering task and turn its instructions into a reusable skill. | 2026-12-21 |
 | [Connect Lovable to Holded](https://docs.lovable.dev/integrations/holded) | Choose the permissions your integration needs and plan refreshes around the connector's quota. | 2026-12-21 |
@@ -41,14 +44,14 @@ Each resource has: title, link, publisher, audience, type, level, price, a 1-lin
 | [Local Video Models in ComfyUI](https://www.youtube.com/watch?v=ZbUltqw81Qk) | Compare the visible results of frame and acceleration settings before choosing them for your next shot. | 2026-12-21 |
 | [MiniMax H3 Model Files for ComfyUI](https://huggingface.co/Comfy-Org/MiniMax-H3) | Use the lesson's base model to generate a reference shot before trying the accelerated adapter. | 2026-12-21 |
 | [MiniMax H3 Turbo Adapter](https://huggingface.co/lightx2v/Minimax-h3-Turbo) | Try the eight-step setup on your own shot and compare its render time and visual quality with the base model. | 2026-12-21 |
-| [Claude Code 2.1.353: Server-Provided Skills and Answer Recovery](https://github.com/anthropics/claude-code/releases/tag/v2.1.353) | Use the documented JSON field to retrieve an earlier answer rather than guessing how to parse the output. | 2026-12-20 |
-| [GitHub Copilot CLI 1.0.129: Repository Configuration](https://github.com/github/copilot-cli/releases/tag/v1.0.129) | Put team skills and MCP settings in locations the CLI recognizes instead of guessing at repository paths. | 2026-12-20 |
-| [How datasette.io Builds Its Advent Calendar and Video Transcript Pages](https://simonwillison.net/2026/Dec/19/datasette-io/) | Use a working site's example to turn recorded video into transcript pages instead of leaving useful content locked in the recording. | 2026-12-20 |
 
 ### Marketing engineers
 
 | Resource | Why it matters | Added |
 | --- | --- | --- |
+| [70 AI Tips and Prompts for Gemini, Search and Google Photos](https://blog.google/innovation-and-ai/technology/ai/google-ai-tips-2026/) | Pick a prompt for a tool you already use and test it on a current research or content task. | 2026-12-22 |
+| [Connect Lovable to Twenty CRM](https://docs.lovable.dev/integrations/twenty_crm) | Update the existing CRM contact when a lead submits the form again instead of creating a duplicate. | 2026-12-22 |
+| [PopNow AI Video Editor](https://popnow.ai/ai-video-editor) | Review a short preview to see whether a product edit matches the brief before rendering the whole clip. | 2026-12-22 |
 | [Connect Lovable to Holded](https://docs.lovable.dev/integrations/holded) | Choose the permissions your integration needs and plan refreshes around the connector's quota. | 2026-12-21 |
 | [Content Chunking: Writing for AI and Search](https://blog.hubspot.com/marketing/chunking-in-ai) | Audit a landing page section by section: can each passage answer its target question without the preceding paragraph? | 2026-12-21 |
 | [ElevenLabs Academy: Build Conversational Agents](https://elevenlabs.io/blog/elevenlabs-academy) | Start with the introductory course to learn the steps from conversation design to a deployed voice agent. | 2026-12-21 |
@@ -56,9 +59,6 @@ Each resource has: title, link, publisher, audience, type, level, price, a 1-lin
 | [Local Video Models in ComfyUI](https://www.youtube.com/watch?v=ZbUltqw81Qk) | Compare the visible results of frame and acceleration settings before choosing them for your next shot. | 2026-12-21 |
 | [MiniMax H3 Model Files for ComfyUI](https://huggingface.co/Comfy-Org/MiniMax-H3) | Use the lesson's base model to generate a reference shot before trying the accelerated adapter. | 2026-12-21 |
 | [MiniMax H3 Turbo Adapter](https://huggingface.co/lightx2v/Minimax-h3-Turbo) | Try the eight-step setup on your own shot and compare its render time and visual quality with the base model. | 2026-12-21 |
-| [ChatGPT for Marketing: From Audience Research to Campaign Production](https://openai.com/index/market-beyond-your-means/) | Use the same approved references for research and drafting so campaign copy stays grounded in the brief. | 2026-12-20 |
-| [How datasette.io Builds Its Advent Calendar and Video Transcript Pages](https://simonwillison.net/2026/Dec/19/datasette-io/) | Use a working site's example to turn recorded video into transcript pages instead of leaving useful content locked in the recording. | 2026-12-20 |
-| [Localizing Video Ads Without Changing the Offer](https://higgsfield.ai/blog/higgsfield-chatgpt-for-marketing) | Adapt an existing ad for another market while keeping the timing and offer consistent across versions. | 2026-12-20 |
 <!-- LIBRARY:END -->
 
 ## Suggest a resource
