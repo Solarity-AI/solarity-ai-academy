@@ -11,7 +11,41 @@
       <link>https://academy.solarityai.com/</link>
     </image>
     <language>en</language>
-    <lastBuildDate>Mon, 21 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 22 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>70 AI Tips and Prompts for Gemini, Search and Google Photos</title>
+      <link>https://blog.google/innovation-and-ai/technology/ai/google-ai-tips-2026/</link>
+      <guid isPermaLink="false">70-ai-tips-and-prompts-for-gemini-search-and-google-photos</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <category>everyone</category>
+      <description>Pick a prompt for a tool you already use and test it on a current research or content task. — Google’s collection of prompts and usage tips for Gemini, Gemini Notebook, AI Mode in Search and Google Photos.</description>
+    </item>
+    <item>
+      <title>Connect Lovable to Twenty CRM</title>
+      <link>https://docs.lovable.dev/integrations/twenty_crm</link>
+      <guid isPermaLink="false">connect-lovable-to-twenty-crm</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <category>engineers</category>
+      <description>Update the existing CRM contact when a lead submits the form again instead of creating a duplicate. — Official integration docs for connecting a Lovable lead form to Twenty CRM and matching contacts by email.</description>
+    </item>
+    <item>
+      <title>PopNow AI Video Editor</title>
+      <link>https://popnow.ai/ai-video-editor</link>
+      <guid isPermaLink="false">popnow-ai-video-editor</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>marketers</category>
+      <description>Review a short preview to see whether a product edit matches the brief before rendering the whole clip. — An AI video editor that previews targeted changes to product footage before a full render.</description>
+    </item>
+    <item>
+      <title>Self-Hosting Junie Lite</title>
+      <link>https://blog.jetbrains.com/ai/2026/12/bridging-the-frontier-with-efficiency-self-hosting-junie-lite/</link>
+      <guid isPermaLink="false">self-hosting-junie-lite</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Use the benchmark with your expected concurrency to see whether a self-hosted agent meets your latency target. — A self-hosting guide for Junie Lite with a production benchmark for coding-agent latency under load.</description>
+    </item>
     <item>
       <title>3FS: High-Performance Distributed File System</title>
       <link>https://github.com/deepseek-ai/3fs</link>
@@ -391,38 +425,6 @@
       <pubDate>Wed, 16 Dec 2026 12:00:00 GMT</pubDate>
       <category>engineers</category>
       <description>Check your installed version against disk-write fixes before spending time debugging local storage activity. — Official version-by-version notes on Antigravity changes, including fixes for background disk writes.</description>
-    </item>
-    <item>
-      <title>How to Create Effective Prompts with Lyria</title>
-      <link>https://deepmind.google/models/lyria/prompt-guide/</link>
-      <guid isPermaLink="false">how-to-create-effective-prompts-with-lyria</guid>
-      <pubDate>Wed, 16 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <description>Translate a vague soundtrack brief into directions about mood, instrumentation and tempo for a campaign video. — An official guide to describing the music you want Lyria to generate.</description>
-    </item>
-    <item>
-      <title>How to Use AI for SEO Without Hallucinations</title>
-      <link>https://searchengineland.com/guide/how-to-use-ai-for-seo</link>
-      <guid isPermaLink="false">how-to-use-ai-for-seo-without-hallucinations</guid>
-      <pubDate>Wed, 16 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <description>Give the model actual customer language and search evidence rather than asking it to invent audience needs. — A guide to building AI-assisted SEO briefs from interviews and first-party search data.</description>
-    </item>
-    <item>
-      <title>PixVerse Text-to-Video API Reference</title>
-      <link>https://docs.platform.pixverse.ai/text-to-video-generation-13016634e0</link>
-      <guid isPermaLink="false">pixverse-text-to-video-api-reference</guid>
-      <pubDate>Wed, 16 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Validate video settings before submitting a generation request or exposing those options in your app. — Official API reference for text-to-video generation, including V7 duration, resolution and aspect-ratio options.</description>
-    </item>
-    <item>
-      <title>PixVerse V7 Creative Guide</title>
-      <link>https://app.pixverse.ai/guide/pixverse-v7</link>
-      <guid isPermaLink="false">pixverse-v7-creative-guide</guid>
-      <pubDate>Wed, 16 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <description>Turn a product image and a shot list into a first video draft with explicit visual direction. — An official creative guide to directing V7 video generation with reference images and shot cues.</description>
     </item>
   </channel>
 </rss>

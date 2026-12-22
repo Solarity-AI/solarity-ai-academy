@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21",
+  "updated": "2026-12-22",
   "resources": [
     {
       "id": "anthropic-building-effective-agents",
@@ -5088,6 +5088,92 @@
         "model-adapter"
       ],
       "added": "2026-12-21",
+      "score": 8
+    },
+    {
+      "id": "self-hosting-junie-lite",
+      "title": "Self-Hosting Junie Lite",
+      "url": "https://blog.jetbrains.com/ai/2026/12/bridging-the-frontier-with-efficiency-self-hosting-junie-lite/",
+      "publisher": "JetBrains",
+      "audience": [
+        "engineers"
+      ],
+      "type": "guide",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "A self-hosting guide for Junie Lite with a production benchmark for coding-agent latency under load.",
+      "why": "Use the benchmark with your expected concurrency to see whether a self-hosted agent meets your latency target.",
+      "tags": [
+        "self-hosting",
+        "coding-agents",
+        "latency-testing"
+      ],
+      "added": "2026-12-22",
+      "score": 9
+    },
+    {
+      "id": "connect-lovable-to-twenty-crm",
+      "title": "Connect Lovable to Twenty CRM",
+      "url": "https://docs.lovable.dev/integrations/twenty_crm",
+      "publisher": "Lovable",
+      "audience": [
+        "marketers",
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Official integration docs for connecting a Lovable lead form to Twenty CRM and matching contacts by email.",
+      "why": "Update the existing CRM contact when a lead submits the form again instead of creating a duplicate.",
+      "tags": [
+        "crm-integration",
+        "lead-capture",
+        "lovable"
+      ],
+      "added": "2026-12-22",
+      "score": 9
+    },
+    {
+      "id": "70-ai-tips-and-prompts-for-gemini-search-and-google-photos",
+      "title": "70 AI Tips and Prompts for Gemini, Search and Google Photos",
+      "url": "https://blog.google/innovation-and-ai/technology/ai/google-ai-tips-2026/",
+      "publisher": "Google",
+      "audience": [
+        "marketers",
+        "everyone"
+      ],
+      "type": "guide",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "Google’s collection of prompts and usage tips for Gemini, Gemini Notebook, AI Mode in Search and Google Photos.",
+      "why": "Pick a prompt for a tool you already use and test it on a current research or content task.",
+      "tags": [
+        "gemini",
+        "prompting",
+        "content-workflows"
+      ],
+      "added": "2026-12-22",
+      "score": 8
+    },
+    {
+      "id": "popnow-ai-video-editor",
+      "title": "PopNow AI Video Editor",
+      "url": "https://popnow.ai/ai-video-editor",
+      "publisher": "PopNow",
+      "audience": [
+        "marketers"
+      ],
+      "type": "tool",
+      "level": "beginner",
+      "pricing": "freemium",
+      "summary": "An AI video editor that previews targeted changes to product footage before a full render.",
+      "why": "Review a short preview to see whether a product edit matches the brief before rendering the whole clip.",
+      "tags": [
+        "ai-video",
+        "product-marketing",
+        "video-editing"
+      ],
+      "added": "2026-12-22",
       "score": 8
     }
   ]
