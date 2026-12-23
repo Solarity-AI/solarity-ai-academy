@@ -27,6 +27,13 @@ const VIEWS = [["phone", 360, 780], ["laptop", 1536, 960], ["monitor", 2560, 144
 const PAGES = ["index.html", "roadmaps.html", "reports.html", "404.html"];
 /** The longest wait for the browser, for 1 answer of it and for a page's content, in the tests too. Only a hung one uses it up: a healthy browser on a busy machine can need over 30 s. */
 export const TIMEOUT = 60000;
+/** Resolves in the page once every change is drawn: 2 frames lay it out and ask for its fonts, the fonts arrive, 2 more frames draw them. */
+export const DRAWN = `(async () => {
+  const frames = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+  await frames();
+  await document.fonts.ready;
+  await frames();
+})()`;
 const CLEANUP = 5000; // the browser and its profile are thrown away: never wait long for a hung one to tidy up
 
 const within = (promise, what, ms = TIMEOUT) => {
