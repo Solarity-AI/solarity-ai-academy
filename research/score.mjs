@@ -201,12 +201,20 @@ export async function scoreWithinBudget(cands, { date, effort = "low", batch = 4
   return kept;
 }
 
-/** True when the link answers (403/429 bot walls count as alive). A 5xx, network error or timeout is tried again before the link counts as dead. */
+/**
+ * True when the link answers (403/429 bot walls count as alive). A 5xx, network error or timeout is tried again before the
+ * link counts as dead. So is a 400, then without the browser's name: ai.meta.com refuses a program that names itself a browser.
+ */
 export async function alive(url, { tries = 2, waitMs = 1500 } = {}) {
+  let headers = { "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36" };
   for (let i = 1; ; i++) {
     try {
-      const res = await fetch(url, { redirect: "follow", headers: { "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36" }, signal: AbortSignal.timeout(15000) });
+      const res = await fetch(url, { redirect: "follow", headers, signal: AbortSignal.timeout(15000) });
       res.body?.cancel?.().catch(() => {});
+      if (res.status === 400 && headers) {
+        headers = undefined;
+        continue;
+      }
       if (res.status >= 500 && i < tries) {
         await sleep(waitMs);
         continue;

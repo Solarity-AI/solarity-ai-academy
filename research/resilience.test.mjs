@@ -68,6 +68,18 @@ test("TC-311 alive retries transient 5xx responses and cancels response bodies b
   assert.equal(calls, 2, "gives up after 2 consecutive 5xx answers");
 });
 
+test("alive asks a site that refuses a browser's name (400) again without it, as ai.meta.com needs", async () => {
+  const named = [];
+  const site = (answer) => async (url, { headers } = {}) => { named.push(!!headers?.["user-agent"]); return new Response("", { status: answer(named.at(-1)) }); };
+  globalThis.fetch = site((name) => (name ? 400 : 200));
+  assert.equal(await alive("https://ai.meta.com/blog/", { waitMs: 0 }), true);
+  assert.deepEqual(named, [true, false]);
+  named.length = 0;
+  globalThis.fetch = site(() => 400);
+  assert.equal(await alive("https://example.com/bad", { waitMs: 0 }), false, "a page that answers 400 both times stays dead");
+  assert.deepEqual(named, [true, false]);
+});
+
 test("TC-336 getText cancels response bodies on 5xx retries and final HTTP errors", async () => {
   const { getText } = await import("./lib.mjs");
   let cancelled = 0;

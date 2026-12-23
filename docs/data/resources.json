@@ -3269,28 +3269,6 @@
       "score": 9
     },
     {
-      "id": "make-your-first-wan-image-to-video-clip-in-comfyui",
-      "title": "Make Your First Wan Image-to-Video Clip in ComfyUI",
-      "url": "https://omidsaffari.com/blog/comfyui-image-to-video",
-      "publisher": "Omid Saffari",
-      "audience": [
-        "marketers"
-      ],
-      "type": "guide",
-      "level": "beginner",
-      "pricing": "free",
-      "summary": "A first-render walkthrough for Wan image-to-video generation, with troubleshooting for missing models and memory errors.",
-      "why": "Get from a still image to a rendered clip and distinguish a missing model from a GPU memory problem if the run fails.",
-      "tags": [
-        "comfyui",
-        "wan",
-        "image-to-video",
-        "troubleshooting"
-      ],
-      "added": "2026-12-11",
-      "score": 9
-    },
-    {
       "id": "gpt-6-3-astra-vs-claude-fable-5-2-intelligence-and-cost-per-",
       "title": "GPT-6.3 Astra vs. Claude Fable 5.2: Intelligence and Cost per Task",
       "url": "https://artificialanalysis.ai/articles/gpt-6-3-astra-new-number-two-intelligence",
