@@ -5175,6 +5175,494 @@
       ],
       "added": "2026-12-22",
       "score": 8
+    },
+    {
+      "id": "introduction-to-large-language-models",
+      "title": "Introduction to Large Language Models",
+      "url": "https://developers.google.com/machine-learning/crash-course/llm",
+      "publisher": "Google for Developers",
+      "audience": [
+        "engineers"
+      ],
+      "type": "course",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "A 45-minute module of Google's Machine Learning Crash Course about tokens, context, transformers, fine-tuning and the main problems of large language models.",
+      "why": "You can explain why a model predicts text, and why its answers can be wrong.",
+      "tags": [
+        "llm-basics",
+        "machine-learning",
+        "fundamentals"
+      ],
+      "added": "2026-12-22",
+      "score": 9
+    },
+    {
+      "id": "ai-agents-for-beginners",
+      "title": "AI Agents for Beginners",
+      "url": "https://github.com/microsoft/ai-agents-for-beginners",
+      "publisher": "Microsoft",
+      "audience": [
+        "engineers"
+      ],
+      "type": "course",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "A course with 18 lessons on how agents work, tool use, trustworthy agents and securing agents. The lessons are free to read; the cloud code samples need an Azure subscription.",
+      "why": "You learn the parts of an agent (model, tools, memory), so you know what you need to protect.",
+      "tags": [
+        "ai-agents",
+        "tool-use",
+        "fundamentals"
+      ],
+      "added": "2026-12-22",
+      "score": 8
+    },
+    {
+      "id": "owasp-genai-llm-top-10-2026",
+      "title": "OWASP GenAI LLM Top 10 2026",
+      "url": "https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/",
+      "publisher": "OWASP GenAI Security Project",
+      "audience": [
+        "engineers"
+      ],
+      "type": "guide",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "The 2026 edition of the community guide to the most critical security risks of applications built on large language models, with attack scenarios and mitigations.",
+      "why": "You get shared names for AI risks, so every team understands your findings.",
+      "tags": [
+        "owasp",
+        "llm-risks",
+        "application-security"
+      ],
+      "added": "2026-12-22",
+      "score": 10
+    },
+    {
+      "id": "claude-code-security",
+      "title": "Claude Code security",
+      "url": "https://code.claude.com/docs/en/security",
+      "publisher": "Anthropic",
+      "audience": [
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "How Claude Code limits what an agent can do: permission modes, sandboxed commands, protection against prompt injection and advice for untrusted content.",
+      "why": "Set up 1 coding assistant safely, then ask the same questions about any other assistant.",
+      "tags": [
+        "claude-code",
+        "agent-permissions",
+        "safe-use"
+      ],
+      "added": "2026-12-22",
+      "score": 9
+    },
+    {
+      "id": "betterleaks",
+      "title": "Betterleaks",
+      "url": "https://github.com/betterleaks/betterleaks",
+      "publisher": "Betterleaks",
+      "audience": [
+        "engineers"
+      ],
+      "type": "tool",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "An open-source secret scanner for files, git repos, container images and piped text. Its redact command removes credentials from logs.",
+      "why": "Take keys and tokens out of a log before an AI assistant reads it.",
+      "tags": [
+        "secret-scanning",
+        "redaction",
+        "open-source"
+      ],
+      "added": "2026-12-22",
+      "score": 8
+    },
+    {
+      "id": "claude-code-data-usage",
+      "title": "Claude Code data usage",
+      "url": "https://code.claude.com/docs/en/data-usage",
+      "publisher": "Anthropic",
+      "audience": [
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "What Claude Code sends and stores: training use by plan, retention periods, local transcripts, telemetry and the settings that limit them.",
+      "why": "You know how long a prompt is kept and which setting to change before you share work data.",
+      "tags": [
+        "data-retention",
+        "privacy",
+        "claude-code"
+      ],
+      "added": "2026-12-22",
+      "score": 8
+    },
+    {
+      "id": "presidio",
+      "title": "Presidio",
+      "url": "https://github.com/data-privacy-stack/presidio",
+      "publisher": "Data Privacy Stack",
+      "audience": [
+        "engineers"
+      ],
+      "type": "tool",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "An open-source toolkit that finds and masks personal data, such as names, credit card numbers and phone numbers, in text, images and structured data.",
+      "why": "Mask personal data before it goes into a prompt, then read the result yourself: the tool can miss some.",
+      "tags": [
+        "personal-data",
+        "redaction",
+        "open-source"
+      ],
+      "added": "2026-12-22",
+      "score": 8
+    },
+    {
+      "id": "web-llm-attacks",
+      "title": "Web LLM attacks",
+      "url": "https://portswigger.net/web-security/llm-attacks",
+      "publisher": "PortSwigger Web Security Academy",
+      "audience": [
+        "engineers"
+      ],
+      "type": "course",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "A free topic with practice labs that use a live LLM: prompt injection, misuse of APIs, insecure output handling and how to defend against these attacks.",
+      "why": "You see in a legal lab how an attacker can misuse a chat feature, and which controls limit the damage.",
+      "tags": [
+        "prompt-injection",
+        "practice-lab",
+        "web-security"
+      ],
+      "added": "2026-12-22",
+      "score": 10
+    },
+    {
+      "id": "gandalf-agent-breaker",
+      "title": "Gandalf: Agent Breaker",
+      "url": "https://play.lakera.ai/agent-breaker",
+      "publisher": "Lakera",
+      "audience": [
+        "engineers"
+      ],
+      "type": "tool",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "A browser game where you attack practice AI apps with prompts. Each try gets a score from 0 to 100, and a score of 75 or more unlocks the next level of that app.",
+      "why": "You learn by practice how a prompt gets past the defenses of an AI app, in a game built for it.",
+      "tags": [
+        "prompt-injection",
+        "practice-lab",
+        "ai-agents"
+      ],
+      "added": "2026-12-22",
+      "score": 8
+    },
+    {
+      "id": "hugging-face-model-cards",
+      "title": "Hugging Face model cards",
+      "url": "https://huggingface.co/docs/hub/model-cards",
+      "publisher": "Hugging Face",
+      "audience": [
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "What a model card should describe: the model, its intended uses and limits, the training data and the evaluation results, plus the license and the base model.",
+      "why": "You know what to look for, and what is missing, before your team downloads an open model.",
+      "tags": [
+        "model-cards",
+        "open-models",
+        "transparency"
+      ],
+      "added": "2026-12-22",
+      "score": 8
+    },
+    {
+      "id": "owasp-top-10-for-agentic-applications-2026",
+      "title": "OWASP Top 10 for Agentic Applications 2026",
+      "url": "https://genai.owasp.org/top-10-for-agentic-applications-2026/",
+      "publisher": "OWASP Gen AI Security Project",
+      "audience": [
+        "engineers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "The 10 main security risks of AI agents, such as goal hijack and tool misuse, each with examples, attack scenarios and prevention steps.",
+      "why": "Go through the 10 risks for 1 agent and add each one that applies to your threat model, with a prevention step.",
+      "tags": [
+        "ai-agents",
+        "agent-security",
+        "owasp"
+      ],
+      "added": "2026-12-22",
+      "score": 9
+    },
+    {
+      "id": "agents-rule-of-two-a-practical-approach-to-ai-agent-security",
+      "title": "Agents Rule of Two: A Practical Approach to AI Agent Security",
+      "url": "https://ai.meta.com/blog/practical-ai-agent-security/",
+      "publisher": "Meta",
+      "audience": [
+        "engineers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "A design rule for agents. In 1 session, allow at most 2 of these 3: untrusted input, access to private data, and actions that change or send something.",
+      "why": "Find each agent session that has all 3 properties, then remove 1 of them or require human approval.",
+      "tags": [
+        "prompt-injection",
+        "ai-agents",
+        "secure-design"
+      ],
+      "added": "2026-12-22",
+      "score": 9
+    },
+    {
+      "id": "llm-prompt-injection-prevention-cheat-sheet",
+      "title": "LLM Prompt Injection Prevention Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html",
+      "publisher": "OWASP",
+      "audience": [
+        "engineers"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Defenses against direct and indirect prompt injection, with code examples, smoke tests and a checklist for each project phase.",
+      "why": "Adapt its smoke tests to your app, run them before and after each defense, and enforce permissions at the tool boundary.",
+      "tags": [
+        "prompt-injection",
+        "llm-security",
+        "testing",
+        "owasp"
+      ],
+      "added": "2026-12-22",
+      "score": 9
+    },
+    {
+      "id": "configure-claude-code-permissions",
+      "title": "Configure Claude Code Permissions",
+      "url": "https://code.claude.com/docs/en/permissions",
+      "publisher": "Anthropic",
+      "audience": [
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Docs on the allow, ask and deny rules that control which tools, files, commands and domains Claude Code can use, for 1 person or a whole company.",
+      "why": "Deny secret files, ask before risky commands, then test the gaps: a rule alone does not stop every shell command.",
+      "tags": [
+        "claude-code",
+        "permissions",
+        "least-privilege",
+        "human-approval"
+      ],
+      "added": "2026-12-22",
+      "score": 9
+    },
+    {
+      "id": "securely-deploying-ai-agents",
+      "title": "Securely Deploying AI Agents",
+      "url": "https://code.claude.com/docs/en/agent-sdk/secure-deployment",
+      "publisher": "Anthropic",
+      "audience": [
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Docs on running Claude Code and Agent SDK agents safely: sandbox, container and VM options, network limits, file mounts and a credential proxy.",
+      "why": "Compare isolation options for your threat model, then keep credentials outside the boundary that contains the agent.",
+      "tags": [
+        "sandboxing",
+        "ai-agents",
+        "credentials",
+        "isolation"
+      ],
+      "added": "2026-12-22",
+      "score": 9
+    },
+    {
+      "id": "workload-identity-federation-for-the-claude-api",
+      "title": "Workload Identity Federation for the Claude API",
+      "url": "https://platform.claude.com/docs/en/manage-claude/workload-identity-federation",
+      "publisher": "Anthropic",
+      "audience": [
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Docs on replacing long-lived Claude API keys with short-lived tokens, using an identity provider such as AWS IAM, GitHub Actions or Kubernetes.",
+      "why": "Move 1 workload from a static key to tokens that expire in minutes, and give each workload its own service account.",
+      "tags": [
+        "workload-identity",
+        "api-keys",
+        "oidc",
+        "secrets"
+      ],
+      "added": "2026-12-22",
+      "score": 9
+    },
+    {
+      "id": "mcp-security-best-practices",
+      "title": "MCP Security Best Practices",
+      "url": "https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices",
+      "publisher": "MCP project",
+      "audience": [
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Official guidance on attacks against MCP servers and clients, such as token passthrough and confused deputy, with a mitigation for each one.",
+      "why": "Review each MCP server before you connect it: it must accept only tokens issued for it, and its scopes must start small.",
+      "tags": [
+        "mcp",
+        "oauth",
+        "agent-security"
+      ],
+      "added": "2026-12-22",
+      "score": 9
+    },
+    {
+      "id": "model-transparency-sign-and-verify-ml-models",
+      "title": "Model Transparency: Sign and Verify ML Models",
+      "url": "https://github.com/sigstore/model-transparency",
+      "publisher": "Sigstore",
+      "audience": [
+        "engineers"
+      ],
+      "type": "tool",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "An open-source CLI and Python library that signs ML models with Sigstore, keys or certificates and detects files that changed later.",
+      "why": "Sign a model when you publish it and verify the signature before you load it, so a changed file stops the deployment.",
+      "tags": [
+        "model-signing",
+        "supply-chain",
+        "sigstore"
+      ],
+      "added": "2026-12-22",
+      "score": 9
+    },
+    {
+      "id": "modelscan",
+      "title": "ModelScan",
+      "url": "https://github.com/protectai/modelscan",
+      "publisher": "Protect AI",
+      "audience": [
+        "engineers"
+      ],
+      "type": "tool",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "An open-source scanner that finds unsafe code in model files (H5, Pickle and SavedModel formats) before you load them.",
+      "why": "Add it to your pipeline: the exit code shows if a model file contains unsafe code, so the build can stop.",
+      "tags": [
+        "model-scanning",
+        "supply-chain",
+        "ci-cd"
+      ],
+      "added": "2026-12-22",
+      "score": 9
+    },
+    {
+      "id": "opentelemetry-genai-semantic-conventions",
+      "title": "OpenTelemetry GenAI Semantic Conventions",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/README.md",
+      "publisher": "OpenTelemetry",
+      "audience": [
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "Standard names for traces, metrics and events of model calls, agents, tool calls and MCP. Status: in development, so names can change.",
+      "why": "Trace each tool call with standard fields, and keep full prompts and outputs out of normal logs, because they can be sensitive.",
+      "tags": [
+        "observability",
+        "logging",
+        "opentelemetry",
+        "ai-agents"
+      ],
+      "added": "2026-12-22",
+      "score": 8
+    },
+    {
+      "id": "promptfoo-red-team-quickstart",
+      "title": "Promptfoo Red Team Quickstart",
+      "url": "https://www.promptfoo.dev/docs/red-team/quickstart/",
+      "publisher": "Promptfoo",
+      "audience": [
+        "engineers"
+      ],
+      "type": "docs",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "A step-by-step guide to scan your own AI application: describe its purpose, choose attack types, run the scan and open a report with severity levels.",
+      "why": "See the exact inputs that caused each failure and repair the most severe ones first.",
+      "tags": [
+        "promptfoo",
+        "red-teaming",
+        "security-testing"
+      ],
+      "added": "2026-12-22",
+      "score": 9
+    },
+    {
+      "id": "claude-code-security-reviewer",
+      "title": "Claude Code Security Reviewer",
+      "url": "https://github.com/anthropics/claude-code-security-review",
+      "publisher": "Anthropic",
+      "audience": [
+        "engineers"
+      ],
+      "type": "tool",
+      "level": "advanced",
+      "pricing": "freemium",
+      "summary": "An open-source GitHub Action that reviews the changed files of a pull request for security problems and comments on the exact lines. It needs a Claude API key.",
+      "why": "Add an AI security review to trusted pull requests only: the README says it is not hardened against prompt injection.",
+      "tags": [
+        "code-review",
+        "github-actions",
+        "secure-development"
+      ],
+      "added": "2026-12-22",
+      "score": 8
+    },
+    {
+      "id": "owasp-ai-security-verification-standard-aisvs",
+      "title": "OWASP AI Security Verification Standard (AISVS)",
+      "url": "https://github.com/OWASP/AISVS",
+      "publisher": "OWASP",
+      "audience": [
+        "engineers"
+      ],
+      "type": "guide",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "An open standard with testable security requirements for AI systems, in 12 chapters and 3 levels, from training data and supply chain to agents and monitoring.",
+      "why": "Mark each requirement as pass or fail with evidence, and see what to repair before launch.",
+      "tags": [
+        "security-review",
+        "ai-security-standard",
+        "owasp"
+      ],
+      "added": "2026-12-22",
+      "score": 9
     }
   ]
 }

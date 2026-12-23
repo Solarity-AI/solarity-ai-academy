@@ -38,22 +38,22 @@ Each resource has: title, link, publisher, audience, type, level, price, a 1-lin
 <!-- LIBRARY:START -->
 ## Newest resources
 
-247 resources in the library · updated 2026-12-22 · [browse all](https://academy.solarityai.com/) · [RSS](https://academy.solarityai.com/feed.xml)
+270 resources in the library · updated 2026-12-22 · [browse all](https://academy.solarityai.com/) · [RSS](https://academy.solarityai.com/feed.xml)
 
 ### Software engineers
 
 | Resource | Why it matters | Added |
 | --- | --- | --- |
 | [70 AI Tips and Prompts for Gemini, Search and Google Photos](https://blog.google/innovation-and-ai/technology/ai/google-ai-tips-2026/) | Pick a prompt for a tool you already use and test it on a current research or content task. | 2026-12-22 |
+| [Agents Rule of Two: A Practical Approach to AI Agent Security](https://ai.meta.com/blog/practical-ai-agent-security/) | Find each agent session that has all 3 properties, then remove 1 of them or require human approval. | 2026-12-22 |
+| [AI Agents for Beginners](https://github.com/microsoft/ai-agents-for-beginners) | You learn the parts of an agent (model, tools, memory), so you know what you need to protect. | 2026-12-22 |
+| [Betterleaks](https://github.com/betterleaks/betterleaks) | Take keys and tokens out of a log before an AI assistant reads it. | 2026-12-22 |
+| [Claude Code data usage](https://code.claude.com/docs/en/data-usage) | You know how long a prompt is kept and which setting to change before you share work data. | 2026-12-22 |
+| [Claude Code security](https://code.claude.com/docs/en/security) | Set up 1 coding assistant safely, then ask the same questions about any other assistant. | 2026-12-22 |
+| [Claude Code Security Reviewer](https://github.com/anthropics/claude-code-security-review) | Add an AI security review to trusted pull requests only: the README says it is not hardened against prompt injection. | 2026-12-22 |
+| [Configure Claude Code Permissions](https://code.claude.com/docs/en/permissions) | Deny secret files, ask before risky commands, then test the gaps: a rule alone does not stop every shell command. | 2026-12-22 |
 | [Connect Lovable to Twenty CRM](https://docs.lovable.dev/integrations/twenty_crm) | Update the existing CRM contact when a lead submits the form again instead of creating a duplicate. | 2026-12-22 |
-| [Self-Hosting Junie Lite](https://blog.jetbrains.com/ai/2026/12/bridging-the-frontier-with-efficiency-self-hosting-junie-lite/) | Use the benchmark with your expected concurrency to see whether a self-hosted agent meets your latency target. | 2026-12-22 |
-| [3FS: High-Performance Distributed File System](https://github.com/deepseek-ai/3fs) | Evaluate whether its storage architecture fits a training cluster bottlenecked on dataset reads or checkpoint writes. | 2026-12-21 |
-| [Build a Copilot Skill From an Everyday Workflow](https://blog.github.com/ai-and-ml/github-copilot/these-are-the-copilot-skills-github-employees-use-every-day/) | Use the examples to identify a repeated engineering task and turn its instructions into a reusable skill. | 2026-12-21 |
-| [Connect Lovable to Holded](https://docs.lovable.dev/integrations/holded) | Choose the permissions your integration needs and plan refreshes around the connector's quota. | 2026-12-21 |
-| [ElevenLabs Academy: Build Conversational Agents](https://elevenlabs.io/blog/elevenlabs-academy) | Start with the introductory course to learn the steps from conversation design to a deployed voice agent. | 2026-12-21 |
-| [Local Video Models in ComfyUI](https://www.youtube.com/watch?v=ZbUltqw81Qk) | Compare the visible results of frame and acceleration settings before choosing them for your next shot. | 2026-12-21 |
-| [MiniMax H3 Model Files for ComfyUI](https://huggingface.co/Comfy-Org/MiniMax-H3) | Use the lesson's base model to generate a reference shot before trying the accelerated adapter. | 2026-12-21 |
-| [MiniMax H3 Turbo Adapter](https://huggingface.co/lightx2v/Minimax-h3-Turbo) | Try the eight-step setup on your own shot and compare its render time and visual quality with the base model. | 2026-12-21 |
+| [Gandalf: Agent Breaker](https://play.lakera.ai/agent-breaker) | You learn by practice how a prompt gets past the defenses of an AI app, in a game built for it. | 2026-12-22 |
 
 ### Marketing engineers
 
