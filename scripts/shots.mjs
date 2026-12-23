@@ -26,6 +26,7 @@ export const shotName = (page, view) => `${String(page).replace(/[^a-z0-9]+/gi, 
 const VIEWS = [["phone", 360, 780], ["laptop", 1536, 960], ["monitor", 2560, 1440]];
 const PAGES = ["index.html", "roadmaps.html", "reports.html", "404.html"];
 const TIMEOUT = 30000;
+const CLEANUP = 5000; // the browser and its profile are thrown away: never wait long for a hung one to tidy up
 
 const within = (promise, what, ms = TIMEOUT) => {
   let timer;
@@ -47,7 +48,14 @@ export async function launch(browser, { startTimeoutMs = TIMEOUT, closeTimeoutMs
   });
   const end = async () => {
     if (proc.pid && proc.exitCode === null) proc.kill();
-    await within(exited, "closing the browser", closeTimeoutMs).catch((timeoutErr) => { onCloseTimeout?.(timeoutErr); });
+    await within(exited, "closing the browser", closeTimeoutMs).catch((timeoutErr) => {
+      onCloseTimeout?.(timeoutErr);
+      // A hung browser never answers on its DevTools connection either, and that connection keeps this process open: force it to end.
+      proc.kill("SIGKILL");
+      return within(exited, "forcing the browser to close", closeTimeoutMs).catch(() => {});
+    });
+    // A helper that outlives the browser (crash handler, updater) still holds its error pipe, which keeps this process open too.
+    proc.stderr?.destroy?.();
     // Each browser profile is about 7 MB: remove this run's own temp profile (a locked file just leaves it to the OS).
     try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* best effort */ }
   };
@@ -88,13 +96,13 @@ export async function connect(url) {
   };
   ws.onclose = () => failAll("DevTools connection closed");
   ws.onerror = () => failAll("DevTools connection errored");
-  const send = (method, params = {}, sessionId) => {
+  const send = (method, params = {}, sessionId, ms = TIMEOUT) => {
     if (closed || ws.readyState !== WebSocket.OPEN) return Promise.reject(new Error(`${method}: DevTools connection is not open`));
     const reqId = ++id;
     return within(new Promise((ok, fail) => {
       pending.set(reqId, { ok, fail, method });
       try { ws.send(JSON.stringify({ id: reqId, method, params, sessionId })); } catch (err) { pending.delete(reqId); fail(err); }
-    }), method).finally(() => pending.delete(reqId));
+    }), method, ms).finally(() => pending.delete(reqId));
   };
   return {
     send,
@@ -158,10 +166,10 @@ export async function shoot({ browser, base, out, pages = PAGES, views = VIEWS, 
         }
       } finally {
         unlisten?.();
-        if (targetId) await cdp.send("Target.closeTarget", { targetId }).catch(() => {});
-        await cdp.send("Target.disposeBrowserContext", { browserContextId }).catch(() => {});
+        if (targetId) await cdp.send("Target.closeTarget", { targetId }, undefined, CLEANUP).catch(() => {});
+        await cdp.send("Target.disposeBrowserContext", { browserContextId }, undefined, CLEANUP).catch(() => {});
       }
-      await cdp.send("Browser.close").catch(() => {});
+      await cdp.send("Browser.close", {}, undefined, CLEANUP).catch(() => {});
     } finally {
       cdp.close();
     }
