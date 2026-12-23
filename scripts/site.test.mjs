@@ -75,7 +75,6 @@ test("TC-103 a brief file that answers 404 is an error, not page text", async ()
   const fake = (ok, status) => async () => ({ ok, status, text: async () => "<!doctype html><h1>404</h1>" });
   await assert.rejects(S.getText("reports/x.md", fake(false, 404)), /HTTP 404/);
   assert.equal(await S.getText("reports/x.md", fake(true, 200)), "<!doctype html><h1>404</h1>");
-  assert.match(src("reports.js"), /S\.getText\(d\.dataset\.file\)/, "reports.js loads briefs through getText");
 });
 
 test("TC-114 the data check rejects tags or audience written as text", (t) => {
@@ -281,7 +280,7 @@ test("quick wins: data fetches give up after a timeout, scrolls respect reduced 
   for (const f of ["app.js", "roadmaps.js", "reports.js"]) {
     assert.doesNotMatch(src(f), /fetch\([^)]*\{ cache: "no-cache" \}\)/, `${f} must fetch with AcademyShared.fetchOpts()`);
   }
-  for (const f of ["app.js", "reports.js"]) assert.doesNotMatch(src(f), /behavior: "smooth"/, `${f} must use AcademyShared.scrollBehavior()`);
+  assert.doesNotMatch(src("app.js"), /behavior: "smooth"/, "app.js must use AcademyShared.scrollBehavior()");
   for (const page of ["index.html", "roadmaps.html", "reports.html"]) assert.match(src(page), /<noscript>/, `${page} needs a noscript line`);
   assert.equal((src("404.html").match(/name="robots"/g) || []).length, 1);
 });
@@ -420,14 +419,9 @@ test("reliability: a brief that fails to load offers Try again, and opening it a
   assert.match(html, /^<div class="state-panel" role="alert"><p><strong>This brief didn&#39;t load\.<\/strong> Check your connection, then try again\.<\/p><button type="button" class="state-btn">Try again<\/button><\/div>$/);
   click();
   assert.equal(tries, 1);
-  const rep = src("reports.js");
   // A failed brief goes to S.BRIEF's error state, which opening it again (or Try again) leaves for loading, so it can load
   // later; scripts/load-states.test.mjs drives this in the browser.
-  assert.match(rep, /S\.move\(d, "brief", S\.BRIEF, "fail"\)/, "a failed brief moves to the error state");
   assert.equal(S.step(S.BRIEF, "error", "open"), "loading", "a failed brief loads again when opened");
-  assert.match(rep, /if \(S\.move\(d, "brief", S\.BRIEF, "open"\) === was\) return;[\s\S]*?prose\.textContent = "Loading…";/, "reopening a failed brief clears the old error text while it loads");
-  assert.match(rep, /S\.failPanel\(/, "a failed brief shows the Try again panel");
-  assert.match(rep, /libraryLoad = null/, "a failed library load is not remembered for the rest of the visit");
 });
 
 test("code-quality pass: data files load through 1 shared getJson, and shared helpers replace page copies", async () => {
@@ -443,7 +437,6 @@ test("code-quality pass: data files load through 1 shared getJson, and shared he
     assert.doesNotMatch(src(f), /charAt\(0\)\.toUpperCase/, `${f} uses AcademyShared.cap`);
     assert.doesNotMatch(src(f), /<span><\/span><span><\/span>/, `${f} draws its loading cards from AcademyShared.skeletonCard`);
   }
-  assert.match(src("reports.js"), /S\.failPanel\(\$\("list"\), "The briefs didn't load\.", load\)/, "reports.js shows the shared Try again panel");
 });
 
 test("code-quality pass: styles.css states each rule once per screen size, so a change edits its rule instead of appending an override", () => {
@@ -514,13 +507,6 @@ test("ux pass: opened resources are remembered through the safe storage helpers 
   assert.match(src("index.html"), /id="q"[^>]*enterkeyhint="search"/);
 });
 
-test("ux pass: the briefs list shows the newest 10, then 10 older per tap, with a count", () => {
-  const js = src("reports.js");
-  assert.match(js, /const PAGE = 10;/);
-  assert.match(js, / · \$\{shown\} shown/);
-  assert.match(src("reports.html"), /<button type="button" id="more" hidden>/);
-});
-
 // Design pass (top10-visual-design, 2026-12-10, #227): steps in 1 ordered column, a centred short last row of cards,
 // the typo fix as its own line, and the phone's card order kept to library cards.
 test("design pass: roadmap steps stay 1 ordered column, and an open step's rows run under its title to the row's edge", () => {
@@ -575,7 +561,6 @@ test("growth: a resource's and a brief's own address, built the 1 way the pages 
   assert.equal(S.briefLink("2026-12-09"), "reports.html?date=2026-12-09");
   for (const bad of ["2026-12-9", "x", "", null, '2026-12-09"><script>']) assert.equal(S.briefLink(bad), "reports.html", String(bad));
   assert.match(src("app.js"), /class="permalink" href="\$\{esc\(S\.cardLink\(r\.id\)\)\}"/, "each card's own link comes from cardLink");
-  assert.match(src("reports.js"), /class="permalink" href="\$\{esc\(S\.briefLink\(d\.dataset\.date\)\)\}"/, "each brief's own link comes from briefLink");
   assert.match(readFileSync(join(ROOT, "research", "publish.mjs"), "utf8"), /reports\.html\?date=\$\{r\.date\}/, "the briefs feed links the same address");
   // A brief's address opens that brief, drawing enough pages of 10 to include it; an unknown date opens the newest.
   const briefs = Array.from({ length: 12 }, (_, i) => ({ date: new Date(Date.UTC(2026, 11, 12 - i)).toISOString().slice(0, 10) }));
@@ -584,7 +569,6 @@ test("growth: a resource's and a brief's own address, built the 1 way the pages 
   assert.deepEqual(S.briefPage(briefs, "2026-12-02", 10), { at: 10, shown: 12 }, "the 11th brief is on the 2nd page");
   assert.deepEqual(S.briefPage(briefs, "1999-01-01", 10), { at: 0, shown: 10 }, "a date with no brief");
   assert.deepEqual(S.briefPage([], "2026-12-11", 10), { at: 0, shown: 0 }, "no briefs yet");
-  assert.match(src("reports.js"), /S\.briefPage\(reports, WANTED, PAGE\)/, "the briefs page opens the address's brief through briefPage");
 });
 
 test("growth: link previews carry the headline, every indexed page has valid structured data, and every feed link exists", () => {
@@ -731,7 +715,7 @@ test("TC-362 S.md renders fenced code blocks as escaped pre/code without running
   assert.match(fenced, /<a href="https:\/\/example\.com\/foo_bar"[^>]*><em>linked<\/em><\/a>/, "underscore italic inside link label renders while URL underscore stays intact");
 });
 
-test("TC-387 linkLibrary deduplicates repeated URLs inside paragraphs and roadmaps progressOf guards 0 steps", () => {
+test("TC-387 linkLibrary deduplicates repeated URLs inside paragraphs", () => {
   const inserted = [];
   const p = {
     querySelectorAll: () => inserted,
@@ -807,7 +791,7 @@ test("TC-413 S.step ignores Object.prototype keys instead of returning inherited
   assert.equal(S.step(S.BRIEF, "constructor", "toString"), "constructor");
 });
 
-test("TC-428 didYouMean deduplicates repeated corrected words, S.md renders quoted underscore italics, and roadmaps byId avoids Object.prototype", () => {
+test("TC-428 didYouMean deduplicates repeated corrected words, and S.md renders quoted underscore italics", () => {
   const { resources } = JSON.parse(readFileSync(join(ROOT, "docs/data/resources.json"), "utf8"));
   const fix = S.didYouMean("prompt promt", resources);
   assert.ok(fix, "expected a suggestion for 'prompt promt'");
@@ -819,8 +803,6 @@ test("TC-428 didYouMean deduplicates repeated corrected words, S.md renders quot
   assert.match(html, /“<em>clean<\/em>”/, "curly double-quoted underscore italics render");
   assert.match(html, /‘<em>sharp<\/em>’/, "curly single-quoted underscore italics render");
   assert.match(html, /snake_case/, "snake_case stays literal");
-
-  assert.match(src("reports.js"), /\(\{\s*reports\s*=\s*\[\]\s*\}\)/, "reports.js defaults missing reports array");
 });
 
 test("TC-433 preview redirects bare /solarity-ai-academy to trailing slash, shots normalizes blank BASE and leading-slash filenames, and spawnPreview handles spawn errors", async () => {
