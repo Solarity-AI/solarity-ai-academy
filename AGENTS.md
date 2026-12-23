@@ -37,7 +37,7 @@ Every script takes `--help`. Environment variables (API keys, budget, model, pre
 | `research/lib.mjs` | OpenAI calls, the hard budget, URL dedupe (`normUrl`) |
 | `research/score.mjs`, `research/collectors.mjs`, `research/publish.mjs` | Scoring and entry building, sources, feeds (`feed.xml`, `briefs.xml`) and README writer |
 | `research/*.test.mjs`, `scripts/*.test.mjs` | Tests (`node:test`, no dependencies); `TC-<n>` names the GitHub Test Case a test covers. `scripts/pages.test.mjs` runs the pages in a headless browser; `scripts/load-states.test.mjs` drives every load transition (loading, failed, Try again) by holding or failing data requests. |
-| `research/fetch-stub.mjs`, `scripts/preview-server.mjs`, `scripts/browser.mjs` | Test helpers: canned `fetch` answers (an unmatched address throws, so no test reaches OpenAI or the web), the preview on a free port, the installed browser |
+| `research/fetch-stub.mjs`, `scripts/preview-server.mjs`, `scripts/browser.mjs`, `scripts/no-work.mjs` | Test helpers: canned `fetch` answers (an unmatched address throws, so no test reaches OpenAI or the web), the preview on a free port, the installed browser, a guard that ends a script as soon as it does real work |
 | `.github/workflows/check.yml` | CI: `npm run check` on PRs that touch `docs/`, `research/`, `scripts/`, `package.json`, `.nvmrc` or a workflow |
 | `.github/workflows/daily-research.yml` | Weekly run, Mondays (cron `17 7 * * 1`; the file keeps its first name): a read-only job researches and uploads a patch; a 2nd job with the write token applies it, runs `npm run check`, then opens and merges a `content:` PR |
 

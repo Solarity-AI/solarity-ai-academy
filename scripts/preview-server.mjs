@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 const SERVE = join(dirname(fileURLToPath(import.meta.url)), "serve.mjs");
 
 /** Starts the preview; `stop()` ends it. Used by `npm run shots` when no preview is running. */
-export async function spawnPreview(port = 0, { timeoutMs = 10000 } = {}) {
+export async function spawnPreview(port = 0, { timeoutMs = 30000 } = {}) {
   const server = spawn(process.execPath, [SERVE, "--port", String(port)], { stdio: ["ignore", "pipe", "pipe"] });
   let out = "";
   let err = "";

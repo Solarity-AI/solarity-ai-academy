@@ -290,7 +290,7 @@ test("TC-539 validateFiles validates default data in-process and CLI handles --h
   assert.match(badJsonRmRep.stderr, /roadmaps\.json:/);
   assert.match(badJsonRmRep.stderr, /reports\.json:/);
 
-  const cli = (args) => spawnSync(process.execPath, [join(ROOT, "scripts", "validate.mjs"), ...args], { encoding: "utf8", timeout: 10000 });
+  const cli = (args) => spawnSync(process.execPath, [join(ROOT, "scripts", "validate.mjs"), ...args], { encoding: "utf8", timeout: 30000 });
   const okRun = cli([]);
   assert.equal(okRun.status, 0, okRun.stderr);
   assert.match(okRun.stdout, new RegExp(`resources\\.json valid · ${realCount} resources`));

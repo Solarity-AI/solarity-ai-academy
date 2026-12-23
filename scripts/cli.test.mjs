@@ -15,20 +15,19 @@ import { checkLinks } from "./check-links.mjs";
 import { launch } from "./shots.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const NO_WORK = new URL("./no-work.mjs", import.meta.url).href;
 const NEVER_SPAWNED = ["research/run.mjs", "research/backfill.mjs"];
 const scripts = ["scripts", "research"].flatMap((dir) => readdirSync(join(ROOT, dir))
   .filter((f) => f.endsWith(".mjs") && !f.endsWith(".test.mjs")).map((f) => `${dir}/${f}`))
   .filter((f) => !NEVER_SPAWNED.includes(f))
   .filter((f) => /^#!|process\.argv/.test(readFileSync(join(ROOT, f), "utf8")));
 
-test("every command-line script answers --help with its usage, quickly and without doing its work", () => {
+test("every command-line script answers --help with its usage, without doing its work", () => {
   assert.ok(scripts.length >= 6, `found only ${scripts.join(", ")}`);
   for (const f of scripts) {
-    const started = Date.now();
-    const run = spawnSync(process.execPath, [join(ROOT, f), "--help"], { cwd: ROOT, encoding: "utf8", timeout: 10000 });
+    const run = spawnSync(process.execPath, ["--import", NO_WORK, join(ROOT, f), "--help"], { cwd: ROOT, encoding: "utf8", timeout: 30000 });
     assert.equal(run.status, 0, `${f} --help exited ${run.status}: ${run.stderr}`);
     assert.match(run.stdout, /^Usage: /m, `${f} --help printed no usage`);
-    assert.ok(Date.now() - started < 5000, `${f} --help took ${Date.now() - started} ms: it did more than print its usage`);
   }
 });
 
@@ -68,10 +67,19 @@ test("TC-473 spawnPreview enforces startup timeout and cleans up child process o
   }
 });
 
+test("TC-108 no script or test gives a program or a page less than 30 s: on a busy machine a shorter limit ends a healthy one", () => {
+  // The research scripts also limit how long a web site may take (AbortSignal): that is not about this machine.
+  const LIMITS = { scripts: /\b(?:timeout: |timeoutMs = |TIMEOUT = |t0 < |AbortSignal\.timeout\()(\d+)/g, research: /\b(?:timeout: |timeoutMs = )(\d+)/g };
+  const limits = Object.entries(LIMITS).flatMap(([dir, limit]) => readdirSync(join(ROOT, dir)).filter((f) => f.endsWith(".mjs"))
+    .flatMap((f) => [...readFileSync(join(ROOT, dir, f), "utf8").matchAll(limit)].map((m) => ({ at: `${dir}/${f}: ${m[0]}`, ms: Number(m[1]) }))));
+  assert.ok(limits.length >= 8, `found only ${limits.length} limits: did their spelling change?`);
+  assert.deepEqual(limits.filter((l) => l.ms < 30000).map((l) => l.at), []);
+});
+
 test("TC-473 check-links and check-syntax reject unknown flags even when paired with --help or -h", () => {
   for (const script of ["scripts/check-links.mjs", "scripts/check-syntax.mjs"]) {
     for (const args of [["--bogus", "--help"], ["--help", "--extra"], ["--bogus", "-h"]]) {
-      const run = spawnSync(process.execPath, [join(ROOT, script), ...args], { cwd: ROOT, encoding: "utf8", timeout: 10000 });
+      const run = spawnSync(process.execPath, [join(ROOT, script), ...args], { cwd: ROOT, encoding: "utf8", timeout: 30000 });
       assert.equal(run.status, 1, `${script} ${args.join(" ")} should exit 1, got ${run.status}`);
       assert.match(run.stderr, /^Usage: /m, `${script} ${args.join(" ")} should print usage to stderr`);
     }
@@ -143,11 +151,11 @@ test("TC-519 findBrowser covers direct BROWSER path, OS install candidates, Linu
 test("TC-519 shots CLI validates flags/views/BASE and launch rejects promptly on spawn errors and early browser exits", async (t) => {
   const { createServer } = await import("node:http");
   const shots = join(ROOT, "scripts", "shots.mjs");
-  const badFlag = spawnSync(process.execPath, [shots, "--bogus"], { cwd: ROOT, encoding: "utf8", timeout: 10000 });
+  const badFlag = spawnSync(process.execPath, [shots, "--bogus"], { cwd: ROOT, encoding: "utf8", timeout: 30000 });
   assert.equal(badFlag.status, 1);
   assert.match(badFlag.stderr, /unknown flag --bogus/i);
 
-  const badView = spawnSync(process.execPath, [shots, "--view", "phone,tablet"], { cwd: ROOT, encoding: "utf8", timeout: 10000 });
+  const badView = spawnSync(process.execPath, [shots, "--view", "phone,tablet"], { cwd: ROOT, encoding: "utf8", timeout: 30000 });
   assert.equal(badView.status, 1);
   assert.match(badView.stderr, /unknown view "tablet"/i);
 

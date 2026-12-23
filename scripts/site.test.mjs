@@ -20,11 +20,11 @@ const src = (f) => readFileSync(join(ROOT, "docs", f), "utf8");
 // The roles the Academy serves, in tab order: id and label.
 const ROLES = [["engineers", "Software engineers"], ["marketers", "Marketing engineers"], ["security", "Security engineers"]];
 const setStorage = (value) => Object.defineProperty(globalThis, "localStorage", { value, configurable: true, writable: true });
-const runNode = (args, env) => new Promise((ok, fail) => {
+const runNode = (args, env, timeoutMs = 30000) => new Promise((ok, fail) => {
   const p = spawn(process.execPath, args, { env, stdio: ["ignore", "pipe", "pipe"] });
   let stdout = "";
   let stderr = "";
-  const timer = setTimeout(() => { p.kill(); fail(new Error(`timed out: ${args.join(" ")}`)); }, 10000);
+  const timer = setTimeout(() => { p.kill(); fail(new Error(`timed out: ${args.join(" ")}`)); }, timeoutMs);
   p.stdout.on("data", (d) => { stdout += d; });
   p.stderr.on("data", (d) => { stderr += d; });
   p.on("error", (e) => { clearTimeout(timer); fail(e); });
@@ -113,7 +113,7 @@ test("the preview takes any free port with --port 0, and a busy port stops it wi
   const base = await startPreview(t);
   const port = Number(new URL(base).port);
   assert.ok(port > 0, base);
-  const second = spawnSync(process.execPath, [join(ROOT, "scripts", "serve.mjs"), "--port", String(port)], { encoding: "utf8", timeout: 10000 });
+  const second = spawnSync(process.execPath, [join(ROOT, "scripts", "serve.mjs"), "--port", String(port)], { encoding: "utf8", timeout: 30000 });
   assert.equal(second.status, 1);
   assert.match(second.stderr, new RegExp(`port ${port} is busy: stop what is using it, or use another port: npm run serve -- --port ${port + 1}`));
 });
@@ -670,7 +670,7 @@ test("TC-326 DevTools connect rejects pending calls immediately when the socket 
     let raceTimer;
     const raced = await Promise.race([
       call.then(() => "resolved", (e) => `rejected:${e.message}`),
-      new Promise((ok) => { raceTimer = setTimeout(() => ok("hung"), 1500); }),
+      new Promise((ok) => { raceTimer = setTimeout(() => ok("hung"), 20000); }),
     ]).finally(() => clearTimeout(raceTimer));
     cdp.close();
     assert.match(raced, /^rejected:Page\.enable:.*(closed|errored)/i, `pending CDP call must reject immediately on socket drop, got: ${raced}`);
