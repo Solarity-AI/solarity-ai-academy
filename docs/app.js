@@ -129,7 +129,8 @@
     $("empty").hidden = hits.length > 0;
     if (!hits.length) renderEmpty();
     const active = filtered() || state.q || state.sort !== "new";
-    const fresh = all.filter(isNew).length;
+    // The number on the button is what its click shows: new resources that also fit the role, the other filters and the search.
+    const fresh = all.filter((r) => isNew(r) && matches(r)).length;
     $("fresh").hidden = !fresh && !state.fresh;
     $("fresh").textContent = `New this week (${fresh})`;
     $("fresh").setAttribute("aria-pressed", String(state.fresh));
