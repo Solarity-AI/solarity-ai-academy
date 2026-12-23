@@ -8,7 +8,7 @@ The Academy wears the Solarity AI brand from the [Solarity AI brand and press ki
 
 - 1 visual style: flat navy surfaces with thin Navy line borders.
 - 1 showpiece effect: the sky glow, cerulean light over the logo navy, behind the hero and the sun mark (its job: brand light and a focal point). The footer repeats it at 12%.
-- Voice: short headlines, plain sentences, no hype. The one superlative is the owner-chosen headline "The most practical AI resources" (owner pick, 2026-12-09); "most practical" is set in Sunlight.
+- Voice: short headlines, plain sentences, no hype and no superlatives. The headline is "Practical AI resources" (until 2026-12-22 it said "The most practical AI resources", a claim without proof); "Practical" is set in Sunlight.
 - Never pink or magenta, and never HP's sky blues (`#0284C7`, `#38BDF8`).
 
 ## Colors (brand kit: `brand/colors`, blue palette)
@@ -31,7 +31,7 @@ Contrast is the WCAG ratio on `--bg`; `scripts/site.test.mjs` checks every pair 
 | `--accent` | `#0077B6` | Cerulean | Primary buttons, active tab, progress fill. A fill only, never text (3.86:1) |
 | `--accent-hover` | `#00669A` | Deep cerulean | Button hover; hovers go deeper, never lighter, under white text |
 | `--accent-ink` | `#FFFFFF` | | Text on Cerulean (4.87:1) and Deep cerulean (6.24:1) |
-| `--sunlight` | `#FFD166` | Sunlight | The one warm accent: New badges and "most practical", 13.03:1 |
+| `--sunlight` | `#FFD166` | Sunlight | The one warm accent: New badges and the headline word "Practical", 13.03:1 |
 | Role chips | Azure `#48CAE4` · Ice `#BAE6FD` · Mist | | Software engineers · Marketing engineers · Everyone |
 
 Sun yellow (`#FFCD07`) belongs to the logo: never use it as an interface color. The logo files keep their navy glow, Navy `#1F225C` → Deep navy `#0D1120` (owner, 2026-12-09: navy is Solarity's blue); the page uses the same navy, so they sit on it seamlessly.
