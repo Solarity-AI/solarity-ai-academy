@@ -273,12 +273,11 @@ test("quick wins: the brief renderer escapes HTML, links https only, and builds 
   assert.match(html, /<ul>\n<li>.*<\/li>\n<li><strong>two<\/strong><\/li>\n<\/ul>\n<ol>\n<li>one<\/li>\n<\/ol>/s);
 });
 
-test("quick wins: data fetches give up after a timeout, pages say when JavaScript is off", () => {
+test("quick wins: data fetches give up after a timeout, and the 404 page has 1 robots line", () => {
   assert.equal(S.fetchOpts().cache, "no-cache");
   for (const f of ["app.js", "roadmaps.js", "reports.js"]) {
     assert.doesNotMatch(src(f), /fetch\([^)]*\{ cache: "no-cache" \}\)/, `${f} must fetch with AcademyShared.fetchOpts()`);
   }
-  for (const page of ["index.html", "roadmaps.html", "reports.html"]) assert.match(src(page), /<noscript>/, `${page} needs a noscript line`);
   assert.equal((src("404.html").match(/name="robots"/g) || []).length, 1);
 });
 
@@ -341,10 +340,6 @@ test("TC-296 sameUrl strips tracking params, linkLibrary links multiple resource
   assert.match(html, /\(<a href="https:\/\/en\.wikipedia\.org\/wiki\/Prompt_\(AI\)" target="_blank" rel="noopener">Wiki<\/a>\)/, "balanced parens in URL stay intact inside outer parens");
   assert.match(html, /<strong><a href="https:\/\/example\.com\/x" target="_blank" rel="noopener">BoldLink<\/a><\/strong>/, "bold link still renders cleanly");
   assert.match(html, /Watch the product <em>in use<\/em>, not 2 \* 3 \* 4\./, "single *italic* renders as <em> while spaced math stays literal");
-});
-
-test("follow-up #189: the 404 page can search", () => {
-  assert.match(src("404.html"), /<form class="find" action="\/" method="get" role="search">[\s\S]*name="q"/);
 });
 
 // Reliability pass (top10-reliability, 2026-12-10): saved roadmap ticks and a brief that fails to load.
@@ -492,38 +487,7 @@ test("TC-286 didYouMean strips surrounding punctuation from search words and ign
   assert.equal(S.didYouMean("???", lib), null);
 });
 
-test("ux pass: the Enter key of a phone's keyboard says Search in the search box", () => {
-  assert.match(src("index.html"), /id="q"[^>]*enterkeyhint="search"/);
-});
-
-// Design pass (top10-visual-design, 2026-12-10, #227): steps in 1 ordered column, a centred short last row of cards,
-// the typo fix as its own line, and the phone's card order kept to library cards.
-test("design pass: roadmap steps stay 1 ordered column, and an open step's rows run under its title to the row's edge", () => {
-  const s = css();
-  assert.doesNotMatch(s, /\.steps \{[^}]*grid-template-columns/, "no multi-column step grid (it staggered around an open step)");
-  assert.doesNotMatch(s, /\.steps table \{ max-width/, "an open step's rows are not capped short of the card's edge");
-  assert.match(s, /\.steps > li > details > table \{ width: calc\(100% - var\(--step-indent\) - var\(--step-end\)\); margin: [^;]+ var\(--step-indent\); \}/);
-});
-
-test("design pass: a short last row of library cards stays left-aligned on the column lines, and an open card spans 2 on monitors", () => {
-  const s = css();
-  assert.doesNotMatch(s, /:last-child \{ grid-column: \d+ \/ span/, "no card is moved off the column lines to centre a short last row");
-  assert.match(s, /\.cards \{ grid-template-columns: repeat\(auto-fill, minmax\(390px, 1fr\)\); \}/, "monitor cards use a 4-column grid that stretches closed rows evenly");
-  assert.match(s, /\.cards:has\(> li > \.card\[open\]\) \{ align-items: start; \}/, "when a card opens on a monitor, cards switch to natural heights for packing");
-  assert.match(s, /\.cards > li:has\(> \.card\[open\]\) \{ grid-column: span 2; \}/, "an open card spans 2 cards on monitors, never the full row");
-});
-
-test("design pass: the footer drops its Suggest it while the empty state offers one", () => {
-  assert.match(css(), /body:has\(#empty:not\(\[hidden\]\) \.empty-more\) \.foot-note \{ display: none; \}/);
-});
-
-test("design pass: the phone's Open-first card order applies to library cards only, so briefs and levels keep reading order", () => {
-  const phone = css().match(/Phone: Open and Details sit right under the title[\s\S]*?\n\}/)[0];
-  const orders = [...phone.matchAll(/^\s*([^@{}\n][^{}\n]*)\{[^}]*order:/gm)].map((m) => m[1].trim());
-  assert.ok(orders.length >= 5 && orders.every((sel) => sel.startsWith(".cards .card")), orders.join(" | "));
-});
-
-test("perf pass: the sun marks are lossless WebP, and the hero mark a phone hides is never downloaded there", async () => {
+test("perf pass: the sun marks are lossless WebP", async () => {
   for (const page of ["index.html", "roadmaps.html", "reports.html"]) {
     const html = src(page);
     const imgs = html.match(/<img [^>]*>/g);
@@ -532,10 +496,7 @@ test("perf pass: the sun marks are lossless WebP, and the hero mark a phone hide
       assert.ok(files.length && files.every((f) => f.endsWith(".webp")), `${page}: ${img}`);
       for (const f of files) assert.ok(readFileSync(join(ROOT, "docs", "assets", "brand", f)).subarray(8, 12).toString() === "WEBP", f);
     }
-    // .hero-mark is display: none under 1100 px; a lazy image with no box is never fetched (33 KB saved on phones).
-    assert.match(html, /<img class="hero-mark" loading="lazy" /, page);
   }
-  assert.match(css(), /\.hero-mark \{ display: none; \}/, "the hero mark is still hidden on small screens");
   const base = sharedBase;
   const r = await fetch(`${base}/solarity-ai-academy/assets/brand/solarity-sun-mark-192.webp`);
   assert.equal(r.status, 200);

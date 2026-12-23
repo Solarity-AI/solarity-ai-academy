@@ -340,6 +340,79 @@ test("TC-281 monitor layout aligns roadmaps with its header and eliminates libra
   }
 });
 
+// Layout rules of the design pass (#227), measured on the drawn page (#247): a rule may be written in any way that draws the same.
+test("library: a short last row of cards stands under the first columns, and an open card takes 2 of a monitor's 4 columns", { skip }, async (t) => {
+  const { value, go, settle } = await openPage(t);
+  await go("/", 2560, 1440, '!!document.querySelector("#list details.card")');
+  // 7 cards make 1 full row and 3 more, however many resources the library has.
+  await value('[...document.querySelectorAll("#list > li")].slice(7).forEach((li) => li.remove())');
+  const at = '[...document.querySelectorAll("#list > li")].map((li) => { const b = li.getBoundingClientRect(); return { left: Math.round(b.left), right: Math.round(b.right), top: Math.round(b.top) }; })';
+  const shut = await value(at);
+  assert.equal(shut.length, 7);
+  assert.equal(shut.filter((c) => c.top === shut[0].top).length, 4, "a monitor shows 4 columns");
+  assert.deepEqual(shut.slice(4).map((c) => c.left), shut.slice(0, 3).map((c) => c.left), "cards 5 to 7 stand under cards 1 to 3");
+  await value('document.querySelector("#list details.card > summary").click()');
+  await settle();
+  const [open] = await value(at);
+  assert.deepEqual([open.left, open.right], [shut[0].left, shut[1].right], "the open card is as wide as cards 1 and 2 with the gap between them");
+});
+
+test("roadmap: steps stand 1 under another, and an open step's rows run from its title to the end of its How control", { skip }, async (t) => {
+  const { value, go } = await openPage(t);
+  for (const width of [1536, 2560]) {
+    await go("/roadmaps.html?role=engineers&level=beginner", width, 1000, '!!document.querySelector("#levels details.level[open] .steps details[open] table")');
+    const m = await value(`(() => {
+      const box = (el) => { const b = el.getBoundingClientRect(); return { left: Math.round(b.left), right: Math.round(b.right), top: Math.round(b.top), bottom: Math.round(b.bottom) }; };
+      const steps = [...document.querySelectorAll("#levels details.level[open] .steps > li")];
+      const step = steps.find((li) => li.querySelector("details[open]"));
+      return { steps: steps.map(box), title: box(step.querySelector("h3")), how: box(step.querySelector(".caret")), rows: box(step.querySelector("table")) };
+    })()`);
+    assert.ok(m.steps.length > 1 && m.steps.every((b, i) => !i || (b.left === m.steps[0].left && b.top >= m.steps[i - 1].bottom)), `at ${width} px the steps are 1 column`);
+    assert.ok(Math.abs(m.rows.left - m.title.left) <= 1, `at ${width} px the rows start at ${m.rows.left} px and the title at ${m.title.left} px`);
+    assert.ok(Math.abs(m.rows.right - m.how.right) <= 1, `at ${width} px the rows end at ${m.rows.right} px and the How control at ${m.how.right} px`);
+  }
+});
+
+test("library: the page asks for a missing resource in 1 place, the footer, or the empty state when a search finds nothing", { skip }, async (t) => {
+  const { value, go } = await openPage(t);
+  const asks = '[...document.querySelectorAll("a")].filter((a) => a.textContent === "Suggest it" && a.checkVisibility()).map((a) => (a.closest("#empty") ? "empty state" : "footer"))';
+  await go("/", 1536, 960, '!!document.querySelector("#list details.card")');
+  assert.deepEqual(await value(asks), ["footer"]);
+  await go("/?q=zzqx-no-such-thing", 1536, 960, '!document.getElementById("empty").hidden');
+  assert.deepEqual(await value(asks), ["empty state"]);
+});
+
+test("phone: cards, levels and briefs draw their parts in reading order, the big sun mark is never downloaded, and the Enter key says Search", { skip }, async (t) => {
+  const { value, go } = await openPage(t);
+  for (const path of ["/reports.html", "/roadmaps.html", "/"]) {
+    await go(path, 360, 780, 'document.readyState === "complete" && !!document.querySelector("main details.card")');
+    // A level's Show steps button has its own place, at the top right of its card.
+    const tops = await value('[...document.querySelectorAll("main details.card > summary")].map((card) => [...card.children].filter((el) => el.checkVisibility() && !el.matches("#levels .toggle")).map((el) => Math.round(el.getBoundingClientRect().top)))');
+    assert.ok(tops.length && tops.every((card) => card.length > 2 && card.every((top, i) => !i || top >= card[i - 1])), `${path}: a part stands above the one before it: ${JSON.stringify(tops)}`);
+    // .hero-mark has no box under 1100 px, and a lazy image with no box is never fetched (33 KB saved on a phone).
+    const marks = await value('[...new Set(performance.getEntriesByType("resource").map((r) => r.name.match(/sun-mark-\\d+/)?.[0]).filter(Boolean))]');
+    assert.deepEqual(marks, ["sun-mark-64"], `${path}: a phone loads only the small mark beside the name`);
+    assert.equal(await value('document.querySelector(".hero-mark").checkVisibility()'), false, path);
+  }
+  assert.equal(await value('document.getElementById("q").enterKeyHint'), "search");
+});
+
+test("without JavaScript each page says what to turn on, and with it no page shows that line", { skip }, async (t) => {
+  const { base, on, value, until, go } = await openPage(t);
+  const line = '[...document.querySelectorAll("main p")].filter((p) => p.checkVisibility()).map((p) => p.innerText.match(/^Turn on JavaScript to see the (library|roadmaps|weekly briefs)/)?.[1]).filter(Boolean)';
+  const pages = [["/", "library"], ["/roadmaps.html", "roadmaps"], ["/reports.html", "weekly briefs"]];
+  for (const [path] of pages) {
+    await go(path, 1536, 960, '!!document.querySelector("main details.card")');
+    assert.deepEqual(await value(line), [], path);
+  }
+  await on("Emulation.setScriptExecutionDisabled", { value: true });
+  for (const [path, what] of pages) {
+    await on("Page.navigate", { url: `${base}${path}` });
+    await until(`document.readyState === "complete" && location.pathname === "${path}"`, path);
+    assert.deepEqual(await value(line), [what], path);
+  }
+});
+
 test("TC-286 library trims URL search whitespace, opens filtered-out ?open links, and fills pockets when 2 cards open on monitors", { skip }, async (t) => {
   const { value, go, settle } = await openPage(t);
   const { resources } = data("resources.json");
