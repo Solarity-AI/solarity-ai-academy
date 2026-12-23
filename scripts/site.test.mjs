@@ -580,7 +580,7 @@ test("growth: a resource's and a brief's own address, built the 1 way the pages 
 
 test("growth: link previews carry the headline, every indexed page has valid structured data, and every feed link exists", () => {
   // The library's preview title is its page title (the approved headline), not the bare product name.
-  assert.match(src("index.html"), /<meta property="og:title" content="Solarity AI Academy · The most practical AI resources, curated">/);
+  assert.match(src("index.html"), /<meta property="og:title" content="Solarity AI Academy · Practical AI resources, curated">/);
   const base = "https://academy.solarityai.com/";
   for (const [page, path] of [["index.html", ""], ["roadmaps.html", "roadmaps.html"], ["reports.html", "reports.html"]]) {
     const blocks = [...src(page).matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));

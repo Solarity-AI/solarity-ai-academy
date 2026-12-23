@@ -98,7 +98,7 @@ ${r.audience.map((a) => `      <category>${x(a)}</category>`).join("\n")}
     <title>Solarity AI Academy</title>
     <link>${SITE}</link>
     <atom:link href="${SITE}feed.xml" rel="self" type="application/rss+xml"/>
-    <description>The most practical AI resources for software engineers and marketing engineers.</description>
+    <description>Practical AI resources for software engineers and marketing engineers.</description>
     <image>
       <url>${SITE}assets/brand/solarity-sun-mark-on-navy-192.png</url>
       <title>Solarity AI Academy</title>

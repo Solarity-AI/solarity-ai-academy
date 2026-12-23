@@ -2,19 +2,29 @@
 
 # Solarity AI Academy
 
+**Live demo:** https://academy.solarityai.com/
+
 <!-- solarity-loc:start -->
 ![~4,800 lines of code](.github/badges/lines-of-code.svg)
 <!-- solarity-loc:end -->
 
-**The most practical AI resources, curated for people who ship.** A free resource by [Solarity AI](https://solarityai.com/).
+**Practical AI resources, curated for people who ship.** A free resource by [Solarity AI](https://solarityai.com/).
 
 A library of guides, courses, tools and benchmarks for using AI well, focused on **software engineers** and **marketing engineers**. Every entry is curated, summarized and tagged with why it matters.
-
-🌐 **Browse the library:** https://academy.solarityai.com/
 
 🧭 **Roadmaps** for each role and level: https://academy.solarityai.com/roadmaps.html
 
 📰 **AI Daily Brief:** https://academy.solarityai.com/reports.html (RSS: https://academy.solarityai.com/briefs.xml)
+
+## Start with 1 command
+
+```bash
+npm run check
+```
+
+On a fresh clone it checks the library, the feeds and the pages in a browser, and ends with 0 failures. It needs Node 22 or later and Chrome or Edge, and installs nothing. `npm run serve` shows the site at http://localhost:8770/.
+
+[What is proven](docs/what-is-proven.md) lists each claim with its test, and what has no proof yet.
 
 ## What's inside
 
