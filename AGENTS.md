@@ -9,12 +9,13 @@ Run from the repo root. Every command here was run as written.
 
 | Command | What it does | Cost |
 | --- | --- | --- |
-| `npm run check` | Validates the data, syntax-checks every script, checks `feed.xml`, `briefs.xml` and the README library block are current, runs the tests (the page, shots and layout-shift tests open the installed Edge or Chrome, skipped when there is none). Run it before every PR. | Free, ~18 s |
+| `npm run check` | Validates the data, syntax-checks every script, checks `feed.xml`, `briefs.xml` and the README library block are current, runs the tests (the page, shots and layout-shift tests open the installed Edge or Chrome, skipped when there is none). Run it before every PR. | Free, ~35 s |
+| `npm run test:fast` | Every test file but the 4 that open the browser, for quick checks while you edit. It does not replace `npm run check`. | Free, ~2 s |
 | `node --test research/lib.test.mjs` | 1 test file (`npm test` runs them all) | Free |
 | `npm run validate` | Checks `docs/data/resources.json`, the roadmaps' resource links and the briefs index (`docs/data/reports.json`) | Free |
 | `npm run serve` | Preview `docs/` at http://localhost:8770/ (another port: `PORT=8771 npm run serve`). Keeps running. | Free |
 | `npm run shots` | Screenshots at exactly 360, 1536 and 2560 px into `.shots/` (gitignored), with the installed Edge or Chrome. Uses the preview at 8770, or starts its own on a free port. Fails, saving no shot, when a page lays out at another width. `npm run shots -- roadmaps.html` for 1 page, `-- --view phone` for 1 width. | Free, ~11 s for the 4 pages, ~2 s for 1 shot |
-| `npm run links` | Checks every library link answers (exit 1 lists dead ones) | Free, ~10 s, calls each resource's site |
+| `npm run links` | Checks every library link answers (exit 1 lists dead ones) | Free, ~15 s, calls each resource's site |
 | `npm run research:dry` | Collectors only, writes nothing (calls public APIs) | Free |
 | `node research/run.mjs --help` | All flags of the weekly run (also `backfill.mjs --help`) | Free |
 | `node research/run.mjs` | The full weekly run | Spends OpenAI credit, up to `DAILY_BUDGET_USD` ($5). Only when asked. |

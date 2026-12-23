@@ -13,6 +13,7 @@
   "scripts": {
     "check": "node scripts/validate.mjs && node scripts/check-syntax.mjs && node research/publish.mjs --check && node --test",
     "test": "node --test",
+    "test:fast": "node --test \"research/*.test.mjs\" \"scripts/!(layout-shift|load-states|pages|shots).test.mjs\"",
     "validate": "node scripts/validate.mjs",
     "serve": "node scripts/serve.mjs",
     "research:dry": "node research/run.mjs --no-ai --dry",
