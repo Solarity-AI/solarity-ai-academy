@@ -183,14 +183,14 @@ test("TC-519 shots CLI validates flags/views/BASE and launch rejects promptly on
 test("TC-541 launch() reports close timeout deterministically on hung exit and never trips it on spawn error", async () => {
   const { EventEmitter } = await import("node:events");
   // 1. A child that ignores kill and never emits exit triggers onCloseTimeout deterministically.
-  let killed = 0;
+  let signals = [];
   let closeTimeouts = 0;
   const hungSpawn = () => {
     const proc = new EventEmitter();
     proc.stderr = new EventEmitter();
     proc.pid = 99999;
     proc.exitCode = null;
-    proc.kill = () => { killed++; };
+    proc.kill = (signal = "SIGTERM") => { signals.push(signal); };
     return proc;
   };
   await assert.rejects(
@@ -202,18 +202,18 @@ test("TC-541 launch() reports close timeout deterministically on hung exit and n
     }),
     /starting the browser: no answer/i,
   );
-  assert.equal(killed, 1, "end() kills a live child with a pid");
+  assert.deepEqual(signals, ["SIGTERM", "SIGKILL"], "end() asks a live child with a pid to stop, then forces it to");
   assert.equal(closeTimeouts, 1, "end() invokes onCloseTimeout when exit never arrives");
 
   // 2. A child that emits error without exit rejects with ENOENT and never invokes kill or onCloseTimeout.
-  killed = 0;
+  signals = [];
   closeTimeouts = 0;
   const errSpawn = () => {
     const proc = new EventEmitter();
     proc.stderr = new EventEmitter();
     proc.pid = undefined;
     proc.exitCode = null;
-    proc.kill = () => { killed++; };
+    proc.kill = (signal = "SIGTERM") => { signals.push(signal); };
     queueMicrotask(() => proc.emit("error", Object.assign(new Error("spawn ENOENT"), { code: "ENOENT" })));
     return proc;
   };
@@ -225,12 +225,36 @@ test("TC-541 launch() reports close timeout deterministically on hung exit and n
     }),
     /ENOENT/,
   );
-  assert.equal(killed, 0, "end() does not call kill() when spawn failed without a pid");
+  assert.deepEqual(signals, [], "end() does not call kill() when spawn failed without a pid");
   assert.equal(closeTimeouts, 0, "end() resolves exited on error without waiting on closeTimeoutMs");
 
   // 3. Guard: cli.test.mjs checks close timeouts deterministically rather than via a tight < 2000 ms wall-clock threshold.
   const src = readFileSync(join(ROOT, "scripts", "cli.test.mjs"), "utf8");
   assert.doesNotMatch(src, /spawnErrMs\s*<\s*2000/, "avoid flaky wall-clock < 2000 ms launch assertions");
+});
+
+test("launch().end() forces a hung browser to end and lets go of the error pipe its helper still holds", { timeout: 60000 }, async (t) => {
+  // On a busy machine Chrome can ignore the stop signal, and its helpers (crash handler, updater) can outlive it with its
+  // error pipe: both kept every script and test file that called launch() open after its work. This stand-in does both.
+  const browser = `process.on("SIGTERM", () => {});
+    const helper = require("node:child_process").spawn(process.execPath, ["-e", "setTimeout(() => {}, 60000)"], { stdio: ["ignore", "ignore", "inherit"] });
+    console.error("helper " + helper.pid); console.error("DevTools listening on ws://127.0.0.1:9/stand-in"); setInterval(() => {}, 1000);`;
+  let proc, gone;
+  let said = "";
+  const spawnFn = (_browser, _args, opts) => {
+    proc = spawn(process.execPath, ["-e", browser], opts);
+    gone = new Promise((ok) => proc.once("exit", ok));
+    proc.stderr.on("data", (d) => { said += d; });
+    return proc;
+  };
+  const { end } = await launch("stand-in browser", { spawnFn, closeTimeoutMs: 200 });
+  const helper = Number(said.match(/helper (\d+)/)[1]);
+  t.after(() => { proc.kill("SIGKILL"); process.kill(helper); });
+  await end();
+  assert.ok(process.kill(helper, 0), "the helper outlives the browser");
+  assert.equal(proc.stderr.destroyed, true, "the error pipe is closed on this side while the helper still holds the other");
+  await gone;
+  assert.ok(proc.signalCode, "the browser that ignored the stop signal was forced to end");
 });
 
 test("TC-519 serve returns 404 on malformed percent-encoding and application/octet-stream on unknown extensions", async (t) => {
