@@ -10,7 +10,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { findBrowser } from "./browser.mjs";
 import { spawnPreview } from "./preview-server.mjs";
-import { launch, connect, TIMEOUT } from "./shots.mjs";
+import { launch, connect, DRAWN, TIMEOUT } from "./shots.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const data = (f) => JSON.parse(readFileSync(join(ROOT, "docs", "data", f), "utf8"));
@@ -187,11 +187,13 @@ async function openPage(t) {
       await new Promise((ok) => setTimeout(ok, 50));
     }
   };
-  const settle = () => value("document.fonts.ready.then(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 300)))))");
+  const settle = () => value(DRAWN);
   const go = async (path, width, height, ready) => {
     await on("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 600 });
     await on("Page.navigate", { url: `${base}${path}` });
     await until(ready, `${path} at ${width} px`);
+    // The library comes beside a brief and adds its "In the library" links to the text, which moves what is under them.
+    if (path.startsWith("/reports.html")) await until('performance.getEntriesByType("resource").some((e) => e.name.endsWith("/data/resources.json"))', `the library at ${path}`);
     await settle();
   };
   return { base, browserContextId, on, value, until, settle, go };
@@ -434,7 +436,7 @@ test("TC-291 roadmaps untick legacy video steps, sync cross-tab ticks, and dedup
 });
 
 test("a brief ends with Link to this brief as an outlined 44 px button that copies the address, and Back to top as a quiet link", { skip }, async (t) => {
-  const { base, browserContextId, on, value, go, settle } = await openPage(t);
+  const { base, browserContextId, on, value, until, go } = await openPage(t);
   const { reports } = data("reports.json");
   await import("../docs/shared.js");
   const link = globalThis.AcademyShared.briefLink(reports[0].date);
@@ -464,10 +466,11 @@ test("a brief ends with Link to this brief as an outlined 44 px button that copi
   const tap = async () => {
     const at = await value('(() => { const a = document.querySelector(".to-top .permalink"); a.scrollIntoView({ block: "center" }); const r = a.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()');
     for (const type of ["mousePressed", "mouseReleased"]) await on("Input.dispatchMouseEvent", { type, x: at.x, y: at.y, button: "left", clickCount: 1 });
-    await settle();
   };
+  // The label's next change, caught in the page: it says "Link copied" for 2 s only, which a busy machine can sleep through.
+  const label = value('new Promise((ok) => { const a = document.querySelector(".to-top .permalink"); new MutationObserver(() => ok(a.textContent)).observe(a, { childList: true }); })');
   await tap();
-  assert.equal(await value('document.querySelector(".to-top .permalink").textContent'), "Link copied");
+  assert.equal(await label, "Link copied");
   assert.equal(await value("navigator.clipboard.readText()"), new URL(link, `${base}/`).href, "the clipboard holds the brief's address");
   assert.equal(await value("location.search"), "", "copying stays on the page");
   await value("new Promise((ok) => setTimeout(ok, 2100))");
@@ -476,9 +479,8 @@ test("a brief ends with Link to this brief as an outlined 44 px button that copi
   const { identifier } = await on("Page.addScriptToEvaluateOnNewDocument", { source: 'Object.defineProperty(Navigator.prototype, "clipboard", { get: () => undefined })' });
   await go("/reports.html", 360, 780, READY);
   await tap();
-  await value("new Promise((ok) => setTimeout(ok, 500))");
+  await until(`location.search === "?date=${reports[0].date}"`, "with no clipboard the link opens the brief's address");
   await on("Page.removeScriptToEvaluateOnNewDocument", { identifier });
-  assert.equal(await value("location.search"), `?date=${reports[0].date}`, "with no clipboard the link opens the brief's address");
 });
 
 test("TC-296 a brief renders single-asterisk italics and bold links cleanly in the browser", { skip }, async (t) => {

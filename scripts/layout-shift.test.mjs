@@ -9,7 +9,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { findBrowser } from "./browser.mjs";
 import { startPreview } from "./preview-server.mjs";
-import { launch, connect, TIMEOUT } from "./shots.mjs";
+import { launch, connect, DRAWN, TIMEOUT } from "./shots.mjs";
 
 const browser = findBrowser();
 // Phones are left out: their footer starts below the fold, so they never showed this shift (0–0.025), and each load costs time.
@@ -22,10 +22,17 @@ const PAGES = [
   ["/?aud=marketers", CARDS],
   ["/roadmaps.html", '!!document.querySelector("#levels details.level")'],
   ["/roadmaps.html?role=engineers", '!!document.querySelector("#levels details.level") && !document.querySelector("#resume").hidden', '["engineers/beginner/0"]'],
-  ["/reports.html", '!!document.querySelector("#list .prose h2, #list .prose p")'],
+  // The library comes beside the brief and adds its "In the library" links to the text.
+  ["/reports.html", '!!document.querySelector("#list .prose h2, #list .prose p") && performance.getEntriesByType("resource").some((e) => e.name.endsWith("/data/resources.json"))'],
 ];
-const SHIFTS = `window.__cls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; })
-  .observe({ type: "layout-shift", buffered: true });`;
+// The sum so far, with the shifts the browser saw and did not hand over yet (takeRecords).
+const SHIFTS = `{
+  let sum = 0;
+  const add = (entries) => { for (const e of entries) if (!e.hadRecentInput) sum += e.value; };
+  const seen = new PerformanceObserver((l) => add(l.getEntries()));
+  seen.observe({ type: "layout-shift", buffered: true });
+  window.__cls = () => { add(seen.takeRecords()); return sum; };
+}`;
 
 test("the pages load without moving: layout shift under 0.1 at 1536 and 2560 px, and nothing stays busy", { skip: browser ? false : "no Edge or Chrome installed (set BROWSER=<path>)" }, async (t) => {
   const base = await startPreview(t);
@@ -59,10 +66,10 @@ test("the pages load without moving: layout shift under 0.1 at 1536 and 2560 px,
       const t0 = Date.now();
       while (!(await value(ready).catch(() => false))) {
         assert.ok(Date.now() - t0 < TIMEOUT, `${path} at ${width} px: its content never showed`);
-        await new Promise((ok) => setTimeout(ok, 50));
+        await new Promise((ok) => setTimeout(ok, 20));
       }
-      await new Promise((ok) => setTimeout(ok, 300)); // late font swaps land
-      const cls = await value("window.__cls");
+      await value(DRAWN); // late font swaps land
+      const cls = await value("window.__cls()");
       if (cls >= 0.1) bad.push(`${path} at ${width} px: ${cls.toFixed(3)}`);
       if (ticks) await value("localStorage.clear()");
       // The reserved space is for loading only: once drawn, no part of the page is still marked busy.

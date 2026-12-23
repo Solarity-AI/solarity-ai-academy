@@ -704,6 +704,8 @@ test("TC-326 DevTools connect rejects pending calls immediately when the socket 
   assert.match(shots, /proc\.on\("error"/, "launch() must handle browser spawn errors instead of hanging");
   assert.doesNotMatch(pages, /--dump-dom/, "pages.test.mjs must reuse its shared CDP browser instead of spawning --dump-dom subprocesses");
   assert.match(pages, /mapLimit/, "pages.test.mjs must bound simultaneous dumpDom tabs");
+  // #568: a fixed pause after each step cost 0.3 s 96 times a run, and on a busy machine it was no promise that the page was drawn.
+  for (const [name, body] of [["layout-shift", layout], ["pages", pages]]) assert.doesNotMatch(body, /setTimeout\(ok, 300\)/, `the ${name} test waits for the drawn page (DRAWN in shots.mjs), never a fixed 300 ms`);
 });
 
 test("TC-356 styles.css defines every CSS custom property it references", () => {
