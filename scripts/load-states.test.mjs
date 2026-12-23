@@ -486,7 +486,7 @@ test("roadmaps: a step's resource says who made it, what it is and what it costs
   assert.deepEqual(await p.value('[...document.querySelectorAll("#list details.card[open]")].map((d) => d.dataset.id)'), [last.id]);
 });
 
-test("roadmaps: a level without steps shows an empty bar, and a step leaves out an id that the library doesn't have", { skip }, async (t) => {
+test("TC-387 TC-428 roadmaps: a level without steps shows an empty bar, and a step leaves out an id that the library doesn't have", { skip }, async (t) => {
   const p = await openPage(t);
   const roadmaps = data("roadmaps.json");
   const [beginner, intermediate] = roadmaps.roles[0].levels;
@@ -538,6 +538,35 @@ test("TC-495 briefs handle 404 reports.json cleanly and retry failed resources.j
   await p.value('document.querySelectorAll("#list details")[1].open = true');
   await p.until('document.querySelectorAll("#list details")[1]?.dataset.brief === "ready" && document.querySelectorAll("#list details")[1].querySelectorAll(".in-lib").length > 0', "2nd brief retries library load and adds In the library links");
   assert.deepEqual(p.errors, []);
+});
+
+test("TC-103 a brief whose file is missing (404) offers Try again instead of showing the page-not-found text", { skip }, async (t) => {
+  const p = await openPage(t);
+  await p.go("/reports.html", [[BRIEF_TEXT, 404]], 'document.querySelector("#list details[open]")?.dataset.brief === "error"');
+  const shown = await p.value('({ text: document.querySelector("#list details[open] .prose").textContent, retry: !!document.querySelector("#list details[open] .state-btn") })');
+  assert.match(shown.text, /This brief didn't load\./);
+  assert.doesNotMatch(shown.text, /Not found/);
+  assert.equal(shown.retry, true);
+});
+
+test("briefs: a list file without a list says when the first brief arrives, not that it failed", { skip }, async (t) => {
+  const p = await openPage(t);
+  await p.go("/reports.html", [[BRIEFS, "{}"]], '["ready", "error"].includes(document.getElementById("list").dataset.load)');
+  assert.equal(await p.value('document.getElementById("list").dataset.load'), "ready");
+  assert.match(await p.value('document.getElementById("count").textContent'), /^The first brief arrives after the next weekly run/);
+  assert.deepEqual(p.errors, []);
+});
+
+test("briefs: the older briefs button waits for the list, and a shared older brief lands without a moving scroll for people who asked for less motion", { skip }, async (t) => {
+  const p = await openPage(t);
+  const older = [...data("reports.json").reports].sort((a, b) => b.date.localeCompare(a.date))[2].date;
+  await p.go(`/reports.html?date=${older}`, [[BRIEFS, "hold"]], "document.readyState === 'complete'");
+  await p.waitFor(() => p.held.length > 0, "list request held");
+  assert.equal(await p.value('document.getElementById("more").getBoundingClientRect().height'), 0, "no older briefs button while the list loads");
+  await p.value("globalThis.scrolls = []; Element.prototype.scrollIntoView = function (how) { globalThis.scrolls.push(how?.behavior); }; 0");
+  await p.release();
+  await p.until("globalThis.scrolls.length > 0", "the page scrolls to the asked brief");
+  assert.deepEqual(await p.value("globalThis.scrolls"), ["auto"]);
 });
 
 test("TC-524 briefs pagination shows 10 newest first and Show N older briefs appends remaining briefs without reloading open brief", { skip }, async (t) => {
