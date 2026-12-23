@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { ROOT, unknownFlags, writeAtomic } from "./lib.mjs";
 
 const SITE = "https://academy.solarityai.com/";
-const AUD = { engineers: "Software engineers", marketers: "Marketing engineers" };
+const AUD = { engineers: "Software engineers", marketers: "Marketing engineers", security: "Security engineers" };
 const x = (s) => String(s)
   .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])/g, "")
   .replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[ch]);
@@ -101,7 +101,7 @@ ${r.audience.map((a) => `      <category>${x(a)}</category>`).join("\n")}
     <title>Solarity AI Academy</title>
     <link>${SITE}</link>
     <atom:link href="${SITE}feed.xml" rel="self" type="application/rss+xml"/>
-    <description>Practical AI resources for software engineers and marketing engineers.</description>
+    <description>Practical AI resources for software engineers, marketing engineers and security engineers.</description>
     <image>
       <url>${SITE}assets/brand/solarity-sun-mark-on-navy-192.png</url>
       <title>Solarity AI Academy</title>

@@ -10,7 +10,7 @@
 
 **Practical AI resources, curated for people who ship.** A free resource by [Solarity AI](https://solarityai.com/).
 
-A library of guides, courses, tools and benchmarks for using AI well, focused on **software engineers** and **marketing engineers**. Every entry is curated, summarized and tagged with why it matters.
+A library of guides, courses, tools and benchmarks for using AI well, focused on **software engineers**, **marketing engineers** and **security engineers**. Every entry is curated, summarized and tagged with why it matters.
 
 🧭 **Roadmaps** for each role and level: https://academy.solarityai.com/roadmaps.html
 
@@ -32,13 +32,14 @@ On a fresh clone it checks the library, the feeds and the pages in a browser, an
 | --- | --- |
 | Software engineers | Agent design, coding agents, MCP, prompting, benchmarks |
 | Marketing engineers | AI search and SEO, content tools, text-to-video models, voice and music |
+| Security engineers | AI app and agent security, prompt injection, AI red teaming, AI in security operations |
 
 Each resource has: title, link, publisher, audience, type, level, price, a 1-line summary, why it matters, tags and the date added. The full data lives in [`docs/data/resources.json`](docs/data/resources.json).
 
 <!-- LIBRARY:START -->
 ## Newest resources
 
-270 resources in the library · updated 2026-12-22 · [browse all](https://academy.solarityai.com/) · [RSS](https://academy.solarityai.com/feed.xml)
+289 resources in the library · updated 2026-12-22 · [browse all](https://academy.solarityai.com/) · [RSS](https://academy.solarityai.com/feed.xml)
 
 ### Software engineers
 
@@ -69,6 +70,21 @@ Each resource has: title, link, publisher, audience, type, level, price, a 1-lin
 | [Local Video Models in ComfyUI](https://www.youtube.com/watch?v=ZbUltqw81Qk) | Compare the visible results of frame and acceleration settings before choosing them for your next shot. | 2026-12-21 |
 | [MiniMax H3 Model Files for ComfyUI](https://huggingface.co/Comfy-Org/MiniMax-H3) | Use the lesson's base model to generate a reference shot before trying the accelerated adapter. | 2026-12-21 |
 | [MiniMax H3 Turbo Adapter](https://huggingface.co/lightx2v/Minimax-h3-Turbo) | Try the eight-step setup on your own shot and compare its render time and visual quality with the base model. | 2026-12-21 |
+
+### Security engineers
+
+| Resource | Why it matters | Added |
+| --- | --- | --- |
+| [70 AI Tips and Prompts for Gemini, Search and Google Photos](https://blog.google/innovation-and-ai/technology/ai/google-ai-tips-2026/) | Pick a prompt for a tool you already use and test it on a current research or content task. | 2026-12-22 |
+| [AgentDojo on Inspect Evals](https://ukgovernmentbeis.github.io/inspect_evals/evals/agentdojo/) | Compare models by 3 numbers: tasks solved, tasks solved under attack and attack success rate. | 2026-12-22 |
+| [Agents Rule of Two: A Practical Approach to AI Agent Security](https://ai.meta.com/blog/practical-ai-agent-security/) | Find each agent session that has all 3 properties, then remove 1 of them or require human approval. | 2026-12-22 |
+| [AI Agents for Beginners](https://github.com/microsoft/ai-agents-for-beginners) | You learn the parts of an agent (model, tools, memory), so you know what you need to protect. | 2026-12-22 |
+| [AI-Supported Vulnerability Triage with Taskflow Agent](https://blog.github.com/security/ai-supported-vulnerability-triage-with-the-github-security-lab-taskflow-agent/) | Copy a method that removes false positives before a person spends time on an alert. | 2026-12-22 |
+| [Anthropic model system cards](https://www.anthropic.com/system-cards) | Read what the maker tested and what it found before you approve a model for work. | 2026-12-22 |
+| [Betterleaks](https://github.com/betterleaks/betterleaks) | Take keys and tokens out of a log before an AI assistant reads it. | 2026-12-22 |
+| [Careful Adoption of Agentic AI](https://www.cyber.gc.ca/en/guidance/careful-adoption-agentic-ai) | Give each agent 1 role and its own identity, and require human approval before high-impact actions. | 2026-12-22 |
+| [Claude Code data usage](https://code.claude.com/docs/en/data-usage) | You know how long a prompt is kept and which setting to change before you share work data. | 2026-12-22 |
+| [Claude Code security](https://code.claude.com/docs/en/security) | Set up 1 coding assistant safely, then ask the same questions about any other assistant. | 2026-12-22 |
 <!-- LIBRARY:END -->
 
 ## Suggest a resource
@@ -96,7 +112,7 @@ flowchart LR
 | --- | --- |
 | Website (library, roadmaps, weekly briefs) | `docs/` (GitHub Pages, no build step) |
 | Library data | `docs/data/resources.json` |
-| 6 roadmaps (2 roles × 3 levels) | `docs/data/roadmaps.json` |
+| 9 roadmaps (3 roles × 3 levels) | `docs/data/roadmaps.json` |
 | Weekly briefs (daily until December 22, 2026) | `docs/reports/` + `docs/data/reports.json` |
 | RSS feeds (new resources, weekly briefs) | `docs/feed.xml`, `docs/briefs.xml` (written by `research/publish.mjs`) |
 | Research engine | `research/run.mjs` (collectors, scoring, publish) |
