@@ -383,6 +383,42 @@ test("TC-286 library trims URL search whitespace, opens filtered-out ?open links
   assert.equal(multi.col4AtTop, multi.fits, "column 4 at the top of row 1 is filled when a later card fits there, never left empty beside one");
 });
 
+test("roadmaps: ticks read when the page opened stay when the browser blocks storage later in the visit", { skip }, async (t) => {
+  const { value, go } = await openPage(t);
+  const url = "/roadmaps.html?role=engineers&level=beginner";
+  const ready = 'document.getElementById("levels").dataset.load === "ready"';
+  await go(url, 1536, 960, ready);
+  await value(`localStorage.setItem("academy.roadmap.done", '["engineers/beginner/0"]')`);
+  await go(url, 1536, 960, ready);
+  assert.deepEqual(await value(`(() => {
+    Storage.prototype.getItem = Storage.prototype.setItem = () => { throw new DOMException("blocked", "SecurityError"); };
+    const level = document.querySelector('details.level[data-level="beginner"]');
+    const [first, second] = level.querySelectorAll("input[data-key]");
+    second.click();
+    return { ticked: [first.checked, second.checked], done: level.querySelector(".count").textContent.split(" of ")[0] };
+  })()`), { ticked: [true, true], done: "2" });
+});
+
+test("TC-93 a tap anywhere on a step's 44 px target ticks the step without opening it, and its box is at least 24 px", { skip }, async (t) => {
+  const { on, value, go } = await openPage(t);
+  for (const [width, height] of [[390, 844], [1536, 960]]) {
+    await go("/roadmaps.html?role=engineers&level=beginner", width, height, '!!document.querySelector("details.level[data-level=beginner][open]")');
+    const at = await value(`(() => {
+      localStorage.removeItem("academy.roadmap.done");
+      const target = document.querySelectorAll("details.level[open] .done-box")[1];
+      target.scrollIntoView({ block: "center" });
+      const [a, b] = [target, target.querySelector("input")].map((el) => el.getBoundingClientRect());
+      return { target: Math.min(a.width, a.height), box: Math.min(b.width, b.height), x: a.x + 3, y: a.y + a.height / 2, boxStart: b.x };
+    })()`);
+    assert.ok(at.target >= 44, `${width} px: the target is ${at.target} px`);
+    assert.ok(at.box >= 24, `${width} px: the box is ${at.box} px`);
+    assert.ok(at.x < at.boxStart, `${width} px: the tap lands beside the box`);
+    for (const type of ["mousePressed", "mouseReleased"]) await on("Input.dispatchMouseEvent", { type, x: at.x, y: at.y, button: "left", clickCount: 1 });
+    assert.deepEqual(await value(`(() => { const s = document.querySelectorAll("details.level[open] .step")[1]; return { ticked: s.querySelector("input").checked, open: s.querySelector("details").open }; })()`), { ticked: true, open: false }, `${width} px`);
+    await value('document.querySelectorAll("details.level[open] .done-box input")[1].click()'); // unticked again for the next size
+  }
+});
+
 test("TC-291 roadmaps untick legacy video steps, sync cross-tab ticks, and dedupe Opened marks under blocked storage", { skip }, async (t) => {
   const { on, value, go, settle } = await openPage(t);
   // 1. Legacy video/* ticks can be unticked and persist cleanly across reload.

@@ -55,7 +55,6 @@ test("TC-96 TC-72 pages keep working when site storage is blocked or its saved v
   assert.deepEqual(S.load("academy.roadmap.done", [], true), ["marketers/beginner/0"]);
   // The pages reach storage only through these helpers.
   for (const f of ["app.js", "roadmaps.js"]) assert.doesNotMatch(src(f), /localStorage\./, `${f} must use AcademyShared.load/store`);
-  assert.match(src("roadmaps.js"), /Array\.isArray\(saved\)/, "roadmaps.js ignores a saved value that is not a list");
 });
 
 test("TC-74 a pause after a space keeps the space in the search box", () => {
@@ -70,9 +69,6 @@ test("TC-81 unknown values in the address fall back to a real choice", () => {
   assert.equal(S.pick("az", ["new", "az", "level"], "new"), "az");
   assert.equal(S.pick(null, ["all", "engineers"], "all"), "all");
   assert.match(src("app.js"), /sort: S\.pick\(/, "app.js checks the address values");
-  const roadmaps = src("roadmaps.js");
-  assert.match(roadmaps, /S\.pick\(p\.get\("level"\)/, "roadmaps.js checks the level from the address");
-  assert.match(roadmaps, /render\(\);\s+save\(\);/, "roadmaps.js writes the corrected role back to the address after drawing");
 });
 
 test("TC-103 a brief file that answers 404 is an error, not page text", async () => {
@@ -207,11 +203,6 @@ test("TC-321 backfill --apply fails cleanly on missing or malformed shortlist fi
   assert.doesNotMatch(bad.stderr, /TypeError/);
 });
 
-test("TC-93 the whole 44 px tick target ticks the step (the browser check is the QA case's steps)", () => {
-  assert.match(src("roadmaps.js"), /target\.querySelector\("input"\)\.click\(\)/, "a tap on the target, outside the box, clicks the box");
-  assert.match(src("styles.css"), /\.done-box input \{ width: 24px; height: 24px;/, "the box itself is at least 24 px (WCAG 2.5.8)");
-});
-
 // Blue palette (owner, 2026-12-09): navy leads, Cerulean is a fill, 1 warm gold, never pink or magenta
 const css = () => src("styles.css");
 const token = (name) => {
@@ -289,8 +280,8 @@ test("quick wins: data fetches give up after a timeout, scrolls respect reduced 
   assert.equal(S.fetchOpts().cache, "no-cache");
   for (const f of ["app.js", "roadmaps.js", "reports.js"]) {
     assert.doesNotMatch(src(f), /fetch\([^)]*\{ cache: "no-cache" \}\)/, `${f} must fetch with AcademyShared.fetchOpts()`);
-    assert.doesNotMatch(src(f), /behavior: "smooth"/, `${f} must use AcademyShared.scrollBehavior()`);
   }
+  for (const f of ["app.js", "reports.js"]) assert.doesNotMatch(src(f), /behavior: "smooth"/, `${f} must use AcademyShared.scrollBehavior()`);
   for (const page of ["index.html", "roadmaps.html", "reports.html"]) assert.match(src(page), /<noscript>/, `${page} needs a noscript line`);
   assert.equal((src("404.html").match(/name="robots"/g) || []).length, 1);
 });
@@ -371,7 +362,6 @@ test("reliability: store says whether the value was saved, so a tick is never sh
   const full = () => { throw Object.assign(new Error("quota"), { name: "QuotaExceededError" }); };
   setStorage({ getItem: () => null, setItem: full, removeItem: full });
   assert.equal(S.store("academy.role", "video"), false);
-  assert.match(src("roadmaps.js"), /const msg = !saved \? `Not saved on this browser · /, "roadmaps.js says Saved only after the save worked");
 });
 
 test("reliability: a tick merges with ticks another tab saved, and blocked storage keeps this tab's ticks", () => {
@@ -387,7 +377,6 @@ test("reliability: a tick merges with ticks another tab saved, and blocked stora
   // A key of its own: a tick that was not saved is made again by the next call with the same key.
   r = S.toggleSaved("academy.blocked", "video/advanced/3", true, ["video/beginner/1"]);
   assert.deepEqual(r, { items: ["video/beginner/1", "video/advanced/3"], saved: false }, "this tab keeps its ticks for the visit");
-  assert.match(src("roadmaps.js"), /S\.toggleSaved\(DONE_KEY, box\.dataset\.key, box\.checked, \[\.\.\.done\], S\.mergedSteps\)/, "roadmaps.js saves ticks only through toggleSaved with mergedSteps normalization");
 });
 
 test("reliability: with a full storage each new tick keeps the ones that were not saved, and all are saved once there is room", () => {
@@ -454,7 +443,7 @@ test("code-quality pass: data files load through 1 shared getJson, and shared he
     assert.doesNotMatch(src(f), /charAt\(0\)\.toUpperCase/, `${f} uses AcademyShared.cap`);
     assert.doesNotMatch(src(f), /<span><\/span><span><\/span>/, `${f} draws its loading cards from AcademyShared.skeletonCard`);
   }
-  for (const f of ["roadmaps.js", "reports.js"]) assert.match(src(f), /S\.failPanel\(\$\("(levels|list)"\), "The (roadmaps|briefs) didn't load\.", load\)/, `${f} shows the shared Try again panel`);
+  assert.match(src("reports.js"), /S\.failPanel\(\$\("list"\), "The briefs didn't load\.", load\)/, "reports.js shows the shared Try again panel");
 });
 
 test("code-quality pass: styles.css states each rule once per screen size, so a change edits its rule instead of appending an override", () => {
@@ -519,17 +508,10 @@ test("TC-286 didYouMean strips surrounding punctuation from search words and ign
 });
 
 test("ux pass: opened resources are remembered through the safe storage helpers and shown on cards and steps", () => {
-  for (const f of ["app.js", "roadmaps.js"]) assert.match(src(f), /"academy\.opened"/, `${f} shares the opened list`);
+  assert.match(src("app.js"), /"academy\.opened"/, "app.js shares the opened list");
   assert.match(src("app.js"), /chip seen">Opened</);
-  assert.match(src("roadmaps.js"), /use-seen">✓ Opened</);
   assert.match(src("app.js"), /enterkeyhint|els\.q\.blur\(\)/, "Enter closes the phone keyboard");
   assert.match(src("index.html"), /id="q"[^>]*enterkeyhint="search"/);
-});
-
-test("ux pass: each roadmap step resource shows publisher, type and price and links to its library card", () => {
-  const js = src("roadmaps.js");
-  assert.match(js, /\[x\.publisher, cap\(x\.type\), cap\(x\.pricing\)\]/);
-  assert.match(js, /class="in-lib" href="\.\/\?q=\$\{esc\(encodeURIComponent\(x\.title\)\)\}&amp;open=/);
 });
 
 test("ux pass: the briefs list shows the newest 10, then 10 older per tap, with a count", () => {
@@ -778,7 +760,6 @@ test("TC-387 linkLibrary deduplicates repeated URLs inside paragraphs and roadma
   ]);
   assert.equal(n, 2, "duplicate library links in 1 paragraph get only 1 In the library badge");
   assert.deepEqual(inserted.map((x) => x.href), ["./?q=Res%20A&open=res-a", "./?q=Res%20B&open=res-b"]);
-  assert.match(src("roadmaps.js"), /l\.steps\.length\s*\?/, "progressOf guards empty steps to avoid NaN%");
 });
 
 test("TC-389 preview server answers HEAD with content-length and empty body, rejects non-GET/HEAD with 405, and shots normalizes subpath BASE and rejects missing --view value", async () => {
@@ -839,7 +820,6 @@ test("TC-428 didYouMean deduplicates repeated corrected words, S.md renders quot
   assert.match(html, /‘<em>sharp<\/em>’/, "curly single-quoted underscore italics render");
   assert.match(html, /snake_case/, "snake_case stays literal");
 
-  assert.match(src("roadmaps.js"), /byId\s*=\s*new Map\(/, "roadmaps byId uses a Map so Object.prototype keys cannot match");
   assert.match(src("reports.js"), /\(\{\s*reports\s*=\s*\[\]\s*\}\)/, "reports.js defaults missing reports array");
 });
 

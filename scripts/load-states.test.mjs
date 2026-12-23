@@ -446,6 +446,75 @@ test("TC-494 roadmaps show Try again and recover cleanly when resources.json fai
   assert.deepEqual(p.errors, []);
 });
 
+const ROADMAPS_READY = 'document.getElementById("levels").dataset.load === "ready"';
+
+test("roadmaps: an unknown role or level in the address opens Beginner of the first role, and the address says so", { skip }, async (t) => {
+  const p = await openPage(t);
+  await p.go("/roadmaps.html?role=nobody&level=nowhere", [], ROADMAPS_READY);
+  const { roles } = data("roadmaps.json");
+  assert.deepEqual(await p.value(`({ role: document.querySelector("#tabs button[aria-pressed=true]")?.dataset.role,
+    open: [...document.querySelectorAll("details.level[open]")].map((d) => d.dataset.level), address: location.search })`),
+  { role: roles[0].id, open: ["beginner"], address: `?role=${roles[0].id}&level=beginner` });
+});
+
+test("roadmaps: a damaged list of saved ticks starts with none instead of an empty page", { skip }, async (t) => {
+  const p = await openPage(t);
+  await p.go("/roadmaps.html?role=engineers&level=beginner", [], ROADMAPS_READY);
+  for (const damaged of ['{"engineers/beginner/0":true}', "5", '"engineers/beginner/0"']) {
+    await p.value(`localStorage.setItem("academy.roadmap.done", ${JSON.stringify(damaged)})`);
+    await p.go("/roadmaps.html?role=engineers&level=beginner", [], ROADMAPS_READY);
+    assert.deepEqual(await p.value('({ levels: document.querySelectorAll("details.level").length, ticked: document.querySelectorAll("#levels input:checked").length })'), { levels: 3, ticked: 0 }, damaged);
+    assert.deepEqual(p.errors, [], damaged);
+  }
+});
+
+test("roadmaps: a step's resource says who made it, what it is and what it costs, and In the library opens its card", { skip }, async (t) => {
+  const p = await openPage(t);
+  await p.go("/roadmaps.html?role=engineers&level=beginner", [], ROADMAPS_READY);
+  const byId = new Map(data("resources.json").resources.map((r) => [r.id, r]));
+  const cap = (s) => s[0].toUpperCase() + s.slice(1);
+  const shown = await p.value(`[...document.querySelectorAll("details.level[data-level=beginner] .use-list li")].map((li) => ({
+    id: li.querySelector("a.use-link").dataset.id, facts: li.querySelector(".use-facts").firstChild.textContent, card: li.querySelector(".in-lib").getAttribute("href") }))`);
+  const wanted = data("roadmaps.json").roles[0].levels[0].steps.flatMap((s) => s.resources);
+  assert.deepEqual(shown.map((x) => x.id), wanted);
+  for (const x of shown) {
+    const r = byId.get(x.id);
+    assert.equal(x.facts, `${r.publisher} · ${cap(r.type)} · ${cap(r.pricing)}`, x.id);
+  }
+  const last = shown.at(-1);
+  await p.go(last.card.replace(/^\./, ""), [], 'document.getElementById("list").dataset.load === "ready"');
+  assert.deepEqual(await p.value('[...document.querySelectorAll("#list details.card[open]")].map((d) => d.dataset.id)'), [last.id]);
+});
+
+test("roadmaps: a level without steps shows an empty bar, and a step leaves out an id that the library doesn't have", { skip }, async (t) => {
+  const p = await openPage(t);
+  const roadmaps = data("roadmaps.json");
+  const [beginner, intermediate] = roadmaps.roles[0].levels;
+  const known = intermediate.steps[0].resources[0];
+  beginner.steps = [];
+  intermediate.steps[0].resources = ["constructor", "gone-from-the-library", known];
+  await p.go(`/roadmaps.html?role=${roadmaps.roles[0].id}&level=intermediate`, [[ROADMAPS, JSON.stringify(roadmaps)]], ROADMAPS_READY);
+  assert.deepEqual(await p.value(`({ count: document.querySelector("details.level[data-level=beginner] .count").textContent,
+    bar: document.querySelector("details.level[data-level=beginner] .progress span").getBoundingClientRect().width,
+    uses: [...document.querySelector("details.level[data-level=intermediate] .use-list").querySelectorAll("a.use-link")].map((a) => a.dataset.id),
+    lines: document.querySelector("details.level[data-level=intermediate] .use-list").children.length })`),
+  { count: "0 of 0 steps done", bar: 0, uses: [known], lines: 1 });
+  assert.deepEqual(p.errors, []);
+});
+
+test("roadmaps: Next level and Continue jump without a moving scroll for people who asked for less motion", { skip }, async (t) => {
+  const p = await openPage(t);
+  await p.go("/roadmaps.html?role=engineers&level=beginner", [], ROADMAPS_READY);
+  await p.value(`(() => {
+    globalThis.scrolls = [];
+    Element.prototype.scrollIntoView = function (how) { globalThis.scrolls.push(how?.behavior); };
+    document.querySelector("details.level[data-level=beginner] input[data-key]").click();
+    document.querySelector("details.level[data-level=beginner] .next-level").click();
+    document.querySelector(".resume-btn").click();
+  })()`);
+  assert.deepEqual(await p.value("globalThis.scrolls"), ["auto", "auto"]);
+});
+
 test("TC-495 briefs handle 404 reports.json cleanly and retry failed resources.json on the next brief open", { skip }, async (t) => {
   const p = await openPage(t);
   // 1. Missing reports.json (404) renders the empty-briefs message in ready state instead of an error panel.
