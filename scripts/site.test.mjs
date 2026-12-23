@@ -17,6 +17,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 await import("../docs/shared.js");
 const S = globalThis.AcademyShared;
 const src = (f) => readFileSync(join(ROOT, "docs", f), "utf8");
+// The roles the Academy serves, in tab order: id and label.
+const ROLES = [["engineers", "Software engineers"], ["marketers", "Marketing engineers"], ["security", "Security engineers"]];
 const setStorage = (value) => Object.defineProperty(globalThis, "localStorage", { value, configurable: true, writable: true });
 const runNode = (args, env) => new Promise((ok, fail) => {
   const p = spawn(process.execPath, args, { env, stdio: ["ignore", "pipe", "pipe"] });
@@ -224,7 +226,7 @@ const lum = (h) => {
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
 test("blue palette: text, buttons and focus ring keep their contrast on the navy page", () => {
-  for (const fg of ["text", "muted", "faint", "label", "link", "sunlight", "eng", "mkt", "all"])
+  for (const fg of ["text", "muted", "faint", "label", "link", "sunlight", "eng", "mkt", "sec", "all"])
     for (const bg of ["bg", "surface", "surface-2"])
       assert.ok(ratio(token(fg), token(bg)) >= 4.5, `--${fg} on --${bg}: ${ratio(token(fg), token(bg)).toFixed(2)}:1`);
   for (const bg of ["accent", "accent-hover"]) assert.ok(ratio(token("accent-ink"), token(bg)) >= 4.5, `--accent-ink on --${bg}`);
@@ -594,15 +596,33 @@ test("growth: link previews carry the headline, every indexed page has valid str
   }
 });
 
-test("2 roles: an old AI video creators link or saved tick lands in Marketing engineers", () => {
+test("3 roles: an old AI video creators link or saved tick lands in Marketing engineers, and the data names no other role", () => {
   assert.equal(S.role("video"), "marketers");
   assert.equal(S.role("engineers"), "engineers");
   assert.deepEqual(S.mergedSteps(["video/beginner/0", "video/advanced/3", "marketers/beginner/1", "engineers/intermediate/2", "marketers/beginner/4"]),
     ["marketers/beginner/4", "marketers/advanced/7", "marketers/beginner/1", "engineers/intermediate/2"], "video step i is Marketing engineers step i + 4, with no duplicate");
   const rm = JSON.parse(readFileSync(join(ROOT, "docs/data/roadmaps.json"), "utf8"));
-  assert.deepEqual(rm.roles.map((r) => [r.id, r.label]), [["engineers", "Software engineers"], ["marketers", "Marketing engineers"]]);
+  // Security engineers goes live with its content: until then the data holds the 2 roles before it.
+  assert.ok(rm.roles.length >= 2);
+  assert.deepEqual(rm.roles.map((r) => [r.id, r.label]), ROLES.slice(0, rm.roles.length));
   const { resources } = JSON.parse(readFileSync(join(ROOT, "docs/data/resources.json"), "utf8"));
-  assert.ok(resources.every((r) => r.audience.every((a) => ["engineers", "marketers", "everyone"].includes(a))), "no resource keeps a third role");
+  const known = [...ROLES.map(([id]) => id), "everyone"];
+  assert.ok(resources.every((r) => r.audience.every((a) => known.includes(a))), "no resource names a role outside the list");
+});
+
+test("3 roles: both pages have a tab for each role, and each role has a card label, a name in a sentence and its own chip color", async () => {
+  const { ALLOWED } = await import("../research/score.mjs");
+  assert.deepEqual(ALLOWED.audience, [...ROLES.map(([id]) => id), "everyone"], "the values the library accepts");
+  const tabs = (page, key) => [...src(page).matchAll(new RegExp(`<button type="button" data-${key}="(\\w+)"[^>]*>([^<]+)</button>`, "g"))].map((m) => [m[1], m[2]]);
+  assert.deepEqual(tabs("index.html", "aud").filter(([id]) => id !== "all"), ROLES);
+  assert.deepEqual(tabs("roadmaps.html", "role"), ROLES);
+  const app = src("app.js");
+  for (const [id, label] of ROLES) {
+    assert.match(app, new RegExp(`const AUD = \\{[^}]*\\b${id}: "${label}"`), `${id}: the label on its cards`);
+    assert.match(app, new RegExp(`const ROLES = \\{[^}]*\\b${id}: "${label.toLowerCase().replace(/s$/, "")}"`), `${id}: "New to AI as a ..."`);
+  }
+  const chips = ROLES.map(([id]) => src("styles.css").match(new RegExp(`\\.chip\\.${id} \\{ color: var\\(--(\\w+)\\)`))?.[1]);
+  assert.equal(new Set(chips.map((c) => token(c))).size, ROLES.length, "3 different chip colors");
 });
 
 // The site lives at academy.solarityai.com: the Pages custom domain file and every public link name it,

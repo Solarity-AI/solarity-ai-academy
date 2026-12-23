@@ -53,5 +53,25 @@
     "name": "hubspot-marketing",
     "url": "https://blog.hubspot.com/marketing/rss.xml",
     "weight": 40
+  },
+  {
+    "name": "ms-security-ai",
+    "url": "https://www.microsoft.com/en-us/security/blog/topic/ai-and-machine-learning/feed/",
+    "weight": 70
+  },
+  {
+    "name": "aws-security-ai",
+    "url": "https://aws.amazon.com/blogs/security/category/artificial-intelligence/feed/",
+    "weight": 70
+  },
+  {
+    "name": "nvidia-cyber",
+    "url": "https://developer.nvidia.com/blog/category/cybersecurity/feed/",
+    "weight": 70
+  },
+  {
+    "name": "trailofbits",
+    "url": "https://blog.trailofbits.com/feed/",
+    "weight": 70
   }
 ]

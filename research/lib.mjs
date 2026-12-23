@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
 // SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
-// Shared helpers for the daily research engine: OpenAI calls, cost tracking with a hard daily budget, URLs, dates.
+// Shared helpers for the weekly research engine: OpenAI calls, cost tracking with a hard budget per run, URLs, dates.
 import { readFileSync, existsSync, appendFileSync, mkdirSync, writeFileSync, renameSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { homedir } from "node:os";
@@ -19,7 +19,7 @@ export function parseBudget(raw, fallback) {
 
 export const CFG = {
   model: process.env.OPENAI_MODEL || "gpt-6.2-astra",
-  // Hard daily cap in USD across every OpenAI call of one run (owner rule: $5 per day). Invalid values fail closed (NaN → budgetLeft() = -Infinity).
+  // Hard cap in USD across every OpenAI call of one run (owner rule: $5 per run; the name is from the daily run). Invalid values fail closed (NaN → budgetLeft() = -Infinity).
   dailyBudgetUsd: (() => { try { return parseBudget(process.env.DAILY_BUDGET_USD, 5); } catch { return NaN; } })(),
   // Prices per 1M tokens for the model above (same table as the owner's deep-research runner, checked 2026-11-25).
   price: { in: 8, cached: 0.4, out: 40, searchPerCall: 0.01 },
@@ -101,7 +101,7 @@ export const budgetLeft = () => (Number.isFinite(CFG.dailyBudgetUsd) && CFG.dail
 
 const discountFor = (window) => (Object.hasOwn(CFG.discount, window) ? CFG.discount[window] : 1);
 
-/** Worst-case cost of a call before sending it, so the run never passes the daily cap. */
+/** Worst-case cost of a call before sending it, so the run never passes its cap. */
 export function worstCase({ inputTokens, maxOutputTokens, maxSearches = 0, window = "soonest" }) {
   const p = CFG.price;
   return ((inputTokens * p.in + maxOutputTokens * p.out) / 1e6) * discountFor(window) + maxSearches * p.searchPerCall;

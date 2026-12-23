@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
 // SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
-// The data check is the gate the daily bot's pull request passes before it merges itself: each rule it enforces
+// The data check is the gate the research bot's pull request passes before it merges itself: each rule it enforces
 // gets a broken copy of the real data in a temp folder, and the check must name the problem and exit 1.
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
@@ -128,7 +128,7 @@ test("TC-306 validator rejects impossible calendar dates, malformed https URLs a
   assert.doesNotMatch(nonArrays.stderr, /TypeError/);
 });
 
-test("TC-311 validator catches normalized duplicate URLs and missing brief markdown files, and docs match 2 roles and cron", async () => {
+test("TC-311 validator catches normalized duplicate URLs and missing brief markdown files, and the docs match the roadmaps and the weekly run", async () => {
   const { mkdirSync } = await import("node:fs");
   // 1. Normalized duplicate URL (www + tracking param + fragment) fails validation.
   const dupNorm = check(({ lib, rm }) => {
@@ -158,10 +158,17 @@ test("TC-311 validator catches normalized duplicate URLs and missing brief markd
     rmSync(docs, { recursive: true, force: true });
   }
 
-  // 3. Docs match 2 roles (6 roadmaps) and current daily schedule.
-  for (const doc of ["README.md", "AGENTS.md", "PLAN.md"]) {
-    const text = readFileSync(join(ROOT, doc), "utf8");
-    assert.doesNotMatch(text, /9 roadmaps|3 roles|Daily 04:00 Dallas/, `${doc} still carries stale 3-role or 04:00 copy`);
+  // 3. The docs count the roadmaps the data holds, and describe the weekly run.
+  const { roles } = data("roadmaps.json");
+  const roadmaps = roles.reduce((n, r) => n + r.levels.length, 0);
+  for (const doc of ["README.md", "AGENTS.md", "PLAN.md", "docs/what-is-proven.md"]) {
+    // Without the README's library list: the weekly run writes it, and a resource may be about 5 roadmaps or a daily brief.
+    const text = readFileSync(join(ROOT, doc), "utf8").replace(/<!-- LIBRARY:START -->[\s\S]*<!-- LIBRARY:END -->/, "");
+    const counts = [...text.matchAll(/(\d+) roadmaps\b/g)];
+    assert.ok(counts.length, `${doc} says how many roadmaps there are`);
+    for (const m of counts) assert.equal(Number(m[1]), roadmaps, `${doc}: "${m[0]}"`);
+    for (const m of text.matchAll(/(\d+) roles (?:×|with) 3 levels/g)) assert.equal(Number(m[1]), roles.length, `${doc}: "${m[0]}"`);
+    assert.doesNotMatch(text, /Daily \d\d:\d\d|daily (run|brief|research)|17 7 \* \* \*/i, `${doc} still describes a daily run`);
   }
 });
 

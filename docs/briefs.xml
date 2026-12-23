@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>Solarity AI Academy · AI Daily Brief</title>
+    <title>Solarity AI Academy · AI Weekly Brief</title>
     <link>https://academy.solarityai.com/reports.html</link>
     <atom:link href="https://academy.solarityai.com/briefs.xml" rel="self" type="application/rss+xml"/>
-    <description>A daily AI research brief for software engineers and marketing engineers: what changed, what to use, and what to try today.</description>
+    <description>A weekly AI research brief for software engineers, marketing engineers and security engineers: what changed, what to use, and what to try this week.</description>
     <image>
       <url>https://academy.solarityai.com/assets/brand/solarity-sun-mark-on-navy-192.png</url>
-      <title>Solarity AI Academy · AI Daily Brief</title>
+      <title>Solarity AI Academy · AI Weekly Brief</title>
       <link>https://academy.solarityai.com/reports.html</link>
     </image>
     <language>en</language>

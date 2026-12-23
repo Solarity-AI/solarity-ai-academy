@@ -117,7 +117,7 @@ export function validateFiles(file = DEFAULT_RESOURCES, roadmapsFile = DEFAULT_R
     errors.push(`roadmaps.json: ${e.message}`);
   }
 
-  // Daily briefs index: the briefs page fetches each file, so it must be a brief under reports/, never another address.
+  // Briefs index: the briefs page fetches each file, so it must be a brief under reports/, never another address.
   try {
     const parsed = JSON.parse(readFileSync(reportsFile, "utf8"));
     if (!isObj(parsed)) {

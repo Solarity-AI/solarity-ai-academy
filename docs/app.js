@@ -8,7 +8,7 @@
   // "New" means added in the last 7 days and after launch day, so the launch batch isn't all marked New.
   let launchDay = "";
   const isNew = (r) => r.added >= weekAgo && r.added > launchDay;
-  const AUD = { engineers: "Software engineers", marketers: "Marketing engineers", everyone: "Everyone" };
+  const AUD = { engineers: "Software engineers", marketers: "Marketing engineers", security: "Security engineers", everyone: "Everyone" };
   const LEVEL_ORDER = { beginner: 0, intermediate: 1, advanced: 2 };
   const $ = (id) => document.getElementById(id);
   const S = globalThis.AcademyShared;
@@ -182,23 +182,34 @@
     if (isFiltered) acts.push(`<button type="button" class="state-btn ghost" data-empty="reset">Clear all filters</button>`);
     if (state.q) acts.push(`<button type="button" class="state-btn ghost" data-empty="clear-q">Clear the search</button>`);
     const tail = state.q && !qHits
-      ? `<p class="empty-more">Not here yet? <a href="${SUGGEST}">Suggest it</a>, <span class="keep">or follow a roadmap:</span></p><p class="empty-roads"><a href="roadmaps.html?role=engineers">Software engineers</a><a href="roadmaps.html?role=marketers">Marketing engineers</a></p>`
+      ? `<p class="empty-more">Not here yet? <a href="${SUGGEST}">Suggest it</a>, <span class="keep">or follow a roadmap:</span></p><p class="empty-roads">${roads().join("")}</p>`
       : "";
     $("empty").innerHTML = `${parts.join("")}${acts.length ? `<p class="empty-actions">${acts.join("")}</p>` : ""}${tail}`;
   }
 
-  const ROLES = { engineers: "software engineer", marketers: "marketing engineer" };
+  // The role tabs follow the data: a role with no resource in the library yet has no tab, so a new role goes live with
+  // its content. A role in the address or remembered from last time that has none falls back to All.
+  const roleTabs = () => [...document.querySelectorAll("#tabs button[data-aud]")].filter((b) => b.dataset.aud !== "all");
+  function showRoleTabs() {
+    if (!all.length) return;
+    for (const b of roleTabs()) b.hidden = !all.some((r) => r.audience.includes(b.dataset.aud));
+    if (roleTabs().some((b) => b.hidden && b.dataset.aud === state.aud)) state.aud = "all";
+  }
+
+  const ROLES = { engineers: "software engineer", marketers: "marketing engineer", security: "security engineer" };
+  const road = (id, text) => `<a href="roadmaps.html?role=${id}">${text}</a>`;
+  // 1 roadmap link per role on show, in tab order.
+  const roads = () => roleTabs().filter((b) => !b.hidden).map((b) => road(esc(b.dataset.aud), esc(b.textContent)));
   function renderGuide() {
     const g = $("guide");
-    const road = (id, text) => `<a href="roadmaps.html?role=${id}">${text}</a>`;
     g.innerHTML = state.aud in ROLES
       ? `<span class="ico-compass" aria-hidden="true"></span>New to AI as a ${ROLES[state.aud]}? ${road(state.aud, "Follow the step-by-step roadmap →")}${state.level === "beginner" && state.pricing === "free" ? "" : ' <button type="button" class="link preset" data-preset="start">Show free beginner picks</button>'}`
-      : `<span class="ico-compass" aria-hidden="true"></span>Not sure where to start? <span class="extra">Pick a roadmap: ${road("engineers", "Software engineers")} · ${road("marketers", "Marketing engineers")}</span><a class="phone-only" href="roadmaps.html">Pick a roadmap →</a>`;
+      : `<span class="ico-compass" aria-hidden="true"></span>Not sure where to start? <span class="extra">Pick a roadmap: ${roads().join(" · ")}</span><a class="phone-only" href="roadmaps.html">Pick a roadmap →</a>`;
     const nav = document.querySelector('.site-nav a[href^="roadmaps.html"]');
     if (nav) nav.href = state.aud in ROLES ? `roadmaps.html?role=${state.aud}` : "roadmaps.html";
   }
 
-  // A resource's own link (?open=<id>: a card's "Link to this resource", a daily brief, a roadmap step) opens its card
+  // A resource's own link (?open=<id>: a card's "Link to this resource", a brief, a roadmap step) opens its card
   // and brings it into view, also when the card is past the first page of results.
   const OPEN_ID = new URLSearchParams(location.search).get("open"); // read before writeState() rewrites the address
   let landing = null; // the card a shared link opened: its own scroll, not the toggle listener's (#235)
@@ -449,7 +460,8 @@
       .then((d) => {
         all = d.resources;
         launchDay = all.reduce((m, r) => (r.added < m ? r.added : m), "9999");
-        $("meta").innerHTML = `${all.length} curated resources · updated ${esc(d.updated)}<span class="extra"> · new ones added daily</span>`;
+        showRoleTabs();
+        $("meta").innerHTML = `${all.length} curated resources · updated ${esc(d.updated)}<span class="extra"> · new ones added weekly</span>`;
         render();
         openFromAddress();
         S.move($("list"), "load", S.LOAD, "ok"); // after drawing it: a drawing error still ends in the error state

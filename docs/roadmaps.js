@@ -78,6 +78,11 @@
     if (lib) lib.href = `./?aud=${encodeURIComponent(role)}`;
   }
 
+  // The role tabs follow the data: a role with no roadmap yet has no tab, so a new role goes live with its content.
+  function showRoleTabs() {
+    for (const b of document.querySelectorAll("#tabs button[data-role]")) b.hidden = !data.roles.some((x) => x.id === b.dataset.role);
+  }
+
   function render() {
     const r = data.roles.find((x) => x.id === role) || data.roles[0];
     role = r.id;
@@ -247,6 +252,7 @@
       .then(([rm, lib]) => {
         data = rm;
         byId = new Map(lib.resources.map((x) => [x.id, x]));
+        showRoleTabs();
         if (!askedLevel) open = resumeLevel(data.roles.find((x) => x.id === role) || data.roles[0]);
         render();
         save();

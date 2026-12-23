@@ -53,6 +53,16 @@ test("security: accepted stores the collected https URL, never the model's echo,
   for (const u of ["http://a.b", "javascript:alert(1)", "https://a b", " https://a.b", "https:/a", null]) assert.ok(!isHttps(u), String(u));
 });
 
+test("an item for security engineers gets in, and an unknown audience is still dropped, also next to a known one", async () => {
+  const { accepted } = await import("./score.mjs");
+  const cands = [{ url: "https://example.com/a" }];
+  const audiences = (audience) => accepted([item({ keep: true, url: "https://example.com/a", audience })], cands).map((r) => toEntry(r, new Set(), "2026-12-28").audience);
+  assert.deepEqual(audiences(["security"]), [["security"]]);
+  assert.deepEqual(audiences(["engineers", "security"]), [["engineers", "security"]]);
+  assert.deepEqual(audiences(["hackers"]), []);
+  assert.deepEqual(audiences(["security", "hackers"]), []);
+});
+
 test("security: hostile model output still gives library entries the validator accepts", async () => {
   const { accepted } = await import("./score.mjs");
   const { spawnSync } = await import("node:child_process");

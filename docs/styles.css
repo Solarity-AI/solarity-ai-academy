@@ -24,6 +24,7 @@
   --navy-deep: #0D1120;
   --eng: #48CAE4;         /* Azure */
   --mkt: #BAE6FD;         /* Ice */
+  --sec: #62E6BA;         /* Seafoam: a green-blue, 12.12:1 */
   --all: #C3D3E6;         /* Mist */
   --hover-fill: rgba(0, 119, 182, 0.16);  /* Cerulean tint: hover fills */
   --press-fill: rgba(0, 119, 182, 0.28);  /* Cerulean tint: pressed fills */
@@ -241,7 +242,7 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
 }
 @media (max-width: 420px) { .cards { grid-template-columns: 1fr; } }
 /* A shared link's landing (?open=<id>): "Shared resource" and the outlined "Back to all resources" button (the same
-   button as "Link to this brief", under Daily briefs) over the opened card; the line lands 16 px under the top of the
+   button as "Link to this brief", under Weekly briefs) over the opened card; the line lands 16 px under the top of the
    screen with the card's title right below it (#235) */
 .cards > li.shared { flex-direction: column; gap: var(--space-1); scroll-margin-top: var(--space-2); }
 .shared-context { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin: 0; font-size: 14px; font-weight: 700; color: var(--label); }
@@ -272,6 +273,7 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
 .chip { font-size: 13px; font-weight: 600; letter-spacing: 0.02em; padding: 4px 10px; border-radius: 999px; background: transparent; color: var(--muted); border: 1px solid var(--line); }
 .chip.engineers { color: var(--eng); }
 .chip.marketers { color: var(--mkt); }
+.chip.security { color: var(--sec); }
 .chip.everyone { color: var(--all); }
 .chip.free { color: var(--mkt); }
 .chip.new { color: var(--sunlight); border-color: rgba(255, 209, 102, 0.5); }
@@ -503,7 +505,7 @@ main:has(.skel, [aria-busy="true"]) { min-height: 100vh; }
 .resume-btn { font: inherit; font-weight: 700; color: var(--link); background: none; border: 0; padding: 10px 0; min-height: 44px; cursor: pointer; text-align: left; }
 .resume-btn:hover { text-decoration: underline; }
 
-/* ===== Daily briefs ===== */
+/* ===== Weekly briefs ===== */
 .prose { overflow-wrap: anywhere; min-width: 0; line-height: 1.7; padding-top: var(--space-2); font-size: 17px; }
 .prose > :first-child { margin-top: var(--space-1); }
 .prose h2, .prose h3, .prose h4 { margin: var(--space-3) 0 var(--space-1); font-family: var(--font-display); font-weight: 400; font-synthesis: none; }

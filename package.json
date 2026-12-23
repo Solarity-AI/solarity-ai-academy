@@ -1,7 +1,7 @@
 {
   "name": "solarity-ai-academy",
   "private": true,
-  "description": "Static site (docs/) plus a daily research engine (research/) for the Solarity AI Academy library. No dependencies.",
+  "description": "Static site (docs/) plus a weekly research engine (research/) for the Solarity AI Academy library. No dependencies.",
   "license": "SEE LICENSE IN LICENSE",
   "author": {
     "name": "Solarity AI LLC",

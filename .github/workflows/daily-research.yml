@@ -1,15 +1,16 @@
-name: Daily research
+name: Weekly research
 
-# 07:17 UTC = 01:17 Dallas in winter (02:17 in summer): off the :00 peak and early enough in the
+# Mondays at 07:17 UTC = 01:17 Dallas in winter (02:17 in summer): off the :00 peak and early enough in the
 # America/Chicago day that GitHub Actions schedule delays stay on the intended date (#267). The
-# deep-research report uses the discounted 2-hour window, so the brief is live early in the morning.
+# deep-research report uses the discounted 2-hour window, so the brief is live early on Monday morning.
+# This file, the bot/daily- branches and DAILY_BUDGET_USD keep their old names: check.yml and the repo settings use them.
 #
 # 2 jobs, so the step that reads untrusted web text never holds a write token:
 #   research: read-only token + API keys; runs the research and uploads the changes as a patch.
 #   publish:  write token, no API keys; applies the patch, runs `npm run check`, then opens and merges the PR.
 on:
   schedule:
-    - cron: "17 7 * * *"
+    - cron: "17 7 * * 1"
   workflow_dispatch:
 
 permissions: {}
@@ -47,11 +48,11 @@ jobs:
           DAILY_BUDGET_USD: ${{ vars.DAILY_BUDGET_USD || '5' }}
         run: node research/run.mjs
 
-      - name: Save today's changes as a patch
+      - name: Save this week's changes as a patch
         id: patch
         run: |
           git add -A
-          if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; echo "No changes today."; exit 0; fi
+          if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; echo "No changes this week."; exit 0; fi
           git diff --cached --binary > "$RUNNER_TEMP/daily.patch"
           echo "changed=true" >> "$GITHUB_OUTPUT"
           git diff --cached --stat | tail -1
@@ -97,7 +98,7 @@ jobs:
         run: |
           day="${DAY:-$(TZ=America/Chicago date +%F)}"
           branch="bot/daily-$day-$RUN_ID"
-          msg="content: daily research $day (+$ADDED resources, \$$COST)"
+          msg="content: weekly research $day (+$ADDED resources, \$$COST)"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$branch"
@@ -127,7 +128,7 @@ jobs:
       - name: npm run check (data, syntax, feed and every test) before the bot merges
         run: npm run check
 
-      - name: Open and merge the daily pull request
+      - name: Open and merge the weekly pull request
         env:
           GH_TOKEN: ${{ github.token }}
           DAY: ${{ needs.research.outputs.date }}
@@ -140,14 +141,14 @@ jobs:
         run: |
           day="${DAY:-$(TZ=America/Chicago date +%F)}"
           branch="bot/daily-$day-$RUN_ID"
-          msg="content: daily research $day (+$ADDED resources, \$$COST)"
+          msg="content: weekly research $day (+$ADDED resources, \$$COST)"
           git push origin "$branch"
           gh pr create --base main --head "$branch" \
-            --title "Daily research $day: +$ADDED resources" \
-            --body "Automated daily research run. \`npm run check\` passed. Cost \$$COST of the \$$BUDGET daily budget. Run: $RUN_URL"
+            --title "Weekly research $day: +$ADDED resources" \
+            --body "Automated weekly research run. \`npm run check\` passed. Cost \$$COST of the \$$BUDGET run budget. Run: $RUN_URL"
           merged=0
           for attempt in 1 2 3; do
-            if gh pr merge "$branch" --squash --delete-branch --subject "$msg" --body "Automated daily research run. Cost \$$COST of the \$$BUDGET daily budget. Run: $RUN_URL"; then
+            if gh pr merge "$branch" --squash --delete-branch --subject "$msg" --body "Automated weekly research run. Cost \$$COST of the \$$BUDGET run budget. Run: $RUN_URL"; then
               merged=1
               break
             fi
@@ -156,7 +157,7 @@ jobs:
           [ "$merged" -eq 1 ]
           gh api -X POST "repos/$REPO/pages/builds" >/dev/null || echo "Pages rebuild request skipped."
 
-  # A failed night opens (or comments on) 1 issue, so a missing brief is never silent again
+  # A failed run opens (or comments on) 1 issue, so a missing brief is never silent again
   # (2026-12-10 and 2026-12-11 failed unseen for 2 days).
   alert:
     needs: [research, publish]
@@ -166,7 +167,7 @@ jobs:
     permissions:
       issues: write
     steps:
-      - name: Open or update the daily-run failure issue
+      - name: Open or update the weekly-run failure issue
         env:
           GH_TOKEN: ${{ github.token }}
           DAY: ${{ needs.research.outputs.date }}
@@ -174,7 +175,7 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           day="${DAY:-$(TZ=America/Chicago date +%F)}"
-          title="Daily brief failed"
+          title="Weekly brief failed"
           n=$(gh issue list -R "$REPO" --state open --search "\"$title\" in:title" --json number -q '.[0].number')
           if [ -n "$n" ]; then gh issue comment "$n" -R "$REPO" --body "The $day run failed too: $RUN_URL"
-          else gh issue create -R "$REPO" --title "$title" --body "The daily research run for $day failed, so no brief was published: $RUN_URL"; fi
+          else gh issue create -R "$REPO" --title "$title" --body "The weekly research run for $day failed, so no brief was published: $RUN_URL"; fi

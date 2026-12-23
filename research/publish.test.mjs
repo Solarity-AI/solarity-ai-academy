@@ -102,6 +102,105 @@ test("the briefs feed has 1 item per brief, newest first, each linking to that b
   assert.equal(briefSummary("", 0), "0 resources added to the library.");
 });
 
+test("each brief keeps its own name in the briefs feed: past daily briefs stay daily, weekly ones and briefs with no heading or file say weekly", async (t) => {
+  const { mkdtempSync, writeFileSync, mkdirSync, rmSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const dir = mkdtempSync(join(tmpdir(), "academy-brief-titles-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  mkdirSync(join(dir, "data"));
+  mkdirSync(join(dir, "reports"));
+  const briefs = {
+    "2026-12-28": "# AI Weekly Brief: 2026-12-28\r\n\r\n## Top 3 this week\r\n",
+    "2026-12-22": "\uFEFF# AI Daily Brief: 2026-12-22\n\n## Top 3 today\n",
+    "2026-12-21": "No heading here.\n",
+    "2026-12-20": null, // its file is missing
+  };
+  for (const [date, md] of Object.entries(briefs)) if (md) writeFileSync(join(dir, "reports", `${date}.md`), md);
+  writeFileSync(join(dir, "data", "reports.json"), JSON.stringify({ reports: Object.keys(briefs).map((date) => ({ date, file: `reports/${date}.md`, added: 1, costUsd: 0.5, deep: true })) }));
+  writeFileSync(join(dir, "resources.json"), JSON.stringify({ updated: "2026-12-28", resources: [] }));
+  writeFileSync(join(dir, "README.md"), "# Academy\n\n## Suggest a resource\n");
+  publish({ libFile: join(dir, "resources.json"), feedFile: join(dir, "feed.xml"), readmeFile: join(dir, "README.md"), reportsFile: join(dir, "data", "reports.json"), briefsFile: join(dir, "briefs.xml") });
+  const feed = readFileSync(join(dir, "briefs.xml"), "utf8");
+  assert.deepEqual([...feed.matchAll(/<item>\s+<title>([^<]+)</g)].map((m) => m[1]), [
+    "AI Weekly Brief: Monday, December 28, 2026",
+    "AI Daily Brief: Tuesday, December 22, 2026",
+    "AI Weekly Brief: Monday, December 21, 2026",
+    "AI Weekly Brief: Sunday, December 20, 2026",
+  ]);
+  assert.match(feed, /<channel>\s+<title>[^<]*AI Weekly Brief<\/title>/);
+  assert.match(feed, /<description>A weekly AI research brief for software engineers, marketing engineers and security engineers:/);
+  // The real feed: every item has a title with a name, and the briefs from before the weekly run stay daily.
+  const real = [...readFileSync(join(ROOT, "docs", "briefs.xml"), "utf8").matchAll(/<item>\s+<title>(AI \w+ Brief): [^<]+<\/title>\s+<link>[^<]*date=([\d-]+)</g)];
+  assert.equal(real.length, Math.min(30, JSON.parse(readFileSync(join(ROOT, "docs", "data", "reports.json"), "utf8")).reports.length));
+  for (const [, name, date] of real) if (date <= "2026-12-22") assert.equal(name, "AI Daily Brief", `${date} keeps its daily name`);
+});
+
+test("the deep-research prompt asks for a weekly brief: the last 7 days, 1 section per role in order, the security scope word for word", async () => {
+  const { deepPrompt } = await import("./run.mjs");
+  const prompt = deepPrompt("2026-12-28");
+  assert.deepEqual(prompt.match(/^#+ .+$/gm), ["# AI Weekly Brief: 2026-12-28", "## Top 3 this week", "## Software engineers", "## Marketing engineers", "## Security engineers", "## Try this week"]);
+  assert.match(prompt, /^Today is 2026-12-28\./);
+  assert.match(prompt, /Research the last 7 days on the web/);
+  assert.match(prompt, /about 1,200 words/);
+  assert.doesNotMatch(prompt, /daily|48 hours/i);
+  assert.ok(prompt.includes('"audience": ["engineers"|"marketers"|"security"]'), "the cited links may name the 3 roles");
+  assert.ok(prompt.includes("Security engineers: people who secure AI systems and use AI in security work. Wanted: primary guidance on AI application and agent security, prompt injection, model and data supply chain, AI red teaming and evals, detection and response for AI systems, AI in security operations, AI risk standards and law. Not wanted: exploit recipes for real targets, vendor ads without method, news without a lesson."), "the security scope");
+});
+
+test("a weekly run writes the brief of that Monday with 3 role sections, in order, and names it weekly in the feed even when the report's own heading is off", async (t) => {
+  const { mkdtempSync, writeFileSync, mkdirSync, rmSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { CFG, spent } = await import("./lib.mjs");
+  const { stubFetch, json } = await import("./fetch-stub.mjs");
+  const { runDaily } = await import("./run.mjs");
+  const dir = mkdtempSync(join(tmpdir(), "academy-weekly-brief-"));
+  const env = { OPENAI_API_KEY: process.env.OPENAI_API_KEY, GITHUB_OUTPUT: process.env.GITHUB_OUTPUT }, cap = CFG.dailyBudgetUsd;
+  process.env.OPENAI_API_KEY = "test-key-not-real"; // never the real key: the stub answers every request
+  delete process.env.GITHUB_OUTPUT;
+  CFG.dailyBudgetUsd = spent() + 5;
+  const pick = (name) => `- **${name}** ([source](https://example.com/${name.toLowerCase()})): what it is, and 1 way to use it.`;
+  const report = ["# AI Weekly Brief, week of December 28", "", "## Top 3 this week", "- **A model shipped.** Details.", "", "## Software engineers", pick("Coder"), "", "## Marketing engineers", pick("Video"), "", "## Security engineers", pick("Shield"), "", "## Try this week", "1. Try it.", ""].join("\n");
+  const net = stubFetch([[/api\.openai\.com\/v1\/responses$/, () => json({ id: "resp_weekly", model: "gpt-test", status: "completed", usage: { input_tokens: 1000, output_tokens: 400 }, output: [{ type: "message", content: [{ type: "output_text", text: report }] }] })]]);
+  t.after(() => {
+    net.restore();
+    CFG.dailyBudgetUsd = cap;
+    for (const [k, v] of Object.entries(env)) if (v === undefined) delete process.env[k]; else process.env[k] = v;
+    rmSync(dir, { recursive: true, force: true });
+  });
+  mkdirSync(join(dir, "docs", "data"), { recursive: true });
+  mkdirSync(join(dir, "docs", "reports"));
+  const at = (...p) => join(dir, ...p);
+  writeFileSync(at("docs", "data", "resources.json"), JSON.stringify({ updated: "2026-12-22", resources: [] }));
+  writeFileSync(at("README.md"), "# Academy\n\n## Suggest a resource\n");
+  await runDaily({
+    date: "2026-12-28", sources: {}, checkAlive: async () => true, deepOpts: { pollSec: 0, maxWaitMin: 1 },
+    libFile: at("docs", "data", "resources.json"), repDir: at("docs", "reports"), indexFile: at("docs", "data", "reports.json"),
+    feedFile: at("docs", "feed.xml"), readmeFile: at("README.md"), briefsFile: at("docs", "briefs.xml"), ledgerFile: at("ledger.csv"),
+  });
+  const brief = readFileSync(at("docs", "reports", "2026-12-28.md"), "utf8");
+  assert.deepEqual(brief.match(/^## .+$/gm), ["## Top 3 this week", "## Software engineers", "## Marketing engineers", "## Security engineers", "## Try this week"]);
+  assert.match(net.calls[0].body.input, /^## Software engineers\n[^#]+## Marketing engineers\n[^#]+## Security engineers\n/m, "the report was asked for with the 3 role sections");
+  const feed = readFileSync(at("docs", "briefs.xml"), "utf8");
+  assert.deepEqual([...feed.matchAll(/<item>\s+<title>([^<]+)</g)].map((m) => m[1]), ["AI Weekly Brief: Monday, December 28, 2026"]);
+});
+
+test("the research run is scheduled once a week: 5 weeks give 5 Mondays, 7 days apart", () => {
+  const crons = [...readFileSync(join(ROOT, ".github", "workflows", "daily-research.yml"), "utf8").matchAll(/^\s*- cron:\s*(.+)$/gm)].map((m) => m[1].match(/^["']([^"']+)["']/)?.[1]);
+  assert.equal(crons.length, 1, "exactly 1 cron");
+  const fields = crons[0].split(" ");
+  assert.equal(fields.length, 5);
+  for (const f of fields) assert.match(f, /^(\*|\d+)$/, `cron field ${f} is not a plain number or *, which is all this test reads`);
+  const [minute, hour, dayOfMonth, month, weekday] = fields;
+  assert.equal(dayOfMonth, "*", "with a day of the month set too, cron fires on either day");
+  const hit = (field, value) => field === "*" || Number(field) === value;
+  const start = Date.UTC(2026, 11, 23);
+  const fires = Array.from({ length: 35 * 24 * 60 }, (_, i) => new Date(start + i * 60000))
+    .filter((d) => hit(minute, d.getUTCMinutes()) && hit(hour, d.getUTCHours()) && hit(month, d.getUTCMonth() + 1) && hit(weekday, d.getUTCDay()));
+  assert.equal(fires.length, 5, "5 runs in 5 weeks");
+  assert.deepEqual(fires.map((d) => d.getUTCDay()), [1, 1, 1, 1, 1], "each on a Monday");
+  assert.deepEqual(fires.slice(1).map((d, i) => (d - fires[i]) / 86400000), [7, 7, 7, 7], "7 days apart");
+});
+
 test("briefSummary falls back to the opening sentence when Top 3 bullets have no bold lead, and every real feed item carries a headline", () => {
   const md = [
     "# AI Daily Brief: 2026-12-15",

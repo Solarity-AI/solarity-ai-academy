@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
 // SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
-// The daily run's steps between the paid OpenAI calls: the deep report's link list, the shortlist, the budgeted
+// The weekly run's steps between the paid OpenAI calls: the deep report's link list, the shortlist, the budgeted
 // scoring loop and scoreBatch's failure paths. OpenAI is a fetch stub here: nothing calls a paid or real API.
 import { test, afterEach, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { CFG, spent, record } from "./lib.mjs";
-import { parseDeepReport, shortlist, scoreWithinBudget, scoreBatch, SOURCE_CAPS, mergeDailyReport } from "./score.mjs";
+import { parseDeepReport, shortlist, scoreWithinBudget, scoreBatch, SECURITY_SCOPE, SOURCE_CAPS, mergeDailyReport } from "./score.mjs";
 import { stubFetch, json } from "./fetch-stub.mjs";
 
 process.env.OPENAI_API_KEY = "test-key-not-real"; // never the real key: every request below hits the stub
@@ -64,7 +64,7 @@ test("shortlist: https only, nothing already in the library, 1 per address, capp
   assert.equal(out.filter((x) => x.source === "somewhere-new").length, 1, "an unknown source still gets the default cap");
 });
 
-test("daily cap: scoring stops before a batch whose worst case would pass the budget, and a failed batch is skipped", async (t) => {
+test("run cap: scoring stops before a batch whose worst case would pass the budget, and a failed batch is skipped", async (t) => {
   const cap = CFG.dailyBudgetUsd;
   t.after(() => { CFG.dailyBudgetUsd = cap; });
   // Each batch of 40 reserves $0.564 (10,500 input + 12,000 output tokens) and really costs $0.30 (7,500 output tokens).
@@ -95,6 +95,7 @@ test("scoreBatch: a model that refuses the JSON schema (400) is asked again with
   assert.equal(net.calls[0].body.text.format.type, "json_schema");
   assert.equal(net.calls[1].body.text, undefined);
   assert.equal(net.calls[1].body.metadata.step, "score-test");
+  assert.ok(net.calls[1].body.input.includes(SECURITY_SCOPE), "the scorer knows what belongs to security engineers");
   assert.match(net.calls[1].body.input, /Candidates \(JSON\):\n\[\{"url":"https:\/\/example\.com\/a"/);
 });
 
@@ -169,7 +170,7 @@ test("TC-277 mergeDailyReport preserves earlier same-day briefs and accumulates 
     costUsd: 0.12,
   });
   assert.deepEqual(r3.reports[0], { date: "2026-12-15", file: "reports/2026-12-15.md", added: 18, costUsd: 0.94, deep: true });
-  assert.doesNotMatch(r3.markdown, /No research report today/);
+  assert.doesNotMatch(r3.markdown, /No research report/);
   assert.match(r3.markdown, /First headline/);
   assert.match(r3.markdown, /## Later update/);
   assert.match(r3.markdown, /https:\/\/example\.com\/2/);
@@ -177,10 +178,10 @@ test("TC-277 mergeDailyReport preserves earlier same-day briefs and accumulates 
   // A later deep brief replaces an earlier non-deep fallback while preserving accumulated added + cost.
   const fallback = mergeDailyReport({ reports: [], existingMarkdown: "", date: "2026-12-16", deepMarkdown: null, stats: firstStats, added: 4, costUsd: 0.2 });
   assert.equal(fallback.reports[0].deep, false);
-  assert.match(fallback.markdown, /No research report today/);
+  assert.match(fallback.markdown, /^# AI Weekly Brief: 2026-12-16\n\nNo research report this week/);
   const promoted = mergeDailyReport({ reports: fallback.reports, existingMarkdown: fallback.markdown, date: "2026-12-16", deepMarkdown: secondDeep, stats: secondStats, added: 5, costUsd: 0.5 });
   assert.deepEqual(promoted.reports[0], { date: "2026-12-16", file: "reports/2026-12-16.md", added: 9, costUsd: 0.7, deep: true });
-  assert.doesNotMatch(promoted.markdown, /No research report today/);
+  assert.doesNotMatch(promoted.markdown, /No research report/);
   assert.match(promoted.markdown, /Second headline/);
   assert.match(promoted.markdown, /https:\/\/example\.com\/1/);
 });
@@ -222,7 +223,7 @@ test("TC-321 parseDeepReport keeps earlier json code examples, scoreBatch prefer
   ]);
 });
 
-test("TC-336 mergeDailyReport matches standalone HR lines, and run.mjs skips zero-change writes, escapes Added today links, dedupes known URLs, and uses 2-role prompt", async () => {
+test("TC-336 mergeDailyReport matches standalone HR lines, and run.mjs skips zero-change writes, escapes Added this week links, dedupes known URLs, and uses the 3-role prompt", async () => {
   const { readFileSync } = await import("node:fs");
   const { join } = await import("node:path");
   const { ROOT } = await import("./lib.mjs");
@@ -241,8 +242,8 @@ test("TC-336 mergeDailyReport matches standalone HR lines, and run.mjs skips zer
   assert.doesNotMatch(earlier, /pass `---` to test/, "inline --- must not split Earlier update prematurely");
   assert.match(earlier, /\*\*Run stats:\*\* 10 candidates · 1 added\./);
 
-  // 2. run.mjs exports formatRunStats safely without executing main, escapes Markdown links, guards zero-change writes, and uses 2 roles.
-  const { formatRunStats } = await import("./run.mjs");
+  // 2. run.mjs exports formatRunStats safely without executing main, escapes Markdown links, guards zero-change writes, and uses 3 roles.
+  const { formatRunStats, deepPrompt } = await import("./run.mjs");
   assert.equal(typeof formatRunStats, "function", "run.mjs exports formatRunStats without running CLI on import");
   const stats = formatRunStats({
     allCount: 5,
@@ -253,12 +254,22 @@ test("TC-336 mergeDailyReport matches standalone HR lines, and run.mjs skips zer
     spentUsd: 0.25,
     budgetUsd: 5,
   });
-  assert.match(stats, /- \[Guide \\\[v2\\\]\]\(https:\/\/example\.com\/a_%28b%29\)/, "Added today escapes brackets in titles and parens in URLs");
+  assert.match(stats, /- \[Guide \\\[v2\\\]\]\(https:\/\/example\.com\/a_%28b%29\)/, "Added this week escapes brackets in titles and parens in URLs");
+  assert.match(stats, /\$0\.25 of \$5 run budget\.\n\n\*\*Added this week:\*\*\n/, "the cap is per run, the list per week");
 
   const runSrc = readFileSync(join(ROOT, "research", "run.mjs"), "utf8");
   assert.match(runSrc, /if\s*\(known\.has\(normUrl\(r\.url\)\)\)\s*continue;/, "run.mjs skips already-known URLs before link check");
   assert.match(runSrc, /if\s*\(!DRY\s*&&\s*\(deep\s*\|\|\s*added\.length\)\)/, "run.mjs skips writing resources.json/publish on zero-change runs");
-  assert.doesNotMatch(runSrc, /3 concrete, copyable tips or prompts \(1 per role\)/, "run.mjs prompt no longer references 3 roles");
+  assert.match(deepPrompt("2026-12-28"), /^3 concrete, copyable tips or prompts: 1 for software engineers, 1 for marketing engineers .*, 1 for security engineers /m, "the prompt asks for 1 tip per role");
+});
+
+test("shortlist: 1 busy feed never takes every place of its source, and each feed's best items go first", () => {
+  const feed = (name, n, signal) => Array.from({ length: n }, (_, i) => cand(`https://${name}.example/${i}`, `rss/${name}`, signal - i / 100));
+  const out = shortlist([...feed("busy", 25, 90), ...feed("a", 2, 80), ...feed("b", 3, 70), ...feed("c", 1, 70)], new Set());
+  const of = (name) => out.filter((x) => x.source === `rss/${name}`).map((x) => x.url);
+  assert.equal(out.length, SOURCE_CAPS.rss);
+  assert.deepEqual(["busy", "a", "b", "c"].map((name) => of(name).length), [14, 2, 3, 1]);
+  assert.deepEqual(of("busy"), Array.from({ length: 14 }, (_, i) => `https://busy.example/${i}`), "the busy feed's 14 best");
 });
 
 test("TC-366 shortlist prefers highest-signal/deep duplicate over earlier low-signal collector copy and backfill pre-filters with isHttps", async () => {
@@ -297,8 +308,10 @@ test("TC-423 slug trims trailing hyphens after slicing to 60 chars and backfill 
   assert.equal(s, "a".repeat(59), "slug must not end with a trailing hyphen after 60-char truncation");
   assert.equal(s.endsWith("-"), false);
 
-  const { parseRoles } = await import("./backfill.mjs");
+  const { parseRoles, ROLES } = await import("./backfill.mjs");
   assert.equal(typeof parseRoles, "function", "backfill.mjs exports parseRoles");
+  assert.deepEqual(parseRoles(), { roles: ["engineers", "marketers", "security"], badRoles: [] }, "every role by default");
+  assert.ok(ROLES.security.includes(SECURITY_SCOPE), "the security pass gets the same scope as the brief");
   assert.deepEqual(parseRoles("engineers,marketers"), { roles: ["engineers", "marketers"], badRoles: [] });
   assert.deepEqual(parseRoles("engineers,toString,constructor"), { roles: ["engineers", "toString", "constructor"], badRoles: ["toString", "constructor"] });
 });
@@ -363,6 +376,34 @@ test("TC-504 collectSources isolates partial warnings and total source failures 
   assert.equal(counts.healthy, 1);
   assert.match(counts.partial, /^1 \(1 failed, first: sub1: HTTP 429\)$/);
   assert.match(counts.broken, /^failed \(HTTP 403 forbidden\)$/);
+});
+
+test("weekly run: collectors look back over the whole week, and 1 run adds up to 30 resources", async (t) => {
+  const { mkdtempSync, writeFileSync, rmSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const { tmpdir } = await import("node:os");
+  const { collectSources, runDaily } = await import("./run.mjs");
+  let asked;
+  await collectSources({ sources: { hn: async ({ since }) => { asked = since; return []; } } });
+  const days = (Date.now() / 1000 - asked) / 86400;
+  assert.ok(days >= 7 && days < 9, `looks back ${days} days`);
+
+  const cap = CFG.dailyBudgetUsd;
+  const dir = mkdtempSync(join(tmpdir(), "academy-weekly-cap-"));
+  t.after(() => { CFG.dailyBudgetUsd = cap; rmSync(dir, { recursive: true, force: true }); });
+  CFG.dailyBudgetUsd = spent() + 5;
+  writeFileSync(join(dir, "resources.json"), JSON.stringify({ updated: "2026-12-21", resources: [] }));
+  // 35 good items: 15 from Hacker News and 20 from feeds, the most those 2 sources send to scoring.
+  const urls = Array.from({ length: 35 }, (_, i) => `https://example.com/${i}`);
+  net = stubFetch([[/api\.openai\.com\/v1\/responses$/, () => json(scored(urls.map((url, i) => ({
+    url, keep: true, score: 9, title: `Pick ${i}`, publisher: "Ex", audience: ["security"], type: "guide", level: "beginner", pricing: "free", summary: "S.", why: "W.", tags: ["ai"],
+  }))))]]);
+  const res = await runDaily({
+    date: "2026-12-28", dry: true, skipDeep: true, libFile: join(dir, "resources.json"), checkAlive: async () => true,
+    sources: { hn: async () => urls.slice(0, 15).map((u) => cand(u, "hn")), rss: async () => urls.slice(15).map((u) => cand(u, "rss/x")) },
+  });
+  assert.equal(res.short.length, 35);
+  assert.equal(res.added.length, 30);
 });
 
 test("TC-504 runDaily orchestrates deep report, scoring, link checks, MAX_NEW cap, zero-change guard, ledger checkpoint and GITHUB_OUTPUT", async (t) => {

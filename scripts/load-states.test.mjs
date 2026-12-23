@@ -107,9 +107,10 @@ async function openPage(t) {
     await until(ready, path);
   };
   const setRules = (r) => { rules = r; };
+  const view = (width, height) => on("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 500 });
   const release = async () => { for (const requestId of held.splice(0)) await on("Fetch.continueRequest", { requestId }); };
   const failHeld = async () => { for (const requestId of held.splice(0)) await on("Fetch.failRequest", { requestId, errorReason: "Failed" }); };
-  return { value, until, wait, waitFor, go, setRules, release, failHeld, held, requests, errors };
+  return { value, until, wait, waitFor, go, setRules, view, release, failHeld, held, requests, errors };
 }
 
 const LIB = /\/data\/resources\.json/;
@@ -422,7 +423,7 @@ test("TC-495 briefs handle 404 reports.json cleanly and retry failed resources.j
     moreHidden: document.getElementById("more").hidden,
     cards: document.querySelectorAll("#list details").length,
   })`);
-  assert.match(empty.count, /first brief arrives after the next daily run/i);
+  assert.match(empty.count, /first brief arrives after the next weekly run/i);
   assert.equal(empty.moreHidden, true);
   assert.equal(empty.cards, 0);
   assert.deepEqual(p.errors, []);
@@ -560,5 +561,75 @@ test("TC-579 briefs TOC omits <=2 headings, nests h3 under .sub, and empty #fres
     cards: document.querySelectorAll("#list details.card").length,
   })`);
   assert.deepEqual(afterFresh, { freshHidden: true, search: "", focusedQ: true, cards: 1 });
+  assert.deepEqual(p.errors, []);
+});
+
+// The role tabs follow the data, so a new role goes live with its content. These 2 tests serve the library and the roadmaps
+// with and without the role Security engineers, whatever docs/data holds on the day they run.
+const ROLE = "security";
+const libWithout = () => { const d = data("resources.json"); return { ...d, resources: d.resources.map((r) => ({ ...r, audience: r.audience.filter((a) => a !== ROLE) })).filter((r) => r.audience.length) }; };
+const libWith = () => { const d = libWithout(); return { ...d, resources: d.resources.map((r, i) => (i < 5 ? { ...r, audience: [ROLE] } : r)) }; };
+const mapsWithout = () => { const d = data("roadmaps.json"); return { ...d, roles: d.roles.filter((r) => r.id !== ROLE) }; };
+const mapsWith = () => { const d = mapsWithout(); return { ...d, roles: [...d.roles, { ...d.roles[0], id: ROLE, label: "Security engineers" }] }; };
+const TABS = `[...document.querySelectorAll("#tabs button")].filter((b) => b.getClientRects().length).map((b) => b.textContent)`;
+const PRESSED = `document.querySelector("#tabs button[aria-pressed=true]").textContent`;
+const READY = '["list", "levels"].some((id) => document.getElementById(id)?.dataset.load === "ready")';
+
+test("roles: a role with no content yet has no tab and no roadmap link, and an address that names it falls back", { skip }, async (t) => {
+  const p = await openPage(t);
+  const lib = libWithout();
+  await p.go(`/?aud=${ROLE}`, [[LIB, JSON.stringify(lib)]], READY);
+  assert.deepEqual((await p.value(TABS)).sort(), ["All", "Marketing engineers", "Software engineers"]);
+  assert.equal(await p.value(PRESSED), "All");
+  assert.equal(await p.value('document.getElementById("count").textContent'), countLine(lib.resources.length, lib.resources.length), "the whole library, not an empty role");
+  assert.deepEqual(await p.value('[...document.querySelectorAll("#guide .extra a")].map((a) => a.textContent)'), ["Software engineers", "Marketing engineers"]);
+  await p.go(`/roadmaps.html?role=${ROLE}`, [[ROADMAPS, JSON.stringify(mapsWithout())]], READY);
+  assert.deepEqual(await p.value(TABS), ["Software engineers", "Marketing engineers"]);
+  assert.equal(await p.value(PRESSED), "Software engineers");
+  assert.match(await p.value("location.search"), /role=engineers/);
+  assert.deepEqual(p.errors, []);
+});
+
+test("roles: Security engineers has a tab, a filtered library, a roadmap with 3 levels and a roadmap link, with no sideways scroll at 360 px", { skip }, async (t) => {
+  const p = await openPage(t);
+  const lib = libWith();
+  const rules = [[LIB, JSON.stringify(lib)], [ROADMAPS, JSON.stringify(mapsWith())]];
+  const roads = (sel) => p.value(`[...document.querySelectorAll("${sel}")].map((a) => [a.textContent, a.getAttribute("href")])`);
+  const links = [["Software engineers", "roadmaps.html?role=engineers"], ["Marketing engineers", "roadmaps.html?role=marketers"], ["Security engineers", `roadmaps.html?role=${ROLE}`]];
+
+  // Library: 3 roadmap links to pick from, then the tab filters to the role's own resources and the ones for everyone.
+  await p.go("/", rules, READY);
+  assert.deepEqual((await p.value(TABS)).sort(), ["All", "Marketing engineers", "Security engineers", "Software engineers"]);
+  assert.deepEqual(await roads("#guide .extra a"), links);
+  await p.value(`document.querySelector("#tabs button[data-aud=${ROLE}]").click()`);
+  const mine = lib.resources.filter((r) => r.audience.includes(ROLE) || r.audience.includes("everyone")).length;
+  assert.ok(mine >= 5 && mine < lib.resources.length);
+  assert.equal(await p.value('document.getElementById("count").textContent'), countLine(mine, lib.resources.length));
+  assert.equal(await p.value(PRESSED), "Security engineers");
+  assert.match(await p.value("location.search"), new RegExp(`aud=${ROLE}`));
+  assert.match(await p.value('document.getElementById("guide").textContent'), /New to AI as a security engineer\?/);
+  assert.equal(await p.value(`document.querySelector("#guide a").getAttribute("href")`), `roadmaps.html?role=${ROLE}`);
+  assert.equal(await p.value(`document.querySelector("#list .chip.${ROLE}").textContent`), "Security engineers");
+  // A search that finds nothing offers the same 3 roadmaps.
+  await p.go("/?q=zzqx-no-such-thing", rules, READY);
+  assert.deepEqual(await roads("#empty .empty-roads a"), links);
+
+  // Roadmap: 3 levels with steps, and the role in the address.
+  await p.go(`/roadmaps.html?role=${ROLE}`, rules, READY);
+  assert.deepEqual(await p.value(TABS), ["Software engineers", "Marketing engineers", "Security engineers"]);
+  assert.equal(await p.value(PRESSED), "Security engineers");
+  assert.deepEqual(await p.value('[...document.querySelectorAll("details.level")].map((d) => d.dataset.level)'), ["beginner", "intermediate", "advanced"]);
+  assert.equal(await p.value(`document.querySelectorAll('input[data-key^="${ROLE}/"]').length > 0`), true, "its ticks are saved under its own role");
+
+  // Phone: every tab is on the screen in full.
+  await p.view(360, 780);
+  for (const path of ["/", `/roadmaps.html?role=${ROLE}`]) {
+    await p.go(path, rules, READY);
+    const box = await p.value(`({ page: document.documentElement.scrollWidth, screen: innerWidth, right: Math.max(...[...document.querySelectorAll("#tabs button")].map((b) => b.getBoundingClientRect().right)), tabs: ${TABS}.length })`);
+    assert.equal(box.screen, 360, path);
+    assert.ok(box.page <= 360, `${path} scrolls sideways: ${box.page} px`);
+    assert.ok(box.right <= 360, `${path}: a tab ends at ${box.right} px`);
+    assert.equal(box.tabs, path === "/" ? 4 : 3, path);
+  }
   assert.deepEqual(p.errors, []);
 });

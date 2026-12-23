@@ -32,7 +32,7 @@
     cardLink(id) {
       return `./?open=${encodeURIComponent(id)}`;
     },
-    /** A daily brief's own address (relative to the site): opening it opens that brief. Only a YYYY-MM-DD date makes one. */
+    /** A brief's own address (relative to the site): opening it opens that brief. Only a YYYY-MM-DD date makes one. */
     briefLink(date) {
       return /^\d{4}-\d{2}-\d{2}$/.test(String(date)) ? `reports.html?date=${date}` : "reports.html";
     },

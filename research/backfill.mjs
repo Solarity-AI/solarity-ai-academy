@@ -4,22 +4,23 @@
 // One-time backfill: 1 deep-research pass per role finds the best evergreen + current AI resources for that role,
 // then scoring (keep 8+), link check, and a saved shortlist. A separate --apply step adds the shortlist to the
 // latest library, so it can run after other merges.
-//   node research/backfill.mjs [--budget 30] [--roles engineers,marketers]   → research/backfill-<date>.json
-//   node research/backfill.mjs --apply research/backfill-<date>.json             → docs/data/resources.json
+//   node research/backfill.mjs [--budget 30] [--roles engineers,marketers,security]   → research/backfill-<date>.json
+//   node research/backfill.mjs --apply research/backfill-<date>.json                      → docs/data/resources.json
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ROOT, CFG, say, color as c, today, normUrl, unknownFlags, missingFlagValues, parseBudget, writeAtomic, runBackgroundOrCancel, outputText, record, budgetLeft, spent, worstCase, writeLedgerCsv, ledgerRows } from "./lib.mjs";
-import { scoreBatch, alive, toEntry, accepted, isHttps } from "./score.mjs";
+import { SECURITY_SCOPE, scoreBatch, alive, toEntry, accepted, isHttps } from "./score.mjs";
 import { publish } from "./publish.mjs";
 
 export const ROLES = {
   engineers: "software engineers who want to use AI to build better software faster (coding agents, LLM APIs, agents, MCP, evals, RAG, prompting, model choice, AI security)",
   marketers: "marketing engineers (AI for content, SEO and AI search, ads and creative testing, analytics, AI video: text/image-to-video models, consistent characters, editing, voice, music, lip sync, ComfyUI pipelines; automation with APIs and agents, brand-safe workflows)",
+  security: `security engineers (${SECURITY_SCOPE})`,
 };
 
-/** Parses and validates `--roles` against own keys of ROLES so prototype names like `toString` are rejected. */
-export function parseRoles(raw = "engineers,marketers") {
+/** Parses and validates `--roles` (default: every role) against own keys of ROLES so prototype names like `toString` are rejected. */
+export function parseRoles(raw = Object.keys(ROLES).join(",")) {
   const roles = [...new Set(String(raw ?? "").split(",").map((r) => r.trim()).filter(Boolean))];
   const badRoles = roles.filter((r) => !Object.hasOwn(ROLES, r));
   return { roles, badRoles };
@@ -80,7 +81,7 @@ export function applyShortlist(file, {
 /** Runs parallel deep-research backfill passes, checkpoints paid lists, scores under budget, checks links and saves the shortlist. */
 export async function runBackfill({
   date = today(),
-  roles = ["engineers", "marketers"],
+  roles = Object.keys(ROLES),
   libFile = join(ROOT, "docs", "data", "resources.json"),
   outFile = join(ROOT, "research", `backfill-${date}.json`),
   ledgerFile,
@@ -182,7 +183,7 @@ if (argv.includes("--help") || argv.includes("-h")) {
   console.log(`One-time backfill: 1 deep-research pass per role, scoring and a link check → a saved shortlist.
 
 Usage:
-  node research/backfill.mjs [--budget 30] [--roles engineers,marketers]
+  node research/backfill.mjs [--budget 30] [--roles engineers,marketers,security]
       spends OpenAI credit up to --budget USD (default 30); writes research/backfill-<date>.json
   node research/backfill.mjs --apply research/backfill-<date>.json
       free: adds the shortlist to docs/data/resources.json and republishes the feed and README
@@ -219,7 +220,7 @@ try {
   console.error(c.r(`❌ --budget: ${e.message}: nothing was run.`));
   process.exit(1);
 }
-const { roles, badRoles } = parseRoles(opt("--roles", "engineers,marketers"));
+const { roles, badRoles } = parseRoles(opt("--roles"));
 if (!roles.length || badRoles.length) {
   console.error(c.r(`❌ unknown role ${badRoles.join(", ") || "(empty)"}: use ${Object.keys(ROLES).join(", ")}. Nothing was run.`));
   process.exit(1);
