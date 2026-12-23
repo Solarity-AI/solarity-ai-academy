@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
 // SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
-// Daily briefs page: list from data/reports.json, each brief a collapsible card rendered from Markdown on open.
+// Weekly briefs page: list from data/reports.json, each brief a collapsible card rendered from Markdown on open.
 (() => {
   const $ = (id) => document.getElementById(id);
   const S = globalThis.AcademyShared;
@@ -31,7 +31,7 @@
     body.append(nav, prose);
   }
 
-  // The list grows by 1 brief a day: show the newest 10, then 10 older ones per tap, with a count.
+  // The list grows by 1 brief a week: show the newest 10, then 10 older ones per tap, with a count.
   const PAGE = 10;
   const WANTED = new URLSearchParams(location.search).get("date");
   const briefCard = (r, open) => `
@@ -45,7 +45,7 @@
           </details>`;
   const countText = (n, shown) => n
     ? `${n} brief${n > 1 ? "s" : ""} · newest first${shown < n ? ` · ${shown} shown` : ""}`
-    : "The first brief arrives after the next daily run, early in the morning Dallas time.";
+    : "The first brief arrives after the next weekly run, early on Monday morning Dallas time.";
 
   // The list's load state (S.LOAD: idle → loading → ready | error, Try again → loading) lives in #list's data-load, and
   // each brief's text load (S.BRIEF: idle → loading → ready | error, reopen or Try again → loading) in its data-brief.

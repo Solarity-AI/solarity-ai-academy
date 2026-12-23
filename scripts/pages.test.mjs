@@ -203,7 +203,7 @@ test("a shared resource link lands with the card's title near the top, under a S
   const { value, go, settle } = await openPage(t);
   const { resources } = data("resources.json");
   const order = byDefaultOrder(resources);
-  // 1 card on the first page and the last card (past the first page), by position, so the daily library run never breaks it.
+  // 1 card on the first page and the last card (past the first page), by position, so the weekly library run never breaks it.
   for (const r of [order[6], order.at(-1)]) {
     for (const [width, height] of [[1536, 960], [360, 780]]) {
       await go(`/?open=${encodeURIComponent(r.id)}`, width, height, `!!document.querySelector('#list details.card[open][data-id="${r.id}"]')`);
@@ -226,7 +226,7 @@ test("a shared resource link lands with the card's title near the top, under a S
   }
   // "Back to all resources" drops ?open= and every filter, and shows the whole library from the top.
   // The search and filters come from the card itself, so they always match it: a fixed "q=agent" matched card 7 only by
-  // chance, and the next daily run that put a new resource first would have failed this test and blocked its own merge.
+  // chance, and the next research run that put a new resource first would have failed this test and blocked its own merge.
   const shared = order[6];
   const word = shared.title.toLowerCase().match(/[a-z]{4,}/)?.[0] ?? "";
   await go(`/?q=${encodeURIComponent(word)}&type=${shared.type}&level=${shared.level}&open=${encodeURIComponent(shared.id)}`, 360, 780, '!!document.getElementById("back-all")');
@@ -242,7 +242,7 @@ test("a shared resource link lands with the card's title near the top, under a S
   assert.equal(await value('!!document.getElementById("shared-context")'), false, "only a shared link's landing shows the line");
 });
 
-// Guard for the fix above: whichever resource a daily run moves to 7th place, the search built from its own title finds it.
+// Guard for the fix above: whichever resource a research run moves to 7th place, the search built from its own title finds it.
 test("the shared landing's search, built from a card's own title, finds that card for every resource", async () => {
   await import("../docs/shared.js");
   const S = globalThis.AcademyShared;
@@ -371,10 +371,14 @@ test("TC-286 library trims URL search whitespace, opens filtered-out ?open links
       if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) overlaps.push([i, j]);
     }
     const col4AtTop = boxes.some((b) => b.left > L.width * 0.7 && b.top < 10);
-    return { overlaps, col4AtTop };
+    // The hole beside card 1 takes a later card that is no taller (4 px for rounding). A research run whose card 1 is the
+    // shortest of all leaves none that fits; that must not fail here and block the run's own merge.
+    const height = (b) => b.bottom - b.top;
+    const fits = boxes.slice(3).some((b) => !b.open && height(b) <= height(boxes[1]) + 4);
+    return { overlaps, col4AtTop, fits };
   })()`);
   assert.deepEqual(multi.overlaps, [], "no 2 cards overlap when 2 cards are open");
-  assert.equal(multi.col4AtTop, true, "column 4 at the top of row 1 is filled instead of left empty");
+  assert.equal(multi.col4AtTop, multi.fits, "column 4 at the top of row 1 is filled when a later card fits there, never left empty beside one");
 });
 
 test("TC-291 roadmaps untick legacy video steps, sync cross-tab ticks, and dedupe Opened marks under blocked storage", { skip }, async (t) => {
@@ -477,7 +481,7 @@ test("a brief ends with Link to this brief as an outlined 44 px button that copi
   assert.equal(await value("location.search"), `?date=${reports[0].date}`, "with no clipboard the link opens the brief's address");
 });
 
-test("TC-296 daily brief renders single-asterisk italics and bold links cleanly in the browser", { skip }, async (t) => {
+test("TC-296 a brief renders single-asterisk italics and bold links cleanly in the browser", { skip }, async (t) => {
   const { value, go } = await openPage(t);
   await go("/reports.html?date=2026-12-11", 1536, 960, 'document.querySelector("#brief-2026-12-11")?.dataset.brief === "ready"');
   const rendered = await value(`(() => {

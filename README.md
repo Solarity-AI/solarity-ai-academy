@@ -14,7 +14,7 @@ A library of guides, courses, tools and benchmarks for using AI well, focused on
 
 🧭 **Roadmaps** for each role and level: https://academy.solarityai.com/roadmaps.html
 
-📰 **AI Daily Brief:** https://academy.solarityai.com/reports.html (RSS: https://academy.solarityai.com/briefs.xml)
+📰 **AI Weekly Brief:** https://academy.solarityai.com/reports.html (RSS: https://academy.solarityai.com/briefs.xml)
 
 ## Start with 1 command
 
@@ -84,23 +84,23 @@ npm run check               # fails until the line above has run
 
 ```mermaid
 flowchart LR
-  A[Daily 01:17/02:17 Dallas<br/>GitHub Actions] --> B[OpenAI deep-research brief<br/>+ Hacker News · Reddit · GitHub · papers · YouTube · RSS]
+  A[Mondays 01:17/02:17 Dallas<br/>GitHub Actions] --> B[OpenAI deep-research brief<br/>+ Hacker News · Reddit · GitHub · papers · YouTube · RSS]
   B --> C[Dedupe vs library]
-  C --> D[OpenAI scores each item<br/>keeps 8+/10, max 15]
+  C --> D[OpenAI scores each item<br/>keeps 8+/10, max 30]
   D --> E[Link check]
   E --> F[Bot PR: npm run check,<br/>then merged]
-  F --> G[Site · Daily brief · 2 RSS feeds · README]
+  F --> G[Site · Weekly brief · 2 RSS feeds · README]
 ```
 
 | Part | Where |
 | --- | --- |
-| Website (library, roadmaps, daily briefs) | `docs/` (GitHub Pages, no build step) |
+| Website (library, roadmaps, weekly briefs) | `docs/` (GitHub Pages, no build step) |
 | Library data | `docs/data/resources.json` |
 | 6 roadmaps (2 roles × 3 levels) | `docs/data/roadmaps.json` |
-| Daily briefs | `docs/reports/` + `docs/data/reports.json` |
-| RSS feeds (new resources, daily briefs) | `docs/feed.xml`, `docs/briefs.xml` (written by `research/publish.mjs`) |
+| Weekly briefs (daily until December 22, 2026) | `docs/reports/` + `docs/data/reports.json` |
+| RSS feeds (new resources, weekly briefs) | `docs/feed.xml`, `docs/briefs.xml` (written by `research/publish.mjs`) |
 | Research engine | `research/run.mjs` (collectors, scoring, publish) |
-| Daily run | `.github/workflows/daily-research.yml`: a read-only research job, then a publish job that runs `npm run check` before it merges |
+| Weekly run (Monday) | `.github/workflows/daily-research.yml`: a read-only research job, then a publish job that runs `npm run check` before it merges |
 | Cost log | `research/ledger.csv` |
 
 Every resource and brief has its own link: the library page with `?open=<id>` opens 1 resource card, `reports.html?date=YYYY-MM-DD` opens 1 brief (the briefs feed links there).
@@ -122,7 +122,7 @@ Nothing is needed to preview the site or run `npm run check`. These environment 
 | Variable | Used by | Default | Purpose |
 | --- | --- | --- | --- |
 | `OPENAI_API_KEY` | `research/run.mjs`, `research/backfill.mjs` | none: the run works without AI (`--no-ai`) | OpenAI key. Locally it can instead sit in `~/.config/deep-research/openai.key` (Windows: `%USERPROFILE%\.config\deep-research\openai.key`). In CI it is the `OPENAI_API_KEY` repo secret. |
-| `DAILY_BUDGET_USD` | research run | `5` | Hard cap on 1 run's OpenAI spend. In CI, the `DAILY_BUDGET_USD` repo variable. |
+| `DAILY_BUDGET_USD` | research run | `5` | Hard cap on 1 run's OpenAI spend (the name is from the time the run was daily). In CI, the `DAILY_BUDGET_USD` repo variable. |
 | `OPENAI_MODEL` | research run | `gpt-6.2-astra` | Model for the brief and the scoring |
 | `DEEP_WINDOW` | research run | `2h` | Deep-research price window (`soonest`, `2h` or `8h`) |
 | `GITHUB_TOKEN` | GitHub collector | none | Higher GitHub search rate limit (CI passes its own token) |

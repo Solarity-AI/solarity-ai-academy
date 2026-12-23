@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
 // SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 // Regenerates docs/feed.xml (RSS 2.0, newest 50 resources) and the README library section from docs/data/resources.json,
-// and docs/briefs.xml (RSS 2.0, newest 30 daily briefs) from docs/data/reports.json and the briefs in docs/reports/.
+// and docs/briefs.xml (RSS 2.0, newest 30 briefs) from docs/data/reports.json and the briefs in docs/reports/.
 // `--check` writes nothing and exits 1 when any of the 3 is out of date (part of `npm run check`).
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -31,7 +31,7 @@ const plain = (s) => {
     .replace(/\x00(\d+)\x00/g, (_, i) => esc[Number(i)])
     .replace(/\s+/g, " ").trim();
 };
-/** A brief's feed summary: the bold lead (or opening sentence) of each pick in its 1st section ("Top 3 today"), then how many resources it added. */
+/** A brief's feed summary: the bold lead (or opening sentence) of each pick in its 1st section ("Top 3 this week"), then how many resources it added. */
 export function briefSummary(markdown, added) {
   const first = String(markdown ?? "").replace(/\r\n/g, "\n").split(/^## /m)[1] ?? "";
   const leads = [...first.matchAll(/^\s*(?:[-*]|\d+\.)\s+(.+)$/gm)].map((m) => {
@@ -43,7 +43,10 @@ export function briefSummary(markdown, added) {
   return [...leads, `${added} resource${added === 1 ? "" : "s"} added to the library.`].join(" ");
 }
 
-/** The briefs feed: 1 item per daily brief, newest first, each linking to that brief's own address on the site. */
+/** A brief's feed title: the name in its own H1, so the daily briefs from before the weekly run keep theirs, then its date. */
+const briefTitle = (markdown, date) => `${markdown.match(/^\uFEFF?# +(AI (?:Daily|Weekly) Brief)\b/m)?.[1] ?? "AI Weekly Brief"}: ${longDate(date)}`;
+
+/** The briefs feed: 1 item per brief, newest first, each linking to that brief's own address on the site. */
 function briefsFeed(reports, docsDir, updated) {
   const newest = [...reports].sort((a, b) => String(b.date).localeCompare(String(a.date)));
   const items = newest.slice(0, 30).map((r) => {
@@ -51,7 +54,7 @@ function briefsFeed(reports, docsDir, updated) {
     const text = existsSync(file) ? readFileSync(file, "utf8") : "";
     const link = `${SITE}reports.html?date=${r.date}`;
     return `    <item>
-      <title>${x(`AI Daily Brief: ${longDate(r.date)}`)}</title>
+      <title>${x(briefTitle(text, r.date))}</title>
       <link>${x(link)}</link>
       <guid isPermaLink="true">${x(link)}</guid>
       <pubDate>${new Date(`${r.date}T12:00:00Z`).toUTCString()}</pubDate>
@@ -62,13 +65,13 @@ function briefsFeed(reports, docsDir, updated) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>Solarity AI Academy · AI Daily Brief</title>
+    <title>Solarity AI Academy · AI Weekly Brief</title>
     <link>${SITE}reports.html</link>
     <atom:link href="${SITE}briefs.xml" rel="self" type="application/rss+xml"/>
-    <description>A daily AI research brief for software engineers and marketing engineers: what changed, what to use, and what to try today.</description>
+    <description>A weekly AI research brief for software engineers, marketing engineers and security engineers: what changed, what to use, and what to try this week.</description>
     <image>
       <url>${SITE}assets/brand/solarity-sun-mark-on-navy-192.png</url>
-      <title>Solarity AI Academy · AI Daily Brief</title>
+      <title>Solarity AI Academy · AI Weekly Brief</title>
       <link>${SITE}reports.html</link>
     </image>
     <language>en</language>

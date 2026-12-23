@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT } from "./lib.mjs";
 import { hn, reddit, github, papers, youtube, rss, eachQuery } from "./collectors.mjs";
+import { shortlist, SOURCE_CAPS } from "./score.mjs";
 import { stubFetch, json, text } from "./fetch-stub.mjs";
 
 const since = Date.UTC(2026, 11, 9, 0, 0, 0) / 1000; // 2026-12-09 00:00 UTC
@@ -15,7 +16,7 @@ const after = since + 3600;
 let net;
 afterEach(() => net?.restore());
 
-test("hn: story links, a Hacker News link for text posts, points as the signal, only the last 36 h asked for", async () => {
+test("hn: story links, a Hacker News link for text posts, points as the signal, only stories after `since` asked for", async () => {
   net = stubFetch([[/hn\.algolia\.com/, (url) => json({ hits: new URL(url).searchParams.get("query") === "AI" ? [
     { objectID: "1", url: "https://example.com/post", title: "A tool", points: 120, num_comments: 40, created_at_i: after },
     { objectID: "2", url: null, title: "Ask HN: agents?", points: 80, created_at_i: after },
@@ -44,10 +45,56 @@ test("github: asks for repos created in the last 90 days with 1,000+ stars, and 
 
 test("papers: a non-list answer gives nothing; papers link to their Hugging Face page", async () => {
   net = stubFetch([[/huggingface\.co\/api\/daily_papers/, () => json({ error: "maintenance" })]]);
-  assert.deepEqual(await papers(), []);
+  assert.deepEqual(await papers({ since }), []);
   net.restore();
   net = stubFetch([[/huggingface\.co\/api\/daily_papers/, () => json([{ paper: { id: "2612.00001", title: "P", upvotes: 7, summary: "S" }, publishedAt: "2026-12-09T08:00:00Z" }])]]);
-  assert.deepEqual(await papers(), [{ url: "https://huggingface.co/papers/2612.00001", title: "P", source: "papers", signal: 7, text: "S", published: "2026-12-09" }]);
+  assert.deepEqual(await papers({ since }), [{ url: "https://huggingface.co/papers/2612.00001", title: "P", source: "papers", signal: 7, text: "S", published: "2026-12-09" }]);
+});
+
+test("a Monday run asks for the whole week: Reddit's top of the week and the papers of the ISO week that just ended", async () => {
+  net = stubFetch([[/reddit\.com/, () => json({})], [/huggingface\.co\/api\/daily_papers/, () => json([])]]);
+  await reddit({ since });
+  assert.ok(net.calls.length > 1 && net.calls.every((c) => c.url.includes("/top.json?t=week&")));
+  // 3 Mondays, 07:17 UTC, each with the 8-day look-back of the real run; 2026 has 53 ISO weeks.
+  for (const [monday, week] of [["2026-12-28", "2026-W52"], ["2027-01-04", "2026-W53"], ["2027-01-11", "2027-W01"]]) {
+    await papers({ since: Date.parse(`${monday}T07:17:00Z`) / 1000 - 8 * 86400 });
+    assert.equal(new URL(net.calls.at(-1).url).searchParams.get("week"), week, `run of ${monday}`);
+  }
+});
+
+test("rss: a busy feed's whole week is read, not only its newest 15 items", async () => {
+  const busy = `<rss><channel>${Array.from({ length: 40 }, (_, i) => `<item><title>Post ${i}</title><link>https://example.com/${i}</link><pubDate>Wed, 09 Dec 2026 10:00:00 GMT</pubDate></item>`).join("")}</channel></rss>`;
+  net = stubFetch([[/./, (url) => text(url === feeds[0].url ? busy : "<rss></rss>")]]);
+  assert.equal((await rss({ since })).length, 40);
+});
+
+test("AI security has its own Hacker News and GitHub queries, and a small security story still reaches scoring next to 20 big ones", async () => {
+  const big = Array.from({ length: 20 }, (_, i) => ({ objectID: `b${i}`, url: `https://example.com/big-${i}`, title: "Big", points: 900 - i, created_at_i: after }));
+  const small = { objectID: "s", url: "https://example.com/small", title: "Small", points: 61, created_at_i: after };
+  const hits = { "AI security": [small], "prompt injection": [], "AI": [...big, small] };
+  net = stubFetch([[/hn\.algolia\.com/, (url) => json({ hits: hits[new URL(url).searchParams.get("query")] ?? big })]]);
+  const short = shortlist(await hn({ since }), new Set());
+  assert.equal(short.length, SOURCE_CAPS.hn);
+  assert.equal(short.find((x) => x.url === small.url)?.source, "hn/security");
+  net.restore();
+  const repo = (name) => ({ html_url: `https://github.com/o/${name}`, full_name: `o/${name}`, stargazers_count: 2000, created_at: "2026-11-01T00:00:00Z" });
+  net = stubFetch([[/topic:agent-security\+/, () => json({ items: [repo("guard")] })], [/api\.github\.com/, () => json({ items: [repo("other")] })]]);
+  const repos = await github({ since });
+  assert.deepEqual([...new Set(repos.map((r) => `${r.source} ${r.url}`))], ["github/security https://github.com/o/guard", "github https://github.com/o/other"]);
+});
+
+test("youtube: every query's most viewed videos reach scoring, AI security among them, not only the 1st query's", async (t) => {
+  const key = process.env.YOUTUBE_API_KEY;
+  t.after(() => { if (key === undefined) delete process.env.YOUTUBE_API_KEY; else process.env.YOUTUBE_API_KEY = key; });
+  process.env.YOUTUBE_API_KEY = "test-key-not-real";
+  net = stubFetch([[/googleapis\.com\/youtube/, (url) => {
+    const q = new URL(url).searchParams.get("q");
+    return json({ items: Array.from({ length: 10 }, (_, i) => ({ id: { videoId: `${q.replace(/\W/g, "")}${i}` }, snippet: { title: `${q} #${i}`, publishedAt: "2026-12-09T10:00:00Z" } })) });
+  }]]);
+  const short = shortlist(await youtube({ since }), new Set()).map((x) => x.title);
+  assert.equal(short.length, SOURCE_CAPS.youtube);
+  assert.equal(short.filter((x) => x.endsWith(" #0")).length, net.calls.length, "each query's top video");
+  assert.ok(short.includes("AI security tutorial #0"));
 });
 
 test("youtube: without a key it asks nothing and gives nothing", async () => {
@@ -149,7 +196,7 @@ test("TC-301 collectors skip malformed items safely and rss parses CDATA links/d
     { title: "Missing id", paper: {} },
     { paper: { id: "2612.00002", title: "Good paper", upvotes: 3, summary: "Ok" }, publishedAt: "2026-12-09T08:00:00Z" },
   ])]]);
-  assert.deepEqual((await papers()).map((x) => x.url), ["https://huggingface.co/papers/2612.00002"]);
+  assert.deepEqual((await papers({ since })).map((x) => x.url), ["https://huggingface.co/papers/2612.00002"]);
   net.restore();
 
   // 2. github tolerates missing owner/created_at and skips items without html_url.

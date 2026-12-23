@@ -1,6 +1,6 @@
-# Plan: Solarity AI Academy daily research engine
+# Plan: Solarity AI Academy research engine
 
-Status: **built 2026-12-09, as built through 2026-12-16.** This file first held the pre-build plan (#2); it now describes what runs, with the plan's choices that were changed or not built marked. Owner changes at build time: X is off for now; OpenAI (`gpt-6.2-astra`) does both the daily deep-research brief and the scoring, with a hard $5/day budget. Added: 6 roadmaps (2 roles × 3 levels), a Daily briefs page and a briefs RSS feed.
+Status: **built 2026-12-09, as built through 2026-12-22.** This file first held the pre-build plan (#2); it now describes what runs, with the plan's choices that were changed or not built marked. Owner changes at build time: X is off for now; OpenAI (`gpt-6.2-astra`) does both the deep-research brief and the scoring, with a hard budget of $5 per run. Added: 6 roadmaps (2 roles × 3 levels), a briefs page and a briefs RSS feed. Since 2026-12-22 the run is weekly, on Monday, and covers software, marketing and security engineers (before that it ran every morning for the first 2).
 
 ---
 
@@ -8,20 +8,20 @@ Status: **built 2026-12-09, as built through 2026-12-16.** This file first held 
 
 ```mermaid
 flowchart LR
-  A[Daily 01:17/02:17 Dallas<br/>GitHub Actions, free on public repos] --> B[OpenAI deep-research brief<br/>+ collectors: Hacker News · Reddit · GitHub<br/>Hugging Face papers · YouTube · RSS]
+  A[Mondays 01:17/02:17 Dallas<br/>GitHub Actions, free on public repos] --> B[OpenAI deep-research brief<br/>+ collectors: Hacker News · Reddit · GitHub<br/>Hugging Face papers · YouTube · RSS]
   B --> C[Dedupe vs library]
-  C --> D[OpenAI scores each item<br/>keeps 8+/10, max 15]
+  C --> D[OpenAI scores each item<br/>keeps 8+/10, max 30]
   D --> E[Link check]
   E --> F[Bot PR: npm run check<br/>then merged]
-  F --> G[Live site + daily brief<br/>+ 2 RSS feeds + README]
+  F --> G[Live site + weekly brief<br/>+ 2 RSS feeds + README]
 ```
 
 | What | At launch (2026-12-09) | Now |
 | --- | --- | --- |
-| Library | 36 hand-picked resources | 144 resources; up to 15 new per day, each scored 8+/10 and link-checked |
+| Library | 36 hand-picked resources | Up to 30 new resources per week, each scored 8+/10 and link-checked |
 | Audiences | Software engineers, marketing engineers | Same, plus a "New this week" filter (last 7 days) |
 | Sources | Manual | Deep-research brief + 6 collectors (X not built) |
-| Outputs | Library page | Library, 6 roadmaps, daily briefs, 2 RSS feeds, README list |
+| Outputs | Library page | Library, 6 roadmaps, weekly briefs, 2 RSS feeds, README list |
 
 ---
 
@@ -38,16 +38,16 @@ flowchart LR
 | Scorer | `research/score.mjs` | OpenAI rates usefulness 1–10, writes summary + why; also the link check (`alive`) |
 | Runner | `research/run.mjs` | Deep brief → collect → dedupe → score → link check → append → write brief → publish |
 | Publisher | `research/publish.mjs` | `docs/feed.xml`, `docs/briefs.xml` and the README library block |
-| Daily workflow | `.github/workflows/daily-research.yml` | 2 jobs: `research` (read-only token, API keys) uploads a patch; `publish` (write token, no API keys) applies it, runs `npm run check`, opens and merges the PR |
+| Weekly workflow | `.github/workflows/daily-research.yml` | 2 jobs: `research` (read-only token, API keys) uploads a patch; `publish` (write token, no API keys) applies it, runs `npm run check`, opens and merges the PR |
 | Check workflow | `.github/workflows/check.yml` | `npm run check` on PRs touching `docs/`, `research/`, `scripts/`, `package.json`, `.nvmrc` or a workflow |
 
 ### Sources (as built)
 
 | Source | How | Cost |
 | --- | --- | --- |
-| Deep-research brief | OpenAI deep research writes the day's brief; its links become candidates | Inside the $5/day budget |
-| Hacker News | Algolia HN Search API, 9 queries, posts with 60+ points in the last 36 h | Free |
-| Reddit | Public JSON of 9 subreddits (`top.json?t=day`) | Free |
+| Deep-research brief | OpenAI deep research writes the week's brief; its links become candidates | Inside the $5 run budget |
+| Hacker News | Algolia HN Search API, 9 queries, posts with 60+ points in the last 8 days | Free |
+| Reddit | Public JSON of 9 subreddits (`top.json?t=week`) | Free |
 | GitHub | Search API: repos created in the last 90 days with 1,000+ stars, 5 topics | Free |
 | Papers | Hugging Face daily papers | Free |
 | YouTube | Data API search, 4 queries; skipped without `YOUTUBE_API_KEY` | Free quota |
@@ -57,11 +57,11 @@ flowchart LR
 ### Quality rules (as built)
 
 - Keep only items scoring **8+/10** (`MIN_SCORE`, `research/run.mjs`).
-- Hard cap **15 new per day** (`MAX_NEW`); per-source shortlist caps in `SOURCE_CAPS` (`research/score.mjs`).
+- Hard cap **30 new per run** (`MAX_NEW`); per-source shortlist caps in `SOURCE_CAPS` (`research/score.mjs`).
 - Every new entry passes a link check in the run and `npm run check` (validator, syntax, feeds, tests) before the bot merges.
 - Dead library links: `npm run links` checks them on demand. The weekly automatic re-check in the original plan was not built.
 
-### Options weighed for the daily run (best 3 of 12 explored, at plan time)
+### Options weighed for the research run (best 3 of 12 explored, at plan time)
 
 | Option | Gains | Costs / risks |
 | --- | --- | --- |
@@ -93,23 +93,23 @@ Each collector is `async ({ since, warn }) => Candidate[]`; `ALL = { hn, reddit,
 ### Run (`research/run.mjs`)
 
 1. Deep-research brief (skipped with `--skip-deep`, `--no-ai` or no key): priced at its worst case first, skipped if that would pass the budget.
-2. Collect from every source in parallel (last 36 h), dedupe against the library by normalized URL (`normUrl`, `research/lib.mjs`), shortlist per source (`SOURCE_CAPS`).
+2. Collect from every source in parallel (last 8 days, so a late start leaves no gap), dedupe against the library by normalized URL (`normUrl`, `research/lib.mjs`), shortlist per source (`SOURCE_CAPS`).
 3. Score in batches of 40 (`scoreWithinBudget`); keep `score >= 8` stored under the candidate's own URL (`accepted`).
-4. Link-check each kept item (`alive`), stop at 15 new entries.
+4. Link-check each kept item (`alive`), stop at 30 new entries.
 5. Unless `--dry`: append to `docs/data/resources.json`, write `docs/reports/<date>.md` and `docs/data/reports.json`, append the cost to `research/ledger.csv`, then `publish()`.
 
 Flags: `node research/run.mjs --help`.
 
 ### Workflows
 
-- `daily-research.yml`: cron `17 7 * * *` (01:17 Dallas in winter, 02:17 in summer) + `workflow_dispatch`. Job `research` runs `node research/run.mjs` and uploads `git diff --binary` as an artifact. Job `publish` applies it, runs `npm run check`, commits `content: daily research <date> (+N resources, $cost)` on `bot/daily-<date>-<run id>`, `gh pr create`, `gh pr merge --squash --delete-branch`, and requests a Pages build.
+- `daily-research.yml` (named when the run was daily): cron `17 7 * * 1` (Mondays, 01:17 Dallas in winter, 02:17 in summer) + `workflow_dispatch`. Job `research` runs `node research/run.mjs` and uploads `git diff --binary` as an artifact. Job `publish` applies it, runs `npm run check`, commits `content: weekly research <date> (+N resources, $cost)` on `bot/daily-<date>-<run id>`, `gh pr create`, `gh pr merge --squash --delete-branch`, and requests a Pages build.
 - `check.yml`: `npm run check` on pull requests (paths above).
 
 ### Verify
 
 1. `npm run check` → ends with `ℹ fail 0`.
 2. `npm run research:dry` → prints collector counts; `git status` shows no changes.
-3. After a daily run: a merged `content:` PR, a new `docs/reports/<date>.md`, and https://academy.solarityai.com/reports.html shows it.
+3. After a weekly run: a merged `content:` PR, a new `docs/reports/<date>.md`, and https://academy.solarityai.com/reports.html shows it.
 
 ### Out of scope for v1
 

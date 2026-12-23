@@ -33,15 +33,27 @@ test("TC-273 daily-research bot PR skips redundant Check runs without skipping m
   assert.match(check, /if:\s*[^\n]*!startsWith\(github\.head_ref,\s*'bot\/daily-'\)/, "check.yml must skip bot/daily-* pull requests");
 });
 
-test("TC-277 daily-research cron runs off :00 early in the Dallas day and passes the run date from research to publish", () => {
+test("TC-277 daily-research cron runs once a week, on Monday, off :00 early in the Dallas day and passes the run date from research to publish", () => {
   const daily = workflow("daily-research.yml");
-  const m = daily.match(/cron:\s*["'](\d+)\s+(\d+)\s+\*\s+\*\s+\*["']/);
-  assert.ok(m, "daily-research.yml must define a daily cron");
+  assert.equal(daily.match(/\bcron:/g)?.length, 1, "exactly 1 schedule, so the run never fires twice a week");
+  const m = daily.match(/cron:\s*["'](\d+)\s+(\d+)\s+\*\s+\*\s+1["']/);
+  assert.ok(m, "daily-research.yml must define a weekly cron on Monday (day of week 1)");
   const [, min, hour] = m.map(Number);
   assert.notEqual(min, 0, "cron must run off the top of the hour (:00) to avoid peak GitHub Actions queue delays");
   assert.ok(hour >= 6 && hour <= 8, `cron hour ${hour} UTC should land in early morning America/Chicago (00:xx–03:xx) so schedule delays stay on the same date`);
   assert.match(daily, /date:\s*\$\{\{\s*steps\.run\.outputs\.date\s*\}\}/, "research job must expose the run date output");
   assert.match(daily, /needs\.research\.outputs\.date/, "publish job must use the date stamped by research instead of recomputing after midnight");
+});
+
+test("TC-277 the research workflow says weekly in everything a person reads: its name, steps, commit, pull request, alert issue and comments", () => {
+  const daily = workflow("daily-research.yml");
+  assert.match(daily, /^name: Weekly research$/m);
+  assert.equal(daily.match(/msg="content: weekly research \$day /g)?.length, 2, "the branch commit and the squash commit");
+  assert.match(daily, /--title "Weekly research \$day: /);
+  assert.match(daily, /title="Weekly brief failed"/);
+  // Names that stay from the time it ran daily: this file and its concurrency group, the bot branch, the patch and the budget setting.
+  const words = daily.replace(/daily-research|bot\/daily-|daily[.-]patch|DAILY_BUDGET_USD/g, "");
+  assert.doesNotMatch(words, /daily|today|nightly/i, "no text is left from the daily run");
 });
 
 test("TC-379 daily-research publish rebases onto latest origin/main before check, retries merge, alert forwards research date, and tracked text has no broken UTF-8", () => {
