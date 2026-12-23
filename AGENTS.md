@@ -1,6 +1,6 @@
 # Solarity AI Academy: guide for AI coding agents
 
-A free library of practical AI resources for software engineers and marketing engineers.
+A free library of practical AI resources for software engineers, marketing engineers and security engineers.
 2 parts: a static site in `docs/` (GitHub Pages from `main` `/docs`, no build step) and a weekly research engine in `research/` (Node 22+, no dependencies) that adds resources, writes the weekly brief, the 2 RSS feeds (new resources, weekly briefs) and the README library list.
 
 ## Commands
@@ -27,7 +27,7 @@ Every script takes `--help`. Environment variables (API keys, budget, model, pre
 | Path | What |
 | --- | --- |
 | `docs/index.html`, `docs/app.js` | Library page: role tabs, search, filters, cards; `?open=<id>` opens 1 card (its "Link to this resource") |
-| `docs/roadmaps.html`, `docs/roadmaps.js` | 6 roadmaps (2 roles × 3 levels), progress saved in localStorage |
+| `docs/roadmaps.html`, `docs/roadmaps.js` | 9 roadmaps (3 roles × 3 levels), progress saved in localStorage |
 | `docs/reports.html`, `docs/reports.js` | Weekly briefs (daily until December 22, 2026), rendered from Markdown; `?date=YYYY-MM-DD` opens 1 brief (its "Link to this brief", the briefs feed) |
 | `docs/shared.js` | Helpers the 3 pages share: safe storage, address checks, data and text fetch (`getJson`, `getText`), the library search (`searchHit`, `didYouMean`), the Try again panel, the loading card, and the data-load state machines (`LOAD` for a page's data, `BRIEF` for 1 brief's text: each page keeps its state in `data-load` / `data-brief`, moved only through `S.move`). Loaded before each page's script. |
 | `docs/styles.css` | The only stylesheet; tokens at the top, then 1 section per part of the page (header, library, cards, roadmaps, briefs, footer, focus rings). Change a rule in its section; never append an override pass at the end (a test fails on a rule stated twice for the same screen size). Follow `DESIGN.md`. |
@@ -41,7 +41,7 @@ Every script takes `--help`. Environment variables (API keys, budget, model, pre
 | `.github/workflows/check.yml` | CI: `npm run check` on PRs that touch `docs/`, `research/`, `scripts/`, `package.json`, `.nvmrc` or a workflow |
 | `.github/workflows/daily-research.yml` | Weekly run, Mondays (cron `17 7 * * 1`; the file keeps its first name): a read-only job researches and uploads a patch; a 2nd job with the write token applies it, runs `npm run check`, then opens and merges a `content:` PR |
 
-`docs/data/resources.json` is about 3,000 lines. Don't read it whole: find an entry with `grep -n '"id": "<id>"' docs/data/resources.json` and read only that range.
+`docs/data/resources.json` is about 6,100 lines. Don't read it whole: find an entry with `grep -n '"id": "<id>"' docs/data/resources.json` and read only that range.
 
 ## Don't edit by hand
 

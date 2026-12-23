@@ -164,14 +164,15 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
 }
 .tabs button:hover { color: var(--text); border-color: var(--line-hover); }
 .tabs button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-/* Phone: role pills keep uniform pill proportions without stretching All into a tall circle or full-width bar */
+/* Phone: 4 role pills in 2 rows at 360 px; the least width keeps All a pill, not a tall circle or a full-width bar */
 @media (max-width: 420px) {
   .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: var(--space-2) 0 var(--space-1); }
-  .tabs button { font-size: 14px; line-height: 1.25; padding: 8px 14px; justify-content: center; text-align: center; white-space: nowrap; }
+  .tabs button { font-size: 14px; line-height: 1.25; min-width: 56px; padding: 8px 10px; justify-content: center; text-align: center; white-space: nowrap; }
 }
 
 .guide { margin: 0 0 var(--space-3); color: var(--muted); font-size: 15px; }
 .guide a { font-weight: 600; }
+.guide .extra a { white-space: nowrap; }
 /* The 1-tap "Free beginner picks" preset in the role hint */
 .guide .preset { margin-left: 6px; font-weight: 700; }
 @media (max-width: 420px) {
@@ -270,7 +271,7 @@ h1 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 
 .card .one { margin: 0 0 var(--space-2); color: var(--muted); font-size: 15px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .card .chips { margin-top: auto; }
-.chip { font-size: 13px; font-weight: 600; letter-spacing: 0.02em; padding: 4px 10px; border-radius: 999px; background: transparent; color: var(--muted); border: 1px solid var(--line); }
+.chip { font-size: 14px; font-weight: 600; letter-spacing: 0.02em; padding: 4px 10px; border-radius: 999px; background: transparent; color: var(--muted); border: 1px solid var(--line); }
 .chip.engineers { color: var(--eng); }
 .chip.marketers { color: var(--mkt); }
 .chip.security { color: var(--sec); }

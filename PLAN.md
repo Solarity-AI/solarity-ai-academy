@@ -1,6 +1,6 @@
 # Plan: Solarity AI Academy research engine
 
-Status: **built 2026-12-09, as built through 2026-12-22.** This file first held the pre-build plan (#2); it now describes what runs, with the plan's choices that were changed or not built marked. Owner changes at build time: X is off for now; OpenAI (`gpt-6.2-astra`) does both the deep-research brief and the scoring, with a hard budget of $5 per run. Added: 6 roadmaps (2 roles × 3 levels), a briefs page and a briefs RSS feed. Since 2026-12-22 the run is weekly, on Monday, and covers software, marketing and security engineers (before that it ran every morning for the first 2).
+Status: **built 2026-12-09, as built through 2026-12-22.** This file first held the pre-build plan (#2); it now describes what runs, with the plan's choices that were changed or not built marked. Owner changes at build time: X is off for now; OpenAI (`gpt-6.2-astra`) does both the deep-research brief and the scoring, with a hard budget of $5 per run. Added: 9 roadmaps (3 roles × 3 levels), a briefs page and a briefs RSS feed. Since 2026-12-22 the run is weekly, on Monday, and covers software, marketing and security engineers (before that it ran every morning for the first 2).
 
 ---
 
@@ -19,9 +19,9 @@ flowchart LR
 | What | At launch (2026-12-09) | Now |
 | --- | --- | --- |
 | Library | 36 hand-picked resources | Up to 30 new resources per week, each scored 8+/10 and link-checked |
-| Audiences | Software engineers, marketing engineers | Same, plus a "New this week" filter (last 7 days) |
+| Audiences | Software engineers, marketing engineers | Same, plus security engineers (2026-12-22) and a "New this week" filter (last 7 days) |
 | Sources | Manual | Deep-research brief + 6 collectors (X not built) |
-| Outputs | Library page | Library, 6 roadmaps, weekly briefs, 2 RSS feeds, README list |
+| Outputs | Library page | Library, 9 roadmaps, weekly briefs, 2 RSS feeds, README list |
 
 ---
 

@@ -602,9 +602,7 @@ test("3 roles: an old AI video creators link or saved tick lands in Marketing en
   assert.deepEqual(S.mergedSteps(["video/beginner/0", "video/advanced/3", "marketers/beginner/1", "engineers/intermediate/2", "marketers/beginner/4"]),
     ["marketers/beginner/4", "marketers/advanced/7", "marketers/beginner/1", "engineers/intermediate/2"], "video step i is Marketing engineers step i + 4, with no duplicate");
   const rm = JSON.parse(readFileSync(join(ROOT, "docs/data/roadmaps.json"), "utf8"));
-  // Security engineers goes live with its content: until then the data holds the 2 roles before it.
-  assert.ok(rm.roles.length >= 2);
-  assert.deepEqual(rm.roles.map((r) => [r.id, r.label]), ROLES.slice(0, rm.roles.length));
+  assert.deepEqual(rm.roles.map((r) => [r.id, r.label]), ROLES);
   const { resources } = JSON.parse(readFileSync(join(ROOT, "docs/data/resources.json"), "utf8"));
   const known = [...ROLES.map(([id]) => id), "everyone"];
   assert.ok(resources.every((r) => r.audience.every((a) => known.includes(a))), "no resource names a role outside the list");
@@ -621,8 +619,21 @@ test("3 roles: both pages have a tab for each role, and each role has a card lab
     assert.match(app, new RegExp(`const AUD = \\{[^}]*\\b${id}: "${label}"`), `${id}: the label on its cards`);
     assert.match(app, new RegExp(`const ROLES = \\{[^}]*\\b${id}: "${label.toLowerCase().replace(/s$/, "")}"`), `${id}: "New to AI as a ..."`);
   }
+  assert.deepEqual([...src("index.html").matchAll(/roadmaps\.html\?role=(\w+)">([^<]+)</g)].map((m) => [m[1], m[2]]), ROLES, "a roadmap link per role before the script runs");
   const chips = ROLES.map(([id]) => src("styles.css").match(new RegExp(`\\.chip\\.${id} \\{ color: var\\(--(\\w+)\\)`))?.[1]);
   assert.equal(new Set(chips.map((c) => token(c))).size, ROLES.length, "3 different chip colors");
+});
+
+test("9 roadmaps: each role has 3 levels, and Security engineers has 6 steps per level with 2 or more resources, each step's list naming a security resource", () => {
+  const { roles } = JSON.parse(readFileSync(join(ROOT, "docs/data/roadmaps.json"), "utf8"));
+  for (const r of roles) assert.deepEqual(r.levels.map((l) => l.level), ["beginner", "intermediate", "advanced"], r.id);
+  const audience = new Map(JSON.parse(readFileSync(join(ROOT, "docs/data/resources.json"), "utf8")).resources.map((r) => [r.id, r.audience]));
+  const steps = roles.find((r) => r.id === "security").levels.flatMap((l) => l.steps.map((s, i) => [`${l.level} step ${i + 1}`, s.resources]));
+  assert.equal(steps.length, 18);
+  for (const [at, ids] of steps) {
+    assert.ok(ids.length >= 2, `${at}: 2 or more resources`);
+    assert.ok(ids.some((id) => audience.get(id).includes("security")), `${at}: a resource on the Security engineers tab`);
+  }
 });
 
 // The site lives at academy.solarityai.com: the Pages custom domain file and every public link name it,

@@ -4,7 +4,7 @@
     <title>Solarity AI Academy</title>
     <link>https://academy.solarityai.com/</link>
     <atom:link href="https://academy.solarityai.com/feed.xml" rel="self" type="application/rss+xml"/>
-    <description>Practical AI resources for software engineers and marketing engineers.</description>
+    <description>Practical AI resources for software engineers, marketing engineers and security engineers.</description>
     <image>
       <url>https://academy.solarityai.com/assets/brand/solarity-sun-mark-on-navy-192.png</url>
       <title>Solarity AI Academy</title>
@@ -22,11 +22,20 @@
       <description>Pick a prompt for a tool you already use and test it on a current research or content task. — Google’s collection of prompts and usage tips for Gemini, Gemini Notebook, AI Mode in Search and Google Photos.</description>
     </item>
     <item>
+      <title>AgentDojo on Inspect Evals</title>
+      <link>https://ukgovernmentbeis.github.io/inspect_evals/evals/agentdojo/</link>
+      <guid isPermaLink="false">agentdojo-on-inspect-evals</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>security</category>
+      <description>Compare models by 3 numbers: tasks solved, tasks solved under attack and attack success rate. — A benchmark that shows if an AI agent follows instructions hidden in tool data. It simulates workspace, Slack, travel and banking tasks.</description>
+    </item>
+    <item>
       <title>Agents Rule of Two: A Practical Approach to AI Agent Security</title>
       <link>https://ai.meta.com/blog/practical-ai-agent-security/</link>
       <guid isPermaLink="false">agents-rule-of-two-a-practical-approach-to-ai-agent-security</guid>
       <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
       <category>engineers</category>
+      <category>security</category>
       <description>Find each agent session that has all 3 properties, then remove 1 of them or require human approval. — A design rule for agents. In 1 session, allow at most 2 of these 3: untrusted input, access to private data, and actions that change or send something.</description>
     </item>
     <item>
@@ -35,7 +44,24 @@
       <guid isPermaLink="false">ai-agents-for-beginners</guid>
       <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
       <category>engineers</category>
+      <category>security</category>
       <description>You learn the parts of an agent (model, tools, memory), so you know what you need to protect. — A course with 18 lessons on how agents work, tool use, trustworthy agents and securing agents. The lessons are free to read; the cloud code samples need an Azure subscription.</description>
+    </item>
+    <item>
+      <title>AI-Supported Vulnerability Triage with Taskflow Agent</title>
+      <link>https://blog.github.com/security/ai-supported-vulnerability-triage-with-the-github-security-lab-taskflow-agent/</link>
+      <guid isPermaLink="false">ai-supported-vulnerability-triage-with-taskflow-agent</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>security</category>
+      <description>Copy a method that removes false positives before a person spends time on an alert. — How GitHub Security Lab splits code scanning triage into small AI tasks that collect facts, apply audit rules and write a report. The code is open source.</description>
+    </item>
+    <item>
+      <title>Anthropic model system cards</title>
+      <link>https://www.anthropic.com/system-cards</link>
+      <guid isPermaLink="false">anthropic-model-system-cards</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>security</category>
+      <description>Read what the maker tested and what it found before you approve a model for work. — 1 page with the system cards of the Claude models. The cards document capabilities, safety evaluations and deployment decisions.</description>
     </item>
     <item>
       <title>Betterleaks</title>
@@ -43,7 +69,16 @@
       <guid isPermaLink="false">betterleaks</guid>
       <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
       <category>engineers</category>
+      <category>security</category>
       <description>Take keys and tokens out of a log before an AI assistant reads it. — An open-source secret scanner for files, git repos, container images and piped text. Its redact command removes credentials from logs.</description>
+    </item>
+    <item>
+      <title>Careful Adoption of Agentic AI</title>
+      <link>https://www.cyber.gc.ca/en/guidance/careful-adoption-agentic-ai</link>
+      <guid isPermaLink="false">careful-adoption-of-agentic-ai</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>security</category>
+      <description>Give each agent 1 role and its own identity, and require human approval before high-impact actions. — Joint guidance from national cyber security agencies on AI agent risks, with controls for privileges, identity, handoffs between agents and human approval.</description>
     </item>
     <item>
       <title>Claude Code data usage</title>
@@ -51,6 +86,7 @@
       <guid isPermaLink="false">claude-code-data-usage</guid>
       <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
       <category>engineers</category>
+      <category>security</category>
       <description>You know how long a prompt is kept and which setting to change before you share work data. — What Claude Code sends and stores: training use by plan, retention periods, local transcripts, telemetry and the settings that limit them.</description>
     </item>
     <item>
@@ -59,6 +95,7 @@
       <guid isPermaLink="false">claude-code-security</guid>
       <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
       <category>engineers</category>
+      <category>security</category>
       <description>Set up 1 coding assistant safely, then ask the same questions about any other assistant. — How Claude Code limits what an agent can do: permission modes, sandboxed commands, protection against prompt injection and advice for untrusted content.</description>
     </item>
     <item>
@@ -67,6 +104,7 @@
       <guid isPermaLink="false">claude-code-security-reviewer</guid>
       <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
       <category>engineers</category>
+      <category>security</category>
       <description>Add an AI security review to trusted pull requests only: the README says it is not hardened against prompt injection. — An open-source GitHub Action that reviews the changed files of a pull request for security problems and comments on the exact lines. It needs a Claude API key.</description>
     </item>
     <item>
@@ -75,6 +113,7 @@
       <guid isPermaLink="false">configure-claude-code-permissions</guid>
       <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
       <category>engineers</category>
+      <category>security</category>
       <description>Deny secret files, ask before risky commands, then test the gaps: a rule alone does not stop every shell command. — Docs on the allow, ask and deny rules that control which tools, files, commands and domains Claude Code can use, for 1 person or a whole company.</description>
     </item>
     <item>
@@ -87,12 +126,61 @@
       <description>Update the existing CRM contact when a lead submits the form again instead of creating a duplicate. — Official integration docs for connecting a Lovable lead form to Twenty CRM and matching contacts by email.</description>
     </item>
     <item>
+      <title>CoSAI AI Incident Response Framework</title>
+      <link>https://github.com/cosai-oasis/ws2-defenders/blob/main/incident-response/AI-Incident-Response.md</link>
+      <guid isPermaLink="false">cosai-ai-incident-response-framework</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>security</category>
+      <description>Adapt its prompt injection playbook to your app, and list the logs that each detection step needs. — A framework for AI incidents that follows the NIST response phases, with telemetry advice, sample playbooks and case studies.</description>
+    </item>
+    <item>
+      <title>CTI-REALM on Inspect Evals</title>
+      <link>https://ukgovernmentbeis.github.io/inspect_evals/evals/cti_realm/</link>
+      <guid isPermaLink="false">cti-realm-on-inspect-evals</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>security</category>
+      <description>Measure how well a model writes detection rules before you let it draft rules for your team. — A benchmark that scores AI agents on detection writing: read a threat report, map it to MITRE ATT&amp;CK, query telemetry and write Sigma and KQL rules. It needs Docker.</description>
+    </item>
+    <item>
+      <title>CycloneDX Machine Learning Bill of Materials (ML-BOM)</title>
+      <link>https://cyclonedx.org/capabilities/mlbom/</link>
+      <guid isPermaLink="false">cyclonedx-machine-learning-bill-of-materials-ml-bom</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>security</category>
+      <description>Make 1 inventory of your models and datasets, so you can answer fast when a source turns out to be unsafe. — A standard format to list the models, datasets and configurations of an AI system, with a free guide on how to implement it.</description>
+    </item>
+    <item>
+      <title>EU AI Act: Risk Levels and Application Dates</title>
+      <link>https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai</link>
+      <guid isPermaLink="false">eu-ai-act-risk-levels-and-application-dates</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>security</category>
+      <description>Find the risk level of your own system and see which rules already apply and which come later. — The European Commission&apos;s page on the AI Act: 4 risk levels with examples, the duties for high-risk systems and the current dates when each rule applies.</description>
+    </item>
+    <item>
       <title>Gandalf: Agent Breaker</title>
       <link>https://play.lakera.ai/agent-breaker</link>
       <guid isPermaLink="false">gandalf-agent-breaker</guid>
       <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
       <category>engineers</category>
+      <category>security</category>
       <description>You learn by practice how a prompt gets past the defenses of an AI app, in a game built for it. — A browser game where you attack practice AI apps with prompts. Each try gets a score from 0 to 100, and a score of 75 or more unlocks the next level of that app.</description>
+    </item>
+    <item>
+      <title>garak</title>
+      <link>https://github.com/NVIDIA/garak</link>
+      <guid isPermaLink="false">garak</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>security</category>
+      <description>Scan your own model or REST endpoint and compare the failure rate of each probe before and after a change. — A free scanner with more than 190 probes for prompt injection, data leakage, jailbreaks and other weaknesses in a model or a full application.</description>
+    </item>
+    <item>
+      <title>GenAI Red Teaming Manual</title>
+      <link>https://genai.owasp.org/resource/genai-red-teaming-manual-version-1-0/</link>
+      <guid isPermaLink="false">genai-red-teaming-manual</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>security</category>
+      <description>Run a red team exercise in a clear order and turn confirmed findings into regression tests. — An 8-phase method to test generative AI systems, from planning to remediation. It covers models, applications, multimodal interfaces and AI agents.</description>
     </item>
     <item>
       <title>Hugging Face model cards</title>
@@ -100,6 +188,7 @@
       <guid isPermaLink="false">hugging-face-model-cards</guid>
       <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
       <category>engineers</category>
+      <category>security</category>
       <description>You know what to look for, and what is missing, before your team downloads an open model. — What a model card should describe: the model, its intended uses and limits, the training data and the evaluation results, plus the license and the base model.</description>
     </item>
     <item>
@@ -108,6 +197,7 @@
       <guid isPermaLink="false">introduction-to-large-language-models</guid>
       <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
       <category>engineers</category>
+      <category>security</category>
       <description>You can explain why a model predicts text, and why its answers can be wrong. — A 45-minute module of Google&apos;s Machine Learning Crash Course about tokens, context, transformers, fine-tuning and the main problems of large language models.</description>
     </item>
     <item>
@@ -116,6 +206,7 @@
       <guid isPermaLink="false">llm-prompt-injection-prevention-cheat-sheet</guid>
       <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
       <category>engineers</category>
+      <category>security</category>
       <description>Adapt its smoke tests to your app, run them before and after each defense, and enforce permissions at the tool boundary. — Defenses against direct and indirect prompt injection, with code examples, smoke tests and a checklist for each project phase.</description>
     </item>
     <item>
@@ -124,7 +215,24 @@
       <guid isPermaLink="false">mcp-security-best-practices</guid>
       <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
       <category>engineers</category>
+      <category>security</category>
       <description>Review each MCP server before you connect it: it must accept only tokens issued for it, and its scopes must start small. — Official guidance on attacks against MCP servers and clients, such as token passthrough and confused deputy, with a mitigation for each one.</description>
+    </item>
+    <item>
+      <title>MITRE ATLAS</title>
+      <link>https://atlas.mitre.org/</link>
+      <guid isPermaLink="false">mitre-atlas</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>security</category>
+      <description>You can describe an AI attack with the same technique IDs that other security teams use. — A public knowledge base of attacker tactics and techniques against AI systems, with mitigations and case studies. Each technique in the matrix has its own ID.</description>
+    </item>
+    <item>
+      <title>Model AI Governance Framework for Agentic AI</title>
+      <link>https://www.imda.gov.sg/-/media/imda/files/about/emerging-tech-and-research/artificial-intelligence/mgf-for-agentic-ai.pdf</link>
+      <guid isPermaLink="false">model-ai-governance-framework-for-agentic-ai</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>security</category>
+      <description>Set approval checkpoints and track override rates and response times to see if people still review with care. — Singapore&apos;s framework for agentic AI in 4 parts: limit risks early, keep people accountable, add technical controls and prepare users. It covers multi-agent risks.</description>
     </item>
     <item>
       <title>Model Transparency: Sign and Verify ML Models</title>
@@ -132,6 +240,7 @@
       <guid isPermaLink="false">model-transparency-sign-and-verify-ml-models</guid>
       <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
       <category>engineers</category>
+      <category>security</category>
       <description>Sign a model when you publish it and verify the signature before you load it, so a changed file stops the deployment. — An open-source CLI and Python library that signs ML models with Sigstore, keys or certificates and detects files that changed later.</description>
     </item>
     <item>
@@ -140,7 +249,40 @@
       <guid isPermaLink="false">modelscan</guid>
       <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
       <category>engineers</category>
+      <category>security</category>
       <description>Add it to your pipeline: the exit code shows if a model file contains unsafe code, so the build can stop. — An open-source scanner that finds unsafe code in model files (H5, Pickle and SavedModel formats) before you load them.</description>
+    </item>
+    <item>
+      <title>NIST AI Risk Management Framework</title>
+      <link>https://www.nist.gov/itl/ai-risk-management-framework</link>
+      <guid isPermaLink="false">nist-ai-risk-management-framework</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>security</category>
+      <description>Use 1 shared structure to find, measure and manage AI risks. Work with version 1.0 until version 2.0 is final. — NIST&apos;s page for its voluntary AI risk framework: the final version 1.0, the playbook and the draft of version 2.0, which NIST calls the SI RMF.</description>
+    </item>
+    <item>
+      <title>NIST AI RMF to ISO/IEC 42001 Crosswalk</title>
+      <link>https://airc.nist.gov/docs/NIST_AI_RMF_to_ISO_IEC_42001_Crosswalk.pdf</link>
+      <guid isPermaLink="false">nist-ai-rmf-to-iso-iec-42001-crosswalk</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>security</category>
+      <description>Reuse 1 piece of evidence for both frameworks. The table does not cover every ISO/IEC 42001 clause. — A table that links AI RMF outcomes to clauses and controls in the final draft of ISO/IEC 42001, the standard for AI management systems. NIST hosts it.</description>
+    </item>
+    <item>
+      <title>NIST Design Tenets for Agent Identity Management Systems</title>
+      <link>https://www.nist.gov/blogs/cybersecurity-insights/design-tenets-agent-identity-management-systems</link>
+      <guid isPermaLink="false">nist-design-tenets-for-agent-identity-management-systems</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>security</category>
+      <description>Compare 1 agent with the 10 rules and fix the biggest gap first, for example a shared account or a key that never expires. — A NIST blog post that proposes 10 design rules for AI agent identity, such as a separate identity, least privilege and short-lived access, each with the risk it reduces.</description>
+    </item>
+    <item>
+      <title>OpenAI Deployment Safety Hub</title>
+      <link>https://deploymentsafety.openai.com/</link>
+      <guid isPermaLink="false">openai-deployment-safety-hub</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>security</category>
+      <description>Compare how 2 makers test and report prompt injection before you choose a model. — OpenAI&apos;s system cards as web pages, with sections on prompt injection, jailbreaks, hallucinations and cybersecurity capabilities.</description>
     </item>
     <item>
       <title>OpenTelemetry GenAI Semantic Conventions</title>
@@ -148,7 +290,16 @@
       <guid isPermaLink="false">opentelemetry-genai-semantic-conventions</guid>
       <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
       <category>engineers</category>
+      <category>security</category>
       <description>Trace each tool call with standard fields, and keep full prompts and outputs out of normal logs, because they can be sensitive. — Standard names for traces, metrics and events of model calls, agents, tool calls and MCP. Status: in development, so names can change.</description>
+    </item>
+    <item>
+      <title>OWASP AI Exchange: AI Security Overview and Risk Analysis</title>
+      <link>https://owaspai.org/docs/ai_security_overview/</link>
+      <guid isPermaLink="false">owasp-ai-exchange-ai-security-overview-and-risk-analysis</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>security</category>
+      <description>Open the risk analysis part, answer the decision-tree questions for 1 system, and keep only the threats that apply. — An open catalog of AI threats and controls, with a decision tree that helps you find which threats apply to your system.</description>
     </item>
     <item>
       <title>OWASP AI Security Verification Standard (AISVS)</title>
@@ -156,6 +307,7 @@
       <guid isPermaLink="false">owasp-ai-security-verification-standard-aisvs</guid>
       <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
       <category>engineers</category>
+      <category>security</category>
       <description>Mark each requirement as pass or fail with evidence, and see what to repair before launch. — An open standard with testable security requirements for AI systems, in 12 chapters and 3 levels, from training data and supply chain to agents and monitoring.</description>
     </item>
     <item>
@@ -164,6 +316,7 @@
       <guid isPermaLink="false">owasp-genai-llm-top-10-2026</guid>
       <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
       <category>engineers</category>
+      <category>security</category>
       <description>You get shared names for AI risks, so every team understands your findings. — The 2026 edition of the community guide to the most critical security risks of applications built on large language models, with attack scenarios and mitigations.</description>
     </item>
     <item>
@@ -172,6 +325,7 @@
       <guid isPermaLink="false">owasp-top-10-for-agentic-applications-2026</guid>
       <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
       <category>engineers</category>
+      <category>security</category>
       <description>Go through the 10 risks for 1 agent and add each one that applies to your threat model, with a prevention step. — The 10 main security risks of AI agents, such as goal hijack and tool misuse, each with examples, attack scenarios and prevention steps.</description>
     </item>
     <item>
@@ -188,6 +342,7 @@
       <guid isPermaLink="false">presidio</guid>
       <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
       <category>engineers</category>
+      <category>security</category>
       <description>Mask personal data before it goes into a prompt, then read the result yourself: the tool can miss some. — An open-source toolkit that finds and masks personal data, such as names, credit card numbers and phone numbers, in text, images and structured data.</description>
     </item>
     <item>
@@ -196,7 +351,16 @@
       <guid isPermaLink="false">promptfoo-red-team-quickstart</guid>
       <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
       <category>engineers</category>
+      <category>security</category>
       <description>See the exact inputs that caused each failure and repair the most severe ones first. — A step-by-step guide to scan your own AI application: describe its purpose, choose attack types, run the scan and open a report with severity levels.</description>
+    </item>
+    <item>
+      <title>PyRIT</title>
+      <link>https://github.com/microsoft/PyRIT</link>
+      <guid isPermaLink="false">pyrit</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>security</category>
+      <description>Run multi-turn attacks against your own application and repeat the same scan after each repair. — An open-source toolkit to find security and safety weaknesses in generative AI systems, with a command-line scanner, a browser interface and a Python framework.</description>
     </item>
     <item>
       <title>Securely Deploying AI Agents</title>
@@ -204,6 +368,7 @@
       <guid isPermaLink="false">securely-deploying-ai-agents</guid>
       <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
       <category>engineers</category>
+      <category>security</category>
       <description>Compare isolation options for your threat model, then keep credentials outside the boundary that contains the agent. — Docs on running Claude Code and Agent SDK agents safely: sandbox, container and VM options, network limits, file mounts and a credential proxy.</description>
     </item>
     <item>
@@ -215,11 +380,20 @@
       <description>Use the benchmark with your expected concurrency to see whether a self-hosted agent meets your latency target. — A self-hosting guide for Junie Lite with a production benchmark for coding-agent latency under load.</description>
     </item>
     <item>
+      <title>The hidden risks of shadow AI</title>
+      <link>https://www.ncsc.gov.uk/blogs/the-hidden-risks-of-shadow-ai</link>
+      <guid isPermaLink="false">the-hidden-risks-of-shadow-ai</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>security</category>
+      <description>Use it to explain to colleagues why they need an approved AI tool before they share work data. — A short article on why staff use AI tools that their employer has not approved, how work data can leak through them, and how to reduce the risk.</description>
+    </item>
+    <item>
       <title>Web LLM attacks</title>
       <link>https://portswigger.net/web-security/llm-attacks</link>
       <guid isPermaLink="false">web-llm-attacks</guid>
       <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
       <category>engineers</category>
+      <category>security</category>
       <description>You see in a legal lab how an attacker can misuse a chat feature, and which controls limit the damage. — A free topic with practice labs that use a live LLM: prompt injection, misuse of APIs, insecure output handling and how to defend against these attacks.</description>
     </item>
     <item>
@@ -228,6 +402,7 @@
       <guid isPermaLink="false">workload-identity-federation-for-the-claude-api</guid>
       <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
       <category>engineers</category>
+      <category>security</category>
       <description>Move 1 workload from a static key to tokens that expire in minutes, and give each workload its own service account. — Docs on replacing long-lived Claude API keys with short-lived tokens, using an identity provider such as AWS IAM, GitHub Actions or Kubernetes.</description>
     </item>
     <item>
@@ -262,165 +437,6 @@
       <pubDate>Mon, 21 Dec 2026 12:00:00 GMT</pubDate>
       <category>marketers</category>
       <description>Audit a landing page section by section: can each passage answer its target question without the preceding paragraph? — A guide to structuring web copy into self-contained passages that remain meaningful when retrieved apart from the page.</description>
-    </item>
-    <item>
-      <title>ElevenLabs Academy: Build Conversational Agents</title>
-      <link>https://elevenlabs.io/blog/elevenlabs-academy</link>
-      <guid isPermaLink="false">elevenlabs-academy-build-conversational-agents</guid>
-      <pubDate>Mon, 21 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <category>marketers</category>
-      <description>Start with the introductory course to learn the steps from conversation design to a deployed voice agent. — Free official training on designing, building, and deploying conversational agents, starting with ElevenAgents 101.</description>
-    </item>
-    <item>
-      <title>Generate a Lettered Poster in ComfyUI with FLUX 3 Klein</title>
-      <link>https://www.reddit.com/r/SECourses/comments/1ypapdg/start_comfyui_open_one_preset_generate_your_first/</link>
-      <guid isPermaLink="false">generate-a-lettered-poster-in-comfyui-with-flux-3-klein</guid>
-      <pubDate>Mon, 21 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <description>Follow one preset from launch to poster output, then revisit the lettering chapter when refining the text. — A timestamped walkthrough of a preset-based ComfyUI workflow for poster generation and lettering.</description>
-    </item>
-    <item>
-      <title>Local Video Models in ComfyUI</title>
-      <link>https://www.youtube.com/watch?v=ZbUltqw81Qk</link>
-      <guid isPermaLink="false">local-video-models-in-comfyui</guid>
-      <pubDate>Mon, 21 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <category>engineers</category>
-      <description>Compare the visible results of frame and acceleration settings before choosing them for your next shot. — A video lecture demonstrating how frame controls and accelerated generation affect a shot in ComfyUI.</description>
-    </item>
-    <item>
-      <title>MiniMax H3 Model Files for ComfyUI</title>
-      <link>https://huggingface.co/Comfy-Org/MiniMax-H3</link>
-      <guid isPermaLink="false">minimax-h3-model-files-for-comfyui</guid>
-      <pubDate>Mon, 21 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <category>engineers</category>
-      <description>Use the lesson&apos;s base model to generate a reference shot before trying the accelerated adapter. — A model repository supplying the MiniMax H3 base files used in the ComfyUI video lesson.</description>
-    </item>
-    <item>
-      <title>MiniMax H3 Turbo Adapter</title>
-      <link>https://huggingface.co/lightx2v/Minimax-h3-Turbo</link>
-      <guid isPermaLink="false">minimax-h3-turbo-adapter</guid>
-      <pubDate>Mon, 21 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <category>engineers</category>
-      <description>Try the eight-step setup on your own shot and compare its render time and visual quality with the base model. — A MiniMax H3 adapter used for the lesson&apos;s eight-step video generation comparison.</description>
-    </item>
-    <item>
-      <title>ChatGPT for Marketing: From Audience Research to Campaign Production</title>
-      <link>https://openai.com/index/market-beyond-your-means/</link>
-      <guid isPermaLink="false">chatgpt-for-marketing-from-audience-research-to-campaign-pro</guid>
-      <pubDate>Sun, 20 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <description>Use the same approved references for research and drafting so campaign copy stays grounded in the brief. — A workflow for using approved sources during audience research and carrying them into campaign production with ChatGPT.</description>
-    </item>
-    <item>
-      <title>Claude Code 2.1.353: Server-Provided Skills and Answer Recovery</title>
-      <link>https://github.com/anthropics/claude-code/releases/tag/v2.1.353</link>
-      <guid isPermaLink="false">claude-code-2-1-353-server-provided-skills-and-answer-recove</guid>
-      <pubDate>Sun, 20 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Use the documented JSON field to retrieve an earlier answer rather than guessing how to parse the output. — Official release notes documenting server-provided skills and the JSON field for recovering earlier answers in Claude Code.</description>
-    </item>
-    <item>
-      <title>GitHub Copilot CLI 1.0.129: Repository Configuration</title>
-      <link>https://github.com/github/copilot-cli/releases/tag/v1.0.129</link>
-      <guid isPermaLink="false">github-copilot-cli-1-0-129-repository-configuration</guid>
-      <pubDate>Sun, 20 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Put team skills and MCP settings in locations the CLI recognizes instead of guessing at repository paths. — Official version notes specifying where trusted repositories can store shared skills and MCP configuration for Copilot CLI.</description>
-    </item>
-    <item>
-      <title>How datasette.io Builds Its Advent Calendar and Video Transcript Pages</title>
-      <link>https://simonwillison.net/2026/Dec/19/datasette-io/</link>
-      <guid isPermaLink="false">how-datasette-io-builds-its-advent-calendar-and-video-transc</guid>
-      <pubDate>Sun, 20 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <category>marketers</category>
-      <description>Use a working site&apos;s example to turn recorded video into transcript pages instead of leaving useful content locked in the recording. — A behind-the-scenes guide to publishing with Datasette, including how MacWhisper and Claude Code fit into the site&apos;s video transcript workflow.</description>
-    </item>
-    <item>
-      <title>Localizing Video Ads Without Changing the Offer</title>
-      <link>https://higgsfield.ai/blog/higgsfield-chatgpt-for-marketing</link>
-      <guid isPermaLink="false">localizing-video-ads-without-changing-the-offer</guid>
-      <pubDate>Sun, 20 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <description>Adapt an existing ad for another market while keeping the timing and offer consistent across versions. — A campaign variation guide demonstrating how to localize a video ad while preserving its pacing and offer.</description>
-    </item>
-    <item>
-      <title>MCP Python SDK 2.4.0: Serving Reusable Skills</title>
-      <link>https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.4.0</link>
-      <guid isPermaLink="false">mcp-python-sdk-2-4-0-serving-reusable-skills</guid>
-      <pubDate>Sun, 20 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Expose a reusable skill from a Python MCP server and check which interfaces may change before depending on them. — Official Python SDK release notes showing how to serve reusable skills and identifying APIs that remain provisional.</description>
-    </item>
-    <item>
-      <title>Add Custom CodeQL Queries to GitHub Code Scanning</title>
-      <link>https://blog.github.com/security/adding-custom-codeql-queries-to-code-scanning/</link>
-      <guid isPermaLink="false">add-custom-codeql-queries-to-github-code-scanning</guid>
-      <pubDate>Sat, 19 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Add a project-specific check to code scanning so AI-generated changes face the same automated review as human-written code. — GitHub’s walkthrough for configuring advanced code scanning and adding custom CodeQL queries.</description>
-    </item>
-    <item>
-      <title>How OpenAI Built Intelligent UI in ChatGPT</title>
-      <link>https://openai.com/index/how-we-built-intelligent-ui</link>
-      <guid isPermaLink="false">how-openai-built-intelligent-ui-in-chatgpt</guid>
-      <pubDate>Sat, 19 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Use the compiler/runtime split to decide which UI logic belongs on the server and which belongs in each client. — An engineering walkthrough tracing a ChatGPT response from its structured format through a server-side compiler to platform-native renderers.</description>
-    </item>
-    <item>
-      <title>Integrate Seedance 2.6 with AI Gateway</title>
-      <link>https://vercel.com/changelog/seedance-2-6-now-available-on-ai-gateway</link>
-      <guid isPermaLink="false">integrate-seedance-2-6-with-ai-gateway</guid>
-      <pubDate>Sat, 19 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <category>marketers</category>
-      <description>Check format compatibility and adapt an example request before wiring video generation into a content workflow. — Official Seedance 2.6 integration examples and supported video formats for AI Gateway.</description>
-    </item>
-    <item>
-      <title>Pixelcut Expand</title>
-      <link>https://fal.ai/models/pixelcut/expand</link>
-      <guid isPermaLink="false">pixelcut-expand</guid>
-      <pubDate>Sat, 19 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <description>Make room for a headline or adapt a tight crop to a wider ad placement without reshooting the product. — Hosted image expansion tool for extending the canvas around an existing product photo.</description>
-    </item>
-    <item>
-      <title>Raven-1 Evaluation Playground</title>
-      <link>https://vercel.com/ai-gateway/models/langchain/raven-1</link>
-      <guid isPermaLink="false">raven-1-evaluation-playground</guid>
-      <pubDate>Sat, 19 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Try a question on a run whose outcome you know before adding it to an automated evaluation. — Interactive AI Gateway playground for trying evaluation questions with Raven-1.</description>
-    </item>
-    <item>
-      <title>Score Agent Runs with Raven-1</title>
-      <link>https://vercel.com/changelog/raven-1-now-available-on-ai-gateway-for-free</link>
-      <guid isPermaLink="false">score-agent-runs-with-raven-1</guid>
-      <pubDate>Sat, 19 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Check the evidence behind a score before treating it as a regression in agent behavior. — Official AI Gateway walkthrough for scoring an agent run and retrieving evidence behind the result.</description>
-    </item>
-    <item>
-      <title>Search Open Data Portals and Import Data into Datasette</title>
-      <link>https://simonwillison.net/2026/Dec/18/search-open-data-portals/</link>
-      <guid isPermaLink="false">search-open-data-portals-and-import-data-into-datasette</guid>
-      <pubDate>Sat, 19 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <category>marketers</category>
-      <description>Turn a public dataset into a queryable table for a prototype or a data-backed story without writing an importer. — A two-plugin demo for finding government datasets on Socrata and importing CSV, TSV, or JSON from a URL into a Datasette table.</description>
-    </item>
-    <item>
-      <title>Seedance 2.6 Image-to-Video Playground</title>
-      <link>https://fal.ai/models/bytedance/seedance-2.6/image-to-video</link>
-      <guid isPermaLink="false">seedance-2-6-image-to-video-playground</guid>
-      <pubDate>Sat, 19 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <description>Test a transition between two approved campaign stills before committing to a full edit. — Hosted image-to-video playground that animates a still and optionally accepts an end frame.</description>
     </item>
   </channel>
 </rss>

@@ -84,6 +84,7 @@
       const ROLE_WORDS = {
         engineers: ["engineer", "engineers", "software", "developer", "developers", "dev", "devs"],
         marketers: ["marketer", "marketers", "marketing", "video", "videos", "creator", "creators"],
+        security: ["security", "secure", "threat", "threats", "attack", "attacks", "red-team", "vulnerability", "vulnerabilities", "injection"],
       };
       const out = new Set([r.type, `${r.type}s`, r.level, r.pricing]);
       for (const [role, words] of Object.entries(ROLE_WORDS)) {

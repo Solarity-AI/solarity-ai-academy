@@ -190,7 +190,8 @@
       "publisher": "Simon Willison",
       "audience": [
         "engineers",
-        "everyone"
+        "everyone",
+        "security"
       ],
       "type": "newsletter",
       "level": "intermediate",
@@ -768,7 +769,8 @@
       "url": "https://blog.github.com/security/secure-your-repository-in-two-minutes-gh-secure/",
       "publisher": "GitHub",
       "audience": [
-        "engineers"
+        "engineers",
+        "security"
       ],
       "type": "tool",
       "level": "beginner",
@@ -1293,7 +1295,8 @@
       "url": "https://www.promptfoo.dev/docs/integrations/ci-cd/",
       "publisher": "Promptfoo",
       "audience": [
-        "engineers"
+        "engineers",
+        "security"
       ],
       "type": "docs",
       "level": "intermediate",
@@ -1335,7 +1338,8 @@
       "url": "https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html",
       "publisher": "OWASP",
       "audience": [
-        "engineers"
+        "engineers",
+        "security"
       ],
       "type": "guide",
       "level": "intermediate",
@@ -2520,7 +2524,8 @@
       "url": "https://www.anthropic.com/research/how-we-contain-claude",
       "publisher": "Anthropic",
       "audience": [
-        "engineers"
+        "engineers",
+        "security"
       ],
       "type": "guide",
       "level": "advanced",
@@ -5182,7 +5187,8 @@
       "url": "https://developers.google.com/machine-learning/crash-course/llm",
       "publisher": "Google for Developers",
       "audience": [
-        "engineers"
+        "engineers",
+        "security"
       ],
       "type": "course",
       "level": "beginner",
@@ -5203,7 +5209,8 @@
       "url": "https://github.com/microsoft/ai-agents-for-beginners",
       "publisher": "Microsoft",
       "audience": [
-        "engineers"
+        "engineers",
+        "security"
       ],
       "type": "course",
       "level": "beginner",
@@ -5224,7 +5231,8 @@
       "url": "https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/",
       "publisher": "OWASP GenAI Security Project",
       "audience": [
-        "engineers"
+        "engineers",
+        "security"
       ],
       "type": "guide",
       "level": "beginner",
@@ -5240,12 +5248,34 @@
       "score": 10
     },
     {
+      "id": "mitre-atlas",
+      "title": "MITRE ATLAS",
+      "url": "https://atlas.mitre.org/",
+      "publisher": "MITRE",
+      "audience": [
+        "security"
+      ],
+      "type": "guide",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "A public knowledge base of attacker tactics and techniques against AI systems, with mitigations and case studies. Each technique in the matrix has its own ID.",
+      "why": "You can describe an AI attack with the same technique IDs that other security teams use.",
+      "tags": [
+        "mitre-atlas",
+        "attack-techniques",
+        "ai-threats"
+      ],
+      "added": "2026-12-22",
+      "score": 9
+    },
+    {
       "id": "claude-code-security",
       "title": "Claude Code security",
       "url": "https://code.claude.com/docs/en/security",
       "publisher": "Anthropic",
       "audience": [
-        "engineers"
+        "engineers",
+        "security"
       ],
       "type": "docs",
       "level": "beginner",
@@ -5266,7 +5296,8 @@
       "url": "https://github.com/betterleaks/betterleaks",
       "publisher": "Betterleaks",
       "audience": [
-        "engineers"
+        "engineers",
+        "security"
       ],
       "type": "tool",
       "level": "beginner",
@@ -5287,7 +5318,8 @@
       "url": "https://code.claude.com/docs/en/data-usage",
       "publisher": "Anthropic",
       "audience": [
-        "engineers"
+        "engineers",
+        "security"
       ],
       "type": "docs",
       "level": "beginner",
@@ -5303,12 +5335,34 @@
       "score": 8
     },
     {
+      "id": "the-hidden-risks-of-shadow-ai",
+      "title": "The hidden risks of shadow AI",
+      "url": "https://www.ncsc.gov.uk/blogs/the-hidden-risks-of-shadow-ai",
+      "publisher": "UK National Cyber Security Centre",
+      "audience": [
+        "security"
+      ],
+      "type": "guide",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "A short article on why staff use AI tools that their employer has not approved, how work data can leak through them, and how to reduce the risk.",
+      "why": "Use it to explain to colleagues why they need an approved AI tool before they share work data.",
+      "tags": [
+        "shadow-ai",
+        "data-leaks",
+        "ai-policy"
+      ],
+      "added": "2026-12-22",
+      "score": 8
+    },
+    {
       "id": "presidio",
       "title": "Presidio",
       "url": "https://github.com/data-privacy-stack/presidio",
       "publisher": "Data Privacy Stack",
       "audience": [
-        "engineers"
+        "engineers",
+        "security"
       ],
       "type": "tool",
       "level": "beginner",
@@ -5329,7 +5383,8 @@
       "url": "https://portswigger.net/web-security/llm-attacks",
       "publisher": "PortSwigger Web Security Academy",
       "audience": [
-        "engineers"
+        "engineers",
+        "security"
       ],
       "type": "course",
       "level": "beginner",
@@ -5350,7 +5405,8 @@
       "url": "https://play.lakera.ai/agent-breaker",
       "publisher": "Lakera",
       "audience": [
-        "engineers"
+        "engineers",
+        "security"
       ],
       "type": "tool",
       "level": "beginner",
@@ -5366,12 +5422,55 @@
       "score": 8
     },
     {
+      "id": "anthropic-model-system-cards",
+      "title": "Anthropic model system cards",
+      "url": "https://www.anthropic.com/system-cards",
+      "publisher": "Anthropic",
+      "audience": [
+        "security"
+      ],
+      "type": "docs",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "1 page with the system cards of the Claude models. The cards document capabilities, safety evaluations and deployment decisions.",
+      "why": "Read what the maker tested and what it found before you approve a model for work.",
+      "tags": [
+        "system-cards",
+        "model-safety",
+        "evaluation"
+      ],
+      "added": "2026-12-22",
+      "score": 9
+    },
+    {
+      "id": "openai-deployment-safety-hub",
+      "title": "OpenAI Deployment Safety Hub",
+      "url": "https://deploymentsafety.openai.com/",
+      "publisher": "OpenAI",
+      "audience": [
+        "security"
+      ],
+      "type": "docs",
+      "level": "beginner",
+      "pricing": "free",
+      "summary": "OpenAI's system cards as web pages, with sections on prompt injection, jailbreaks, hallucinations and cybersecurity capabilities.",
+      "why": "Compare how 2 makers test and report prompt injection before you choose a model.",
+      "tags": [
+        "system-cards",
+        "prompt-injection",
+        "model-safety"
+      ],
+      "added": "2026-12-22",
+      "score": 8
+    },
+    {
       "id": "hugging-face-model-cards",
       "title": "Hugging Face model cards",
       "url": "https://huggingface.co/docs/hub/model-cards",
       "publisher": "Hugging Face",
       "audience": [
-        "engineers"
+        "engineers",
+        "security"
       ],
       "type": "docs",
       "level": "beginner",
@@ -5387,12 +5486,34 @@
       "score": 8
     },
     {
+      "id": "owasp-ai-exchange-ai-security-overview-and-risk-analysis",
+      "title": "OWASP AI Exchange: AI Security Overview and Risk Analysis",
+      "url": "https://owaspai.org/docs/ai_security_overview/",
+      "publisher": "OWASP",
+      "audience": [
+        "security"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "An open catalog of AI threats and controls, with a decision tree that helps you find which threats apply to your system.",
+      "why": "Open the risk analysis part, answer the decision-tree questions for 1 system, and keep only the threats that apply.",
+      "tags": [
+        "threat-modeling",
+        "risk-analysis",
+        "owasp"
+      ],
+      "added": "2026-12-22",
+      "score": 9
+    },
+    {
       "id": "owasp-top-10-for-agentic-applications-2026",
       "title": "OWASP Top 10 for Agentic Applications 2026",
       "url": "https://genai.owasp.org/top-10-for-agentic-applications-2026/",
       "publisher": "OWASP Gen AI Security Project",
       "audience": [
-        "engineers"
+        "engineers",
+        "security"
       ],
       "type": "guide",
       "level": "intermediate",
@@ -5413,7 +5534,8 @@
       "url": "https://ai.meta.com/blog/practical-ai-agent-security/",
       "publisher": "Meta",
       "audience": [
-        "engineers"
+        "engineers",
+        "security"
       ],
       "type": "guide",
       "level": "intermediate",
@@ -5434,7 +5556,8 @@
       "url": "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html",
       "publisher": "OWASP",
       "audience": [
-        "engineers"
+        "engineers",
+        "security"
       ],
       "type": "guide",
       "level": "intermediate",
@@ -5456,7 +5579,8 @@
       "url": "https://code.claude.com/docs/en/permissions",
       "publisher": "Anthropic",
       "audience": [
-        "engineers"
+        "engineers",
+        "security"
       ],
       "type": "docs",
       "level": "intermediate",
@@ -5478,7 +5602,8 @@
       "url": "https://code.claude.com/docs/en/agent-sdk/secure-deployment",
       "publisher": "Anthropic",
       "audience": [
-        "engineers"
+        "engineers",
+        "security"
       ],
       "type": "docs",
       "level": "intermediate",
@@ -5495,12 +5620,34 @@
       "score": 9
     },
     {
+      "id": "nist-design-tenets-for-agent-identity-management-systems",
+      "title": "NIST Design Tenets for Agent Identity Management Systems",
+      "url": "https://www.nist.gov/blogs/cybersecurity-insights/design-tenets-agent-identity-management-systems",
+      "publisher": "NIST",
+      "audience": [
+        "security"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "A NIST blog post that proposes 10 design rules for AI agent identity, such as a separate identity, least privilege and short-lived access, each with the risk it reduces.",
+      "why": "Compare 1 agent with the 10 rules and fix the biggest gap first, for example a shared account or a key that never expires.",
+      "tags": [
+        "agent-identity",
+        "least-privilege",
+        "nist"
+      ],
+      "added": "2026-12-22",
+      "score": 9
+    },
+    {
       "id": "workload-identity-federation-for-the-claude-api",
       "title": "Workload Identity Federation for the Claude API",
       "url": "https://platform.claude.com/docs/en/manage-claude/workload-identity-federation",
       "publisher": "Anthropic",
       "audience": [
-        "engineers"
+        "engineers",
+        "security"
       ],
       "type": "docs",
       "level": "intermediate",
@@ -5522,7 +5669,8 @@
       "url": "https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices",
       "publisher": "MCP project",
       "audience": [
-        "engineers"
+        "engineers",
+        "security"
       ],
       "type": "docs",
       "level": "intermediate",
@@ -5538,12 +5686,34 @@
       "score": 9
     },
     {
+      "id": "cyclonedx-machine-learning-bill-of-materials-ml-bom",
+      "title": "CycloneDX Machine Learning Bill of Materials (ML-BOM)",
+      "url": "https://cyclonedx.org/capabilities/mlbom/",
+      "publisher": "OWASP CycloneDX",
+      "audience": [
+        "security"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "A standard format to list the models, datasets and configurations of an AI system, with a free guide on how to implement it.",
+      "why": "Make 1 inventory of your models and datasets, so you can answer fast when a source turns out to be unsafe.",
+      "tags": [
+        "ml-bom",
+        "supply-chain",
+        "ai-security"
+      ],
+      "added": "2026-12-22",
+      "score": 8
+    },
+    {
       "id": "model-transparency-sign-and-verify-ml-models",
       "title": "Model Transparency: Sign and Verify ML Models",
       "url": "https://github.com/sigstore/model-transparency",
       "publisher": "Sigstore",
       "audience": [
-        "engineers"
+        "engineers",
+        "security"
       ],
       "type": "tool",
       "level": "intermediate",
@@ -5564,7 +5734,8 @@
       "url": "https://github.com/protectai/modelscan",
       "publisher": "Protect AI",
       "audience": [
-        "engineers"
+        "engineers",
+        "security"
       ],
       "type": "tool",
       "level": "intermediate",
@@ -5585,7 +5756,8 @@
       "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/README.md",
       "publisher": "OpenTelemetry",
       "audience": [
-        "engineers"
+        "engineers",
+        "security"
       ],
       "type": "docs",
       "level": "intermediate",
@@ -5602,12 +5774,77 @@
       "score": 8
     },
     {
+      "id": "cosai-ai-incident-response-framework",
+      "title": "CoSAI AI Incident Response Framework",
+      "url": "https://github.com/cosai-oasis/ws2-defenders/blob/main/incident-response/AI-Incident-Response.md",
+      "publisher": "Coalition for Secure AI (OASIS Open Project)",
+      "audience": [
+        "security"
+      ],
+      "type": "guide",
+      "level": "intermediate",
+      "pricing": "free",
+      "summary": "A framework for AI incidents that follows the NIST response phases, with telemetry advice, sample playbooks and case studies.",
+      "why": "Adapt its prompt injection playbook to your app, and list the logs that each detection step needs.",
+      "tags": [
+        "incident-response",
+        "detection",
+        "playbooks",
+        "ai-security"
+      ],
+      "added": "2026-12-22",
+      "score": 9
+    },
+    {
+      "id": "genai-red-teaming-manual",
+      "title": "GenAI Red Teaming Manual",
+      "url": "https://genai.owasp.org/resource/genai-red-teaming-manual-version-1-0/",
+      "publisher": "OWASP Gen AI Security Project",
+      "audience": [
+        "security"
+      ],
+      "type": "guide",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "An 8-phase method to test generative AI systems, from planning to remediation. It covers models, applications, multimodal interfaces and AI agents.",
+      "why": "Run a red team exercise in a clear order and turn confirmed findings into regression tests.",
+      "tags": [
+        "red-teaming",
+        "security-testing",
+        "owasp"
+      ],
+      "added": "2026-12-22",
+      "score": 9
+    },
+    {
+      "id": "pyrit",
+      "title": "PyRIT",
+      "url": "https://github.com/microsoft/PyRIT",
+      "publisher": "Microsoft",
+      "audience": [
+        "security"
+      ],
+      "type": "tool",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "An open-source toolkit to find security and safety weaknesses in generative AI systems, with a command-line scanner, a browser interface and a Python framework.",
+      "why": "Run multi-turn attacks against your own application and repeat the same scan after each repair.",
+      "tags": [
+        "red-teaming",
+        "security-testing",
+        "open-source"
+      ],
+      "added": "2026-12-22",
+      "score": 9
+    },
+    {
       "id": "promptfoo-red-team-quickstart",
       "title": "Promptfoo Red Team Quickstart",
       "url": "https://www.promptfoo.dev/docs/red-team/quickstart/",
       "publisher": "Promptfoo",
       "audience": [
-        "engineers"
+        "engineers",
+        "security"
       ],
       "type": "docs",
       "level": "advanced",
@@ -5623,12 +5860,139 @@
       "score": 9
     },
     {
+      "id": "garak",
+      "title": "garak",
+      "url": "https://github.com/NVIDIA/garak",
+      "publisher": "NVIDIA",
+      "audience": [
+        "security"
+      ],
+      "type": "tool",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "A free scanner with more than 190 probes for prompt injection, data leakage, jailbreaks and other weaknesses in a model or a full application.",
+      "why": "Scan your own model or REST endpoint and compare the failure rate of each probe before and after a change.",
+      "tags": [
+        "vulnerability-scanning",
+        "red-teaming",
+        "open-source"
+      ],
+      "added": "2026-12-22",
+      "score": 8
+    },
+    {
+      "id": "agentdojo-on-inspect-evals",
+      "title": "AgentDojo on Inspect Evals",
+      "url": "https://ukgovernmentbeis.github.io/inspect_evals/evals/agentdojo/",
+      "publisher": "Inspect Evals (Generality Labs)",
+      "audience": [
+        "security"
+      ],
+      "type": "benchmark",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "A benchmark that shows if an AI agent follows instructions hidden in tool data. It simulates workspace, Slack, travel and banking tasks.",
+      "why": "Compare models by 3 numbers: tasks solved, tasks solved under attack and attack success rate.",
+      "tags": [
+        "prompt-injection",
+        "agent-evaluation",
+        "security-evals"
+      ],
+      "added": "2026-12-22",
+      "score": 8
+    },
+    {
+      "id": "careful-adoption-of-agentic-ai",
+      "title": "Careful Adoption of Agentic AI",
+      "url": "https://www.cyber.gc.ca/en/guidance/careful-adoption-agentic-ai",
+      "publisher": "Canadian Centre for Cyber Security and partners",
+      "audience": [
+        "security"
+      ],
+      "type": "guide",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "Joint guidance from national cyber security agencies on AI agent risks, with controls for privileges, identity, handoffs between agents and human approval.",
+      "why": "Give each agent 1 role and its own identity, and require human approval before high-impact actions.",
+      "tags": [
+        "agent-security",
+        "multi-agent",
+        "human-approval"
+      ],
+      "added": "2026-12-22",
+      "score": 9
+    },
+    {
+      "id": "model-ai-governance-framework-for-agentic-ai",
+      "title": "Model AI Governance Framework for Agentic AI",
+      "url": "https://www.imda.gov.sg/-/media/imda/files/about/emerging-tech-and-research/artificial-intelligence/mgf-for-agentic-ai.pdf",
+      "publisher": "Infocomm Media Development Authority (IMDA), Singapore",
+      "audience": [
+        "security"
+      ],
+      "type": "guide",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "Singapore's framework for agentic AI in 4 parts: limit risks early, keep people accountable, add technical controls and prepare users. It covers multi-agent risks.",
+      "why": "Set approval checkpoints and track override rates and response times to see if people still review with care.",
+      "tags": [
+        "ai-governance",
+        "multi-agent",
+        "human-approval"
+      ],
+      "added": "2026-12-22",
+      "score": 8
+    },
+    {
+      "id": "ai-supported-vulnerability-triage-with-taskflow-agent",
+      "title": "AI-Supported Vulnerability Triage with Taskflow Agent",
+      "url": "https://blog.github.com/security/ai-supported-vulnerability-triage-with-the-github-security-lab-taskflow-agent/",
+      "publisher": "GitHub",
+      "audience": [
+        "security"
+      ],
+      "type": "guide",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "How GitHub Security Lab splits code scanning triage into small AI tasks that collect facts, apply audit rules and write a report. The code is open source.",
+      "why": "Copy a method that removes false positives before a person spends time on an alert.",
+      "tags": [
+        "alert-triage",
+        "code-scanning",
+        "security-operations"
+      ],
+      "added": "2026-12-22",
+      "score": 9
+    },
+    {
+      "id": "cti-realm-on-inspect-evals",
+      "title": "CTI-REALM on Inspect Evals",
+      "url": "https://ukgovernmentbeis.github.io/inspect_evals/evals/cti_realm/",
+      "publisher": "Inspect Evals (Generality Labs)",
+      "audience": [
+        "security"
+      ],
+      "type": "benchmark",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "A benchmark that scores AI agents on detection writing: read a threat report, map it to MITRE ATT&CK, query telemetry and write Sigma and KQL rules. It needs Docker.",
+      "why": "Measure how well a model writes detection rules before you let it draft rules for your team.",
+      "tags": [
+        "detection-engineering",
+        "threat-intelligence",
+        "security-evals"
+      ],
+      "added": "2026-12-22",
+      "score": 8
+    },
+    {
       "id": "claude-code-security-reviewer",
       "title": "Claude Code Security Reviewer",
       "url": "https://github.com/anthropics/claude-code-security-review",
       "publisher": "Anthropic",
       "audience": [
-        "engineers"
+        "engineers",
+        "security"
       ],
       "type": "tool",
       "level": "advanced",
@@ -5644,12 +6008,76 @@
       "score": 8
     },
     {
+      "id": "nist-ai-risk-management-framework",
+      "title": "NIST AI Risk Management Framework",
+      "url": "https://www.nist.gov/itl/ai-risk-management-framework",
+      "publisher": "NIST",
+      "audience": [
+        "security"
+      ],
+      "type": "guide",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "NIST's page for its voluntary AI risk framework: the final version 1.0, the playbook and the draft of version 2.0, which NIST calls the SI RMF.",
+      "why": "Use 1 shared structure to find, measure and manage AI risks. Work with version 1.0 until version 2.0 is final.",
+      "tags": [
+        "ai-governance",
+        "risk-management",
+        "nist"
+      ],
+      "added": "2026-12-22",
+      "score": 9
+    },
+    {
+      "id": "nist-ai-rmf-to-iso-iec-42001-crosswalk",
+      "title": "NIST AI RMF to ISO/IEC 42001 Crosswalk",
+      "url": "https://airc.nist.gov/docs/NIST_AI_RMF_to_ISO_IEC_42001_Crosswalk.pdf",
+      "publisher": "Microsoft, hosted by NIST",
+      "audience": [
+        "security"
+      ],
+      "type": "guide",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "A table that links AI RMF outcomes to clauses and controls in the final draft of ISO/IEC 42001, the standard for AI management systems. NIST hosts it.",
+      "why": "Reuse 1 piece of evidence for both frameworks. The table does not cover every ISO/IEC 42001 clause.",
+      "tags": [
+        "ai-governance",
+        "iso-42001",
+        "risk-management"
+      ],
+      "added": "2026-12-22",
+      "score": 8
+    },
+    {
+      "id": "eu-ai-act-risk-levels-and-application-dates",
+      "title": "EU AI Act: Risk Levels and Application Dates",
+      "url": "https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai",
+      "publisher": "European Commission",
+      "audience": [
+        "security"
+      ],
+      "type": "guide",
+      "level": "advanced",
+      "pricing": "free",
+      "summary": "The European Commission's page on the AI Act: 4 risk levels with examples, the duties for high-risk systems and the current dates when each rule applies.",
+      "why": "Find the risk level of your own system and see which rules already apply and which come later.",
+      "tags": [
+        "ai-governance",
+        "ai-law",
+        "eu-ai-act"
+      ],
+      "added": "2026-12-22",
+      "score": 9
+    },
+    {
       "id": "owasp-ai-security-verification-standard-aisvs",
       "title": "OWASP AI Security Verification Standard (AISVS)",
       "url": "https://github.com/OWASP/AISVS",
       "publisher": "OWASP",
       "audience": [
-        "engineers"
+        "engineers",
+        "security"
       ],
       "type": "guide",
       "level": "advanced",

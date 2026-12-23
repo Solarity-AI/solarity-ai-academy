@@ -579,7 +579,7 @@ test("roles: a role with no content yet has no tab and no roadmap link, and an a
   const p = await openPage(t);
   const lib = libWithout();
   await p.go(`/?aud=${ROLE}`, [[LIB, JSON.stringify(lib)]], READY);
-  assert.deepEqual((await p.value(TABS)).sort(), ["All", "Marketing engineers", "Software engineers"]);
+  assert.deepEqual(await p.value(TABS), ["Software engineers", "Marketing engineers", "All"]);
   assert.equal(await p.value(PRESSED), "All");
   assert.equal(await p.value('document.getElementById("count").textContent'), countLine(lib.resources.length, lib.resources.length), "the whole library, not an empty role");
   assert.deepEqual(await p.value('[...document.querySelectorAll("#guide .extra a")].map((a) => a.textContent)'), ["Software engineers", "Marketing engineers"]);
@@ -599,7 +599,7 @@ test("roles: Security engineers has a tab, a filtered library, a roadmap with 3 
 
   // Library: 3 roadmap links to pick from, then the tab filters to the role's own resources and the ones for everyone.
   await p.go("/", rules, READY);
-  assert.deepEqual((await p.value(TABS)).sort(), ["All", "Marketing engineers", "Security engineers", "Software engineers"]);
+  assert.deepEqual(await p.value(TABS), ["Software engineers", "Marketing engineers", "Security engineers", "All"]);
   assert.deepEqual(await roads("#guide .extra a"), links);
   await p.value(`document.querySelector("#tabs button[data-aud=${ROLE}]").click()`);
   const mine = lib.resources.filter((r) => r.audience.includes(ROLE) || r.audience.includes("everyone")).length;
@@ -621,15 +621,16 @@ test("roles: Security engineers has a tab, a filtered library, a roadmap with 3 
   assert.deepEqual(await p.value('[...document.querySelectorAll("details.level")].map((d) => d.dataset.level)'), ["beginner", "intermediate", "advanced"]);
   assert.equal(await p.value(`document.querySelectorAll('input[data-key^="${ROLE}/"]').length > 0`), true, "its ticks are saved under its own role");
 
-  // Phone: every tab is on the screen in full.
+  // Phone: every tab is on the screen in full, in 2 rows.
   await p.view(360, 780);
   for (const path of ["/", `/roadmaps.html?role=${ROLE}`]) {
     await p.go(path, rules, READY);
-    const box = await p.value(`({ page: document.documentElement.scrollWidth, screen: innerWidth, right: Math.max(...[...document.querySelectorAll("#tabs button")].map((b) => b.getBoundingClientRect().right)), tabs: ${TABS}.length })`);
+    const box = await p.value(`({ page: document.documentElement.scrollWidth, screen: innerWidth, right: Math.max(...[...document.querySelectorAll("#tabs button")].map((b) => b.getBoundingClientRect().right)), rows: new Set([...document.querySelectorAll("#tabs button")].map((b) => b.getBoundingClientRect().top)).size, tabs: ${TABS}.length })`);
     assert.equal(box.screen, 360, path);
     assert.ok(box.page <= 360, `${path} scrolls sideways: ${box.page} px`);
     assert.ok(box.right <= 360, `${path}: a tab ends at ${box.right} px`);
     assert.equal(box.tabs, path === "/" ? 4 : 3, path);
+    assert.equal(box.rows, 2, `${path}: the tabs take ${box.rows} rows`);
   }
   assert.deepEqual(p.errors, []);
 });

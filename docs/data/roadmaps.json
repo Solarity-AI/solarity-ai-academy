@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-09",
+  "updated": "2026-12-22",
   "roles": [
     {
       "id": "engineers",
@@ -96,6 +96,54 @@
             { "title": "Automate with APIs", "do": "Script generation through model APIs: script → shots → video → voice.", "check": "1 command produces a first cut from a script.", "resources": ["google-veo", "elevenlabs-docs", "openai-cookbook"] },
             { "title": "Pick models by results", "do": "Benchmark models on your own shot types, cost and speed; check public leaderboards.", "check": "A written model choice per shot type.", "resources": ["lmarena"] },
             { "title": "Stay current", "do": "Track new model releases weekly and re-test your pipeline monthly.", "check": "Your pipeline uses the best model for each step this quarter.", "resources": ["simon-willison-blog"] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "security",
+      "label": "Security engineers",
+      "levels": [
+        {
+          "level": "beginner",
+          "goal": "Understand how AI systems work and fail, and use AI assistants safely in security work.",
+          "time": "2–3 weeks",
+          "outcome": "You can explain the main AI risks with examples, use an AI assistant without leaking secrets, and solve your first prompt injection lab.",
+          "steps": [
+            { "title": "Learn how models and agents work", "do": "Finish the LLM module of Google's Machine Learning Crash Course and read lesson 1 of AI Agents for Beginners. Then draw how 1 assistant you use turns a prompt into an action.", "check": "Your 1-page drawing shows the prompt, the model, the tools and the memory, and marks where outside text can enter.", "resources": ["introduction-to-large-language-models", "ai-agents-for-beginners"] },
+            { "title": "Know the common risk list", "do": "Read the OWASP GenAI LLM Top 10 2026 and explain each risk in your own words. Then look up 3 of the risks in MITRE ATLAS and note the matching technique.", "check": "A table with 10 rows: the risk, your explanation and 1 example. 3 rows also have an ATLAS technique ID.", "resources": ["owasp-genai-llm-top-10-2026", "mitre-atlas"] },
+            { "title": "Use an AI assistant safely on code and logs", "do": "In a public test repo with only fake data, turn on push protection with gh secure and add a deny rule so your AI assistant cannot read .env files. Clean 1 log with Betterleaks before you share it.", "check": "Show push protection turned on, the refused read of a fake .env file and the log without keys. Name 1 case the deny rule does not cover.", "resources": ["claude-code-security", "betterleaks", "secure-your-public-repository-with-gh-secure", "configure-claude-code-permissions"] },
+            { "title": "Keep sensitive data out of prompts", "do": "Find out how long your AI provider keeps prompts and if it trains on them. Write a 1-page list of data that never goes into a prompt, then mask the personal data in 1 test file with Presidio.", "check": "Show the list, the retention period of your plan, and the test file before and after masking, with a note on what the tool missed.", "resources": ["claude-code-data-usage", "the-hidden-risks-of-shadow-ai", "presidio"] },
+            { "title": "Solve your first prompt injection labs", "do": "Read the PortSwigger topic on web LLM attacks and solve 1 of its labs with a free account. Then unlock level 2 of 1 app in Gandalf: Agent Breaker. Attack only these practice apps.", "check": "Show the solved lab, the unlocked level and a short note: why each attack worked and which control would limit the damage.", "resources": ["web-llm-attacks", "gandalf-agent-breaker"] },
+            { "title": "Read a system card before you trust a model", "do": "Open the newest Claude or GPT system card that has prompt injection results. Note them and 2 weak results or test limits, then compare it with what Hugging Face says a model card should describe.", "check": "A half-page note on 1 model: what the maker tested, the prompt injection result, 2 weak results or test limits, and 1 gap against the Hugging Face list.", "resources": ["anthropic-model-system-cards", "openai-deployment-safety-hub", "hugging-face-model-cards"] }
+          ]
+        },
+        {
+          "level": "intermediate",
+          "goal": "Secure an AI application and its agents, from design to incident response.",
+          "time": "4–6 weeks",
+          "outcome": "An AI feature with a threat model, tested injection defenses, limited agent access and a practiced incident playbook.",
+          "steps": [
+            { "title": "Threat model 1 AI feature", "do": "Pick 1 AI feature you own. Draw its prompts, data sources, memory, tools and approval points, mark each trust boundary, then list what an attacker could misuse.", "check": "You can show a 1-page threat model with a diagram, 5 or more threats, and an owner and a fix for each threat.", "resources": ["owasp-ai-exchange-ai-security-overview-and-risk-analysis", "owasp-top-10-for-agentic-applications-2026"] },
+            { "title": "Defend against prompt injection", "do": "Write a harmless test for 1 injection threat from step 1. Change the design: no session may mix untrusted input, private data and actions that change or send data without approval. Add filters last.", "check": "You have a test on your own app: a hidden instruction in a document triggers a tool call before your fix and is blocked after it.", "resources": ["agents-rule-of-two-a-practical-approach-to-ai-agent-security", "llm-prompt-injection-prevention-cheat-sheet"] },
+            { "title": "Limit agent permissions and add a sandbox", "do": "Give the agent only the tools, files and domains that its task needs. Run it in a sandbox or a container, and require human approval for each action that is hard to undo.", "check": "You can show 3 tests: no tool or shell command can read a secret file, an unknown domain is blocked, and 1 risky action waits for approval.", "resources": ["configure-claude-code-permissions", "securely-deploying-ai-agents", "ai-agent-security-cheat-sheet", "how-we-contain-claude-across-products"] },
+            { "title": "Give the agent its own identity", "do": "List every key and token that the agent can use. Give the agent its own identity, replace long-lived keys with short-lived tokens, and keep all other secrets outside the sandbox.", "check": "You can show that the agent works with no long-lived key in its files or variables, that its token expires, and that you deleted the old key.", "resources": ["nist-design-tenets-for-agent-identity-management-systems", "workload-identity-federation-for-the-claude-api", "mcp-security-best-practices", "securely-deploying-ai-agents"] },
+            { "title": "Secure your AI supply chain", "do": "List your models, datasets and packages in an ML-BOM. Turn on package alerts in the repo settings. In a pipeline, scan 1 pickle model, sign it, and verify the signature before each use.", "check": "The pipeline stops when a signed model file changes or a scan finds unsafe code, and the ML-BOM names each model, dataset and package.", "resources": ["cyclonedx-machine-learning-bill-of-materials-ml-bom", "model-transparency-sign-and-verify-ml-models", "modelscan", "secure-your-public-repository-with-gh-secure"] },
+            { "title": "Log, detect and respond to AI incidents", "do": "Record each model call and tool call of your feature in a trace. Add 1 alert for a blocked tool call, then write a playbook for the injection case from step 2.", "check": "Your test from step 2 raises the alert, and your team uses the playbook in a 30-minute exercise: who acts, what to stop, which access to revoke.", "resources": ["opentelemetry-genai-semantic-conventions", "cosai-ai-incident-response-framework"] }
+          ]
+        },
+        {
+          "level": "advanced",
+          "goal": "Test, measure and govern the security of AI systems.",
+          "time": "2–3 months",
+          "outcome": "Your own AI application has a red team report, attack tests in CI and a security review with evidence.",
+          "steps": [
+            { "title": "Red team your own AI application", "do": "Use the OWASP manual to write the scope, rules and attack goals for your own application. Then run single-turn and multi-turn attacks with PyRIT in your own test environment.", "check": "Your report lists the scope, each attack goal, steps that repeat the result, the impact and 1 fix per finding.", "resources": ["genai-red-teaming-manual", "pyrit"] },
+            { "title": "Turn attacks into automated evals", "do": "Scan your own application in your own test environment with promptfoo or garak, and turn each finding into a test in CI. Use AgentDojo to compare how 2 models resist injection.", "check": "CI blocks a change that brings back 1 repaired attack. A table shows the attack success rate of 2 models.", "resources": ["promptfoo-red-team-quickstart", "garak", "agentdojo-on-inspect-evals", "run-promptfoo-evaluations-in-ci-cd"] },
+            { "title": "Control a fleet of agents", "do": "Run 2 or more of your own agents in your test environment and map each handoff. Treat 1 agent as compromised, and let only a named person approve high-impact actions.", "check": "A diagram shows what the compromised agent can reach. A log shows its fake approval refused, and the same action run only after a person approved it.", "resources": ["careful-adoption-of-agentic-ai", "model-ai-governance-framework-for-agentic-ai", "how-we-contain-claude-across-products"] },
+            { "title": "Use AI in security operations", "do": "Judge up to 20 code scanning alerts in your public repository or practice app fork. Let AI triage them without your answers, draft 1 detection rule and review trusted pull requests only. You decide.", "check": "A table compares AI and human decisions on each alert and explains each miss. The AI-drafted rule fires on a test attack and not on normal events.", "resources": ["ai-supported-vulnerability-triage-with-taskflow-agent", "cti-realm-on-inspect-evals", "claude-code-security-reviewer"] },
+            { "title": "Map your risks to frameworks and law", "do": "Write a 1-page risk register for your own application. Link each risk to an owner, an AI RMF function and an ISO/IEC 42001 clause, then find your EU AI Act risk level and its date.", "check": "Each risk has an owner, a control and a framework reference. You can show your EU AI Act risk level and its date, or explain why no date applies.", "resources": ["nist-ai-risk-management-framework", "nist-ai-rmf-to-iso-iec-42001-crosswalk", "eu-ai-act-risk-levels-and-application-dates"] },
+            { "title": "Review your own project end to end", "do": "Review your own application against OWASP AISVS level 2. Reuse the evidence from steps 1 to 5 and write a repair plan for each gap.", "check": "Each requirement is marked pass, fail or not applicable with a link to evidence. Each gap has an owner and a date.", "resources": ["owasp-ai-security-verification-standard-aisvs", "genai-red-teaming-manual"] }
           ]
         }
       ]

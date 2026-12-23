@@ -75,9 +75,11 @@ test("roadmaps: a step that links a resource the library lacks, or misses its ch
     const step = rm.roles[0].levels[0].steps[0];
     step.resources = [...step.resources, "no-such-resource"];
     delete rm.roles[1].levels[1].steps[0].check;
+    rm.roles[2].levels[2].steps[5].resources = ["no-such-security-resource"];
   }, "roadmap");
   assert.equal(r.status, 1);
   assert.match(r.stderr, /unknown resource id no-such-resource/);
+  assert.match(r.stderr, /roadmap security\/advanced "[^"]+": unknown resource id no-such-security-resource/);
   assert.match(r.stderr, /step missing check/);
 });
 
