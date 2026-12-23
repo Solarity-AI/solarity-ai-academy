@@ -384,9 +384,34 @@ test("reliability: a tick merges with ticks another tab saved, and blocked stora
   assert.deepEqual(JSON.parse(box.get("academy.roadmap.done")), ["video/beginner/1"]);
   const deny = () => { throw new Error("SecurityError"); };
   setStorage({ getItem: deny, setItem: deny, removeItem: deny });
-  r = S.toggleSaved("academy.roadmap.done", "video/advanced/3", true, ["video/beginner/1"]);
+  // A key of its own: a tick that was not saved is made again by the next call with the same key.
+  r = S.toggleSaved("academy.blocked", "video/advanced/3", true, ["video/beginner/1"]);
   assert.deepEqual(r, { items: ["video/beginner/1", "video/advanced/3"], saved: false }, "this tab keeps its ticks for the visit");
   assert.match(src("roadmaps.js"), /S\.toggleSaved\(DONE_KEY, box\.dataset\.key, box\.checked, \[\.\.\.done\], S\.mergedSteps\)/, "roadmaps.js saves ticks only through toggleSaved with mergedSteps normalization");
+});
+
+test("reliability: with a full storage each new tick keeps the ones that were not saved, and all are saved once there is room", () => {
+  const key = "academy.full";
+  const box = new Map([[key, JSON.stringify(["old", "older"])]]); // saved before the storage was full
+  let full = true;
+  setStorage({
+    getItem: (k) => box.get(k) ?? null,
+    setItem: (k, v) => { if (full) throw Object.assign(new Error("quota"), { name: "QuotaExceededError" }); box.set(k, v); },
+    removeItem: (k) => box.delete(k),
+  });
+  let r = S.toggleSaved(key, "1st", true, ["old", "older"]);
+  r = S.toggleSaved(key, "2nd", true, r.items);
+  assert.deepEqual(r, { items: ["old", "older", "1st", "2nd"], saved: false }, "the 2nd tick keeps the 1st");
+  r = S.toggleSaved(key, "old", false, r.items);
+  r = S.toggleSaved(key, "2nd", false, r.items);
+  assert.deepEqual(r, { items: ["older", "1st"], saved: false }, "an untick stays too");
+  full = false;
+  box.set(key, JSON.stringify(["old", "older", "other tab"]));
+  r = S.toggleSaved(key, "3rd", true, r.items);
+  assert.deepEqual(r, { items: ["older", "other tab", "1st", "3rd"], saved: true }, "saved with the other tab's tick");
+  assert.deepEqual(JSON.parse(box.get(key)), r.items);
+  box.set(key, JSON.stringify([]));
+  assert.deepEqual(S.toggleSaved(key, "4th", true, r.items).items, ["4th"], "after a save nothing is made again");
 });
 
 test("TC-291 toggleSaved accepts a normalizer so legacy video/* roadmap ticks can be unticked and stay counted", () => {

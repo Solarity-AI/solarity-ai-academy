@@ -435,6 +435,25 @@ test("TC-291 roadmaps untick legacy video steps, sync cross-tab ticks, and dedup
   assert.equal(kept, true, "Opened mark stays in memory across tab switches when storage is blocked");
 });
 
+test("roadmaps: with a full storage every tick and untick of this visit stays, also when older ticks were saved", { skip }, async (t) => {
+  const { on, value, go } = await openPage(t);
+  await on("Page.addScriptToEvaluateOnNewDocument", {
+    source: `if (!sessionStorage.getItem("seeded")) { sessionStorage.setItem("seeded", "1"); localStorage.setItem("academy.roadmap.done", '["engineers/beginner/0"]'); }
+      Storage.prototype.setItem = () => { throw new DOMException("full", "QuotaExceededError"); };`,
+  });
+  await go("/roadmaps.html?role=engineers&level=beginner", 1536, 960, 'document.getElementById("levels").dataset.load === "ready"');
+  const seen = await value(`(() => {
+    const level = document.querySelector('details.level[data-level="beginner"]');
+    const boxes = [...level.querySelectorAll("input[data-key]")].slice(0, 3);
+    const ticked = () => boxes.map((b) => b.checked);
+    const seen = [ticked()];
+    for (const b of [boxes[1], boxes[2], boxes[0]]) { b.click(); seen.push(ticked()); }
+    return { seen, count: level.querySelector(".count").textContent.split(" steps")[0] };
+  })()`);
+  assert.deepEqual(seen.seen, [[true, false, false], [true, true, false], [true, true, true], [false, true, true]]);
+  assert.match(seen.count, /^2 of /);
+});
+
 test("a brief ends with Link to this brief as an outlined 44 px button that copies the address, and Back to top as a quiet link", { skip }, async (t) => {
   const { base, browserContextId, on, value, until, go } = await openPage(t);
   const { reports } = data("reports.json");

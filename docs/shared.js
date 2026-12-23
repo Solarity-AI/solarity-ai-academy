@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 // Helpers shared by the 3 pages, loaded before app.js, roadmaps.js and reports.js. Unit tests: scripts/site.test.mjs.
 (() => {
+  /** Changes of this visit that could not be saved yet: storage key → (item → ticked). Used by toggleSaved. */
+  const unsaved = new Map();
   globalThis.AcademyShared = {
     /** Escapes text for HTML, so data never becomes markup. */
     esc(s) {
@@ -244,16 +246,23 @@
     /**
      * Ticks or unticks 1 item in a saved list, starting from the list as saved now (another tab may have changed it),
      * so 2 open tabs never overwrite each other's ticks. `current` is this page's list, used when storage can't be read.
+     * Changes that could not be saved (storage is full) are made again each time, until a save works: the saved list lacks them.
      * Returns the new list and whether it was saved.
      */
     toggleSaved(key, item, on, current, normalize = (xs) => xs) {
       const S = globalThis.AcademyShared;
       const stored = S.load(key, null, true);
       const list = new Set(normalize(Array.isArray(stored) ? stored : current));
-      if (on) list.add(item);
-      else list.delete(item);
+      const changes = (unsaved.get(key) ?? new Map()).set(item, on);
+      for (const [x, ticked] of changes) {
+        if (ticked) list.add(x);
+        else list.delete(x);
+      }
       const items = [...list];
-      return { items, saved: S.store(key, JSON.stringify(items)) };
+      const saved = S.store(key, JSON.stringify(items));
+      if (saved) unsaved.delete(key);
+      else unsaved.set(key, changes);
+      return { items, saved };
     },
     /**
      * The pages' data loads as state machines: each table lists every allowed move, state → { event: next state }.
