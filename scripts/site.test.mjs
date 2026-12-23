@@ -648,24 +648,41 @@ test("custom domain: docs/CNAME is academy.solarityai.com and nothing in docs/ l
     assert.match(readFileSync(join(ROOT, "docs", page), "utf8"), /<link rel="canonical" href="https:\/\/academy\.solarityai\.com\//, `${page} canonical`);
 });
 
-test("TC-326 DevTools connect rejects pending calls immediately when the socket closes, layout-shift disables cache once without clearBrowserCache, and pages test bounds Chrome concurrency", async () => {
+/** A stand-in for the browser's DevTools address: `onCall(socket)` runs at the client's 1st call; without it no connection opens. */
+async function fakeDevTools(t, onCall) {
   const { createServer } = await import("node:http");
   const { createHash } = await import("node:crypto");
-  const { connect } = await import("./shots.mjs");
   const server = createServer();
   const sockets = new Set();
+  t.after(() => { for (const s of sockets) s.destroy(); server.close(); });
   server.on("upgrade", (req, sock) => {
     sockets.add(sock);
     sock.on("close", () => sockets.delete(sock));
-    const key = req.headers["sec-websocket-key"];
-    const accept = createHash("sha1").update(`${key}258EAFA5-E914-47DA-95CA-C5AB0DC85B11`).digest("base64");
+    if (!onCall) { sock.end("HTTP/1.1 500 Internal Server Error\r\nConnection: close\r\n\r\n"); return; }
+    const accept = createHash("sha1").update(`${req.headers["sec-websocket-key"]}258EAFA5-E914-47DA-95CA-C5AB0DC85B11`).digest("base64");
     sock.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`);
-    // Drop the socket only after the client's Page.enable frame reaches the server, so the call is guaranteed in-flight.
-    sock.once("data", () => sock.destroy());
+    sock.once("data", () => onCall(sock));
   });
   await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
-  try {
-    const cdp = await connect(`ws://127.0.0.1:${server.address().port}/devtools/browser/test`);
+  return `ws://127.0.0.1:${server.address().port}/devtools/browser/test`;
+}
+
+test("DevTools connect: a call the browser refuses fails with the browser's reason, and an address without a browser fails at once", async (t) => {
+  const { connect } = await import("./shots.mjs");
+  const cdp = await connect(await fakeDevTools(t, (sock) => {
+    const answer = Buffer.from(JSON.stringify({ id: 1, error: { code: -32000, message: "no such page" } }));
+    sock.write(Buffer.concat([Buffer.from([0x81, answer.length]), answer])); // 1 unmasked WebSocket text frame
+  }));
+  await assert.rejects(cdp.send("Page.enable"), /^Error: Page\.enable: no such page$/);
+  cdp.close();
+  await assert.rejects(fakeDevTools(t).then(connect), /could not connect to the browser's DevTools/);
+});
+
+test("TC-326 DevTools connect rejects pending calls immediately when the socket closes, layout-shift disables cache once without clearBrowserCache, and pages test bounds Chrome concurrency", async (t) => {
+  const { connect } = await import("./shots.mjs");
+  {
+    // The socket drops only after the client's Page.enable frame reaches the server, so the call is guaranteed in-flight.
+    const cdp = await connect(await fakeDevTools(t, (sock) => sock.destroy()));
     const call = cdp.send("Page.enable");
     let raceTimer;
     const raced = await Promise.race([
@@ -676,9 +693,6 @@ test("TC-326 DevTools connect rejects pending calls immediately when the socket 
     assert.match(raced, /^rejected:Page\.enable:.*(closed|errored)/i, `pending CDP call must reject immediately on socket drop, got: ${raced}`);
     // Calling send after close also rejects immediately rather than hanging until timeout.
     await assert.rejects(cdp.send("Page.enable"), /not open|closed/i);
-  } finally {
-    for (const s of sockets) s.destroy();
-    server.close();
   }
 
   const layout = readFileSync(join(ROOT, "scripts", "layout-shift.test.mjs"), "utf8");

@@ -36,11 +36,37 @@ test("reddit: skips pinned and older posts, links text posts to their thread", a
   assert.deepEqual(out, [{ url: "https://www.reddit.com/r/LocalLLaMA/comments/abc/", title: "t", source: "reddit/LocalLLaMA", signal: 42, text: "body", published: "2026-12-09" }]);
 });
 
+test("reddit: a post without an address is skipped, and a post with only an address stays with an empty title and text", async () => {
+  const post = (over) => ({ data: { created_utc: after, ...over } });
+  net = stubFetch([[/reddit\.com\/r\/SEO\//, () => json({ data: { children: [post({ is_self: true }), post({ is_self: false }), post({ url: "https://example.com/kept" })] } })], [/reddit\.com/, () => json({ data: {} })]]);
+  assert.deepEqual(await reddit({ since }), [{ url: "https://example.com/kept", title: "", source: "reddit/SEO", signal: 0, text: "", published: "2026-12-09" }]);
+});
+
 test("github: asks for repos created in the last 90 days with 1,000+ stars, and describes the owner for the scorer", async () => {
   net = stubFetch([[/api\.github\.com\/search\/repositories\?q=topic:llm\+/, () => json({ items: [{ html_url: "https://github.com/o/r", full_name: "o/r", description: null, stargazers_count: 4200, created_at: "2026-11-01T00:00:00Z", owner: { type: "Organization", login: "o" }, language: null }] })], [/api\.github\.com/, () => json({ items: [] })]]);
   const out = await github({ since });
   assert.deepEqual(out, [{ url: "https://github.com/o/r", title: "o/r: ", source: "github", signal: 4200, text: "4200 stars, created 2026-11-01, owner Organization o, n/a", published: "2026-11-01" }]);
   assert.match(net.calls[0].url, /created:>2026-09-10\+stars:>1000/);
+});
+
+test("github: the workflow's token goes with every search, and without a token no authorization is sent", async () => {
+  const token = process.env.GITHUB_TOKEN;
+  const sent = async () => {
+    net = stubFetch([[/api\.github\.com/, () => json({ items: [] })]]);
+    await github({ since });
+    net.restore();
+    assert.ok(net.calls.length > 1);
+    return [...new Set(net.calls.map((c) => c.init.headers.authorization))];
+  };
+  try {
+    process.env.GITHUB_TOKEN = "made-up";
+    assert.deepEqual(await sent(), ["Bearer made-up"]);
+    delete process.env.GITHUB_TOKEN;
+    assert.deepEqual(await sent(), [undefined]);
+  } finally {
+    if (token === undefined) delete process.env.GITHUB_TOKEN;
+    else process.env.GITHUB_TOKEN = token;
+  }
 });
 
 test("papers: a non-list answer gives nothing; papers link to their Hugging Face page", async () => {
@@ -49,6 +75,10 @@ test("papers: a non-list answer gives nothing; papers link to their Hugging Face
   net.restore();
   net = stubFetch([[/huggingface\.co\/api\/daily_papers/, () => json([{ paper: { id: "2612.00001", title: "P", upvotes: 7, summary: "S" }, publishedAt: "2026-12-09T08:00:00Z" }])]]);
   assert.deepEqual(await papers({ since }), [{ url: "https://huggingface.co/papers/2612.00001", title: "P", source: "papers", signal: 7, text: "S", published: "2026-12-09" }]);
+  net.restore();
+  // Only an id, and the title beside the paper instead of in it: the rest is empty, never "undefined".
+  net = stubFetch([[/huggingface\.co\/api\/daily_papers/, () => json([{ paper: { id: "2612.00003" }, title: "Beside" }])]]);
+  assert.deepEqual(await papers({ since }), [{ url: "https://huggingface.co/papers/2612.00003", title: "Beside", source: "papers", signal: 0, text: "", published: "" }]);
 });
 
 test("a Monday run asks for the whole week: Reddit's top of the week and the papers of the ISO week that just ended", async () => {
@@ -129,6 +159,14 @@ test("rss: RSS items and Atom entries in the window, with their real addresses a
   assert.equal(out[0].signal, feeds[0].weight);
   assert.equal(out[0].text, "Use & enjoy");
   assert.equal(out[1].published, "2026-12-09");
+});
+
+test("rss: an Atom entry's page is its link without a rel when none says alternate, never its self, edit or replies link", async () => {
+  const link = (rel) => `<link rel="${rel}" href="https://example.org/${rel}"/>`;
+  const entry = (links) => `<entry><title>Post</title>${links}<updated>2026-12-09T12:00:00Z</updated></entry>`;
+  const atom = `<feed xmlns="http://www.w3.org/2005/Atom">${entry(`${link("self")}${link("edit")}${link("replies")}<link href="https://example.org/page"/>`)}${entry(link("self"))}</feed>`;
+  net = stubFetch([[(u) => u === feeds[0].url, () => text(atom)], [() => true, () => text("gone", 404)]]);
+  assert.deepEqual((await rss({ since })).map((x) => x.url), ["https://example.org/page"]);
 });
 
 test("xmlText decodes named and numeric entities once, and leaves unknown ones", async () => {
