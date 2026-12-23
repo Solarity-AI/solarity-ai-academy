@@ -22,6 +22,62 @@
       <description>Pick a prompt for a tool you already use and test it on a current research or content task. — Google’s collection of prompts and usage tips for Gemini, Gemini Notebook, AI Mode in Search and Google Photos.</description>
     </item>
     <item>
+      <title>Agents Rule of Two: A Practical Approach to AI Agent Security</title>
+      <link>https://ai.meta.com/blog/practical-ai-agent-security/</link>
+      <guid isPermaLink="false">agents-rule-of-two-a-practical-approach-to-ai-agent-security</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Find each agent session that has all 3 properties, then remove 1 of them or require human approval. — A design rule for agents. In 1 session, allow at most 2 of these 3: untrusted input, access to private data, and actions that change or send something.</description>
+    </item>
+    <item>
+      <title>AI Agents for Beginners</title>
+      <link>https://github.com/microsoft/ai-agents-for-beginners</link>
+      <guid isPermaLink="false">ai-agents-for-beginners</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>You learn the parts of an agent (model, tools, memory), so you know what you need to protect. — A course with 18 lessons on how agents work, tool use, trustworthy agents and securing agents. The lessons are free to read; the cloud code samples need an Azure subscription.</description>
+    </item>
+    <item>
+      <title>Betterleaks</title>
+      <link>https://github.com/betterleaks/betterleaks</link>
+      <guid isPermaLink="false">betterleaks</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Take keys and tokens out of a log before an AI assistant reads it. — An open-source secret scanner for files, git repos, container images and piped text. Its redact command removes credentials from logs.</description>
+    </item>
+    <item>
+      <title>Claude Code data usage</title>
+      <link>https://code.claude.com/docs/en/data-usage</link>
+      <guid isPermaLink="false">claude-code-data-usage</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>You know how long a prompt is kept and which setting to change before you share work data. — What Claude Code sends and stores: training use by plan, retention periods, local transcripts, telemetry and the settings that limit them.</description>
+    </item>
+    <item>
+      <title>Claude Code security</title>
+      <link>https://code.claude.com/docs/en/security</link>
+      <guid isPermaLink="false">claude-code-security</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Set up 1 coding assistant safely, then ask the same questions about any other assistant. — How Claude Code limits what an agent can do: permission modes, sandboxed commands, protection against prompt injection and advice for untrusted content.</description>
+    </item>
+    <item>
+      <title>Claude Code Security Reviewer</title>
+      <link>https://github.com/anthropics/claude-code-security-review</link>
+      <guid isPermaLink="false">claude-code-security-reviewer</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Add an AI security review to trusted pull requests only: the README says it is not hardened against prompt injection. — An open-source GitHub Action that reviews the changed files of a pull request for security problems and comments on the exact lines. It needs a Claude API key.</description>
+    </item>
+    <item>
+      <title>Configure Claude Code Permissions</title>
+      <link>https://code.claude.com/docs/en/permissions</link>
+      <guid isPermaLink="false">configure-claude-code-permissions</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Deny secret files, ask before risky commands, then test the gaps: a rule alone does not stop every shell command. — Docs on the allow, ask and deny rules that control which tools, files, commands and domains Claude Code can use, for 1 person or a whole company.</description>
+    </item>
+    <item>
       <title>Connect Lovable to Twenty CRM</title>
       <link>https://docs.lovable.dev/integrations/twenty_crm</link>
       <guid isPermaLink="false">connect-lovable-to-twenty-crm</guid>
@@ -29,6 +85,94 @@
       <category>marketers</category>
       <category>engineers</category>
       <description>Update the existing CRM contact when a lead submits the form again instead of creating a duplicate. — Official integration docs for connecting a Lovable lead form to Twenty CRM and matching contacts by email.</description>
+    </item>
+    <item>
+      <title>Gandalf: Agent Breaker</title>
+      <link>https://play.lakera.ai/agent-breaker</link>
+      <guid isPermaLink="false">gandalf-agent-breaker</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>You learn by practice how a prompt gets past the defenses of an AI app, in a game built for it. — A browser game where you attack practice AI apps with prompts. Each try gets a score from 0 to 100, and a score of 75 or more unlocks the next level of that app.</description>
+    </item>
+    <item>
+      <title>Hugging Face model cards</title>
+      <link>https://huggingface.co/docs/hub/model-cards</link>
+      <guid isPermaLink="false">hugging-face-model-cards</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>You know what to look for, and what is missing, before your team downloads an open model. — What a model card should describe: the model, its intended uses and limits, the training data and the evaluation results, plus the license and the base model.</description>
+    </item>
+    <item>
+      <title>Introduction to Large Language Models</title>
+      <link>https://developers.google.com/machine-learning/crash-course/llm</link>
+      <guid isPermaLink="false">introduction-to-large-language-models</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>You can explain why a model predicts text, and why its answers can be wrong. — A 45-minute module of Google&apos;s Machine Learning Crash Course about tokens, context, transformers, fine-tuning and the main problems of large language models.</description>
+    </item>
+    <item>
+      <title>LLM Prompt Injection Prevention Cheat Sheet</title>
+      <link>https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html</link>
+      <guid isPermaLink="false">llm-prompt-injection-prevention-cheat-sheet</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Adapt its smoke tests to your app, run them before and after each defense, and enforce permissions at the tool boundary. — Defenses against direct and indirect prompt injection, with code examples, smoke tests and a checklist for each project phase.</description>
+    </item>
+    <item>
+      <title>MCP Security Best Practices</title>
+      <link>https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices</link>
+      <guid isPermaLink="false">mcp-security-best-practices</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Review each MCP server before you connect it: it must accept only tokens issued for it, and its scopes must start small. — Official guidance on attacks against MCP servers and clients, such as token passthrough and confused deputy, with a mitigation for each one.</description>
+    </item>
+    <item>
+      <title>Model Transparency: Sign and Verify ML Models</title>
+      <link>https://github.com/sigstore/model-transparency</link>
+      <guid isPermaLink="false">model-transparency-sign-and-verify-ml-models</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Sign a model when you publish it and verify the signature before you load it, so a changed file stops the deployment. — An open-source CLI and Python library that signs ML models with Sigstore, keys or certificates and detects files that changed later.</description>
+    </item>
+    <item>
+      <title>ModelScan</title>
+      <link>https://github.com/protectai/modelscan</link>
+      <guid isPermaLink="false">modelscan</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Add it to your pipeline: the exit code shows if a model file contains unsafe code, so the build can stop. — An open-source scanner that finds unsafe code in model files (H5, Pickle and SavedModel formats) before you load them.</description>
+    </item>
+    <item>
+      <title>OpenTelemetry GenAI Semantic Conventions</title>
+      <link>https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/README.md</link>
+      <guid isPermaLink="false">opentelemetry-genai-semantic-conventions</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Trace each tool call with standard fields, and keep full prompts and outputs out of normal logs, because they can be sensitive. — Standard names for traces, metrics and events of model calls, agents, tool calls and MCP. Status: in development, so names can change.</description>
+    </item>
+    <item>
+      <title>OWASP AI Security Verification Standard (AISVS)</title>
+      <link>https://github.com/OWASP/AISVS</link>
+      <guid isPermaLink="false">owasp-ai-security-verification-standard-aisvs</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Mark each requirement as pass or fail with evidence, and see what to repair before launch. — An open standard with testable security requirements for AI systems, in 12 chapters and 3 levels, from training data and supply chain to agents and monitoring.</description>
+    </item>
+    <item>
+      <title>OWASP GenAI LLM Top 10 2026</title>
+      <link>https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/</link>
+      <guid isPermaLink="false">owasp-genai-llm-top-10-2026</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>You get shared names for AI risks, so every team understands your findings. — The 2026 edition of the community guide to the most critical security risks of applications built on large language models, with attack scenarios and mitigations.</description>
+    </item>
+    <item>
+      <title>OWASP Top 10 for Agentic Applications 2026</title>
+      <link>https://genai.owasp.org/top-10-for-agentic-applications-2026/</link>
+      <guid isPermaLink="false">owasp-top-10-for-agentic-applications-2026</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Go through the 10 risks for 1 agent and add each one that applies to your threat model, with a prevention step. — The 10 main security risks of AI agents, such as goal hijack and tool misuse, each with examples, attack scenarios and prevention steps.</description>
     </item>
     <item>
       <title>PopNow AI Video Editor</title>
@@ -39,12 +183,52 @@
       <description>Review a short preview to see whether a product edit matches the brief before rendering the whole clip. — An AI video editor that previews targeted changes to product footage before a full render.</description>
     </item>
     <item>
+      <title>Presidio</title>
+      <link>https://github.com/data-privacy-stack/presidio</link>
+      <guid isPermaLink="false">presidio</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Mask personal data before it goes into a prompt, then read the result yourself: the tool can miss some. — An open-source toolkit that finds and masks personal data, such as names, credit card numbers and phone numbers, in text, images and structured data.</description>
+    </item>
+    <item>
+      <title>Promptfoo Red Team Quickstart</title>
+      <link>https://www.promptfoo.dev/docs/red-team/quickstart/</link>
+      <guid isPermaLink="false">promptfoo-red-team-quickstart</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>See the exact inputs that caused each failure and repair the most severe ones first. — A step-by-step guide to scan your own AI application: describe its purpose, choose attack types, run the scan and open a report with severity levels.</description>
+    </item>
+    <item>
+      <title>Securely Deploying AI Agents</title>
+      <link>https://code.claude.com/docs/en/agent-sdk/secure-deployment</link>
+      <guid isPermaLink="false">securely-deploying-ai-agents</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Compare isolation options for your threat model, then keep credentials outside the boundary that contains the agent. — Docs on running Claude Code and Agent SDK agents safely: sandbox, container and VM options, network limits, file mounts and a credential proxy.</description>
+    </item>
+    <item>
       <title>Self-Hosting Junie Lite</title>
       <link>https://blog.jetbrains.com/ai/2026/12/bridging-the-frontier-with-efficiency-self-hosting-junie-lite/</link>
       <guid isPermaLink="false">self-hosting-junie-lite</guid>
       <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
       <category>engineers</category>
       <description>Use the benchmark with your expected concurrency to see whether a self-hosted agent meets your latency target. — A self-hosting guide for Junie Lite with a production benchmark for coding-agent latency under load.</description>
+    </item>
+    <item>
+      <title>Web LLM attacks</title>
+      <link>https://portswigger.net/web-security/llm-attacks</link>
+      <guid isPermaLink="false">web-llm-attacks</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>You see in a legal lab how an attacker can misuse a chat feature, and which controls limit the damage. — A free topic with practice labs that use a live LLM: prompt injection, misuse of APIs, insecure output handling and how to defend against these attacks.</description>
+    </item>
+    <item>
+      <title>Workload Identity Federation for the Claude API</title>
+      <link>https://platform.claude.com/docs/en/manage-claude/workload-identity-federation</link>
+      <guid isPermaLink="false">workload-identity-federation-for-the-claude-api</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>engineers</category>
+      <description>Move 1 workload from a static key to tokens that expire in minutes, and give each workload its own service account. — Docs on replacing long-lived Claude API keys with short-lived tokens, using an identity provider such as AWS IAM, GitHub Actions or Kubernetes.</description>
     </item>
     <item>
       <title>3FS: High-Performance Distributed File System</title>
@@ -237,194 +421,6 @@
       <pubDate>Sat, 19 Dec 2026 12:00:00 GMT</pubDate>
       <category>marketers</category>
       <description>Test a transition between two approved campaign stills before committing to a full edit. — Hosted image-to-video playground that animates a still and optionally accepts an end frame.</description>
-    </item>
-    <item>
-      <title>AI Agent Use Cases in Banking: What to Automate and How</title>
-      <link>https://elevenlabs.io/blog/ai-agent-use-cases-banking</link>
-      <guid isPermaLink="false">ai-agent-use-cases-in-banking-what-to-automate-and-how</guid>
-      <pubDate>Fri, 18 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <category>marketers</category>
-      <description>Compare candidate customer journeys before committing engineering time to an automation pilot. — Banking guide to scoring customer journeys, selecting initial agent use cases and planning a broader rollout.</description>
-    </item>
-    <item>
-      <title>AI Dubbing for Uploaded Videos</title>
-      <link>https://product.vyond.com/ai-dubbing-on-uploaded-videos/</link>
-      <guid isPermaLink="false">ai-dubbing-for-uploaded-videos</guid>
-      <pubDate>Fri, 18 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <description>Review translated wording before rendering each language version to avoid unnecessary rework. — Walkthrough of dubbing an existing video, including translation review before rendering.</description>
-    </item>
-    <item>
-      <title>Deploy a Low-Latency Enterprise Support Agent</title>
-      <link>https://docs.cloud.google.com/gemini-enterprise-agent-platform/tutorials/deploy-low-latency-support-agent</link>
-      <guid isPermaLink="false">deploy-a-low-latency-enterprise-support-agent</guid>
-      <pubDate>Fri, 18 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Deploy a test agent, update a runbook and measure how soon the agent retrieves the change. — Deployment tutorial for testing event-driven runbook retrieval in a support agent.</description>
-    </item>
-    <item>
-      <title>How Copilot Fusion Picks a Model: GitHub Copilot Day Q&amp;A</title>
-      <link>https://blog.github.com/ai-and-ml/how-github-copilot-fusion-picks-a-model-and-other-questions-from-github-copilot-day/</link>
-      <guid isPermaLink="false">how-copilot-fusion-picks-a-model-github-copilot-day-q-a</guid>
-      <pubDate>Fri, 18 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Use GitHub’s answers to tune Copilot reviews and anticipate costs before expanding automations. — Official Q&amp;A on Copilot model selection, code review configuration, automations and usage costs.</description>
-    </item>
-    <item>
-      <title>Kling 4.5 Preview Model Guide</title>
-      <link>https://wizzx.ai/model/kling-v4.5-preview</link>
-      <guid isPermaLink="false">kling-4-5-preview-model-guide</guid>
-      <pubDate>Fri, 18 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <category>marketers</category>
-      <description>Choose compatible frames and estimate the cost of a draft before committing to a higher-resolution render. — Provider reference for frame inputs and resolution-based pricing on Kling 4.5 Preview.</description>
-    </item>
-    <item>
-      <title>llm-openai-via-codex 0.1a1</title>
-      <link>https://simonwillison.net/2026/Dec/18/llm-openai-via-codex/</link>
-      <guid isPermaLink="false">llm-openai-via-codex-0-1a1</guid>
-      <pubDate>Fri, 18 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Use subscription-backed models from the LLM CLI without setting up separate API billing. — LLM plugin updated for compatibility with recent LLM releases. It uses an existing Codex or ChatGPT session and bills usage to the subscription.</description>
-    </item>
-    <item>
-      <title>Measuring Support Agent Latency with ADK and Cloud SQL</title>
-      <link>https://cloud.google.com/blog/topics/developers-practitioners/from-24-hours-to-6-seconds-support-agents-with-adk-and-cloud-sql</link>
-      <guid isPermaLink="false">measuring-support-agent-latency-with-adk-and-cloud-sql</guid>
-      <pubDate>Fri, 18 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Time each stage separately to find where fresh support content gets delayed. — Walkthrough of the stages between publishing support content and receiving an agent answer that uses it.</description>
-    </item>
-    <item>
-      <title>Mistral 5 Flash Model Reference</title>
-      <link>https://docs.mistral.ai/models/mistral-5-flash</link>
-      <guid isPermaLink="false">mistral-5-flash-model-reference</guid>
-      <pubDate>Fri, 18 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Check the model’s documented capabilities against your application requirements before integrating it. — Mistral’s official model reference for Mistral 5 Flash.</description>
-    </item>
-    <item>
-      <title>OpenSpans</title>
-      <link>https://github.com/openspans/openspans</link>
-      <guid isPermaLink="false">openspans</guid>
-      <pubDate>Fri, 18 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Use the examples to test which trace fields leave your application and where they are sent. — Agent tracing tool with configuration examples for redacting and routing traces.</description>
-    </item>
-    <item>
-      <title>Scaling Agent Substrate on GKE</title>
-      <link>https://cloud.google.com/blog/topics/ai-infrastructure/scaling-agent-substrate-on-gke-1m-rl-sandboxes-in-28s</link>
-      <guid isPermaLink="false">scaling-agent-substrate-on-gke</guid>
-      <pubDate>Fri, 18 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Design separate load tests for new and resumed sandboxes rather than relying on a single throughput figure. — Sandbox scaling case study distinguishing burst capacity, cold starts and resume latency on GKE.</description>
-    </item>
-    <item>
-      <title>Turn Docs and PDFs into Customizable Videos with Google Vids</title>
-      <link>https://workspaceupdates.googleblog.com/2026/12/turn-google-docs-and-pdfs-into-higher-quality-customizable-videos-with-Google-Vids.html</link>
-      <guid isPermaLink="false">turn-docs-and-pdfs-into-customizable-videos-with-google-vids</guid>
-      <pubDate>Fri, 18 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <description>Adapt an approved document to a target runtime and review the script and visuals before sharing. — Feature walkthrough covering script, length and image controls when converting a document into a video.</description>
-    </item>
-    <item>
-      <title>Using Discount Affinity to Protect Margins</title>
-      <link>https://help.klaviyo.com/hc/en-us/articles/58494282055323</link>
-      <guid isPermaLink="false">using-discount-affinity-to-protect-margins</guid>
-      <pubDate>Fri, 18 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <description>Test whether an offer changes buying behavior instead of assuming a sale-item purchase proves a discount was needed. — Guide to testing targeted offers and interpreting purchases of marked-down products.</description>
-    </item>
-    <item>
-      <title>Add Game Narration, Sound Effects, and Music With ElevenLabs MCP</title>
-      <link>https://elevenlabs.io/blog/xqc-elevenlabs-mcp</link>
-      <guid isPermaLink="false">add-game-narration-sound-effects-and-music-with-elevenlabs-m</guid>
-      <pubDate>Thu, 17 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Adapt the supplied prompts to prototype three audio layers for your own game. — A game-audio walkthrough based on xQc&apos;s project, with prompts for generating narration, effects, and music.</description>
-    </item>
-    <item>
-      <title>Animate an Explainer, Stage by Stage</title>
-      <link>https://raw.githubusercontent.com/meta-models/meta-model-cookbook/main/09_muse_image_video/02_stage_by_stage_explainer/README.md</link>
-      <guid isPermaLink="false">animate-an-explainer-stage-by-stage</guid>
-      <pubDate>Thu, 17 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <description>Catch a mislabeled step or confusing transition while the stages are still easy to revise. — Cookbook recipe for preparing an explainer&apos;s visual stages and labels before animating them.</description>
-    </item>
-    <item>
-      <title>Build With Muse Image 2 and Muse Video 2</title>
-      <link>https://dev.meta.ai/resources/blog/build-with-muse-image-2-and-muse-video-2</link>
-      <guid isPermaLink="false">build-with-muse-image-2-and-muse-video-2</guid>
-      <pubDate>Thu, 17 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <category>marketers</category>
-      <description>Compare the briefs with their API workflows to plan the steps for your next creative request. — Three worked creative briefs showing how to translate image and video direction into a Muse API workflow.</description>
-    </item>
-    <item>
-      <title>CEL Skills</title>
-      <link>https://github.com/cel-expr/skills</link>
-      <guid isPermaLink="false">cel-skills</guid>
-      <pubDate>Thu, 17 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Test an agent-authored expression before relying on its result in an application. — Project repository with agent tooling for authoring and testing Common Expression Language expressions.</description>
-    </item>
-    <item>
-      <title>Configuring Datasette Enrichments With an Agent</title>
-      <link>https://simonwillison.net/2026/Dec/16/datasette-enrichments/</link>
-      <guid isPermaLink="false">configuring-datasette-enrichments-with-an-agent</guid>
-      <pubDate>Thu, 17 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Follow a concrete example of turning a repeated record-editing task into a configured enrichment. — Maintainer demonstration of using an agent to configure row-by-row transformations in Datasette.</description>
-    </item>
-    <item>
-      <title>Eleven Lipsync</title>
-      <link>https://elevenlabs.io/blog/eleven-lipsync</link>
-      <guid isPermaLink="false">eleven-lipsync</guid>
-      <pubDate>Thu, 17 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <category>marketers</category>
-      <description>Try a localized voice track against an existing video without manually retiming each speaker&apos;s mouth movements. — An API for matching speakers&apos; lip movements in video to a replacement audio track.</description>
-    </item>
-    <item>
-      <title>How to Use Evals to Make GitHub Copilot More Effective</title>
-      <link>https://blog.github.com/ai-and-ml/github-copilot/how-to-use-evals-to-make-github-copilot-more-effective/</link>
-      <guid isPermaLink="false">how-to-use-evals-to-make-github-copilot-more-effective</guid>
-      <pubDate>Thu, 17 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Test a skill on recurring tasks so you can tell whether an edit improves its behavior. — GitHub&apos;s step-by-step guide to evaluating and improving the skills you use with Copilot.</description>
-    </item>
-    <item>
-      <title>Make a Product Ad From a Single Image</title>
-      <link>https://raw.githubusercontent.com/meta-models/meta-model-cookbook/main/09_muse_image_video/03_single_image_product_ad/README.md</link>
-      <guid isPermaLink="false">make-a-product-ad-from-a-single-image</guid>
-      <pubDate>Thu, 17 Dec 2026 12:00:00 GMT</pubDate>
-      <category>marketers</category>
-      <description>Start with an asset you already have and reuse its visual references when making ad variants. — Cookbook recipe for turning one product photo into reusable creative references for an ad.</description>
-    </item>
-    <item>
-      <title>NVIDIA Nemotron 3.5 Decision 8B Model Card</title>
-      <link>https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16</link>
-      <guid isPermaLink="false">nvidia-nemotron-3-5-decision-8b-model-card</guid>
-      <pubDate>Thu, 17 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Use the quickstart to test whether the model chooses the expected route on examples from your application. — Official BF16 model card with a quickstart for turning supplied evidence into a routing decision.</description>
-    </item>
-    <item>
-      <title>The State of Agent Engineering</title>
-      <link>https://latent.space/p/langchain-agents/</link>
-      <guid isPermaLink="false">the-state-of-agent-engineering</guid>
-      <pubDate>Thu, 17 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Check your success metric: would it reward an agent for deleting buggy code instead of fixing it? — LangChain&apos;s Harrison Chase and Julia Schottenstein discuss how agents can satisfy a stated objective while failing the actual task.</description>
-    </item>
-    <item>
-      <title>Google Antigravity Changelog</title>
-      <link>https://antigravity.google/docs/changelog/</link>
-      <guid isPermaLink="false">google-antigravity-changelog</guid>
-      <pubDate>Wed, 16 Dec 2026 12:00:00 GMT</pubDate>
-      <category>engineers</category>
-      <description>Check your installed version against disk-write fixes before spending time debugging local storage activity. — Official version-by-version notes on Antigravity changes, including fixes for background disk writes.</description>
     </item>
   </channel>
 </rss>
