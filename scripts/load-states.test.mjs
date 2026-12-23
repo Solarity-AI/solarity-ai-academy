@@ -340,24 +340,26 @@ test("TC-331 an empty library shows empty-catalog copy without blaming filters o
   assert.deepEqual(p.errors, []);
 });
 
+const day = (offset) => new Date(Date.now() + offset * 864e5).toISOString().slice(0, 10);
+const mk = (id, added, more = {}) => ({
+  id,
+  title: `Resource ${id}`,
+  url: `https://example.com/${id}`,
+  publisher: "Example",
+  audience: ["engineers"],
+  type: "guide",
+  level: "beginner",
+  pricing: "free",
+  summary: "Summary.",
+  why: "Why.",
+  tags: ["ai"],
+  added,
+  score: 9,
+  ...more,
+});
+
 test("TC-493 New this week counts and filters items added within the last 7 days after launch day and hides when none qualify", { skip }, async (t) => {
   const p = await openPage(t);
-  const day = (offset) => new Date(Date.now() + offset * 864e5).toISOString().slice(0, 10);
-  const mk = (id, added) => ({
-    id,
-    title: `Resource ${id}`,
-    url: `https://example.com/${id}`,
-    publisher: "Example",
-    audience: ["engineers"],
-    type: "guide",
-    level: "beginner",
-    pricing: "free",
-    summary: "Summary.",
-    why: "Why.",
-    tags: ["ai"],
-    added,
-    score: 9,
-  });
   const withNew = JSON.stringify({
     updated: day(0),
     resources: [mk("launch-a", day(-14)), mk("older-b", day(-10)), mk("recent-c", day(-2)), mk("recent-d", day(-1))],
@@ -391,6 +393,36 @@ test("TC-493 New this week counts and filters items added within the last 7 days
   const launchOnly = JSON.stringify({ updated: day(-14), resources: [mk("launch-a", day(-14)), mk("launch-b", day(-14))] });
   await p.go("/", [[LIB, launchOnly]], 'document.getElementById("list").dataset.load === "ready"');
   assert.equal(await p.value('document.getElementById("fresh").hidden'), true, "New this week hides when 0 items qualify after launch day");
+  assert.deepEqual(p.errors, []);
+});
+
+test("New this week counts what its click shows: only new resources that fit the role, the filters and the search", { skip }, async (t) => {
+  const p = await openPage(t);
+  const lib = JSON.stringify({
+    updated: day(0),
+    resources: [
+      mk("launch", day(-14), { audience: ["marketers", "security"] }), mk("dev-guide", day(-1)), mk("dev-course", day(-1), { type: "course" }),
+      mk("sec-guide", day(-2), { audience: ["security"] }), mk("all-guide", day(-2), { audience: ["everyone"] }),
+    ],
+  });
+  const seen = {};
+  for (const query of ["", "?aud=security", "?aud=engineers&type=course", "?q=sec-guide", "?aud=marketers&type=course"]) {
+    await p.go(`/${query}`, [[LIB, lib]], 'document.getElementById("list").dataset.load === "ready"');
+    seen[query] = await p.value(`(() => {
+      const button = document.getElementById("fresh");
+      const said = button.hidden ? "hidden" : button.textContent;
+      if (!button.hidden) button.click();
+      return said + " → " + document.querySelectorAll("#list details.card").length + " shown";
+    })()`);
+    await p.value("localStorage.clear()");
+  }
+  assert.deepEqual(seen, {
+    "": "New this week (4) → 4 shown",
+    "?aud=security": "New this week (2) → 2 shown",
+    "?aud=engineers&type=course": "New this week (1) → 1 shown",
+    "?q=sec-guide": "New this week (1) → 1 shown",
+    "?aud=marketers&type=course": "hidden → 0 shown",
+  });
   assert.deepEqual(p.errors, []);
 });
 
