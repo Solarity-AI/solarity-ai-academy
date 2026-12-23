@@ -107,7 +107,10 @@ async function openPage(t) {
     await until(ready, path);
   };
   const setRules = (r) => { rules = r; };
-  const view = (width, height) => on("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 500 });
+  const view = async (width, height) => {
+    await on("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 500 });
+    await on("Emulation.setTouchEmulationEnabled", { enabled: width < 500 }); // a phone's pointer is a finger
+  };
   const release = async () => { for (const requestId of held.splice(0)) await on("Fetch.continueRequest", { requestId }); };
   const failHeld = async () => { for (const requestId of held.splice(0)) await on("Fetch.failRequest", { requestId, errorReason: "Failed" }); };
   return { value, until, wait, waitFor, go, setRules, view, release, failHeld, held, requests, errors };
@@ -424,6 +427,82 @@ test("New this week counts what its click shows: only new resources that fit the
     "?aud=marketers&type=course": "hidden → 0 shown",
   });
   assert.deepEqual(p.errors, []);
+});
+
+const LIBRARY_READY = 'document.getElementById("list").dataset.load === "ready"';
+
+test("TC-74 library: a pause after a space keeps the space in the search box", { skip }, async (t) => {
+  const p = await openPage(t);
+  await p.go("/", [], LIBRARY_READY);
+  await p.value('(() => { const q = document.getElementById("q"); q.value = "prompt "; q.dispatchEvent(new Event("input")); })()');
+  await p.until('location.search === "?q=prompt"', "the search runs after the pause");
+  assert.equal(await p.value('document.getElementById("q").value'), "prompt ");
+});
+
+test("TC-81 library: unknown choices in the address show the whole library with real choices, and the next pick drops them", { skip }, async (t) => {
+  const p = await openPage(t);
+  const { length } = data("resources.json").resources;
+  await p.go("/?aud=nobody&type=nothing&level=nowhere&pricing=never&sort=odd", [], LIBRARY_READY);
+  assert.deepEqual(await p.value(`({ tab: document.querySelector("#tabs button[aria-pressed=true]")?.dataset.aud, sort: document.getElementById("sort").value,
+    filters: ["type", "level", "pricing"].map((id) => document.getElementById(id).value), count: document.getElementById("count").textContent })`),
+  { tab: "all", sort: "new", filters: ["", "", ""], count: countLine(length, length) });
+  await p.value('(() => { const s = document.getElementById("level"); s.value = "beginner"; s.dispatchEvent(new Event("change")); })()');
+  assert.equal(await p.value("location.search"), "?level=beginner");
+});
+
+test("library: the newest resources come first, and of 1 day the best first", { skip }, async (t) => {
+  const p = await openPage(t);
+  const resources = [mk("a-older", day(-9), { score: 10 }), mk("b-no-score", day(-8), { score: undefined }), mk("c-good", day(-8), { score: 7 }), mk("d-best", day(-8), { score: 9 })];
+  await p.go("/", [[LIB, JSON.stringify({ updated: day(-8), resources })]], LIBRARY_READY);
+  assert.deepEqual(await p.value('[...document.querySelectorAll("#list details.card")].map((d) => d.dataset.id)'), ["d-best", "c-good", "b-no-score", "a-older"]);
+});
+
+test("library: a shared card, Back to all resources and an opened card jump without a moving scroll for people who asked for less motion", { skip }, async (t) => {
+  const p = await openPage(t);
+  await p.go(`/?open=${data("resources.json").resources[0].id}`, [[LIB, "hold"]], "document.readyState === 'complete'");
+  await p.waitFor(() => p.held.length > 0, "library request held");
+  await p.value(`globalThis.scrolls = [];
+    Element.prototype.scrollIntoView = function (how) { globalThis.scrolls.push(["card", how?.behavior]); };
+    globalThis.scrollTo = (how) => { globalThis.scrolls.push(["top", how?.behavior]); }; 0`);
+  await p.release();
+  await p.until("globalThis.scrolls.length >= 1", "the shared card comes into view");
+  await p.value('document.getElementById("back-all").click()');
+  await p.until("globalThis.scrolls.length >= 2", "the whole library shows from the top");
+  await p.value('document.querySelector("#list details.card").open = true; 0');
+  await p.until("globalThis.scrolls.length >= 3", "the opened card comes into view");
+  assert.deepEqual(await p.value("globalThis.scrolls"), [["card", "auto"], ["top", "auto"], ["card", "auto"]]);
+});
+
+test("library: Enter closes a phone's keyboard, and leaves the cursor in the search box on a computer", { skip }, async (t) => {
+  const p = await openPage(t);
+  const enter = `(() => {
+    const q = document.getElementById("q");
+    const typing = () => document.activeElement === q;
+    q.focus();
+    q.value = "agent";
+    const before = typing();
+    q.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+    return { touch: matchMedia("(pointer: coarse)").matches, before, after: typing(), address: location.search };
+  })()`;
+  await p.view(390, 844);
+  await p.go("/", [], LIBRARY_READY);
+  assert.deepEqual(await p.value(enter), { touch: true, before: true, after: false, address: "?q=agent" });
+  await p.view(1536, 960);
+  await p.go("/", [], LIBRARY_READY);
+  assert.deepEqual(await p.value(enter), { touch: false, before: true, after: true, address: "?q=agent" });
+});
+
+test("library: each role has its name on its cards and in the guide line, and a card for all of them says Everyone", { skip }, async (t) => {
+  const p = await openPage(t);
+  const roles = data("roadmaps.json").roles.map((r) => [r.id, r.label]);
+  const resources = [mk("all", day(-9), { audience: ["everyone"] }), ...roles.map(([id]) => mk(id, day(-9), { audience: [id] }))];
+  await p.go("/", [[LIB, JSON.stringify({ updated: day(-9), resources })]], LIBRARY_READY);
+  for (const [id, label] of roles) {
+    assert.deepEqual(await p.value(`(() => {
+      document.querySelector("#tabs button[data-aud=${id}]").click();
+      return { cards: [...document.querySelectorAll("#list .card .chips")].map((c) => c.textContent), guide: document.getElementById("guide").textContent.split("?")[0] };
+    })()`), { cards: ["Everyone", label], guide: `New to AI as a ${label.toLowerCase().replace(/s$/, "")}` });
+  }
 });
 
 test("TC-494 roadmaps show Try again and recover cleanly when resources.json fails during initial load", { skip }, async (t) => {

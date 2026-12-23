@@ -61,14 +61,12 @@ test("TC-74 a pause after a space keeps the space in the search box", () => {
   assert.equal(S.syncText("prompt ", "prompt"), null); // typing: leave the box alone
   assert.equal(S.syncText("", "rag"), "rag"); // a shared address fills the box
   assert.equal(S.syncText("rag", ""), ""); // Reset empties it
-  assert.match(src("app.js"), /S\.syncText\(els\.q\.value, state\.q\)/, "app.js writes the search box only through syncText");
 });
 
 test("TC-81 unknown values in the address fall back to a real choice", () => {
   assert.equal(S.pick("bogus", ["new", "az", "level"], "new"), "new");
   assert.equal(S.pick("az", ["new", "az", "level"], "new"), "az");
   assert.equal(S.pick(null, ["all", "engineers"], "all"), "all");
-  assert.match(src("app.js"), /sort: S\.pick\(/, "app.js checks the address values");
 });
 
 test("TC-103 a brief file that answers 404 is an error, not page text", async () => {
@@ -275,12 +273,11 @@ test("quick wins: the brief renderer escapes HTML, links https only, and builds 
   assert.match(html, /<ul>\n<li>.*<\/li>\n<li><strong>two<\/strong><\/li>\n<\/ul>\n<ol>\n<li>one<\/li>\n<\/ol>/s);
 });
 
-test("quick wins: data fetches give up after a timeout, scrolls respect reduced motion, pages say when JavaScript is off", () => {
+test("quick wins: data fetches give up after a timeout, pages say when JavaScript is off", () => {
   assert.equal(S.fetchOpts().cache, "no-cache");
   for (const f of ["app.js", "roadmaps.js", "reports.js"]) {
     assert.doesNotMatch(src(f), /fetch\([^)]*\{ cache: "no-cache" \}\)/, `${f} must fetch with AcademyShared.fetchOpts()`);
   }
-  assert.doesNotMatch(src("app.js"), /behavior: "smooth"/, "app.js must use AcademyShared.scrollBehavior()");
   for (const page of ["index.html", "roadmaps.html", "reports.html"]) assert.match(src(page), /<noscript>/, `${page} needs a noscript line`);
   assert.equal((src("404.html").match(/name="robots"/g) || []).length, 1);
 });
@@ -346,9 +343,7 @@ test("TC-296 sameUrl strips tracking params, linkLibrary links multiple resource
   assert.match(html, /Watch the product <em>in use<\/em>, not 2 \* 3 \* 4\./, "single *italic* renders as <em> while spaced math stays literal");
 });
 
-test("follow-up #189: same-day resources sort by score, a brief link opens its card, the 404 page can search", () => {
-  assert.match(src("app.js"), /b\.added\.localeCompare\(a\.added\) \|\| \(b\.score \?\? 0\) - \(a\.score \?\? 0\)/);
-  assert.match(src("app.js"), /const OPEN_ID = new URLSearchParams\(location\.search\)\.get\("open"\)/);
+test("follow-up #189: the 404 page can search", () => {
   assert.match(src("404.html"), /<form class="find" action="\/" method="get" role="search">[\s\S]*name="q"/);
 });
 
@@ -472,9 +467,7 @@ test("ux pass: a search word that names a card's type, level, price or role find
   assert.ok(!S.searchHit(course, "intro paid"), "every word must hit");
   assert.ok(S.searchHit(course, "INTRO"), "text still matches, any case");
   assert.ok(S.searchHit(course, "  "), "an empty search matches everything");
-  assert.match(src("app.js"), /S\.searchHit\(r, state\.q\)/, "the library searches through the shared helper");
   assert.equal(S.textHits(course, "intro free"), 1, "only words in a resource's text count toward the search order");
-  assert.match(src("app.js"), /S\.textHits\(r, state\.q\)/, "in a search, text matches list before facet-only matches");
 });
 
 test("ux pass: a search that finds nothing offers the closest library words, never a made-up one", () => {
@@ -488,7 +481,6 @@ test("ux pass: a search that finds nothing offers the closest library words, nev
   assert.deepEqual(S.didYouMean("promt", lib), { q: "prompt", hits: 1 });
   assert.deepEqual(S.didYouMean("agnet loops", lib), { q: "agent loops", hits: 1 }, "only the word that finds nothing changes");
   assert.equal(S.didYouMean("zzqx-no-such-thing", lib), null);
-  assert.match(src("app.js"), /data-empty="fix-q"/, "the empty state shows the corrected search as a button");
 });
 
 test("TC-286 didYouMean strips surrounding punctuation from search words and ignores pure punctuation", () => {
@@ -500,10 +492,7 @@ test("TC-286 didYouMean strips surrounding punctuation from search words and ign
   assert.equal(S.didYouMean("???", lib), null);
 });
 
-test("ux pass: opened resources are remembered through the safe storage helpers and shown on cards and steps", () => {
-  assert.match(src("app.js"), /"academy\.opened"/, "app.js shares the opened list");
-  assert.match(src("app.js"), /chip seen">Opened</);
-  assert.match(src("app.js"), /enterkeyhint|els\.q\.blur\(\)/, "Enter closes the phone keyboard");
+test("ux pass: the Enter key of a phone's keyboard says Search in the search box", () => {
   assert.match(src("index.html"), /id="q"[^>]*enterkeyhint="search"/);
 });
 
@@ -524,8 +513,7 @@ test("design pass: a short last row of library cards stays left-aligned on the c
   assert.match(s, /\.cards > li:has\(> \.card\[open\]\) \{ grid-column: span 2; \}/, "an open card spans 2 cards on monitors, never the full row");
 });
 
-test("design pass: the typo fix is its own line, the footer drops its Suggest it while the empty state offers one", () => {
-  assert.match(src("app.js"), /<p class="empty-fix">Did you mean “\$\{esc\(fix\.q\)\}”\?<\/p>/);
+test("design pass: the footer drops its Suggest it while the empty state offers one", () => {
   assert.match(css(), /body:has\(#empty:not\(\[hidden\]\) \.empty-more\) \.foot-note \{ display: none; \}/);
 });
 
@@ -560,7 +548,6 @@ test("growth: a resource's and a brief's own address, built the 1 way the pages 
   assert.equal(S.cardLink('a&b"c'), "./?open=a%26b%22c", "an id can never add a parameter or end the attribute");
   assert.equal(S.briefLink("2026-12-09"), "reports.html?date=2026-12-09");
   for (const bad of ["2026-12-9", "x", "", null, '2026-12-09"><script>']) assert.equal(S.briefLink(bad), "reports.html", String(bad));
-  assert.match(src("app.js"), /class="permalink" href="\$\{esc\(S\.cardLink\(r\.id\)\)\}"/, "each card's own link comes from cardLink");
   assert.match(readFileSync(join(ROOT, "research", "publish.mjs"), "utf8"), /reports\.html\?date=\$\{r\.date\}/, "the briefs feed links the same address");
   // A brief's address opens that brief, drawing enough pages of 10 to include it; an unknown date opens the newest.
   const briefs = Array.from({ length: 12 }, (_, i) => ({ date: new Date(Date.UTC(2026, 11, 12 - i)).toISOString().slice(0, 10) }));
@@ -599,17 +586,12 @@ test("3 roles: an old AI video creators link or saved tick lands in Marketing en
   assert.ok(resources.every((r) => r.audience.every((a) => known.includes(a))), "no resource names a role outside the list");
 });
 
-test("3 roles: both pages have a tab for each role, and each role has a card label, a name in a sentence and its own chip color", async () => {
+test("3 roles: both pages have a tab for each role, and each role has its own chip color", async () => {
   const { ALLOWED } = await import("../research/score.mjs");
   assert.deepEqual(ALLOWED.audience, [...ROLES.map(([id]) => id), "everyone"], "the values the library accepts");
   const tabs = (page, key) => [...src(page).matchAll(new RegExp(`<button type="button" data-${key}="(\\w+)"[^>]*>([^<]+)</button>`, "g"))].map((m) => [m[1], m[2]]);
   assert.deepEqual(tabs("index.html", "aud").filter(([id]) => id !== "all"), ROLES);
   assert.deepEqual(tabs("roadmaps.html", "role"), ROLES);
-  const app = src("app.js");
-  for (const [id, label] of ROLES) {
-    assert.match(app, new RegExp(`const AUD = \\{[^}]*\\b${id}: "${label}"`), `${id}: the label on its cards`);
-    assert.match(app, new RegExp(`const ROLES = \\{[^}]*\\b${id}: "${label.toLowerCase().replace(/s$/, "")}"`), `${id}: "New to AI as a ..."`);
-  }
   assert.deepEqual([...src("index.html").matchAll(/roadmaps\.html\?role=(\w+)">([^<]+)</g)].map((m) => [m[1], m[2]]), ROLES, "a roadmap link per role before the script runs");
   const chips = ROLES.map(([id]) => src("styles.css").match(new RegExp(`\\.chip\\.${id} \\{ color: var\\(--(\\w+)\\)`))?.[1]);
   assert.equal(new Set(chips.map((c) => token(c))).size, ROLES.length, "3 different chip colors");
