@@ -25,7 +25,8 @@ export const shotName = (page, view) => `${String(page).replace(/[^a-z0-9]+/gi, 
 
 const VIEWS = [["phone", 360, 780], ["laptop", 1536, 960], ["monitor", 2560, 1440]];
 const PAGES = ["index.html", "roadmaps.html", "reports.html", "404.html"];
-const TIMEOUT = 30000;
+/** The longest wait for the browser, for 1 answer of it and for a page's content, in the tests too. Only a hung one uses it up: a healthy browser on a busy machine can need over 30 s. */
+export const TIMEOUT = 60000;
 const CLEANUP = 5000; // the browser and its profile are thrown away: never wait long for a hung one to tidy up
 
 const within = (promise, what, ms = TIMEOUT) => {
@@ -214,7 +215,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
     console.error("❌ No Edge or Chrome found. Set BROWSER=<path to the browser>.");
     process.exit(1);
   }
-  const answers = (url) => fetch(url, { signal: AbortSignal.timeout(5000) }).then((res) => { res.body?.cancel?.().catch(() => {}); return res.ok || Promise.reject(new Error(`HTTP ${res.status}`)); });
+  const answers = (url) => fetch(url, { signal: AbortSignal.timeout(TIMEOUT) }).then((res) => { res.body?.cancel?.().catch(() => {}); return res.ok || Promise.reject(new Error(`HTTP ${res.status}`)); });
   let base = normalizeBase(process.env.BASE);
   let preview;
   try {

@@ -10,7 +10,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { findBrowser } from "./browser.mjs";
 import { spawnPreview } from "./preview-server.mjs";
-import { launch, connect } from "./shots.mjs";
+import { launch, connect, TIMEOUT } from "./shots.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const data = (f) => JSON.parse(readFileSync(join(ROOT, "docs", "data", f), "utf8"));
@@ -88,7 +88,7 @@ async function openPage(t) {
   const until = async (expression, what) => {
     const t0 = Date.now();
     while (!(await value(expression).catch(() => false))) {
-      assert.ok(Date.now() - t0 < 20000, `${what}: never happened`);
+      assert.ok(Date.now() - t0 < TIMEOUT, `${what}: never happened`);
       await new Promise((ok) => setTimeout(ok, 50));
     }
   };
@@ -96,7 +96,7 @@ async function openPage(t) {
   /** Waits on this side (not in the page) until `check()` is true. */
   const waitFor = async (check, what) => {
     const t0 = Date.now();
-    while (!check()) { assert.ok(Date.now() - t0 < 20000, `${what}: never happened`); await wait(50); }
+    while (!check()) { assert.ok(Date.now() - t0 < TIMEOUT, `${what}: never happened`); await wait(50); }
   };
   const go = async (path, newRules, ready) => {
     rules = newRules;

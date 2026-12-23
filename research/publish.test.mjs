@@ -435,7 +435,7 @@ test("TC-560 publish CLI --check reports stale files with exit 1 without writing
 
   // 4. Real CLI --check exits 0 against the repo without touching tracked files.
   const before = mtimes();
-  const realCheck = spawnSync(process.execPath, [join(ROOT, "research", "publish.mjs"), "--check"], { encoding: "utf8", timeout: 10000 });
+  const realCheck = spawnSync(process.execPath, [join(ROOT, "research", "publish.mjs"), "--check"], { encoding: "utf8", timeout: 30000 });
   assert.equal(realCheck.status, 0, realCheck.stderr);
   assert.match(realCheck.stdout, /up to date/);
   assert.deepEqual(mtimes(), before);

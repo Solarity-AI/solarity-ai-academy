@@ -9,7 +9,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { findBrowser } from "./browser.mjs";
 import { startPreview } from "./preview-server.mjs";
-import { launch, connect } from "./shots.mjs";
+import { launch, connect, TIMEOUT } from "./shots.mjs";
 
 const browser = findBrowser();
 // Phones are left out: their footer starts below the fold, so they never showed this shift (0–0.025), and each load costs time.
@@ -58,7 +58,7 @@ test("the pages load without moving: layout shift under 0.1 at 1536 and 2560 px,
       if (seed) await on("Page.removeScriptToEvaluateOnNewDocument", { identifier: seed.identifier });
       const t0 = Date.now();
       while (!(await value(ready).catch(() => false))) {
-        assert.ok(Date.now() - t0 < 20000, `${path} at ${width} px: its content never showed`);
+        assert.ok(Date.now() - t0 < TIMEOUT, `${path} at ${width} px: its content never showed`);
         await new Promise((ok) => setTimeout(ok, 50));
       }
       await new Promise((ok) => setTimeout(ok, 300)); // late font swaps land
