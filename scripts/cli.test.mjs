@@ -6,7 +6,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { readdirSync, readFileSync } from "node:fs";
+import { globSync, readdirSync, readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { findBrowser } from "./browser.mjs";
@@ -29,6 +29,15 @@ test("every command-line script answers --help with its usage, without doing its
     assert.equal(run.status, 0, `${f} --help exited ${run.status}: ${run.stderr}`);
     assert.match(run.stdout, /^Usage: /m, `${f} --help printed no usage`);
   }
+});
+
+test("npm run test:fast runs every test file but the ones that open the browser (#247)", () => {
+  const files = ["research", "scripts"].flatMap((dir) => readdirSync(join(ROOT, dir)).filter((f) => f.endsWith(".test.mjs")).map((f) => `${dir}/${f}`));
+  const slow = files.filter((f) => /^const browser = findBrowser\(\);$/m.test(readFileSync(join(ROOT, f), "utf8")));
+  assert.ok(slow.length > 0, "found no test file that opens the browser");
+  const command = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).scripts["test:fast"];
+  const fast = globSync([...command.matchAll(/"([^"]+)"/g)].map((m) => m[1]), { cwd: ROOT }).map((f) => f.replaceAll("\\", "/"));
+  assert.deepEqual(fast.sort(), files.filter((f) => !slow.includes(f)).sort(), "the pattern of test:fast in package.json leaves out exactly the files that open the browser");
 });
 
 test("TC-473 findBrowser resolves PATH BROWSER names and handles multi-line win32 lookup output", () => {

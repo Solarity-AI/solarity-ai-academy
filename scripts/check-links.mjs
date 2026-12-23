@@ -27,7 +27,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
   if (process.argv.length > 2) {
     const help = process.argv.length === 3 && (process.argv[2] === "--help" || process.argv[2] === "-h");
     (help ? console.log : console.error)(`Usage: npm run links   (node scripts/check-links.mjs)
-  Requests every library link in docs/data/resources.json (about 10 s); exit 1 lists the ones that did not answer.`);
+  Requests every library link in docs/data/resources.json (about 15 s); exit 1 lists the ones that did not answer.`);
     process.exit(help ? 0 : 1);
   }
   const { resources } = JSON.parse(readFileSync(new URL("../docs/data/resources.json", import.meta.url), "utf8"));
